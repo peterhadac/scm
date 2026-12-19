@@ -864,34 +864,6 @@ alternativ-coffee:
   status: ok
   url: https://avcoffee.sk/prazena-kava/17473-19768-burundi-turaco.html
 black:
-- last_seen: '2026-07-20'
-  page_hash: 16321484489c9255fce5cfdb336662b1ee7a0d5bf3ae2d31dc2d604f3c5efa6a
-  status: not_a_product
-  url: https://www.black.sk/sk/nase-kaviarne
-- last_seen: '2026-07-20'
-  page_hash: b4d0d8565650f5c340d4b66564468a594b680e96e114953a53750121292fb035
-  status: not_a_product
-  url: https://www.black.sk/en
-- last_seen: '2026-07-20'
-  page_hash: 181b181346b3bbf4ccff2a9e1c4c10884d89f4e800d827619c02ab846b1ab6c4
-  status: not_a_product
-  url: https://www.black.sk/sk/e-shop/kava
-- last_seen: '2026-07-20'
-  page_hash: 6c4aaafdb3a3a3c680d874312222fe44cf345baa0233f97042fa96a95249935a
-  status: not_a_product
-  url: https://www.black.sk/sk/e-shop/merch
-- last_seen: '2026-07-20'
-  page_hash: 3184b96183e60c70fb73a79c73216318a1f4f8aecfbc10335b50e0aaf69e5eb9
-  status: not_a_product
-  url: https://www.black.sk/e-shop
-- last_seen: '2026-07-20'
-  page_hash: 2d4afa5bc27cc95043bd33b0c9104b4eddb2aca12f7f1735262947773e0e5b8d
-  status: not_a_product
-  url: https://www.black.sk/sk/doprava-platba
-- last_seen: '2026-07-20'
-  page_hash: 6db100c6fa0bb9d2793a394587c8525e703d7c18b917d2155af1f618d21b840f
-  status: not_a_product
-  url: https://www.black.sk/sk
 - acidity: null
   bitterness: null
   blend: true
@@ -926,14 +898,6 @@ black:
   tasting_notes: sladká s plným telom a tónmi tmavej čokolády, lesných plodov a sušeného
     kôstkového ovocia
   url: https://www.black.sk/sk/blend-black-sheep
-- last_seen: '2026-07-20'
-  page_hash: fe1780b7052ff95d72da1e3902d127d6897a3a7c91e131c87fd1454cd3b818d3
-  status: not_a_product
-  url: https://www.black.sk/sk/
-- last_seen: '2026-07-20'
-  page_hash: bb1d323f2fbf6c8a4bf6272131c44ed87768473e47be5778eb907d5dbe96658e
-  status: not_a_product
-  url: https://www.black.sk/sk/home
 - acidity: null
   bitterness: null
   blend: true
@@ -962,9 +926,45 @@ black:
     – každý deň!
   url: https://www.black.sk/sk/juicy-pussy
 - last_seen: '2026-07-20'
+  page_hash: 6c4aaafdb3a3a3c680d874312222fe44cf345baa0233f97042fa96a95249935a
+  status: not_a_product
+  url: https://www.black.sk/sk/e-shop/merch
+- last_seen: '2026-07-20'
+  page_hash: 6db100c6fa0bb9d2793a394587c8525e703d7c18b917d2155af1f618d21b840f
+  status: not_a_product
+  url: https://www.black.sk/sk
+- last_seen: '2026-07-20'
+  page_hash: fe1780b7052ff95d72da1e3902d127d6897a3a7c91e131c87fd1454cd3b818d3
+  status: not_a_product
+  url: https://www.black.sk/sk/
+- last_seen: '2026-07-20'
+  page_hash: 2d4afa5bc27cc95043bd33b0c9104b4eddb2aca12f7f1735262947773e0e5b8d
+  status: not_a_product
+  url: https://www.black.sk/sk/doprava-platba
+- last_seen: '2026-07-20'
+  page_hash: 16321484489c9255fce5cfdb336662b1ee7a0d5bf3ae2d31dc2d604f3c5efa6a
+  status: not_a_product
+  url: https://www.black.sk/sk/nase-kaviarne
+- last_seen: '2026-07-20'
+  page_hash: 3184b96183e60c70fb73a79c73216318a1f4f8aecfbc10335b50e0aaf69e5eb9
+  status: not_a_product
+  url: https://www.black.sk/e-shop
+- last_seen: '2026-07-20'
   page_hash: 3184b96183e60c70fb73a79c73216318a1f4f8aecfbc10335b50e0aaf69e5eb9
   status: not_a_product
   url: https://www.black.sk/sk/e-shop
+- last_seen: '2026-07-20'
+  page_hash: bb1d323f2fbf6c8a4bf6272131c44ed87768473e47be5778eb907d5dbe96658e
+  status: not_a_product
+  url: https://www.black.sk/sk/home
+- last_seen: '2026-07-20'
+  page_hash: b4d0d8565650f5c340d4b66564468a594b680e96e114953a53750121292fb035
+  status: not_a_product
+  url: https://www.black.sk/en
+- last_seen: '2026-07-20'
+  page_hash: 181b181346b3bbf4ccff2a9e1c4c10884d89f4e800d827619c02ab846b1ab6c4
+  status: not_a_product
+  url: https://www.black.sk/sk/e-shop/kava
 blue-mondays-coffee:
 - last_seen: '2026-07-20'
   page_hash: 9efa075d9281b1ec125cf2fc7472e9fd6dafb0dc3ae2d53bc85b6f9affd493a8
@@ -999,33 +999,6 @@ blue-mondays-coffee:
   url: https://bluemondays.sk/products/brazil-fazenda-rodomunho
 - acidity: null
   bitterness: null
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
-  name: Brazil Fazenda Primavera
-  origin: Brazil
-  packaging:
-  - price: 9.0
-    weight_g: 250
-  - price: 30.0
-    weight_g: 1000
-  page_hash: fa988ed53dcddcab736abf708c6416463776d769b17794a4d7c60645b97d8546
-  price_from: null
-  price_to: null
-  process: natural
-  quantity: null
-  roast_type: null
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: karamel, mliečna čokoláda, oriešky
-  url: https://bluemondays.sk/products/brazil-fazenda-primavera
-- acidity: null
-  bitterness: null
   blend: true
   blend_origins:
   - Brazil
@@ -1055,6 +1028,33 @@ blue-mondays-coffee:
   sweetness: null
   tasting_notes: karamel, oriešky, sušené tropické ovocie
   url: https://bluemondays.sk/products/candy-crop-house-blend
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  missing_fields:
+  - roast_type
+  name: Brazil Fazenda Primavera
+  origin: Brazil
+  packaging:
+  - price: 9.0
+    weight_g: 250
+  - price: 30.0
+    weight_g: 1000
+  page_hash: fa988ed53dcddcab736abf708c6416463776d769b17794a4d7c60645b97d8546
+  price_from: null
+  price_to: null
+  process: natural
+  quantity: null
+  roast_type: null
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: karamel, mliečna čokoláda, oriešky
+  url: https://bluemondays.sk/products/brazil-fazenda-primavera
 caffe4u:
 - last_seen: '2026-07-20'
   page_hash: 3adcf48f2c50366d56f70caff4af07852de93cd0dbb9cc9073a422543f275614
@@ -1363,33 +1363,21 @@ caffe4u:
   url: https://caffe4u.sk/produkt/blendiana-jones/
 casa-del-caffe:
 - last_seen: '2026-07-14'
-  page_hash: b190b7284aa36fb200988576dfc9daeece9708b971b29779f882948f04e776ca
+  page_hash: e38cc1fc34fdd10e852aaaee57c699247b82b949dbae4081e26679dfa6639f4f
   status: not_a_product
-  url: https://casadelcaffe.sk/dorucenie-a-platby/
-- last_seen: '2026-07-14'
-  page_hash: cd2ac3f7b1e10ce599eee973fc894286575afb7e2d867145a194fcf086c51eda
-  status: not_a_product
-  url: https://casadelcaffe.sk/zber-zrniecok/
-- last_seen: '2026-07-14'
-  page_hash: 7785d84b1b087ad31ad2a37674b721e6204b2d1f6f787778896f8892c13a3392
-  status: not_a_product
-  url: https://casadelcaffe.sk/ochrana-udajov/
-- last_seen: '2026-07-14'
-  page_hash: 7115c44c3754a5869db8f01351ac94dcd6777701930c4b03d2ff33295581fcc5
-  status: not_a_product
-  url: https://casadelcaffe.sk/reklamacia/
-- last_seen: '2026-07-14'
-  page_hash: ba6b59fbc4b248e965cd429339b77b4b54050040a2d2d2794b7857710fae579e
-  status: not_a_product
-  url: https://casadelcaffe.sk/pre-firmy/
+  url: https://casadelcaffe.sk/nakup-na-splatky/
 - last_seen: '2026-07-14'
   page_hash: 8758dd3ded2a591040b1935ee1872a974489a3d4a15655194082c9284bce4b0c
   status: not_a_product
   url: https://casadelcaffe.sk/partneri/
 - last_seen: '2026-07-14'
-  page_hash: e9ab3e8cb11d3068e91617eddd5a9c7b3befa4d20d06e8365ba2037dc6d26a5a
+  page_hash: f3ca8293578f4adec0b9938480345fec5de8184eb26da97f33be3251e8142736
   status: not_a_product
-  url: https://casadelcaffe.sk/praziaren/
+  url: https://casadelcaffe.sk/porovnanie/
+- last_seen: '2026-07-14'
+  page_hash: 7785d84b1b087ad31ad2a37674b721e6204b2d1f6f787778896f8892c13a3392
+  status: not_a_product
+  url: https://casadelcaffe.sk/ochrana-udajov/
 - last_seen: '2026-07-27'
   page_hash: 0270b7ddcab7072b58eda4a43285e50fb688ebc416b2813ca3a65bfa16cf44db
   status: not_a_product
@@ -1399,41 +1387,53 @@ casa-del-caffe:
   status: not_a_product
   url: https://casadelcaffe.sk/blog-2/
 - last_seen: '2026-07-14'
-  page_hash: 71c5df8fa38e5c8f1992cedcbb57068c4221dba21670aac1923865e8b6e700e6
+  page_hash: 7115c44c3754a5869db8f01351ac94dcd6777701930c4b03d2ff33295581fcc5
   status: not_a_product
-  url: https://casadelcaffe.sk/personalizovana-kava/
-- last_seen: '2026-07-14'
-  page_hash: 8da829034c9dd2ec9fcc557d13183ff32a0b65209b10b999e2936f35f14e0939
-  status: not_a_product
-  url: https://casadelcaffe.sk/newsletter/
-- last_seen: '2026-07-14'
-  page_hash: e38cc1fc34fdd10e852aaaee57c699247b82b949dbae4081e26679dfa6639f4f
-  status: not_a_product
-  url: https://casadelcaffe.sk/nakup-na-splatky/
-- last_seen: '2026-07-14'
-  page_hash: 8b73899df9f7143bb347c94c90e31c8c49a1496fa25090bc56d01954bbb194bd
-  status: not_a_product
-  url: https://casadelcaffe.sk/kava-pre-kancelarie/
-- last_seen: '2026-07-14'
-  page_hash: 8daf56a57de086a33c3b79c554b88783d8a19a36dd03ef3d9ea4f40274fcc7d8
-  status: not_a_product
-  url: https://casadelcaffe.sk/nakupny-poriadok/
+  url: https://casadelcaffe.sk/reklamacia/
 - last_seen: '2026-07-14'
   page_hash: b2600f97e2cc1cd1d05b86b7df4661a6ef2a8ecc8aed3d48ffa72c9bb367b0c2
   status: not_a_product
   url: https://casadelcaffe.sk/shop/
 - last_seen: '2026-07-14'
+  page_hash: b190b7284aa36fb200988576dfc9daeece9708b971b29779f882948f04e776ca
+  status: not_a_product
+  url: https://casadelcaffe.sk/dorucenie-a-platby/
+- last_seen: '2026-07-14'
+  page_hash: 71c5df8fa38e5c8f1992cedcbb57068c4221dba21670aac1923865e8b6e700e6
+  status: not_a_product
+  url: https://casadelcaffe.sk/personalizovana-kava/
+- last_seen: '2026-07-14'
   page_hash: 283413d9038ebef7b04e8b21c3df02f1089a9795fe915ffeaec3e7f561f463f7
   status: not_a_product
   url: https://casadelcaffe.sk/kava-pre-gastro/
+- last_seen: '2026-07-14'
+  page_hash: ba6b59fbc4b248e965cd429339b77b4b54050040a2d2d2794b7857710fae579e
+  status: not_a_product
+  url: https://casadelcaffe.sk/pre-firmy/
+- last_seen: '2026-07-14'
+  page_hash: cd2ac3f7b1e10ce599eee973fc894286575afb7e2d867145a194fcf086c51eda
+  status: not_a_product
+  url: https://casadelcaffe.sk/zber-zrniecok/
+- last_seen: '2026-07-14'
+  page_hash: 8daf56a57de086a33c3b79c554b88783d8a19a36dd03ef3d9ea4f40274fcc7d8
+  status: not_a_product
+  url: https://casadelcaffe.sk/nakupny-poriadok/
 - last_seen: '2026-07-14'
   page_hash: 0db72f741da50d7362418e640a88745e09503d7e9c8a8c6fef1116a43e434380
   status: not_a_product
   url: https://casadelcaffe.sk/firemne-darceky/
 - last_seen: '2026-07-14'
-  page_hash: f3ca8293578f4adec0b9938480345fec5de8184eb26da97f33be3251e8142736
+  page_hash: 8da829034c9dd2ec9fcc557d13183ff32a0b65209b10b999e2936f35f14e0939
   status: not_a_product
-  url: https://casadelcaffe.sk/porovnanie/
+  url: https://casadelcaffe.sk/newsletter/
+- last_seen: '2026-07-14'
+  page_hash: e9ab3e8cb11d3068e91617eddd5a9c7b3befa4d20d06e8365ba2037dc6d26a5a
+  status: not_a_product
+  url: https://casadelcaffe.sk/praziaren/
+- last_seen: '2026-07-14'
+  page_hash: 8b73899df9f7143bb347c94c90e31c8c49a1496fa25090bc56d01954bbb194bd
+  status: not_a_product
+  url: https://casadelcaffe.sk/kava-pre-kancelarie/
 coffeein:
 - last_seen: '2026-07-20'
   page_hash: 9d0fa725b86c09ff6f77531a166188d5361ef59552523b8126bd82c45ddcf51c
@@ -2013,30 +2013,30 @@ diamonds-roastery:
   schema_version: 16
   status: incomplete
   url: https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/
-- last_seen: '2026-07-20'
-  page_hash: 331976a9f26acb9bc31ac5de4ab54281c40fde356731457a037d7cd7a52b2483
-  status: not_a_product
-  url: https://diroastery.sk/napisali-o-nas/
-- last_seen: '2026-09-28'
-  page_hash: b8774331c578458ba031e263009b77812822e14e838604cc426900e67de45754
-  status: not_a_product
-  url: https://diroastery.sk/kde-nas-ochutnate/
-- last_seen: '2026-09-04'
-  page_hash: 8dcee57483960f77bef9a8c8b5dc6ced0bdd3c4bd9f06c972a06df8508ed9ec5
-  status: not_a_product
-  url: https://diroastery.sk/preco-nakupit-v-diamonds-roastery-rocne-ochutname-800-kav/
-- last_seen: '2026-09-08'
-  page_hash: edfe518c3020b3ce801a32f7b754e1442052b33e40025fccd21d4d45862761f0
-  status: not_a_product
-  url: https://diroastery.sk/preco-nakupit-v-diamonds-roastery-kava-a-cokolada-ktore-maju-pribeh/
 - last_seen: '2026-08-29'
   page_hash: 4b70fb8fb5c59d1bea9f9f315b1062b008d753856654f2ae94e28dfbf8f14d39
   status: not_a_product
   url: https://diroastery.sk/preco-nakupit-v-diamonds-roastery-kava-s-usmevom/
 - last_seen: '2026-07-20'
+  page_hash: 331976a9f26acb9bc31ac5de4ab54281c40fde356731457a037d7cd7a52b2483
+  status: not_a_product
+  url: https://diroastery.sk/napisali-o-nas/
+- last_seen: '2026-09-04'
+  page_hash: 8dcee57483960f77bef9a8c8b5dc6ced0bdd3c4bd9f06c972a06df8508ed9ec5
+  status: not_a_product
+  url: https://diroastery.sk/preco-nakupit-v-diamonds-roastery-rocne-ochutname-800-kav/
+- last_seen: '2026-07-20'
   page_hash: c924c2b3d6bba1f724acd5c875f57c20fcc2d79f712cb251caccb5cd1e34dca1
   status: not_a_product
   url: https://diroastery.sk/najcastejsie-otazky/
+- last_seen: '2026-09-08'
+  page_hash: edfe518c3020b3ce801a32f7b754e1442052b33e40025fccd21d4d45862761f0
+  status: not_a_product
+  url: https://diroastery.sk/preco-nakupit-v-diamonds-roastery-kava-a-cokolada-ktore-maju-pribeh/
+- last_seen: '2026-09-28'
+  page_hash: b8774331c578458ba031e263009b77812822e14e838604cc426900e67de45754
+  status: not_a_product
+  url: https://diroastery.sk/kde-nas-ochutnate/
 - last_seen: '2026-07-20'
   page_hash: 6f2de2ec4dd2de4bbd80f2c935f02eff600ed664b99bb5763febf4c5b1c32380
   status: not_a_product
@@ -2489,38 +2489,96 @@ doraz:
   status: not_a_product
   url: https://doraz.sk/product-category/predplatne/
 epera-coffee:
-- last_seen: '2026-07-10'
-  name: Káva BRAZÍLIA
-  origin: Brazil
+- last_seen: '2026-07-12'
+  name: Káva LATINO BLEND
+  origin: Blend
   packaging:
   - price: 8.9
     weight_g: 250
-  - price: 18.5
+  - price: 14.5
     weight_g: 500
   - price: 28.5
     weight_g: 1000
-  page_hash: 9f9420c1202087d2d74482dcc67de34e6644b9510d6db7cb0c76fd044fa1d778
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://www.praziarenepera.sk/produkt/brazilia/
-- last_seen: '2026-07-14'
-  name: Káva VIETNAM – 100% robusta
-  origin: Vietnam
-  packaging:
-  - price: 7.9
-    weight_g: 250
-  - price: 12.9
-    weight_g: 500
-  - price: 24.9
-    weight_g: 1000
-  page_hash: 29ea9c1a1ed3a79835e9767dcf6129f00aab042a58d34c822d83bdec3905e9da
+  page_hash: 760a08ab32c880659911151e4bf54db1e209ab746708caa65dbaec3a7c9cc165
   process: null
   roast_type: espresso
+  schema_version: 19
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/kava-latino-blend/
+- acidity: 5
+  bitterness: null
+  body: null
+  brewing_recommendations: filter, espresso
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Káva ETIÓPIA
+  origin: Ethiopia
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: 500
+  - price: 28.9
+    weight_g: 1000
+  page_hash: d5740aab5ebf8fb18274c6bfcf0cd79a0b0bec292d5bece28c3565c98bfbb369
+  price_from: null
+  price_to: null
+  process: washed
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: citrónová tráva, magnólia, sušené slivky
+  url: https://www.praziarenepera.sk/produkt/etiopia/
+- acidity: 8
+  bitterness: 3
+  body: 7
+  brewing_recommendations: Espresso, Filter
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Káva KEŇA
+  origin: Kenya
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: 500
+  - price: 28.9
+    weight_g: 1000
+  page_hash: 7c24c3b78ea557d398ce5ac2a3af0c3ff5f8e67f2605d463eabe6675a028aeb0
+  price_from: null
+  price_to: null
+  process: washed
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: 6
+  tasting_notes: bergamot, grapefruit, čokoláda
+  url: https://www.praziarenepera.sk/produkt/kava-kena/
+- last_seen: '2026-07-20'
+  page_hash: c6779273dc36f031f22974ca16fa3ec4cf96ecad8b6bdbaa5058ba459cd4c513
+  status: not_a_product
+  url: https://www.praziarenepera.sk/vernostny-system/
+- last_seen: '2026-07-14'
+  name: Káva MEXIKO ESMERALDA
+  origin: Mexico
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: 500
+  - price: 28.9
+    weight_g: 1000
+  page_hash: a804960f06333ac7bee6cd52e47f56aa81e28e28c8587ac1786b0951fe14deef
+  process: null
+  roast_type: filter
   schema_version: 20
   status: ok
-  url: https://www.praziarenepera.sk/produkt/vietnam-100-robusta/
+  url: https://www.praziarenepera.sk/produkt/mexiko-esmeralda/
 - acidity: null
   bitterness: null
   blend: true
@@ -2554,6 +2612,53 @@ epera-coffee:
 - acidity: null
   bitterness: null
   body: null
+  brewing_recommendations: Espresso
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Káva INDIA
+  origin: India
+  packaging:
+  - price: 8.7
+    weight_g: 250
+  - price: 14.5
+    weight_g: 500
+  - price: 27.9
+    weight_g: 1000
+  page_hash: a79ca1a900b1799b9af77866e058e886668936f9697ce8c17898353ad3198410
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: mandlí, jabĺk a tmavej čokolády
+  url: https://www.praziarenepera.sk/produkt/india/
+- last_seen: '2026-07-10'
+  name: Káva BRAZÍLIA
+  origin: Brazil
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 18.5
+    weight_g: 500
+  - price: 28.5
+    weight_g: 1000
+  page_hash: 9f9420c1202087d2d74482dcc67de34e6644b9510d6db7cb0c76fd044fa1d778
+  process: null
+  roast_type: filter
+  schema_version: 16
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/brazilia/
+- last_seen: '2026-07-20'
+  page_hash: 4c1a7f25735685bc7f52bde9bb15c0c439afe641fbfb9478a0de7fa57f17718e
+  status: not_a_product
+  url: https://www.praziarenepera.sk/sutaze-a-statuty/
+- acidity: null
+  bitterness: null
+  body: null
   brewing_recommendations: espresso, french press, zalievaná káva
   is_decaffeinated: false
   last_seen: '2026-07-20'
@@ -2580,39 +2685,89 @@ epera-coffee:
   sweetness: null
   tasting_notes: horká čokoláda, sušené figy, karamel
   url: https://www.praziarenepera.sk/produkt/kolumbia/
-- last_seen: '2026-07-14'
-  name: Káva MEXIKO ESMERALDA
-  origin: Mexico
+- last_seen: '2026-07-10'
+  name: Káva Honduras
+  origin: Honduras
   packaging:
-  - price: 8.9
+  - price: 9.7
     weight_g: 250
-  - price: 15.9
+  - price: 16.5
     weight_g: 500
-  - price: 28.9
+  - price: 31.9
     weight_g: 1000
-  page_hash: a804960f06333ac7bee6cd52e47f56aa81e28e28c8587ac1786b0951fe14deef
+  page_hash: 6b5a11b01d9265b91cf9cede5ed7231c1a966a0fcae84fa894fd4e47ba99b4bc
+  process: null
+  roast_type: espresso
+  schema_version: 16
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/kava-honduras-san-andres/
+- last_seen: '2026-07-12'
+  name: Káva GUATEMALA – bezkofeínová
+  origin: Guatemala
+  packaging:
+  - price: 10.2
+    weight_g: 250
+  - price: 32.9
+    weight_g: 1000
+  page_hash: fe49414766bbb503a49eef459b4875ddba17df4e745d15a55fe0499a18bced14
+  process: other
+  roast_type: espresso
+  schema_version: 19
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/guatemala-bezkofeinova/
+- last_seen: '2026-07-20'
+  page_hash: 69f590246203f5a52149065ef96aadb928e93a1ce866ab82f32a658b4024893b
+  status: not_a_product
+  url: https://www.praziarenepera.sk/ako-nakupovat/
+- last_seen: '2026-07-20'
+  page_hash: 41eb754e1b0f6591d019dd62798e05e23853a7bd88cd541a06b582258c287f0f
+  status: not_a_product
+  url: https://www.praziarenepera.sk/velkoobchodna-spolupraca/
+- last_seen: '2026-07-14'
+  name: Káva KOLUMBIA la CLAUDINA
+  origin: Colombia
+  packaging:
+  - price: 12.2
+    weight_g: 250
+  - price: 22.5
+    weight_g: 500
+  - price: 38.9
+    weight_g: 1000
+  page_hash: 9ad912098e028620dcfaf54986897652b448270941ba21af35513476792a4ef4
   process: null
   roast_type: filter
   schema_version: 20
   status: ok
-  url: https://www.praziarenepera.sk/produkt/mexiko-esmeralda/
-- blend: true
-  last_seen: '2026-07-14'
-  name: EPERA BLEND
-  origin: Blend
+  url: https://www.praziarenepera.sk/produkt/kava-kolumbia-la-claudina/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: espresso, french press, moka
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  missing_fields:
+  - roast_type
+  name: Káva DOMINIKÁNSKA REPUBLIKA
+  origin: Dominican Republic
   packaging:
-  - price: 8.9
+  - price: 9.7
     weight_g: 250
-  - price: 15.5
+  - price: 15.9
     weight_g: 500
-  - price: 28.5
+  - price: 31.9
     weight_g: 1000
-  page_hash: 7358662d8314a0bd27a952d51d2c763cbc212b32e4c729edef97f72192176033
+  page_hash: 52cf8aedcdef54fd3043db5642c5770cdd66091a71f0d485d6def0264c01e26b
+  price_from: null
+  price_to: null
   process: null
-  roast_type: espresso
-  schema_version: 20
-  status: ok
-  url: https://www.praziarenepera.sk/produkt/epera-blend/
+  quantity: null
+  roast_type: null
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: vanilka, kakao, ovocie
+  url: https://www.praziarenepera.sk/produkt/kava-dominikanska-republika/
 - acidity: null
   bitterness: null
   blend: true
@@ -2643,62 +2798,6 @@ epera-coffee:
   tasting_notes: Jemná chuť arabiky v spojení s výraznejšou robustou na Vás zapôsobí
     kedykoľvek počas dňa.
   url: https://www.praziarenepera.sk/produkt/bar-blend/
-- acidity: 5
-  bitterness: null
-  body: null
-  brewing_recommendations: filter, espresso
-  is_decaffeinated: false
-  last_seen: '2026-07-20'
-  name: Káva ETIÓPIA
-  origin: Ethiopia
-  packaging:
-  - price: 8.9
-    weight_g: 250
-  - price: 15.9
-    weight_g: 500
-  - price: 28.9
-    weight_g: 1000
-  page_hash: d5740aab5ebf8fb18274c6bfcf0cd79a0b0bec292d5bece28c3565c98bfbb369
-  price_from: null
-  price_to: null
-  process: washed
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: citrónová tráva, magnólia, sušené slivky
-  url: https://www.praziarenepera.sk/produkt/etiopia/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: espresso, french press, moka
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
-  name: Káva DOMINIKÁNSKA REPUBLIKA
-  origin: Dominican Republic
-  packaging:
-  - price: 9.7
-    weight_g: 250
-  - price: 15.9
-    weight_g: 500
-  - price: 31.9
-    weight_g: 1000
-  page_hash: 52cf8aedcdef54fd3043db5642c5770cdd66091a71f0d485d6def0264c01e26b
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: null
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: vanilka, kakao, ovocie
-  url: https://www.praziarenepera.sk/produkt/kava-dominikanska-republika/
 - last_seen: '2026-07-14'
   name: Káva KOLUMBIA – bezkofeínová
   origin: Colombia
@@ -2715,84 +2814,6 @@ epera-coffee:
   schema_version: 20
   status: ok
   url: https://www.praziarenepera.sk/produkt/kava-kolumbia-bezkofeinova/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: Espresso
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  name: Káva INDIA
-  origin: India
-  packaging:
-  - price: 8.7
-    weight_g: 250
-  - price: 14.5
-    weight_g: 500
-  - price: 27.9
-    weight_g: 1000
-  page_hash: a79ca1a900b1799b9af77866e058e886668936f9697ce8c17898353ad3198410
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: espresso
-  schema_version: 22
-  status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: mandlí, jabĺk a tmavej čokolády
-  url: https://www.praziarenepera.sk/produkt/india/
-- last_seen: '2026-07-20'
-  page_hash: 41eb754e1b0f6591d019dd62798e05e23853a7bd88cd541a06b582258c287f0f
-  status: not_a_product
-  url: https://www.praziarenepera.sk/velkoobchodna-spolupraca/
-- last_seen: '2026-07-10'
-  name: Káva SALVÁDOR SHG
-  origin: El Salvador
-  packaging:
-  - price: 8.9
-    weight_g: 250
-  - price: 17.5
-    weight_g: 500
-  - price: 28.9
-    weight_g: 1000
-  page_hash: f532155620eea32ebea4c4b525e0229bc2e8788f816927aec3f7f36f27d9f735
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://www.praziarenepera.sk/produkt/salvador-shg/
-- last_seen: '2026-07-20'
-  page_hash: 69f590246203f5a52149065ef96aadb928e93a1ce866ab82f32a658b4024893b
-  status: not_a_product
-  url: https://www.praziarenepera.sk/ako-nakupovat/
-- acidity: 8
-  bitterness: 3
-  body: 7
-  brewing_recommendations: Espresso, Filter
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  name: Káva KEŇA
-  origin: Kenya
-  packaging:
-  - price: 8.9
-    weight_g: 250
-  - price: 15.9
-    weight_g: 500
-  - price: 28.9
-    weight_g: 1000
-  page_hash: 7c24c3b78ea557d398ce5ac2a3af0c3ff5f8e67f2605d463eabe6675a028aeb0
-  price_from: null
-  price_to: null
-  process: washed
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: in-stock
-  sweetness: 6
-  tasting_notes: bergamot, grapefruit, čokoláda
-  url: https://www.praziarenepera.sk/produkt/kava-kena/
 - last_seen: '2026-07-14'
   name: Káva PERU
   origin: Peru
@@ -2809,96 +2830,6 @@ epera-coffee:
   schema_version: 20
   status: ok
   url: https://www.praziarenepera.sk/produkt/peru/
-- last_seen: '2026-07-20'
-  page_hash: 4c1a7f25735685bc7f52bde9bb15c0c439afe641fbfb9478a0de7fa57f17718e
-  status: not_a_product
-  url: https://www.praziarenepera.sk/sutaze-a-statuty/
-- last_seen: '2026-07-20'
-  page_hash: c6779273dc36f031f22974ca16fa3ec4cf96ecad8b6bdbaa5058ba459cd4c513
-  status: not_a_product
-  url: https://www.praziarenepera.sk/vernostny-system/
-- blend: true
-  blend_origins:
-  - Brazil
-  last_seen: '2026-07-14'
-  missing_fields:
-  - weight_g
-  name: NITRO COLD BREW TONIC
-  origin: Blend
-  packaging:
-  - price: 2.85
-    weight_g: null
-  - price: 97.8
-    weight_g: null
-  page_hash: 5cf75cdc8f734efb78fd994698a34eb769791675cb376e66a5ef37be12bfb9eb
-  process: null
-  reextract_attempts: 1
-  roast_type: filter
-  schema_version: 20
-  status: incomplete
-  url: https://www.praziarenepera.sk/produkt/nitro-cold-brew-tonic/
-- last_seen: '2026-07-12'
-  name: Káva LATINO BLEND
-  origin: Blend
-  packaging:
-  - price: 8.9
-    weight_g: 250
-  - price: 14.5
-    weight_g: 500
-  - price: 28.5
-    weight_g: 1000
-  page_hash: 760a08ab32c880659911151e4bf54db1e209ab746708caa65dbaec3a7c9cc165
-  process: null
-  roast_type: espresso
-  schema_version: 19
-  status: ok
-  url: https://www.praziarenepera.sk/produkt/kava-latino-blend/
-- last_seen: '2026-07-12'
-  name: Káva GUATEMALA – bezkofeínová
-  origin: Guatemala
-  packaging:
-  - price: 10.2
-    weight_g: 250
-  - price: 32.9
-    weight_g: 1000
-  page_hash: fe49414766bbb503a49eef459b4875ddba17df4e745d15a55fe0499a18bced14
-  process: other
-  roast_type: espresso
-  schema_version: 19
-  status: ok
-  url: https://www.praziarenepera.sk/produkt/guatemala-bezkofeinova/
-- last_seen: '2026-07-10'
-  name: Káva Honduras
-  origin: Honduras
-  packaging:
-  - price: 9.7
-    weight_g: 250
-  - price: 16.5
-    weight_g: 500
-  - price: 31.9
-    weight_g: 1000
-  page_hash: 6b5a11b01d9265b91cf9cede5ed7231c1a966a0fcae84fa894fd4e47ba99b4bc
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.praziarenepera.sk/produkt/kava-honduras-san-andres/
-- last_seen: '2026-07-14'
-  name: Káva KOLUMBIA la CLAUDINA
-  origin: Colombia
-  packaging:
-  - price: 12.2
-    weight_g: 250
-  - price: 22.5
-    weight_g: 500
-  - price: 38.9
-    weight_g: 1000
-  page_hash: 9ad912098e028620dcfaf54986897652b448270941ba21af35513476792a4ef4
-  process: null
-  roast_type: filter
-  schema_version: 20
-  status: ok
-  url: https://www.praziarenepera.sk/produkt/kava-kolumbia-la-claudina/
 - acidity: null
   bitterness: null
   body: null
@@ -2928,6 +2859,75 @@ epera-coffee:
   sweetness: null
   tasting_notes: arašidy, horká čokoláda, pomelo
   url: https://www.praziarenepera.sk/produkt/guatemala/
+- blend: true
+  last_seen: '2026-07-14'
+  name: EPERA BLEND
+  origin: Blend
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.5
+    weight_g: 500
+  - price: 28.5
+    weight_g: 1000
+  page_hash: 7358662d8314a0bd27a952d51d2c763cbc212b32e4c729edef97f72192176033
+  process: null
+  roast_type: espresso
+  schema_version: 20
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/epera-blend/
+- last_seen: '2026-07-14'
+  name: Káva VIETNAM – 100% robusta
+  origin: Vietnam
+  packaging:
+  - price: 7.9
+    weight_g: 250
+  - price: 12.9
+    weight_g: 500
+  - price: 24.9
+    weight_g: 1000
+  page_hash: 29ea9c1a1ed3a79835e9767dcf6129f00aab042a58d34c822d83bdec3905e9da
+  process: null
+  roast_type: espresso
+  schema_version: 20
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/vietnam-100-robusta/
+- last_seen: '2026-07-10'
+  name: Káva SALVÁDOR SHG
+  origin: El Salvador
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 17.5
+    weight_g: 500
+  - price: 28.9
+    weight_g: 1000
+  page_hash: f532155620eea32ebea4c4b525e0229bc2e8788f816927aec3f7f36f27d9f735
+  process: null
+  roast_type: filter
+  schema_version: 16
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/salvador-shg/
+- blend: true
+  blend_origins:
+  - Brazil
+  last_seen: '2026-07-14'
+  missing_fields:
+  - weight_g
+  name: NITRO COLD BREW TONIC
+  origin: Blend
+  packaging:
+  - price: 2.85
+    weight_g: null
+  - price: 97.8
+    weight_g: null
+  page_hash: 5cf75cdc8f734efb78fd994698a34eb769791675cb376e66a5ef37be12bfb9eb
+  process: null
+  reextract_attempts: 1
+  roast_type: filter
+  schema_version: 20
+  status: incomplete
+  url: https://www.praziarenepera.sk/produkt/nitro-cold-brew-tonic/
 good-times-coffee-roasters:
 - last_seen: '2026-10-13'
   page_hash: 067904df6faaa33ab83195f28281438e08a02dab59dbf7c25ac9037a596db64e
@@ -3036,59 +3036,38 @@ goriffee:
   schema_version: 16
   status: ok
   url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/milkyway-espresso-blend/
-- last_seen: '2026-07-10'
-  name: Highlander espresso blend
-  origin: Blend
-  packaging:
-  - price: 11.0
-    weight_g: 250
-  - price: 42.0
-    weight_g: 1000
-  page_hash: 4181ac489637394c548ceb5ce69c63feeab4d300f76f5e892e6a809f6ab3a058
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/highlander-espresso-blend/
-- last_seen: '2026-07-20'
-  page_hash: 652956f31bedc7133c46cdb66a075563dec4d9314f628e3bd68f67021d8927d6
-  status: not_a_product
-  url: https://www.goriffee.com/zasady-spracuvania-cookies/
-- last_seen: '2026-07-20'
-  page_hash: ba0e9bfca9a17d1e171963e975a38bc794caff97c253d0eb282fbf6db71b81f7
-  status: not_a_product
-  url: https://www.goriffee.com/velkoobchod-kava-do-firiem/
 - acidity: null
   bitterness: null
-  blend: true
-  blend_origins:
-  - Brazil
-  - Colombia
   body: null
   brewing_recommendations: null
   is_decaffeinated: null
   last_seen: '2026-07-20'
   missing_fields:
-  - price
-  name: 'Výhodný balík: 3x Klasické Espresso'
-  origin: Blend
+  - origin
+  name: 'Výhodný balík: 3x Kávové kapsule pre Nespresso'
+  origin: null
   packaging:
-  - price: 33.0
+  - price: 45.0
+    variant: 1x 250g Brazil Caramelo natural – kávové kapsule pre Nespresso
     weight_g: 250
-  - price: 29.7
+  - price: 45.0
+    variant: 1x 250g Milkyway espresso blend – kávové kapsule pre Nespresso
     weight_g: 250
-  page_hash: 48e055245621ade372cd80f2a4a44cb02440492ad46be7786c1ef2d8e0875a0a
-  price_from: 29.7
+  - price: 45.0
+    variant: 1x 250g Colombia Decaf – kávové kapsule pre Nespresso
+    weight_g: 250
+  page_hash: daa330157254a6cde7efaae8ddd61224873eb0a6da5fdb767f5bcce073731e0d
+  price_from: 40.5
   price_to: null
   process: null
   quantity: null
-  roast_type: espresso
+  roast_type: nespresso
   schema_version: 22
   status: incomplete
   stock_status: null
   sweetness: null
   tasting_notes: null
-  url: https://www.goriffee.com/shop/kava/vyhodne-baliky/vyhodny-balik-3x-klasicke-espresso/
+  url: https://www.goriffee.com/shop/kava/kavove-kapsule/vyhodny-balik-3x-kavove-kapsule-pre-nespresso/
 - acidity: 0
   bitterness: null
   body: null
@@ -3148,6 +3127,79 @@ goriffee:
   sweetness: null
   tasting_notes: karamel, orechy, čokoláda, sladká, krémová
   url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/brazil-caramelo-natural/
+- last_seen: '2026-07-20'
+  page_hash: 36b877742800a8842b897d5dba416bd1daa18f64d9da5d4c649d83875bacf046
+  status: not_a_product
+  url: https://www.goriffee.com/kontaktujte-nas/
+- last_seen: '2026-07-20'
+  page_hash: 652956f31bedc7133c46cdb66a075563dec4d9314f628e3bd68f67021d8927d6
+  status: not_a_product
+  url: https://www.goriffee.com/zasady-spracuvania-cookies/
+- last_seen: '2026-07-20'
+  page_hash: e495175571672610247c2f8b811ad9f1e747f38da1e5fe2385786ee4739fabd2
+  status: not_a_product
+  url: https://www.goriffee.com/kavovy-catering-goriffee/
+- last_seen: '2026-07-10'
+  name: Highlander espresso blend
+  origin: Blend
+  packaging:
+  - price: 11.0
+    weight_g: 250
+  - price: 42.0
+    weight_g: 1000
+  page_hash: 4181ac489637394c548ceb5ce69c63feeab4d300f76f5e892e6a809f6ab3a058
+  process: null
+  roast_type: espresso
+  schema_version: 16
+  status: ok
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/highlander-espresso-blend/
+- last_seen: '2026-07-20'
+  page_hash: 3e05ac693543ac7e2707ac7a2a138d268b997769472d23757ab4d673059a0879
+  status: not_a_product
+  url: https://www.goriffee.com/produkty/
+- last_seen: '2026-07-20'
+  page_hash: 1cc5db8fa97b54c055ad3ec2ff92d7dfad0d0a50294efcc75c53ca49f40852e8
+  status: not_a_product
+  url: https://www.goriffee.com/vseobecne-obchodne-podmienky/
+- acidity: null
+  bitterness: null
+  blend: true
+  blend_origins:
+  - Brazil
+  - Colombia
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  missing_fields:
+  - price
+  name: 'Výhodný balík: 3x Klasické Espresso'
+  origin: Blend
+  packaging:
+  - price: 33.0
+    weight_g: 250
+  - price: 29.7
+    weight_g: 250
+  page_hash: 48e055245621ade372cd80f2a4a44cb02440492ad46be7786c1ef2d8e0875a0a
+  price_from: 29.7
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: null
+  url: https://www.goriffee.com/shop/kava/vyhodne-baliky/vyhodny-balik-3x-klasicke-espresso/
+- last_seen: '2026-07-20'
+  page_hash: 1d09e65fa7d97f65524ef64206adcb0044b332b02d92faafb549e4d6b7640499
+  status: not_a_product
+  url: https://www.goriffee.com/nase-kaviarne/
+- last_seen: '2026-07-20'
+  page_hash: ba0e9bfca9a17d1e171963e975a38bc794caff97c253d0eb282fbf6db71b81f7
+  status: not_a_product
+  url: https://www.goriffee.com/velkoobchod-kava-do-firiem/
 - last_seen: '2026-07-12'
   missing_fields:
   - weight_g
@@ -3164,58 +3216,6 @@ goriffee:
   schema_version: 19
   status: incomplete
   url: https://www.goriffee.com/shop/kava/bezkofeinova-kava/colombia-tumbaga-decaf-kavove-kapsule/
-- last_seen: '2026-07-20'
-  page_hash: e495175571672610247c2f8b811ad9f1e747f38da1e5fe2385786ee4739fabd2
-  status: not_a_product
-  url: https://www.goriffee.com/kavovy-catering-goriffee/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  missing_fields:
-  - origin
-  name: 'Výhodný balík: 3x Kávové kapsule pre Nespresso'
-  origin: null
-  packaging:
-  - price: 45.0
-    variant: 1x 250g Brazil Caramelo natural – kávové kapsule pre Nespresso
-    weight_g: 250
-  - price: 45.0
-    variant: 1x 250g Milkyway espresso blend – kávové kapsule pre Nespresso
-    weight_g: 250
-  - price: 45.0
-    variant: 1x 250g Colombia Decaf – kávové kapsule pre Nespresso
-    weight_g: 250
-  page_hash: daa330157254a6cde7efaae8ddd61224873eb0a6da5fdb767f5bcce073731e0d
-  price_from: 40.5
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: nespresso
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: null
-  url: https://www.goriffee.com/shop/kava/kavove-kapsule/vyhodny-balik-3x-kavove-kapsule-pre-nespresso/
-- last_seen: '2026-07-20'
-  page_hash: 3e05ac693543ac7e2707ac7a2a138d268b997769472d23757ab4d673059a0879
-  status: not_a_product
-  url: https://www.goriffee.com/produkty/
-- last_seen: '2026-07-20'
-  page_hash: 36b877742800a8842b897d5dba416bd1daa18f64d9da5d4c649d83875bacf046
-  status: not_a_product
-  url: https://www.goriffee.com/kontaktujte-nas/
-- last_seen: '2026-07-20'
-  page_hash: 1d09e65fa7d97f65524ef64206adcb0044b332b02d92faafb549e4d6b7640499
-  status: not_a_product
-  url: https://www.goriffee.com/nase-kaviarne/
-- last_seen: '2026-07-20'
-  page_hash: 1cc5db8fa97b54c055ad3ec2ff92d7dfad0d0a50294efcc75c53ca49f40852e8
-  status: not_a_product
-  url: https://www.goriffee.com/vseobecne-obchodne-podmienky/
 green-plantation:
 - last_seen: '2026-07-20'
   page_hash: b504d7cb71916c8408e25ed2d50eaf588b2e341d9bdcee2af2722b38d5c3caae
@@ -4790,35 +4790,57 @@ jungle-roastery:
   url: https://www.jungleroastery.sk/podmienky-ochrany-osobnych-udajov/
 kaan-roastery:
 - last_seen: '2026-07-20'
+  page_hash: 83cbf7c28aeba84cd76dd35a5cb5b9b03719ca99587f810a50f21b42c489553f
+  status: not_a_product
+  url: https://kaan.sk/kava-do-kaviarne/
+- last_seen: '2026-07-20'
   page_hash: ec26acc4a5aaa12a139864ed2d47c1c5e8cc718ad4a3a14b4a0c3d65699dd35e
   status: not_a_product
   url: https://kaan.sk/praziaren/
-- last_seen: '2026-07-14'
-  name: Banana Split
-  origin: Colombia
-  packaging:
-  - price: 17.0
-    weight_g: 200
-  page_hash: c75ac5e761e2365e80c2d6bd962679c4d3efbd002866b4e3078c0b35c0c40755
-  process: null
-  roast_type: filter
-  schema_version: 20
-  status: ok
-  url: https://kaan.sk/produkt/banana-split/
 - acidity: null
   bitterness: null
   body: null
   brewing_recommendations: espresso, moka kanvička, automatický kávovar
   is_decaffeinated: null
   last_seen: '2026-07-20'
+  name: Colombia Supremo
+  origin: Colombia
+  packaging:
+  - price: 10.5
+    weight_g: 250
+  page_hash: 6f2eb1d4d62f5ff0d53be72f139735e1f3a816f12f2b1de582921fd61ad7d4a3
+  price_from: null
+  price_to: null
+  process: washed
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: mandle, melasa, mirabelka
+  url: https://kaan.sk/produkt/colombia-supremo/
+- acidity: null
+  bitterness: null
+  blend: true
+  blend_origins:
+  - Colombia
+  - Brazil
+  body: null
+  brewing_recommendations: espresso
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
   missing_fields:
   - roast_type
-  name: Sumatra Avatara
-  origin: Indonesia
+  - price
+  name: Banana Bread
+  origin: Blend
   packaging:
-  - price: 15.0
-    weight_g: 250
-  page_hash: 642feea8987438961fd147b51fd7bec312fbf6cf66ae47ee2bcbfd84ce3fa2de
+  - price: 13.0
+    weight_g: 200
+  - price: 13.0
+    weight_g: 1000
+  page_hash: 2e184406457f9a2019212e431f83f5520224279c1976ff9ac9cbc0b846b76502
   price_from: null
   price_to: null
   process: null
@@ -4828,36 +4850,66 @@ kaan-roastery:
   status: incomplete
   stock_status: null
   sweetness: null
-  tasting_notes: čerešňa, marhuľa, jazmín
-  url: https://kaan.sk/produkt/sumatra-avatara/
+  tasting_notes: banánový chlebík, čokoláda, oriešky
+  url: https://kaan.sk/produkt/banana-bread/
 - acidity: null
   bitterness: null
+  blend: true
+  blend_origins:
+  - Brazil
   body: null
-  brewing_recommendations: null
-  is_decaffeinated: false
+  brewing_recommendations: espresso, automatický kávovar, moka kanvička
+  is_decaffeinated: null
   last_seen: '2026-07-20'
   missing_fields:
-  - origin
-  - price
-  name: Peel Good
-  origin: null
+  - roast_type
+  name: Feeling good
+  origin: Blend
   packaging:
-  - price: 11.2
-    weight_g: 200
-  - price: 11.2
-    weight_g: 1000
-  page_hash: 99749504a1382dc3e928afb6fe5d3fb213023b0a7abe98219753ab6c93720306
-  price_from: 8.9
-  price_to: 11.2
-  process: anaerobic
+  - price: 11.5
+    weight_g: 250
+  page_hash: 4fa172d382f0aa3ca615c45c9a8c7d41cc4be27e493e3e519203a0f026d934ab
+  price_from: null
+  price_to: null
+  process: null
   quantity: null
-  roast_type: filter
+  roast_type: null
   schema_version: 22
   status: incomplete
   stock_status: null
   sweetness: null
-  tasting_notes: pomaranč, mandarínka, kakaové nibs, karamel
-  url: https://kaan.sk/produkt/peel-good/
+  tasting_notes: mliečna čokoláda, orechy, sušené hrozienka
+  url: https://kaan.sk/produkt/feeling-good/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: espresso, automatický kávovar, moka kanvička
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  missing_fields:
+  - roast_type
+  - price
+  name: Brazília Cerrado Fine
+  origin: Brazil
+  packaging:
+  - price: 10.9
+    weight_g: 250
+  - price: 10.9
+    weight_g: 500
+  - price: 10.9
+    weight_g: 1000
+  page_hash: 2fd77dc77928eebcc164ca11de5f7acc10247b10749d62a94f606f7328b58b17
+  price_from: 10.9
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: null
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: čokoláda, orechy, sušené hrozienka
+  url: https://kaan.sk/produkt/brazilia-cerrado-fine/
 - acidity: null
   bitterness: null
   blend: true
@@ -4889,29 +4941,93 @@ kaan-roastery:
   sweetness: null
   tasting_notes: horká čokoláda, orechy, karamel
   url: https://kaan.sk/produkt/energy-booster/
+- last_seen: '2026-07-14'
+  name: Banana Split
+  origin: Colombia
+  packaging:
+  - price: 17.0
+    weight_g: 200
+  page_hash: c75ac5e761e2365e80c2d6bd962679c4d3efbd002866b4e3078c0b35c0c40755
+  process: null
+  roast_type: filter
+  schema_version: 20
+  status: ok
+  url: https://kaan.sk/produkt/banana-split/
 - acidity: null
   bitterness: null
   body: null
-  brewing_recommendations: espresso, moka kanvička, automatický kávovar
-  is_decaffeinated: null
+  brewing_recommendations: null
+  is_decaffeinated: false
   last_seen: '2026-07-20'
-  name: Colombia Supremo
-  origin: Colombia
+  missing_fields:
+  - origin
+  - price
+  name: Peel Good
+  origin: null
   packaging:
-  - price: 10.5
+  - price: 11.2
+    weight_g: 200
+  - price: 11.2
+    weight_g: 1000
+  page_hash: 99749504a1382dc3e928afb6fe5d3fb213023b0a7abe98219753ab6c93720306
+  price_from: 8.9
+  price_to: 11.2
+  process: anaerobic
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: pomaranč, mandarínka, kakaové nibs, karamel
+  url: https://kaan.sk/produkt/peel-good/
+- last_seen: '2026-07-20'
+  page_hash: 46bbbf524a4d8e7423d808cebe6f645d32c8eefa1d2db2718a48d2496710ec7d
+  status: not_a_product
+  url: https://kaan.sk/newsletter/
+- acidity: 5
+  bitterness: null
+  body: 7
+  brewing_recommendations: Espresso, V60/Batch brew, French press
+  is_decaffeinated: true
+  last_seen: '2026-07-20'
+  name: Tasty Decaf
+  origin: Peru
+  packaging:
+  - price: 13.0
     weight_g: 250
-  page_hash: 6f2eb1d4d62f5ff0d53be72f139735e1f3a816f12f2b1de582921fd61ad7d4a3
+  - price: 23.0
+    weight_g: 500
+  - price: 42.0
+    weight_g: 1000
+  page_hash: 3f43730ffb7da9507899d9e6135d3df0c39016664f86fc929431f5e34ac688a6
   price_from: null
   price_to: null
-  process: washed
+  process: other
   quantity: null
   roast_type: filter
   schema_version: 22
   status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: mandle, melasa, mirabelka
-  url: https://kaan.sk/produkt/colombia-supremo/
+  stock_status: in-stock
+  sweetness: 8
+  tasting_notes: karamel, pekanové orechy, jablko
+  url: https://kaan.sk/produkt/tasty-decaf/
+- blend: true
+  blend_origins:
+  - Brazil
+  - India
+  last_seen: '2026-07-14'
+  name: Wake me up
+  origin: Blend
+  packaging:
+  - price: 10.9
+    weight_g: 250
+  page_hash: 7bbbd5d1e3214d12d4d8e4fd89cbed56871ac159f5c9eb1c2b1bf8808f198698
+  process: null
+  roast_type: espresso
+  schema_version: 20
+  status: ok
+  url: https://kaan.sk/produkt/wake-me-up/
 - acidity: null
   bitterness: null
   body: null
@@ -4971,25 +5087,18 @@ kaan-roastery:
   url: https://kaan.sk/produkt/india-kaapi-royal/
 - acidity: null
   bitterness: null
-  blend: true
-  blend_origins:
-  - Colombia
-  - Brazil
   body: null
-  brewing_recommendations: espresso
+  brewing_recommendations: espresso, moka kanvička, automatický kávovar
   is_decaffeinated: null
   last_seen: '2026-07-20'
   missing_fields:
   - roast_type
-  - price
-  name: Banana Bread
-  origin: Blend
+  name: Sumatra Avatara
+  origin: Indonesia
   packaging:
-  - price: 13.0
-    weight_g: 200
-  - price: 13.0
-    weight_g: 1000
-  page_hash: 2e184406457f9a2019212e431f83f5520224279c1976ff9ac9cbc0b846b76502
+  - price: 15.0
+    weight_g: 250
+  page_hash: 642feea8987438961fd147b51fd7bec312fbf6cf66ae47ee2bcbfd84ce3fa2de
   price_from: null
   price_to: null
   process: null
@@ -4999,134 +5108,25 @@ kaan-roastery:
   status: incomplete
   stock_status: null
   sweetness: null
-  tasting_notes: banánový chlebík, čokoláda, oriešky
-  url: https://kaan.sk/produkt/banana-bread/
-- acidity: 5
-  bitterness: null
-  body: 7
-  brewing_recommendations: Espresso, V60/Batch brew, French press
-  is_decaffeinated: true
-  last_seen: '2026-07-20'
-  name: Tasty Decaf
-  origin: Peru
-  packaging:
-  - price: 13.0
-    weight_g: 250
-  - price: 23.0
-    weight_g: 500
-  - price: 42.0
-    weight_g: 1000
-  page_hash: 3f43730ffb7da9507899d9e6135d3df0c39016664f86fc929431f5e34ac688a6
-  price_from: null
-  price_to: null
-  process: other
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: in-stock
-  sweetness: 8
-  tasting_notes: karamel, pekanové orechy, jablko
-  url: https://kaan.sk/produkt/tasty-decaf/
-- acidity: null
-  bitterness: null
-  blend: true
-  blend_origins:
-  - Brazil
-  body: null
-  brewing_recommendations: espresso, automatický kávovar, moka kanvička
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
-  name: Feeling good
-  origin: Blend
-  packaging:
-  - price: 11.5
-    weight_g: 250
-  page_hash: 4fa172d382f0aa3ca615c45c9a8c7d41cc4be27e493e3e519203a0f026d934ab
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: null
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: mliečna čokoláda, orechy, sušené hrozienka
-  url: https://kaan.sk/produkt/feeling-good/
+  tasting_notes: čerešňa, marhuľa, jazmín
+  url: https://kaan.sk/produkt/sumatra-avatara/
 - last_seen: '2026-07-20'
   page_hash: 70350a19b66b82be0a34617a67633895c03575cd2cf7e0a4adca6d7c571facc3
   status: not_a_product
   url: https://kaan.sk/kava-na-mieru/
-- last_seen: '2026-07-20'
-  page_hash: 83cbf7c28aeba84cd76dd35a5cb5b9b03719ca99587f810a50f21b42c489553f
-  status: not_a_product
-  url: https://kaan.sk/kava-do-kaviarne/
-- last_seen: '2026-07-20'
-  page_hash: 46bbbf524a4d8e7423d808cebe6f645d32c8eefa1d2db2718a48d2496710ec7d
-  status: not_a_product
-  url: https://kaan.sk/newsletter/
-- blend: true
-  blend_origins:
-  - Brazil
-  - India
-  last_seen: '2026-07-14'
-  name: Wake me up
-  origin: Blend
-  packaging:
-  - price: 10.9
-    weight_g: 250
-  page_hash: 7bbbd5d1e3214d12d4d8e4fd89cbed56871ac159f5c9eb1c2b1bf8808f198698
-  process: null
-  roast_type: espresso
-  schema_version: 20
-  status: ok
-  url: https://kaan.sk/produkt/wake-me-up/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: espresso, automatický kávovar, moka kanvička
-  is_decaffeinated: false
-  last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
-  - price
-  name: Brazília Cerrado Fine
-  origin: Brazil
-  packaging:
-  - price: 10.9
-    weight_g: 250
-  - price: 10.9
-    weight_g: 500
-  - price: 10.9
-    weight_g: 1000
-  page_hash: 2fd77dc77928eebcc164ca11de5f7acc10247b10749d62a94f606f7328b58b17
-  price_from: 10.9
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: null
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: čokoláda, orechy, sušené hrozienka
-  url: https://kaan.sk/produkt/brazilia-cerrado-fine/
 kaffa-roastery:
 - last_seen: '2026-07-28'
   page_hash: 6a17b5e16a0302968646be14b96ac4d880df002ed61db8754c8d426554ee02f6
   status: not_a_product
   url: https://kaffaroastery.sk/tradicne-espresso/
 - last_seen: '2026-07-20'
-  page_hash: 4c2d50d21e12044994a750d8e0cce8a976b03763b3dc56da14b2bd79a2cd3368
-  status: not_a_product
-  url: https://kaffaroastery.sk/moderne-espresso/
-- last_seen: '2026-07-20'
   page_hash: e8b1d7791c9d22e7ea10f913ceae4b22fb2b86bc769c5cdae5109e5d3c76723a
   status: not_a_product
   url: https://kaffaroastery.sk/shop/
+- last_seen: '2026-10-13'
+  page_hash: d0b8b22b54f7289f1ead87322f933e07cb2bfc2641ae57acdcbf5da57c72c3a5
+  status: not_a_product
+  url: https://kaffaroastery.sk/kariera/
 - last_seen: '2026-07-20'
   page_hash: bf2e663b4ba0543e6550d8f52fa57b74954f9d9ca9ccd06a18fa984cd8940275
   status: not_a_product
@@ -5135,10 +5135,10 @@ kaffa-roastery:
   page_hash: 9f0353a88fd42b21fdbbc069eaa6c15cd4fdd1dd310a3335bf77cfce29920132
   status: not_a_product
   url: https://kaffaroastery.sk/merch/
-- last_seen: '2026-10-13'
-  page_hash: d0b8b22b54f7289f1ead87322f933e07cb2bfc2641ae57acdcbf5da57c72c3a5
+- last_seen: '2026-07-20'
+  page_hash: 4c2d50d21e12044994a750d8e0cce8a976b03763b3dc56da14b2bd79a2cd3368
   status: not_a_product
-  url: https://kaffaroastery.sk/kariera/
+  url: https://kaffaroastery.sk/moderne-espresso/
 - acidity: null
   bitterness: null
   body: null
@@ -5215,28 +5215,28 @@ karma-coffee:
   bitterness: null
   body: null
   brewing_recommendations: null
-  is_decaffeinated: null
+  is_decaffeinated: true
   last_seen: '2026-07-20'
   missing_fields:
   - roast_type
-  name: ARICHA - BARREL AGED EDITION ETIÓPIA - YIRGACHEFFE
-  origin: Ethiopia
+  name: CONDOR - DECAFE
+  origin: Colombia
   packaging:
-  - price: 14.0
+  - price: 12.0
     weight_g: 250
-  page_hash: f1353dcbc8b7dc8d70ccfa605ed10edef332c72369a11851347c66e4ab8c535c
+  page_hash: 830da25327bf4df961c3459117a5b0f23f6aa2c0ebe312681435539db2929f15
   price_from: null
   price_to: null
   process: null
   quantity: null
-  reextract_attempts: 2
+  reextract_attempts: 1
   roast_type: null
   schema_version: 22
   status: incomplete
   stock_status: null
   sweetness: null
-  tasting_notes: TROPICKÉ OVOCIE – HROZIENKA – RUMOVÉ PRALINKY
-  url: https://www.karmacoffee.sk/obchod/aricha-barrel-aged-etiopia-copy/
+  tasting_notes: ČOKOLÁDA – MANDLE – KARAMEL
+  url: https://www.karmacoffee.sk/obchod/condor-decafe-kolumbia/
 - acidity: null
   bitterness: null
   body: null
@@ -5260,75 +5260,10 @@ karma-coffee:
   sweetness: null
   tasting_notes: JAHODY – LESNÉ OVOCIE
   url: https://www.karmacoffee.sk/obchod/funky-filter-kolumbia/
-- last_seen: '2026-10-28'
-  page_hash: f2a6813659015ce409f9e2ae51e94941131fbea3a5f2ae5d9553ee553959a501
-  status: not_a_product
-  url: https://www.karmacoffee.sk/obchod/kivu-reserve-organic-black-tea-rwanda/
-- last_seen: '2026-10-18'
-  page_hash: 36c20d6adc5aa9865ff392f16022bfe8e7225c2b884b6dc3ed6441cc27d732bc
-  status: not_a_product
-  url: https://www.karmacoffee.sk/kurzy/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: false
-  last_seen: '2026-10-08'
-  name: BLACK ESPRESSO
-  origin: Brazil
-  packaging:
-  - price: 12.0
-    weight_g: 250
-  page_hash: 0abcfe637a5554e73a0bcdb78beba175b5f3090a0f53404bfe887752ee63605a
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: espresso
-  schema_version: 22
-  status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: HORKÁ ČOKOLÁDA – KAKAO – MANDLE
-  url: https://www.karmacoffee.sk/obchod/blackespresso1-brazilia/
-- last_seen: '2026-10-11'
-  page_hash: 3aacc394b2cc4ec24abcf04d8bb79bc6f508517aaf5395f239c7939b0a03a60f
-  status: not_a_product
-  url: https://www.karmacoffee.sk/obchod/matcha-japonsko/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: true
-  last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
-  name: CONDOR - DECAFE
-  origin: Colombia
-  packaging:
-  - price: 12.0
-    weight_g: 250
-  page_hash: 830da25327bf4df961c3459117a5b0f23f6aa2c0ebe312681435539db2929f15
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  reextract_attempts: 1
-  roast_type: null
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: ČOKOLÁDA – MANDLE – KARAMEL
-  url: https://www.karmacoffee.sk/obchod/condor-decafe-kolumbia/
 - last_seen: '2026-10-18'
   page_hash: dd909e9aae9eff542e1a30b1bff2efbd06f3ddc7755e2745c94184190c912342
   status: not_a_product
   url: https://www.karmacoffee.sk/obchod/kivu-reserve-organicgreen-tea-rwanda/
-- last_seen: '2026-07-20'
-  page_hash: 9b7c6a7a17b5fc1f34524167658574d035dcb52fc1f157f2e7e21e972492a468
-  status: not_a_product
-  url: https://www.karmacoffee.sk/nasa-kava/
 - acidity: null
   bitterness: null
   blend: true
@@ -5369,6 +5304,71 @@ karma-coffee:
     spotrebujte kávu do 6 mesiacov od dátumu praženia vyznačeného na obale. Skladujte
     v suchu a pri izbovej teplote.
   url: https://www.karmacoffee.sk/obchod/mandala-blend-brazilia-kolumbia/
+- last_seen: '2026-10-28'
+  page_hash: f2a6813659015ce409f9e2ae51e94941131fbea3a5f2ae5d9553ee553959a501
+  status: not_a_product
+  url: https://www.karmacoffee.sk/obchod/kivu-reserve-organic-black-tea-rwanda/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  missing_fields:
+  - roast_type
+  name: ARICHA - BARREL AGED EDITION ETIÓPIA - YIRGACHEFFE
+  origin: Ethiopia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  page_hash: f1353dcbc8b7dc8d70ccfa605ed10edef332c72369a11851347c66e4ab8c535c
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  reextract_attempts: 2
+  roast_type: null
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: TROPICKÉ OVOCIE – HROZIENKA – RUMOVÉ PRALINKY
+  url: https://www.karmacoffee.sk/obchod/aricha-barrel-aged-etiopia-copy/
+- last_seen: '2026-10-18'
+  page_hash: 36c20d6adc5aa9865ff392f16022bfe8e7225c2b884b6dc3ed6441cc27d732bc
+  status: not_a_product
+  url: https://www.karmacoffee.sk/kurzy/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-10-08'
+  name: BLACK ESPRESSO
+  origin: Brazil
+  packaging:
+  - price: 12.0
+    weight_g: 250
+  page_hash: 0abcfe637a5554e73a0bcdb78beba175b5f3090a0f53404bfe887752ee63605a
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: HORKÁ ČOKOLÁDA – KAKAO – MANDLE
+  url: https://www.karmacoffee.sk/obchod/blackespresso1-brazilia/
+- last_seen: '2026-10-11'
+  page_hash: 3aacc394b2cc4ec24abcf04d8bb79bc6f508517aaf5395f239c7939b0a03a60f
+  status: not_a_product
+  url: https://www.karmacoffee.sk/obchod/matcha-japonsko/
+- last_seen: '2026-07-20'
+  page_hash: 9b7c6a7a17b5fc1f34524167658574d035dcb52fc1f157f2e7e21e972492a468
+  status: not_a_product
+  url: https://www.karmacoffee.sk/nasa-kava/
 kavala: []
 kavoholik:
 - last_seen: '2026-07-20'
@@ -7434,9 +7434,81 @@ samay-coffee:
 sedmitchka-coffee-roasters: []
 simple-coffee:
 - last_seen: '2026-07-20'
-  page_hash: 7975ba7d39c2004e7e1fda6e12300b937a69d5e66f55c2f3a5a3e6220082df77
+  page_hash: e53dbd1e493a4fa77eb9c0df35169ffba195a9edfaba02dc2cdc2e69acecf99a
   status: not_a_product
-  url: https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-6-x-80-g/
+  url: https://simplecoffee.sk/ranna-kava/
+- last_seen: '2026-07-20'
+  page_hash: 6c939330c8b1e019c3b7273f0eaa1891c84542b3ed2eb92acce60e4300e9a3fc
+  status: not_a_product
+  url: https://simplecoffee.sk/ovocna-a-svieza-kava/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: 'Pákový kávovar: Dávka: 18 g, Výťažok: 38 – 42 g espressa,
+    Čas extrakcie: 26 – 30 sekúnd, Teplota: 92 – 94 °C, Pomer: približne 1 : 2 až
+    1 : 2,3. Automatický kávovar: Mletie: stredne jemné, Intenzita: stredná až vyššia,
+    Objem espressa: 35 – 45 ml, Objem lunga: 70 – 90 ml. Filter / V60: Dávka: 18 g
+    kávy, Voda: 280 – 300 ml, Teplota vody: 92 – 94 °C, Mletie: stredné, Čas prípravy:
+    2:45 – 3:15. Chemex: Dávka: 30 g kávy, Voda: 450 ml, Teplota vody: 92 – 94 °C,
+    Mletie: stredne hrubé, Čas prípravy: 4:00 – 4:30. French press: Dávka: 60 g kávy
+    na 1 liter vody, Mletie: hrubé, Teplota vody: 92 – 94 °C, Čas lúhovania: 4 minúty.
+    Moka kanvička: Mletie: stredne jemné, Voda: po ventil, Káva: zarovno, bez utláčania,
+    Plameň: stredný až nižší, Odstavenie: hneď, keď začne káva výrazne prebublávať.
+    Cappuccino a mliečne nápoje: V cappuccine pôsobí jemne a sladko. Mlieko zvýrazní
+    karamel, med a mliečnu čokoládu.'
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Costa Rica La Pastora Tarrazú – medová arabica z Kostariky
+  origin: Costa Rica
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.9
+    weight_g: 1000
+  page_hash: 554af6ce1c48b31ea34138f1444e0d7e7a0bcb7e4740fb5b296b45eb1625e412
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: med, karamel, mliečna čokoláda, jemné citrusy
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-kostariky/
+- last_seen: '2026-07-14'
+  name: Keňa Nyeri – zrnková káva s citrusmi a sladkou čerešňou
+  origin: Kenya
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.9
+    weight_g: 1000
+  page_hash: fd2b0185943a8900334803c533279414de4cf7aba2bdffa10848e6ce8a9758b0
+  process: null
+  roast_type: filter
+  schema_version: 20
+  status: ok
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-keni/
+- last_seen: '2026-07-10'
+  name: Zrnková káva z Etiópie Yirgacheffe – citrusová 100 % arabica
+  origin: Ethiopia
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.9
+    weight_g: 1000
+  page_hash: 3f7d30941e9def4d288a41d251d8a7950a4b1624aa358b2b8483cbd3e3d0cbbc
+  process: null
+  roast_type: filter
+  schema_version: 16
+  status: ok
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-etiopie-etiopie-yirgacheffe/
+- last_seen: '2026-07-20'
+  page_hash: 6fcc41bb3932c7f5b7e29e27a30d712d231b2135deac24502b1a16763cb7f206
+  status: not_a_product
+  url: https://simplecoffee.sk/blog-o-kave/
 - acidity: null
   bitterness: null
   body: null
@@ -7470,91 +7542,37 @@ simple-coffee:
   tasting_notes: karamel, med, orechy, jemný mandľový dozvuk
   url: https://simplecoffee.sk/produkt/zrnkova-kava-z-kolumbie/
 - last_seen: '2026-07-14'
-  name: Keňa Nyeri – zrnková káva s citrusmi a sladkou čerešňou
-  origin: Kenya
+  name: Zrnková káva Guatemala – 100 % arabica s čokoládou a citrusom
+  origin: Guatemala
   packaging:
   - price: 9.9
     weight_g: 250
   - price: 35.9
     weight_g: 1000
-  page_hash: fd2b0185943a8900334803c533279414de4cf7aba2bdffa10848e6ce8a9758b0
+  page_hash: 06c82491f93613300649283df167743cd97fdf8397a93fd7b06e67969dc384ea
   process: null
   roast_type: filter
   schema_version: 20
   status: ok
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-keni/
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-guatemala-guatemala-el-quiche/
 - last_seen: '2026-07-20'
-  page_hash: 475a048e3f82baced2ee4390b0e49afde7c36c1d32c136ebbd48e11b1c94bb74
+  page_hash: d072692d79edbcea90a832f06c69ade5d152f397db7b6374fb4d6650e557c613
   status: not_a_product
-  url: https://simplecoffee.sk/kosik-simple/
-- last_seen: '2026-07-20'
-  page_hash: 4d61e93abe64f7b47bba31221df9b912e9ed93e11c236e24825a72b2723d3259
-  status: not_a_product
-  url: https://simplecoffee.sk/produkt/degustacny-balicek-kava-podla-vlastniho-vyberu-4-x-250-g/
-- last_seen: '2026-07-20'
-  page_hash: c4fff2da44d635d32596f10ec43c19416a50bd40f828e617e1241819e00717ec
-  status: not_a_product
-  url: https://simplecoffee.sk/kava-bez-vyraznej-kyslosti/
-- acidity: null
-  bitterness: null
-  blend: true
-  blend_origins:
-  - Brazil
-  - Honduras
-  body: 8
-  brewing_recommendations: espresso, moka kávovar, automatický kávovar
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  name: Tá pravá káva
-  origin: Blend
+  url: https://simplecoffee.sk/kava-na-kazdy-den/
+- last_seen: '2026-07-14'
+  name: Espresso Blend Brazil / India 80/20
+  origin: Brazil
   packaging:
-  - price: 9.9
+  - price: 8.9
     weight_g: 250
-  - price: 35.9
+  - price: 31.9
     weight_g: 1000
-  page_hash: c212d756fdf639e053aaee67185a7c33906a07866fe58506ca44be478ef209d0
-  price_from: 9.9
-  price_to: 35.9
+  page_hash: 4a7fc895d862aa31299f20e278fff1b00589a4312b4d08ab87d3a813058e63c9
   process: null
-  quantity: null
   roast_type: espresso
-  schema_version: 22
+  schema_version: 20
   status: ok
-  stock_status: in-stock
-  sweetness: 8
-  tasting_notes: jemné tóny mliečnej čokolády a orieškov
-  url: https://simplecoffee.sk/produkt/ta-prava-kava/
-- acidity: null
-  bitterness: null
-  blend: true
-  blend_origins:
-  - Colombia
-  - Ethiopia
-  body: null
-  brewing_recommendations: espresso (automat), filter (alternatívne)
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  name: Láskavá káva od Simple
-  origin: Blend
-  packaging:
-  - price: 9.9
-    weight_g: 250
-  - price: 35.9
-    weight_g: 1000
-  page_hash: 1a0575739e7130d68a91b927219312d71f7a2fdaf75991cee520b7a7a97f2811
-  price_from: 9.9
-  price_to: 35.9
-  process: null
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: in-stock
-  sweetness: null
-  tasting_notes: orieškovou arómou s tónmi jazmínu a lupeňov ruže. Likérovo sladkú
-    chuť, s jemnými náznakmi citrusového ovocia s mandľovou príchuťou v dozvuku. čokoládová,
-    jasmínová, orechová
-  url: https://simplecoffee.sk/produkt/laskava-kava/
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-espresso-blend-brazil-indie/
 - acidity: null
   bitterness: null
   blend: true
@@ -7601,46 +7619,6 @@ simple-coffee:
   url: https://simplecoffee.sk/produkt/zrnkova-kava-espresso-blend-kostarika-indie/
 - acidity: null
   bitterness: null
-  body: null
-  brewing_recommendations: 'Pákový kávovar: Dávka: 18 g, Výťažok: 38 – 42 g espressa,
-    Čas extrakcie: 26 – 30 sekúnd, Teplota: 92 – 94 °C, Pomer: približne 1 : 2 až
-    1 : 2,3. Automatický kávovar: Mletie: stredne jemné, Intenzita: stredná až vyššia,
-    Objem espressa: 35 – 45 ml, Objem lunga: 70 – 90 ml. Filter / V60: Dávka: 18 g
-    kávy, Voda: 280 – 300 ml, Teplota vody: 92 – 94 °C, Mletie: stredné, Čas prípravy:
-    2:45 – 3:15. Chemex: Dávka: 30 g kávy, Voda: 450 ml, Teplota vody: 92 – 94 °C,
-    Mletie: stredne hrubé, Čas prípravy: 4:00 – 4:30. French press: Dávka: 60 g kávy
-    na 1 liter vody, Mletie: hrubé, Teplota vody: 92 – 94 °C, Čas lúhovania: 4 minúty.
-    Moka kanvička: Mletie: stredne jemné, Voda: po ventil, Káva: zarovno, bez utláčania,
-    Plameň: stredný až nižší, Odstavenie: hneď, keď začne káva výrazne prebublávať.
-    Cappuccino a mliečne nápoje: V cappuccine pôsobí jemne a sladko. Mlieko zvýrazní
-    karamel, med a mliečnu čokoládu.'
-  is_decaffeinated: false
-  last_seen: '2026-07-20'
-  name: Costa Rica La Pastora Tarrazú – medová arabica z Kostariky
-  origin: Costa Rica
-  packaging:
-  - price: 9.9
-    weight_g: 250
-  - price: 35.9
-    weight_g: 1000
-  page_hash: 554af6ce1c48b31ea34138f1444e0d7e7a0bcb7e4740fb5b296b45eb1625e412
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: in-stock
-  sweetness: null
-  tasting_notes: med, karamel, mliečna čokoláda, jemné citrusy
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-kostariky/
-- last_seen: '2026-07-20'
-  page_hash: cc498711f1435a2f1a950b0bee81acb8bf1a1705793973aa8c6969d8b2139eb9
-  status: not_a_product
-  url: https://simplecoffee.sk/kde-kupite-simple-coffee/
-- acidity: null
-  bitterness: null
   blend: true
   blend_origins:
   - Colombia
@@ -7668,136 +7646,55 @@ simple-coffee:
   tasting_notes: horká čokoláda, lieskové orechy, karamel, sušené ovocie a jemný medový
     tón
   url: https://simplecoffee.sk/produkt/simple-new-wave-espresso-blend/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: Espresso doma pred štartom. Filter počas víkendového bikepackingu.
-    Alebo jednoduchý brew niekde uprostred ničoho.
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  missing_fields:
-  - origin
-  name: Coffee Ride
-  origin: null
-  packaging:
-  - price: 9.9
-    weight_g: 250
-  - price: 35.9
-    weight_g: 1000
-  page_hash: e4574e7140dd54d87043a83697b1736fd1fa7f7f4fe515268a76d20e6192c43a
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: červené jablko, mliečna čokoláda, citrusová
-  url: https://simplecoffee.sk/produkt/coffee-ride/
-- last_seen: '2026-07-20'
-  page_hash: e77c6859286bc6e5785508ded8f09b9ad5ff8be032f94641cabca0ad314bb575
-  status: not_a_product
-  url: https://simplecoffee.sk/reklamacia/
-- last_seen: '2026-07-20'
-  page_hash: 5b5ec1dd84a85c3e793ffd15f089cf2508b8776fd52b4db9cb5bfd0f1f4d526f
-  status: not_a_product
-  url: https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-8-x-80-g/
-- last_seen: '2026-07-20'
-  page_hash: 5cf8fb7cf9b0f57d12b409ef3bcb5817f15906f0ad0ac3c37e365890f270f693
-  status: not_a_product
-  url: https://simplecoffee.sk/ochrana-soukromia/
-- last_seen: '2026-07-20'
-  page_hash: e53dbd1e493a4fa77eb9c0df35169ffba195a9edfaba02dc2cdc2e69acecf99a
-  status: not_a_product
-  url: https://simplecoffee.sk/ranna-kava/
-- last_seen: '2026-07-20'
-  page_hash: 6fcc41bb3932c7f5b7e29e27a30d712d231b2135deac24502b1a16763cb7f206
-  status: not_a_product
-  url: https://simplecoffee.sk/blog-o-kave/
-- last_seen: '2026-07-20'
-  page_hash: 24933cfa86142b4312c7a7b9e2a57a7311c9ce453830ac5ee1e49d8732b584c2
-  status: not_a_product
-  url: https://simplecoffee.sk/kava-po-obede/
-- last_seen: '2026-07-20'
-  page_hash: 81eaf0b97d41a943daf3b6b04ecb653dfd3ba99ff661a2babd35d0b8385083c3
-  status: not_a_product
-  url: https://simplecoffee.sk/sladka-a-cokoladova-kava/
 - last_seen: '2026-07-14'
-  name: Zrnková káva Guatemala – 100 % arabica s čokoládou a citrusom
-  origin: Guatemala
+  name: Bolívia Yungas – zrnková káva s jablkom v čokoláde
+  origin: Bolivia
   packaging:
   - price: 9.9
     weight_g: 250
   - price: 35.9
     weight_g: 1000
-  page_hash: 06c82491f93613300649283df167743cd97fdf8397a93fd7b06e67969dc384ea
+  page_hash: 769bb9ef0fe7a903eefba5916bab7f1390f3cca22799b817870b7e569d57ce35
   process: null
   roast_type: filter
   schema_version: 20
   status: ok
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-guatemala-guatemala-el-quiche/
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-bolivie/
 - acidity: null
   bitterness: null
   blend: true
   blend_origins:
-  - India
-  - Brazil
-  body: 10
-  brewing_recommendations: 'Odporúčané nastavenie na začiatok: Mletie: stredne jemné
-    Intenzita: stredná až vysoká Objem espressa: 35 – 45 ml Objem lunga: maximálne
-    80 – 100 ml Príprava v pákovom kávovare Dávka: 18 g Výťažok: 36 – 40 g espressa
-    Čas extrakcie: 25 – 30 sekúnd Teplota: 91 – 93 °C Pomer: približne 1 : 2 Príprava
-    na cappuccino a latte Dávka: 18 g Výťažok: 34 – 38 g espressa Mlieko: 120 – 160
-    ml podľa veľkosti šálky Príprava v moka kanvičke Mletie: stredne jemné Voda: po
-    ventil Káva: zarovno, bez utláčania Plameň: stredný až nižší Odstavenie: hneď,
-    keď začne káva výrazne prebublávať Príprava vo French presse Dávka: 55 – 60 g
-    kávy na 1 liter vody Mletie: hrubé Teplota vody: približne 92 – 94 °C Čas lúhovania:
-    4 minúty'
-  is_decaffeinated: false
+  - Colombia
+  - Ethiopia
+  body: null
+  brewing_recommendations: espresso (automat), filter (alternatívne)
+  is_decaffeinated: null
   last_seen: '2026-07-20'
-  name: Oro Nero – silná zrnková káva s vysokým obsahom kofeínu
+  name: Láskavá káva od Simple
   origin: Blend
-  packaging:
-  - price: 8.9
-    weight_g: 250
-  - price: 31.9
-    weight_g: 1000
-  page_hash: 0dcb81961576874defbf101206695581324ad2e9e65b96608990e72d0e0d9cfa
-  price_from: 8.9
-  price_to: 31.9
-  process: null
-  quantity: null
-  roast_type: espresso
-  schema_version: 22
-  status: ok
-  stock_status: in-stock
-  sweetness: 2
-  tasting_notes: horká čokoláda, karamel, lieskové oriešky
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-oro-nero/
-- last_seen: '2026-07-14'
-  name: Zrnková káva z Burundi – citrusová 100 % arabica
-  origin: Burundi
   packaging:
   - price: 9.9
     weight_g: 250
   - price: 35.9
     weight_g: 1000
-  page_hash: b8b50ff79f29440d3bb8757f79a837793b02a87f3b6b87d858fd781d15627c9e
+  page_hash: 1a0575739e7130d68a91b927219312d71f7a2fdaf75991cee520b7a7a97f2811
+  price_from: 9.9
+  price_to: 35.9
   process: null
+  quantity: null
   roast_type: filter
-  schema_version: 20
+  schema_version: 22
   status: ok
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-burundi/
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: orieškovou arómou s tónmi jazmínu a lupeňov ruže. Likérovo sladkú
+    chuť, s jemnými náznakmi citrusového ovocia s mandľovou príchuťou v dozvuku. čokoládová,
+    jasmínová, orechová
+  url: https://simplecoffee.sk/produkt/laskava-kava/
 - last_seen: '2026-07-20'
-  page_hash: a8ffe28a4990235588f798d82e5a20c5f7e464ac1c7ec6ef23ce2ecf5cf6ea2e
+  page_hash: cc498711f1435a2f1a950b0bee81acb8bf1a1705793973aa8c6969d8b2139eb9
   status: not_a_product
-  url: https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-4-x-1kg/
-- last_seen: '2026-07-20'
-  page_hash: d072692d79edbcea90a832f06c69ade5d152f397db7b6374fb4d6650e557c613
-  status: not_a_product
-  url: https://simplecoffee.sk/kava-na-kazdy-den/
+  url: https://simplecoffee.sk/kde-kupite-simple-coffee/
 - acidity: null
   bitterness: null
   body: null
@@ -7829,88 +7726,14 @@ simple-coffee:
   sweetness: null
   tasting_notes: čerstvá čokoláda, jemná sladkosť
   url: https://simplecoffee.sk/produkt/zrnkova-kava-z-brazilie-brazil-cerrado-santos/
-- last_seen: '2026-07-14'
-  name: Bolívia Yungas – zrnková káva s jablkom v čokoláde
-  origin: Bolivia
-  packaging:
-  - price: 9.9
-    weight_g: 250
-  - price: 35.9
-    weight_g: 1000
-  page_hash: 769bb9ef0fe7a903eefba5916bab7f1390f3cca22799b817870b7e569d57ce35
-  process: null
-  roast_type: filter
-  schema_version: 20
-  status: ok
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-bolivie/
 - last_seen: '2026-07-20'
-  page_hash: f319cacb1b7f22ddb51b9af1d4a621cf8b054ac7c3c460a822343374cd492982
+  page_hash: adf757104886bdd3c11d76e3b5d37ae5e7c83e6ccf4d5ad0884edcec289554ca
   status: not_a_product
-  url: https://simplecoffee.sk/ucet/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: 'Pákový kávovar: Dávka: 18 g, Výťažok: 38 – 42 g espressa,
-    Čas extrakcie: 26 – 30 sekúnd, Teplota: 92 – 94 °C, Pomer: približne 1 : 2 až
-    1 : 2,3. Automatický kávovar: Mletie: stredne jemné, Intenzita: stredná až vyššia,
-    Objem espressa: 35 – 45 ml, Objem lunga: 70 – 90 ml. Moka kanvička: Mletie: stredne
-    jemné, Voda: po ventil, Káva: zarovno, bez utláčania, Plameň: stredný až nižší.
-    Filter / V60: Dávka: 18 g kávy, Voda: 280 – 300 ml, Teplota vody: 92 – 94 °C,
-    Mletie: stredné, Čas prípravy: 2:45 – 3:15. French press: Dávka: 60 g kávy na
-    1 liter vody, Mletie: hrubé, Teplota vody: 92 – 94 °C, Čas lúhovania: 4 minúty'
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  name: Zrnková káva Peru – vanilka, oriešky a nízka kyslosť
-  origin: Peru
-  packaging:
-  - price: 9.9
-    weight_g: 250
-  - price: 35.9
-    weight_g: 1000
-  page_hash: 926156a411866e3b951541d9f28bcbde72d7056000d20b77634db6a4ccb0eb1d
-  price_from: 9.9
-  price_to: 35.9
-  process: null
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: in-stock
-  sweetness: null
-  tasting_notes: vanilka, oriešky, jemná sladkosť
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-peru/
+  url: https://simplecoffee.sk/kava-pre-sportovcov/
 - last_seen: '2026-07-20'
-  page_hash: 15028cf87fe5c3145b2b57c662ae274e6120e34adce9abcee77eb6441f4b22b8
+  page_hash: e77c6859286bc6e5785508ded8f09b9ad5ff8be032f94641cabca0ad314bb575
   status: not_a_product
-  url: https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-8-x-250-g/
-- last_seen: '2026-07-14'
-  name: Espresso Blend Brazil / India 80/20
-  origin: Brazil
-  packaging:
-  - price: 8.9
-    weight_g: 250
-  - price: 31.9
-    weight_g: 1000
-  page_hash: 4a7fc895d862aa31299f20e278fff1b00589a4312b4d08ab87d3a813058e63c9
-  process: null
-  roast_type: espresso
-  schema_version: 20
-  status: ok
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-espresso-blend-brazil-indie/
-- last_seen: '2026-07-10'
-  name: Zrnková káva z Etiópie Yirgacheffe – citrusová 100 % arabica
-  origin: Ethiopia
-  packaging:
-  - price: 9.9
-    weight_g: 250
-  - price: 35.9
-    weight_g: 1000
-  page_hash: 3f7d30941e9def4d288a41d251d8a7950a4b1624aa358b2b8483cbd3e3d0cbbc
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-etiopie-etiopie-yirgacheffe/
+  url: https://simplecoffee.sk/reklamacia/
 - acidity: null
   bitterness: null
   body: null
@@ -7962,9 +7785,58 @@ simple-coffee:
     zemitý dozvuk.
   url: https://simplecoffee.sk/produkt/zrnkova-kava-z-dominikanske-republiky/
 - last_seen: '2026-07-20'
-  page_hash: 6c939330c8b1e019c3b7273f0eaa1891c84542b3ed2eb92acce60e4300e9a3fc
+  page_hash: 5b5ec1dd84a85c3e793ffd15f089cf2508b8776fd52b4db9cb5bfd0f1f4d526f
   status: not_a_product
-  url: https://simplecoffee.sk/ovocna-a-svieza-kava/
+  url: https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-8-x-80-g/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  missing_fields:
+  - roast_type
+  name: Zrnková káva Mexiko – jemná s čokoládou a orieškami
+  origin: Mexico
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.9
+    weight_g: 1000
+  page_hash: 7534768ff4621072a36ec728580fb70a875de921d9114631687d468c2864d7aa
+  price_from: 9.9
+  price_to: 35.9
+  process: null
+  quantity: null
+  roast_type: null
+  schema_version: 22
+  status: incomplete
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: čokoláda, oriešky, jemné ovocné tóny
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-mexika/
+- last_seen: '2026-07-20'
+  page_hash: 15028cf87fe5c3145b2b57c662ae274e6120e34adce9abcee77eb6441f4b22b8
+  status: not_a_product
+  url: https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-8-x-250-g/
+- last_seen: '2026-07-14'
+  name: Zrnková káva z Burundi – citrusová 100 % arabica
+  origin: Burundi
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.9
+    weight_g: 1000
+  page_hash: b8b50ff79f29440d3bb8757f79a837793b02a87f3b6b87d858fd781d15627c9e
+  process: null
+  roast_type: filter
+  schema_version: 20
+  status: ok
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-burundi/
+- last_seen: '2026-07-20'
+  page_hash: 4d61e93abe64f7b47bba31221df9b912e9ed93e11c236e24825a72b2723d3259
+  status: not_a_product
+  url: https://simplecoffee.sk/produkt/degustacny-balicek-kava-podla-vlastniho-vyberu-4-x-250-g/
 - acidity: null
   bitterness: null
   blend: true
@@ -8017,45 +7889,169 @@ simple-coffee:
   schema_version: 20
   status: ok
   url: https://simplecoffee.sk/produkt/simple-special-praziara/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: false
-  last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
-  name: Zrnková káva Mexiko – jemná s čokoládou a orieškami
-  origin: Mexico
-  packaging:
-  - price: 9.9
-    weight_g: 250
-  - price: 35.9
-    weight_g: 1000
-  page_hash: 7534768ff4621072a36ec728580fb70a875de921d9114631687d468c2864d7aa
-  price_from: 9.9
-  price_to: 35.9
-  process: null
-  quantity: null
-  roast_type: null
-  schema_version: 22
-  status: incomplete
-  stock_status: in-stock
-  sweetness: null
-  tasting_notes: čokoláda, oriešky, jemné ovocné tóny
-  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-mexika/
 - last_seen: '2026-07-20'
-  page_hash: adf757104886bdd3c11d76e3b5d37ae5e7c83e6ccf4d5ad0884edcec289554ca
+  page_hash: 5cf8fb7cf9b0f57d12b409ef3bcb5817f15906f0ad0ac3c37e365890f270f693
   status: not_a_product
-  url: https://simplecoffee.sk/kava-pre-sportovcov/
+  url: https://simplecoffee.sk/ochrana-soukromia/
+- last_seen: '2026-07-20'
+  page_hash: 81eaf0b97d41a943daf3b6b04ecb653dfd3ba99ff661a2babd35d0b8385083c3
+  status: not_a_product
+  url: https://simplecoffee.sk/sladka-a-cokoladova-kava/
+- last_seen: '2026-07-20'
+  page_hash: 7975ba7d39c2004e7e1fda6e12300b937a69d5e66f55c2f3a5a3e6220082df77
+  status: not_a_product
+  url: https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-6-x-80-g/
 - last_seen: '2026-07-20'
   page_hash: 4c28acc2a7d7f23fbdb83f522a37fd9564679726abf96715a2c6d60d1ebf6408
   status: not_a_product
   url: https://simplecoffee.sk/kava-ako-darcek/
 - last_seen: '2026-07-20'
+  page_hash: f319cacb1b7f22ddb51b9af1d4a621cf8b054ac7c3c460a822343374cd492982
+  status: not_a_product
+  url: https://simplecoffee.sk/ucet/
+- acidity: null
+  bitterness: null
+  blend: true
+  blend_origins:
+  - India
+  - Brazil
+  body: 10
+  brewing_recommendations: 'Odporúčané nastavenie na začiatok: Mletie: stredne jemné
+    Intenzita: stredná až vysoká Objem espressa: 35 – 45 ml Objem lunga: maximálne
+    80 – 100 ml Príprava v pákovom kávovare Dávka: 18 g Výťažok: 36 – 40 g espressa
+    Čas extrakcie: 25 – 30 sekúnd Teplota: 91 – 93 °C Pomer: približne 1 : 2 Príprava
+    na cappuccino a latte Dávka: 18 g Výťažok: 34 – 38 g espressa Mlieko: 120 – 160
+    ml podľa veľkosti šálky Príprava v moka kanvičke Mletie: stredne jemné Voda: po
+    ventil Káva: zarovno, bez utláčania Plameň: stredný až nižší Odstavenie: hneď,
+    keď začne káva výrazne prebublávať Príprava vo French presse Dávka: 55 – 60 g
+    kávy na 1 liter vody Mletie: hrubé Teplota vody: približne 92 – 94 °C Čas lúhovania:
+    4 minúty'
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Oro Nero – silná zrnková káva s vysokým obsahom kofeínu
+  origin: Blend
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 31.9
+    weight_g: 1000
+  page_hash: 0dcb81961576874defbf101206695581324ad2e9e65b96608990e72d0e0d9cfa
+  price_from: 8.9
+  price_to: 31.9
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: 2
+  tasting_notes: horká čokoláda, karamel, lieskové oriešky
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-oro-nero/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: 'Pákový kávovar: Dávka: 18 g, Výťažok: 38 – 42 g espressa,
+    Čas extrakcie: 26 – 30 sekúnd, Teplota: 92 – 94 °C, Pomer: približne 1 : 2 až
+    1 : 2,3. Automatický kávovar: Mletie: stredne jemné, Intenzita: stredná až vyššia,
+    Objem espressa: 35 – 45 ml, Objem lunga: 70 – 90 ml. Moka kanvička: Mletie: stredne
+    jemné, Voda: po ventil, Káva: zarovno, bez utláčania, Plameň: stredný až nižší.
+    Filter / V60: Dávka: 18 g kávy, Voda: 280 – 300 ml, Teplota vody: 92 – 94 °C,
+    Mletie: stredné, Čas prípravy: 2:45 – 3:15. French press: Dávka: 60 g kávy na
+    1 liter vody, Mletie: hrubé, Teplota vody: 92 – 94 °C, Čas lúhovania: 4 minúty'
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Zrnková káva Peru – vanilka, oriešky a nízka kyslosť
+  origin: Peru
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.9
+    weight_g: 1000
+  page_hash: 926156a411866e3b951541d9f28bcbde72d7056000d20b77634db6a4ccb0eb1d
+  price_from: 9.9
+  price_to: 35.9
+  process: null
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: vanilka, oriešky, jemná sladkosť
+  url: https://simplecoffee.sk/produkt/zrnkova-kava-z-peru/
+- last_seen: '2026-07-20'
+  page_hash: 475a048e3f82baced2ee4390b0e49afde7c36c1d32c136ebbd48e11b1c94bb74
+  status: not_a_product
+  url: https://simplecoffee.sk/kosik-simple/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: Espresso doma pred štartom. Filter počas víkendového bikepackingu.
+    Alebo jednoduchý brew niekde uprostred ničoho.
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  missing_fields:
+  - origin
+  name: Coffee Ride
+  origin: null
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.9
+    weight_g: 1000
+  page_hash: e4574e7140dd54d87043a83697b1736fd1fa7f7f4fe515268a76d20e6192c43a
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: červené jablko, mliečna čokoláda, citrusová
+  url: https://simplecoffee.sk/produkt/coffee-ride/
+- last_seen: '2026-07-20'
+  page_hash: a8ffe28a4990235588f798d82e5a20c5f7e464ac1c7ec6ef23ce2ecf5cf6ea2e
+  status: not_a_product
+  url: https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-4-x-1kg/
+- acidity: null
+  bitterness: null
+  blend: true
+  blend_origins:
+  - Brazil
+  - Honduras
+  body: 8
+  brewing_recommendations: espresso, moka kávovar, automatický kávovar
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Tá pravá káva
+  origin: Blend
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.9
+    weight_g: 1000
+  page_hash: c212d756fdf639e053aaee67185a7c33906a07866fe58506ca44be478ef209d0
+  price_from: 9.9
+  price_to: 35.9
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: 8
+  tasting_notes: jemné tóny mliečnej čokolády a orieškov
+  url: https://simplecoffee.sk/produkt/ta-prava-kava/
+- last_seen: '2026-07-20'
   page_hash: fc52d91c585a343bfceebf896660da14348ac7e2470a8ebdfdb7b817e36bac29
   status: not_a_product
   url: https://simplecoffee.sk/kava-do-firmy-a-kancelarie/
+- last_seen: '2026-07-20'
+  page_hash: 24933cfa86142b4312c7a7b9e2a57a7311c9ce453830ac5ee1e49d8732b584c2
+  status: not_a_product
+  url: https://simplecoffee.sk/kava-po-obede/
 - last_seen: '2026-07-14'
   name: Zrnková bezkofeínová káva Peru Decaf – Swiss Water
   origin: Peru
@@ -8070,95 +8066,54 @@ simple-coffee:
   schema_version: 20
   status: ok
   url: https://simplecoffee.sk/produkt/zrnkova-bezkofeinova-kava-decaf/
-spojka-roastery:
-- last_seen: '2026-09-28'
-  page_hash: 1709ae7db40846dab018c449202ec10d5f1e265fd34189de753260a5f0f57731
+- last_seen: '2026-07-20'
+  page_hash: c4fff2da44d635d32596f10ec43c19416a50bd40f828e617e1241819e00717ec
   status: not_a_product
-  url: https://shop.spojkaroastery.com/en/products/rumcheck
+  url: https://simplecoffee.sk/kava-bez-vyraznej-kyslosti/
+spojka-roastery:
+- last_seen: '2026-07-28'
+  page_hash: dedd943e64a3f5506e47664185673120d24f069d8f3d43f4460704649c6e06ac
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/ciapka-vrubkovana
 - last_seen: '2026-11-04'
   page_hash: c34069c973b344942852c6a91d0bbdc8a993bf46c2518b08737037f4eadc1ccd
   status: not_a_product
   url: https://shop.spojkaroastery.com/en/products/ciapka-hladka
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: Drip bag ti umožní pripraviť si výberovú kávu kdekoľvek
-    – stačí horúca voda a hrnček. Bez potreby vybavenia, bez kompromisov na chuti.
-  is_decaffeinated: null
-  last_seen: '2026-09-13'
-  name: Bach – Costa Rica (Drip Bag)
-  origin: Costa Rica
-  packaging:
-  - price: 3.0
-    variant: Drip bag (mletá káva)
-    weight_g: 12
-  page_hash: 98125c3a6586cb229f5e8dd70f5c3c6fa119882682742e80c56c004d6be2252f
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: drip-bag
-  schema_version: 22
-  status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: Koňak, hrozienka, kandizovaný ibištek
-  url: https://shop.spojkaroastery.com/en/products/bach-1
-- last_seen: '2026-10-26'
-  page_hash: d0248e7479a8d0c6a07fc1e3ff44a58779404a75db2691e4658f83b2ab5eade8
-  status: not_a_product
-  url: https://shop.spojkaroastery.com/en/products/siltovka-s-vysivkou-1
-- last_seen: '2026-10-29'
-  page_hash: bcde51bd1774d4732d734896a220968978b02d021e975d6bb0db18cc7703fb8e
-  status: not_a_product
-  url: https://shop.spojkaroastery.com/en/pages/gdpr-a-ochrana-osobnych-udajov
-- last_seen: '2026-11-01'
-  page_hash: ad6565d2d17c6e4755d90e1ccef971d24d3f13027ccf3a2da968f91714f21b22
-  status: not_a_product
-  url: https://shop.spojkaroastery.com/en/products/moli
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: false
-  last_seen: '2026-10-30'
-  name: Bach
-  origin: Costa Rica
-  packaging:
-  - price: 21.0
-    weight_g: 200
-  - price: 52.0
-    weight_g: 500
-  - price: 100.0
-    weight_g: 1000
-  page_hash: 1e16658c65570054fcff5029b15b1175959426bf1f2ebd44a555b86703da0f40
-  price_from: null
-  price_to: null
-  process: honey
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: out-of-stock
-  sweetness: null
-  tasting_notes: cognac, raisins, candied hibiscus
-  url: https://shop.spojkaroastery.com/en/products/bach
-- last_seen: '2026-07-20'
-  page_hash: 3b8a804920e0a03cd058fd777b56e7284ed314a7245546e5f1a1a75abb72534a
-  status: not_a_product
-  url: https://shop.spojkaroastery.com/en/pages/widerruf-formular
-- last_seen: '2026-07-28'
-  page_hash: 56ce2e89079e6ae8a6f5979574ca08c235fb511268043d3164f6f3867afddb09
-  status: not_a_product
-  url: https://shop.spojkaroastery.com/en/products/rio-mate
 - last_seen: '2026-09-01'
   page_hash: a453fa334d8a2086bb7329ab86100569b0444da8f7c7ae52f22cd3d81886a358
   status: not_a_product
   url: https://shop.spojkaroastery.com/en/products/peking
-- last_seen: '2026-09-01'
-  page_hash: d177618134861a6ae4302b82f9ee5107a46ed50f55d50a035a0f2a5b6ba33276
+- last_seen: '2026-10-29'
+  page_hash: bcde51bd1774d4732d734896a220968978b02d021e975d6bb0db18cc7703fb8e
   status: not_a_product
-  url: https://shop.spojkaroastery.com/en
+  url: https://shop.spojkaroastery.com/en/pages/gdpr-a-ochrana-osobnych-udajov
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-09-24'
+  name: Condor, Filter
+  origin: Colombia
+  packaging:
+  - price: 12.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 58.0
+    weight_g: 1000
+  page_hash: 9c84eefa10f6a8667580759fc79fbe6aba011343bab20f316fa5ce920d0883d6
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: Brusnica, maslo, melasa, med
+  url: https://shop.spojkaroastery.com/en/products/condor-1
 - acidity: null
   bitterness: null
   body: null
@@ -8189,6 +8144,86 @@ spojka-roastery:
   sweetness: null
   tasting_notes: floral, hibiscus, chocolate, cherry
   url: https://shop.spojkaroastery.com/en/products/humming-bird
+- last_seen: '2026-10-23'
+  page_hash: 3b63070a5542acadc0a19cdee26e7d081aa8a2b223e85f011729c6dd14eb6c87
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/pages/pravne-dokumenty
+- last_seen: '2026-11-01'
+  page_hash: ad6565d2d17c6e4755d90e1ccef971d24d3f13027ccf3a2da968f91714f21b22
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/moli
+- last_seen: '2026-07-28'
+  page_hash: 56ce2e89079e6ae8a6f5979574ca08c235fb511268043d3164f6f3867afddb09
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/rio-mate
+- last_seen: '2026-10-26'
+  page_hash: d0248e7479a8d0c6a07fc1e3ff44a58779404a75db2691e4658f83b2ab5eade8
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/siltovka-s-vysivkou-1
+- last_seen: '2026-07-20'
+  page_hash: 3b8a804920e0a03cd058fd777b56e7284ed314a7245546e5f1a1a75abb72534a
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/pages/widerruf-formular
+- last_seen: '2026-09-01'
+  page_hash: d177618134861a6ae4302b82f9ee5107a46ed50f55d50a035a0f2a5b6ba33276
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en
+- last_seen: '2026-09-28'
+  page_hash: 1709ae7db40846dab018c449202ec10d5f1e265fd34189de753260a5f0f57731
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/rumcheck
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: Drip bag ti umožní pripraviť si výberovú kávu kdekoľvek
+    – stačí horúca voda a hrnček. Bez potreby vybavenia, bez kompromisov na chuti.
+  is_decaffeinated: null
+  last_seen: '2026-09-13'
+  name: Bach – Costa Rica (Drip Bag)
+  origin: Costa Rica
+  packaging:
+  - price: 3.0
+    variant: Drip bag (mletá káva)
+    weight_g: 12
+  page_hash: 98125c3a6586cb229f5e8dd70f5c3c6fa119882682742e80c56c004d6be2252f
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: drip-bag
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: Koňak, hrozienka, kandizovaný ibištek
+  url: https://shop.spojkaroastery.com/en/products/bach-1
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-10-30'
+  name: Bach
+  origin: Costa Rica
+  packaging:
+  - price: 21.0
+    weight_g: 200
+  - price: 52.0
+    weight_g: 500
+  - price: 100.0
+    weight_g: 1000
+  page_hash: 1e16658c65570054fcff5029b15b1175959426bf1f2ebd44a555b86703da0f40
+  price_from: null
+  price_to: null
+  process: honey
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: out-of-stock
+  sweetness: null
+  tasting_notes: cognac, raisins, candied hibiscus
+  url: https://shop.spojkaroastery.com/en/products/bach
 - acidity: null
   bitterness: null
   body: null
@@ -8216,66 +8251,27 @@ spojka-roastery:
   sweetness: null
   tasting_notes: Cranberry, butter, molasses, honey
   url: https://shop.spojkaroastery.com/en/products/condor
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: null
-  last_seen: '2026-09-24'
-  name: Condor, Filter
-  origin: Colombia
-  packaging:
-  - price: 12.0
-    weight_g: 200
-  - price: 30.0
-    weight_g: 500
-  - price: 58.0
-    weight_g: 1000
-  page_hash: 9c84eefa10f6a8667580759fc79fbe6aba011343bab20f316fa5ce920d0883d6
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: Brusnica, maslo, melasa, med
-  url: https://shop.spojkaroastery.com/en/products/condor-1
-- last_seen: '2026-10-23'
-  page_hash: 3b63070a5542acadc0a19cdee26e7d081aa8a2b223e85f011729c6dd14eb6c87
-  status: not_a_product
-  url: https://shop.spojkaroastery.com/en/pages/pravne-dokumenty
-- last_seen: '2026-07-28'
-  page_hash: dedd943e64a3f5506e47664185673120d24f069d8f3d43f4460704649c6e06ac
-  status: not_a_product
-  url: https://shop.spojkaroastery.com/en/products/ciapka-vrubkovana
 suca-roastery:
-- last_seen: '2026-07-20'
-  page_hash: 3610ee8737c4f1e781a936c371f202583b8a73051ae00aa77905577de4263602
-  status: not_a_product
-  url: https://www.sucaroastery.sk/vyberova-kava
-- last_seen: '2026-07-20'
-  page_hash: 452871095717a3232e97d6afb6c4e742e64404fe1143215ddd8c2f171715db81
-  status: not_a_product
-  url: https://www.sucaroastery.sk/compare
-- last_seen: '2026-07-20'
-  page_hash: b8f125653c5a412bd44070731429f25051f4bf938680d2d067e35fb3fe4ce931
-  status: not_a_product
-  url: https://www.sucaroastery.sk/o-nasej-praziarni-ako-to-cele-vzniklo
-- last_seen: '2026-07-20'
-  page_hash: 27fd799aa27c2e34e76c65583d83125c55b59527e1ddeb020798db1c789dc4c8
-  status: not_a_product
-  url: https://www.sucaroastery.sk/customer/registration/
-- last_seen: '2026-07-20'
-  page_hash: 3dc99ab14e2e2eaea3f036d41ef93fd60f393b39aaa123b0c5a01a84cd195e3b
-  status: not_a_product
-  url: https://www.sucaroastery.sk/newsletter
 - last_seen: '2026-07-20'
   page_hash: 63d58f07d9427c0ed012f66f95a2e174124b5e9d873d076c397104ceb3f85918
   status: not_a_product
   url: https://www.sucaroastery.sk/kava
+- last_seen: '2026-07-20'
+  page_hash: a4d92df05f594304547234ae2ae84ec3834721a4eec074593c4204c67b59cebd
+  status: not_a_product
+  url: https://www.sucaroastery.sk/zrnkova-kava-na-espresso
+- last_seen: '2026-07-20'
+  page_hash: bd7e2735fd0ee28fc4d78026d5fa29f7a49467828c8ceaa29bc2864ccfcf3b52
+  status: not_a_product
+  url: https://www.sucaroastery.sk/bezkofeinova-kava
+- last_seen: '2026-07-20'
+  page_hash: bf4e9de07dc9f42289d1b9830ad83fd914e6f09af950c864dda39d44899a8366
+  status: not_a_product
+  url: https://www.sucaroastery.sk/navigacia
+- last_seen: '2026-07-20'
+  page_hash: d377a81821abac920f389ce618dc55dc6dff41385e83aa7950c789aee4cda8fe
+  status: not_a_product
+  url: https://www.sucaroastery.sk/kilove-balenia-1
 - last_seen: '2026-07-10'
   missing_fields:
   - origin
@@ -8302,13 +8298,29 @@ suca-roastery:
   status: incomplete
   url: https://www.sucaroastery.sk/co-fermented
 - last_seen: '2026-07-20'
-  page_hash: 260c83869cd86275ed9587f21f89b00f294e40a40f658b3c5710c42800c726a2
+  page_hash: b8f125653c5a412bd44070731429f25051f4bf938680d2d067e35fb3fe4ce931
   status: not_a_product
-  url: https://www.sucaroastery.sk/kontakty-praziaren
+  url: https://www.sucaroastery.sk/o-nasej-praziarni-ako-to-cele-vzniklo
+- last_seen: '2026-07-20'
+  page_hash: 283076bed3f8f8e1bf998edbf7fe01afa64085dac0f2eeab80328f31f00e919b
+  status: not_a_product
+  url: https://www.sucaroastery.sk/ako-nakupit
+- last_seen: '2026-07-20'
+  page_hash: 3610ee8737c4f1e781a936c371f202583b8a73051ae00aa77905577de4263602
+  status: not_a_product
+  url: https://www.sucaroastery.sk/vyberova-kava
+- last_seen: '2026-07-20'
+  page_hash: 0f74f61d30a6e3640f4bae977f899cdfbb4b8b15c88e64b2553e2a6f6d67198d
+  status: not_a_product
+  url: https://www.sucaroastery.sk/sitemap
 - last_seen: '2026-10-30'
   page_hash: 88e41b55cc9c4f251f5d335d87bdc3ac9777f107fc60168be1480da1d702acbb
   status: not_a_product
   url: https://www.sucaroastery.sk/feed-rss.xml
+- last_seen: '2026-07-20'
+  page_hash: 452871095717a3232e97d6afb6c4e742e64404fe1143215ddd8c2f171715db81
+  status: not_a_product
+  url: https://www.sucaroastery.sk/compare
 - last_seen: '2026-07-08'
   missing_fields:
   - weight_g
@@ -8328,37 +8340,25 @@ suca-roastery:
   status: incomplete
   url: https://www.sucaroastery.sk/zrnkova-kava-na-filter
 - last_seen: '2026-07-20'
-  page_hash: d377a81821abac920f389ce618dc55dc6dff41385e83aa7950c789aee4cda8fe
+  page_hash: 27fd799aa27c2e34e76c65583d83125c55b59527e1ddeb020798db1c789dc4c8
   status: not_a_product
-  url: https://www.sucaroastery.sk/kilove-balenia-1
+  url: https://www.sucaroastery.sk/customer/registration/
+- last_seen: '2026-07-20'
+  page_hash: 260c83869cd86275ed9587f21f89b00f294e40a40f658b3c5710c42800c726a2
+  status: not_a_product
+  url: https://www.sucaroastery.sk/kontakty-praziaren
 - last_seen: '2026-07-20'
   page_hash: c8b2d5724d4028f0fdb77a9bef0b71d676e2dde95e9c236d50fc9d0d48437dbc
   status: not_a_product
   url: https://www.sucaroastery.sk/vsetko-o-nakupe
 - last_seen: '2026-07-20'
-  page_hash: 0f74f61d30a6e3640f4bae977f899cdfbb4b8b15c88e64b2553e2a6f6d67198d
-  status: not_a_product
-  url: https://www.sucaroastery.sk/sitemap
-- last_seen: '2026-07-20'
-  page_hash: bf4e9de07dc9f42289d1b9830ad83fd914e6f09af950c864dda39d44899a8366
-  status: not_a_product
-  url: https://www.sucaroastery.sk/navigacia
-- last_seen: '2026-07-20'
-  page_hash: 283076bed3f8f8e1bf998edbf7fe01afa64085dac0f2eeab80328f31f00e919b
-  status: not_a_product
-  url: https://www.sucaroastery.sk/ako-nakupit
-- last_seen: '2026-07-20'
-  page_hash: bd7e2735fd0ee28fc4d78026d5fa29f7a49467828c8ceaa29bc2864ccfcf3b52
-  status: not_a_product
-  url: https://www.sucaroastery.sk/bezkofeinova-kava
-- last_seen: '2026-07-20'
-  page_hash: a4d92df05f594304547234ae2ae84ec3834721a4eec074593c4204c67b59cebd
-  status: not_a_product
-  url: https://www.sucaroastery.sk/zrnkova-kava-na-espresso
-- last_seen: '2026-07-20'
   page_hash: 4163c266e22cccbb808e9d43b5ba767f2cb084269a862196f944a90f5988cf92
   status: not_a_product
   url: https://www.sucaroastery.sk/customer/find-order/
+- last_seen: '2026-07-20'
+  page_hash: 3dc99ab14e2e2eaea3f036d41ef93fd60f393b39aaa123b0c5a01a84cd195e3b
+  status: not_a_product
+  url: https://www.sucaroastery.sk/newsletter
 - last_seen: '2026-07-20'
   page_hash: de5927860f35306d99d9bbf408c320f72cd19ff4380a4c9758248ff2fb0df419
   status: not_a_product
@@ -8853,26 +8853,10 @@ suca-roastery:
   status: ok
   url: https://www.sucaroastery.sk/p/guatemala-la-bella-natural
 sweet-beans-coffee:
-- last_seen: '2026-07-20'
-  page_hash: 8556c882b32e254131251b89a03b4ee5f0fa79f28a753fe57c2ea01d4cdbec75
-  status: not_a_product
-  url: https://www.sweetbeans.coffee/shop/
-- last_seen: '2026-08-20'
-  page_hash: ed3de566ca0e94593439f23c4a4edbbf2e8cf8f3001ad1808b96adf0bd9b7fd8
-  status: not_a_product
-  url: https://www.sweetbeans.coffee/contact/
-- last_seen: '2026-07-20'
-  page_hash: 5c7cb902e813c0b02555ad3e49a4d60e8a1e9164739b4d62929cf730a655fb38
-  status: not_a_product
-  url: https://www.sweetbeans.coffee/what-is-specialty-coffee/
 - last_seen: '2026-08-26'
   page_hash: b3536ddaf754a369a4b806451f640cb48a32774c2c0a53665e26b18f3c42b497
   status: not_a_product
   url: https://www.sweetbeans.coffee/objavte-tajomstva-afriky-v-kazdej-salke-kava-z-keni-burundi-rwandy-a-etiopie/
-- last_seen: '2026-08-29'
-  page_hash: b8cb016735fc71c8d4e4a3feb8b039aaa4522fa109dbd9df398d43ac2904a430
-  status: not_a_product
-  url: https://www.sweetbeans.coffee/wholesale/
 - last_seen: '2026-08-25'
   page_hash: 9eb8a641f072c9d054e076eea1bc69567e0f3693907be0c49b1b7a7e6c16a250
   status: not_a_product
@@ -8881,6 +8865,22 @@ sweet-beans-coffee:
   page_hash: ea43fb73f3ed8c9525969edd21f3a8887000696b87e304d9ab707e2c31e450d0
   status: not_a_product
   url: https://www.sweetbeans.coffee/spracovanie-vyberovej-kavy-rozlisenie-medzi-roznymi-typmi-fermentacie/
+- last_seen: '2026-07-20'
+  page_hash: 8556c882b32e254131251b89a03b4ee5f0fa79f28a753fe57c2ea01d4cdbec75
+  status: not_a_product
+  url: https://www.sweetbeans.coffee/shop/
+- last_seen: '2026-07-20'
+  page_hash: 5c7cb902e813c0b02555ad3e49a4d60e8a1e9164739b4d62929cf730a655fb38
+  status: not_a_product
+  url: https://www.sweetbeans.coffee/what-is-specialty-coffee/
+- last_seen: '2026-08-20'
+  page_hash: ed3de566ca0e94593439f23c4a4edbbf2e8cf8f3001ad1808b96adf0bd9b7fd8
+  status: not_a_product
+  url: https://www.sweetbeans.coffee/contact/
+- last_seen: '2026-08-29'
+  page_hash: b8cb016735fc71c8d4e4a3feb8b039aaa4522fa109dbd9df398d43ac2904a430
+  status: not_a_product
+  url: https://www.sweetbeans.coffee/wholesale/
 - acidity: null
   bitterness: null
   body: null
@@ -9126,70 +9126,10 @@ sweet-beans-coffee:
   status: ok
   url: https://www.sweetbeans.coffee/produkt/costa-rica-higueronal-f1-anaerobic-natural/
 trinity-beans:
-- acidity: 1
-  bitterness: null
-  body: 5
-  brewing_recommendations: null
-  is_decaffeinated: true
-  last_seen: '2026-07-20'
-  name: Brasil Santos CO2 Decaf – Bezkofeínová
-  origin: Brazil
-  packaging:
-  - price: 9.0
-    weight_g: 250
-  - price: 32.0
-    weight_g: 1000
-  - price: 16.0
-    weight_g: 500
-  page_hash: 558440882716eaa43d0955ef2c0ce69fbd9e5a093e2940729376fd5e9d667d3c
-  price_from: null
-  price_to: null
-  process: natural
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: čokoláda kakao oriešky karamel
-  url: https://www.trinitybeans.sk/produkt/brasil-santos-co2-decaf-bezkofeinova/
-- last_seen: '2026-09-18'
-  page_hash: 1fe25c040f0141f01ec138cb85964018c4c9125069fc300d1f5fe7c04f74f886
+- last_seen: '2026-07-20'
+  page_hash: c18f2c42cdac3b4e042b4b445b800631aa0550af3757982a665320f9425b4a92
   status: not_a_product
-  url: https://www.trinitybeans.sk/obchod/
-- last_seen: '2026-09-18'
-  page_hash: 1fe25c040f0141f01ec138cb85964018c4c9125069fc300d1f5fe7c04f74f886
-  status: not_a_product
-  url: https://www.trinitybeans.sk/obchod/page/1/
-- acidity: 10
-  bitterness: null
-  body: 10
-  brewing_recommendations: espresso, automatické kávovary aj moka konvičku
-  is_decaffeinated: false
-  last_seen: '2026-07-20'
-  missing_fields:
-  - origin
-  name: Brasil Cerrado Fine
-  origin: null
-  packaging:
-  - price: 9.0
-    weight_g: 250
-  - price: 32.0
-    weight_g: 1000
-  - price: 17.0
-    weight_g: 500
-  page_hash: d7914cc90cc646513879b3dd8e7561fd6185f469f1736dfef598b385accac2bc
-  price_from: null
-  price_to: null
-  process: natural
-  quantity: null
-  roast_type: espresso
-  schema_version: 22
-  status: incomplete
-  stock_status: in-stock
-  sweetness: null
-  tasting_notes: Nugát Horká čokoláda Vlašské orechy Sladkosť hrozienok
-  url: https://www.trinitybeans.sk/produkt/brail-cerrado-fine/
+  url: https://www.trinitybeans.sk/obchod/page/2/
 - acidity: 5
   bitterness: null
   body: 9
@@ -9217,38 +9157,6 @@ trinity-beans:
   sweetness: null
   tasting_notes: slivka čučoriedka karamel čierna ríbezľa kakao
   url: https://www.trinitybeans.sk/produkt/costa-rica-shb-los-santos-tarrazu/
-- acidity: null
-  bitterness: null
-  blend: true
-  blend_origins:
-  - Brazil
-  - India
-  body: null
-  brewing_recommendations: Vhodná na espresso, pákové a automatické kávovary, aj moka
-    konvičku.
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  name: Lahodná kvalita
-  origin: Blend
-  packaging:
-  - price: 9.0
-    weight_g: 250
-  - price: 32.0
-    weight_g: 1000
-  - price: 16.0
-    weight_g: 500
-  page_hash: e002161b49a585c5fe9b5897610ee3bed592698f4f7eefaaad9e532b457074c7
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: espresso
-  schema_version: 22
-  status: ok
-  stock_status: in-stock
-  sweetness: null
-  tasting_notes: cukrová trstina horká čokoláda lieskové oriešky karamel
-  url: https://www.trinitybeans.sk/produkt/lahodna-kvalita/
 - acidity: 2
   bitterness: null
   body: 5
@@ -9276,43 +9184,6 @@ trinity-beans:
   sweetness: null
   tasting_notes: karamel kakaové bôby cukrová trstina lieskové oriešky
   url: https://www.trinitybeans.sk/produkt/brasil-doce-diamantina/
-- last_seen: '2026-07-20'
-  page_hash: c18f2c42cdac3b4e042b4b445b800631aa0550af3757982a665320f9425b4a92
-  status: not_a_product
-  url: https://www.trinitybeans.sk/obchod/page/2/
-- acidity: null
-  bitterness: null
-  blend: true
-  blend_origins:
-  - Brazil
-  - India
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: null
-  last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
-  name: Silný šmak
-  origin: Blend
-  packaging:
-  - price: 9.0
-    weight_g: 250
-  - price: 32.0
-    weight_g: 1000
-  - price: 32.0
-    weight_g: 500
-  page_hash: b9abfa1113d8f2c926ba7bdff34c15ee745eb75a0ae7a15b1215c1ce02639dc3
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: null
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: horká čokoláda hrozienka oriešky bohatá kréma
-  url: https://www.trinitybeans.sk/produkt/silny-smak/
 - acidity: 1
   bitterness: null
   body: 9
@@ -9348,6 +9219,39 @@ trinity-beans:
   sweetness: null
   tasting_notes: nugát lieskové oriešky mandle med
   url: https://www.trinitybeans.sk/produkt/el-salvador-shg-sp-el-borbollon/
+- last_seen: '2026-09-18'
+  page_hash: 1fe25c040f0141f01ec138cb85964018c4c9125069fc300d1f5fe7c04f74f886
+  status: not_a_product
+  url: https://www.trinitybeans.sk/obchod/
+- acidity: 10
+  bitterness: null
+  body: 10
+  brewing_recommendations: espresso, automatické kávovary aj moka konvičku
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  missing_fields:
+  - origin
+  name: Brasil Cerrado Fine
+  origin: null
+  packaging:
+  - price: 9.0
+    weight_g: 250
+  - price: 32.0
+    weight_g: 1000
+  - price: 17.0
+    weight_g: 500
+  page_hash: d7914cc90cc646513879b3dd8e7561fd6185f469f1736dfef598b385accac2bc
+  price_from: null
+  price_to: null
+  process: natural
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: incomplete
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: Nugát Horká čokoláda Vlašské orechy Sladkosť hrozienok
+  url: https://www.trinitybeans.sk/produkt/brail-cerrado-fine/
 - acidity: 10
   bitterness: null
   body: 10
@@ -9373,6 +9277,102 @@ trinity-beans:
   sweetness: null
   tasting_notes: jahody bergamot tropické ovocie med
   url: https://www.trinitybeans.sk/produkt/ethiopia-sidamo-bombe-natural/
+- acidity: 1
+  bitterness: null
+  body: 5
+  brewing_recommendations: null
+  is_decaffeinated: true
+  last_seen: '2026-07-20'
+  name: Brasil Santos CO2 Decaf – Bezkofeínová
+  origin: Brazil
+  packaging:
+  - price: 9.0
+    weight_g: 250
+  - price: 32.0
+    weight_g: 1000
+  - price: 16.0
+    weight_g: 500
+  page_hash: 558440882716eaa43d0955ef2c0ce69fbd9e5a093e2940729376fd5e9d667d3c
+  price_from: null
+  price_to: null
+  process: natural
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: čokoláda kakao oriešky karamel
+  url: https://www.trinitybeans.sk/produkt/brasil-santos-co2-decaf-bezkofeinova/
+- last_seen: '2026-09-18'
+  page_hash: 1fe25c040f0141f01ec138cb85964018c4c9125069fc300d1f5fe7c04f74f886
+  status: not_a_product
+  url: https://www.trinitybeans.sk/obchod/page/1/
+- acidity: null
+  bitterness: null
+  blend: true
+  blend_origins:
+  - Brazil
+  - India
+  body: null
+  brewing_recommendations: Vhodná na espresso, pákové a automatické kávovary, aj moka
+    konvičku.
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Lahodná kvalita
+  origin: Blend
+  packaging:
+  - price: 9.0
+    weight_g: 250
+  - price: 32.0
+    weight_g: 1000
+  - price: 16.0
+    weight_g: 500
+  page_hash: e002161b49a585c5fe9b5897610ee3bed592698f4f7eefaaad9e532b457074c7
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: cukrová trstina horká čokoláda lieskové oriešky karamel
+  url: https://www.trinitybeans.sk/produkt/lahodna-kvalita/
+- acidity: null
+  bitterness: null
+  blend: true
+  blend_origins:
+  - Brazil
+  - India
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  missing_fields:
+  - roast_type
+  name: Silný šmak
+  origin: Blend
+  packaging:
+  - price: 9.0
+    weight_g: 250
+  - price: 32.0
+    weight_g: 1000
+  - price: 32.0
+    weight_g: 500
+  page_hash: b9abfa1113d8f2c926ba7bdff34c15ee745eb75a0ae7a15b1215c1ce02639dc3
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: null
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: horká čokoláda hrozienka oriešky bohatá kréma
+  url: https://www.trinitybeans.sk/produkt/silny-smak/
 trip-roasters:
 - last_seen: '2026-07-20'
   page_hash: 9ddbaaf668c254583b1d13869543c8dde09f19a3bcda1764c415e564ffb5bb8d
@@ -9708,6 +9708,14 @@ two-hands:
   schema_version: 20
   status: ok
   url: https://www.twohands.sk/pink-honey/
+- last_seen: '2026-10-23'
+  page_hash: 9dd7d88af93491c4d6fa2234d6eb9cb21dca33ece8134b1cc8ed339891cd5b7d
+  status: not_a_product
+  url: https://www.twohands.sk/2hr-mencestrova-siltovka/
+- last_seen: '2026-10-07'
+  page_hash: 61a0be8cdc0903a7f2cb28d7db87f427f1c9058d0cc78bb8c95f949d5e242af5
+  status: not_a_product
+  url: https://www.twohands.sk/pins-%f0%9f%93%8c-2/
 - acidity: null
   bitterness: null
   body: null
@@ -9735,6 +9743,41 @@ two-hands:
   sweetness: null
   tasting_notes: červené zrelé ovocie, vanilka, mliečna čokoláda, mandle
   url: https://www.twohands.sk/prazena-kava-guatemala-two-hands/
+- last_seen: '2026-07-20'
+  page_hash: c52bb2b96b6e1c0a39e1c685465b2efa124ca3570dbb3a45ea11baab84aeabda
+  status: not_a_product
+  url: https://www.twohands.sk/obchod/
+- last_seen: '2026-07-14'
+  missing_fields:
+  - origin
+  - roast_type
+  name: Etiópia – Don’t touch
+  origin: null
+  packaging:
+  - price: 16.0
+    weight_g: 200
+  - price: 46.0
+    weight_g: 500
+  page_hash: f43198647d98a017f9d06d4d281e550d7ae892e253ddcaff3c5c4e91a88236e7
+  process: natural
+  roast_type: null
+  schema_version: 20
+  status: incomplete
+  url: https://www.twohands.sk/etiopia-dont-touch/
+- last_seen: '2026-07-14'
+  name: Keňa Jumbo Jumbo
+  origin: Kenya
+  packaging:
+  - price: 13.0
+    weight_g: 200
+  - price: 37.0
+    weight_g: 1000
+  page_hash: 7bc6fcf549e0046282b1e1f191eef5686568904e28b0d9ac86362f740c03ca1c
+  process: washed
+  roast_type: filter
+  schema_version: 20
+  status: ok
+  url: https://www.twohands.sk/kena/
 - acidity: null
   bitterness: null
   body: null
@@ -9762,65 +9805,6 @@ two-hands:
   sweetness: null
   tasting_notes: pomaranč, citrón, zelený čaj, slivka
   url: https://www.twohands.sk/rwanda-wild-gorillas/
-- last_seen: '2026-10-23'
-  page_hash: 9dd7d88af93491c4d6fa2234d6eb9cb21dca33ece8134b1cc8ed339891cd5b7d
-  status: not_a_product
-  url: https://www.twohands.sk/2hr-mencestrova-siltovka/
-- last_seen: '2026-07-14'
-  missing_fields:
-  - origin
-  - roast_type
-  name: Etiópia – Don’t touch
-  origin: null
-  packaging:
-  - price: 16.0
-    weight_g: 200
-  - price: 46.0
-    weight_g: 500
-  page_hash: f43198647d98a017f9d06d4d281e550d7ae892e253ddcaff3c5c4e91a88236e7
-  process: natural
-  roast_type: null
-  schema_version: 20
-  status: incomplete
-  url: https://www.twohands.sk/etiopia-dont-touch/
-- last_seen: '2026-07-26'
-  page_hash: 84e8352ae06b38817b964a11ec9f89721affd0773eca52a0633546b585d2b225
-  status: not_a_product
-  url: https://www.twohands.sk/pins-%f0%9f%93%8c/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: null
-  is_decaffeinated: false
-  last_seen: '2026-07-20'
-  missing_fields:
-  - origin
-  - roast_type
-  name: Single Cherry Lady
-  origin: null
-  packaging:
-  - price: 14.0
-    variant: 200g
-    weight_g: 200
-  - price: 32.0
-    variant: 500g
-    weight_g: 500
-  page_hash: 38427857892883059563a3cf236879194d23a11b85b3990d8d18267fdb2b25f4
-  price_from: 14
-  price_to: 32
-  process: washed
-  quantity: null
-  roast_type: null
-  schema_version: 22
-  status: incomplete
-  stock_status: null
-  sweetness: null
-  tasting_notes: yuzu,ríbezle, karamel
-  url: https://www.twohands.sk/single-cherry-lady/
-- last_seen: '2026-07-20'
-  page_hash: c52bb2b96b6e1c0a39e1c685465b2efa124ca3570dbb3a45ea11baab84aeabda
-  status: not_a_product
-  url: https://www.twohands.sk/obchod/
 - acidity: null
   bitterness: 7
   blend: true
@@ -9852,10 +9836,44 @@ two-hands:
   sweetness: 6
   tasting_notes: karamel, horká čokoláda, sušené slivky
   url: https://www.twohands.sk/prazena-kava-blend-two-hands/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  missing_fields:
+  - origin
+  - roast_type
+  name: Single Cherry Lady
+  origin: null
+  packaging:
+  - price: 14.0
+    variant: 200g
+    weight_g: 200
+  - price: 32.0
+    variant: 500g
+    weight_g: 500
+  page_hash: 38427857892883059563a3cf236879194d23a11b85b3990d8d18267fdb2b25f4
+  price_from: 14
+  price_to: 32
+  process: washed
+  quantity: null
+  roast_type: null
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: yuzu,ríbezle, karamel
+  url: https://www.twohands.sk/single-cherry-lady/
 - last_seen: '2026-10-12'
   page_hash: 34ab110a88c97d344a2c187a13310f5e6aba7e180385a58ece6a9a631b8fa5c4
   status: not_a_product
   url: https://www.twohands.sk/tote-bag-2hr/
+- last_seen: '2026-07-26'
+  page_hash: 84e8352ae06b38817b964a11ec9f89721affd0773eca52a0633546b585d2b225
+  status: not_a_product
+  url: https://www.twohands.sk/pins-%f0%9f%93%8c/
 - acidity: null
   bitterness: null
   body: null
@@ -9887,24 +9905,6 @@ two-hands:
   page_hash: 6787b43f95f924c080f36b203791d1f5cb787f8dad32376168a91dd93cfec580
   status: not_a_product
   url: https://www.twohands.sk/ciapka-cierna-vrubkovana/
-- last_seen: '2026-07-14'
-  name: Keňa Jumbo Jumbo
-  origin: Kenya
-  packaging:
-  - price: 13.0
-    weight_g: 200
-  - price: 37.0
-    weight_g: 1000
-  page_hash: 7bc6fcf549e0046282b1e1f191eef5686568904e28b0d9ac86362f740c03ca1c
-  process: washed
-  roast_type: filter
-  schema_version: 20
-  status: ok
-  url: https://www.twohands.sk/kena/
-- last_seen: '2026-10-07'
-  page_hash: 61a0be8cdc0903a7f2cb28d7db87f427f1c9058d0cc78bb8c95f949d5e242af5
-  status: not_a_product
-  url: https://www.twohands.sk/pins-%f0%9f%93%8c-2/
 - acidity: null
   bitterness: null
   body: null

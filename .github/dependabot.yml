@@ -22,9 +22,10 @@ updates:
       npm-minor-patch:
         update-types: [minor, patch]
 
-  # Scraper: crawl4ai / openai / bs4 etc. (uv-managed pyproject + uv.lock —
-  # Dependabot's pip ecosystem supports uv lockfiles).
-  - package-ecosystem: pip
+  # Scraper: crawl4ai / openai / bs4 etc. (uv-managed pyproject + uv.lock).
+  # Must be the uv ecosystem: pip bumps pyproject.toml but leaves uv.lock
+  # behind, which then fails CI's `uv sync --locked` (seen on #290).
+  - package-ecosystem: uv
     directory: /scraper
     schedule:
       interval: weekly

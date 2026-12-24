@@ -1,0 +1,739 @@
+import * as React from 'react';
+import {
+  ArrowDownIcon,
+  ArrowUpDownIcon,
+  ArrowUpIcon,
+  ArrowUpRightIcon,
+  ClockAlertIcon,
+  FlagIcon,
+  SearchIcon,
+  SearchXIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from 'lucide-react';
+import { cn } from 'cn';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
+
+export interface TableRowData {
+  id: string;
+  name: string;
+  url: string;
+  reportHref: string;
+  roaster: string;
+  origin: string;
+  originLabel: string | null;
+  blendComposition: string;
+  process: string;
+  processLabel: string | null;
+  processVariant: 'washed' | 'honey' | 'natural' | 'process';
+  decaf: boolean;
+  roast: string;
+  roastLabel: string;
+  variant: string;
+  weight: number | null;
+  price: number;
+  per100g: number | null;
+  lastSeen: string;
+  // Same price listed for several weights: a probable scrape error. The
+  // row still shows, flagged, and sorts with the rows lacking a value.
+  priceUnclear: boolean;
+  best: boolean;
+}
+
+interface Props {
+  lang: Lang;
+  rows: TableRowData[];
+  // Set on the roast-type pages: the Roast filter is hidden, since every
+  // row already shares one roast type.
+  roastLocked: boolean;
+  roastOptions: { value: string; label: string }[];
+  summary: {
+    total: number;
+    roasters: number;
+    lowestPer100g: number | null;
+    lastUpdated: string;
+    builtAt: number;
+  };
+}
+
+const nameHead = (name: string) => {
+  const i = name.trimEnd().lastIndexOf(' ');
+  return i === -1 ? '' : name.slice(0, i + 1);
+};
+const nameTail = (name: string) => {
+  const i = name.trimEnd().lastIndexOf(' ');
+  return i === -1 ? name : name.slice(i + 1);
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Over a week of missed daily scrapes: the page-level data is overdue.
+const DATA_STALE_AFTER_DAYS = 8;
+// Three weeks without confirming one product: its roaster's own scrape has
+// been failing (issue #28), so this price may no longer hold.
+const ROW_STALE_AFTER_DAYS = 21;
+
+const daysSince = (iso: string, now: number) => {
+  const t = Date.parse(`${iso}T00:00:00Z`);
+  return Number.isNaN(t) ? 0 : (now - t) / DAY_MS;
+};
+
+// Tracks a media query after hydration. `initial` is what the server
+// renders (desktop), so server and client HTML match before it switches.
+function useMediaQuery(query: string, initial: boolean) {
+  const [matches, setMatches] = React.useState(initial);
+  React.useEffect(() => {
+    const mql = window.matchMedia(query);
+    const update = () => setMatches(mql.matches);
+    update();
+    mql.addEventListener('change', update);
+    return () => mql.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+}
+
+// "Price unclear" explanation, readable on touch (a title tooltip isn't).
+function PriceUnclearBadge({ label, explanation }: { label: string; explanation: string }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Badge asChild variant="outline" className="cursor-help border-destructive/40 font-normal text-destructive">
+          <button type="button">{label}</button>
+        </Badge>
+      </PopoverTrigger>
+      <PopoverContent side="top" className="w-64 text-sm leading-snug">
+        {explanation}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+// Quiet per-row "not confirmed lately" marker. The page-level alert above
+// the table is its legend; the sr-only text carries the date.
+function StaleMarker({ title, label }: { title: string; label: string }) {
+  return (
+    <span title={title} className="inline-flex shrink-0 text-muted-foreground">
+      <ClockAlertIcon aria-hidden="true" className="size-3.5" />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+type SortKey = 'name' | 'roaster' | 'origin' | 'process' | 'weight' | 'price' | 'per100g';
+type FilterKey = 'roaster' | 'origin' | 'process' | 'roast';
+
+// Slovak names carry diacritics (ž, á, ň…) that people often skip when
+// typing; fold both sides so "kava" still matches "Žltá Káva Pražiareň".
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// null = the cell shows "—". Such rows stay at the bottom in either sort
+// direction, so flipping a sort never surfaces a screenful of dashes first.
+function sortValue(row: TableRowData, key: SortKey): number | string | null {
+  switch (key) {
+    case 'name':
+      return row.name.toLowerCase();
+    case 'roaster':
+      return row.roaster.toLowerCase();
+    // Sort by the displayed (localized) label, not the English key: on /sk
+    // the column reads Slovak labels.
+    case 'origin':
+      return row.originLabel?.toLowerCase() ?? null;
+    case 'process':
+      return row.processLabel?.toLowerCase() ?? null;
+    case 'weight':
+      return row.weight;
+    case 'price':
+      return row.price;
+    case 'per100g':
+      return row.priceUnclear ? null : row.per100g;
+  }
+}
+
+function uniqueOptions(rows: TableRowData[], key: 'roaster' | 'origin' | 'process', lang: Lang) {
+  const seen = new Map<string, string>();
+  for (const r of rows) {
+    const value = r[key];
+    if (!value || seen.has(value)) continue;
+    const label = key === 'origin' ? r.originLabel : key === 'process' ? r.processLabel : r.roaster;
+    seen.set(value, label ?? value);
+  }
+  return [...seen].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, lang));
+}
+
+export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOptions, summary }: Props) {
+  const t = UI[lang];
+  const eur = (n: number) => formatEur(n, lang);
+  // Interactive only after hydration: #result-count stays empty in the
+  // server HTML, so its text doubles as a "ready" signal (the e2e suite
+  // waits on it before clicking).
+  const [ready, setReady] = React.useState(false);
+  // Ages are computed against the visitor's clock, not the build's: a site
+  // whose scraper stops also stops rebuilding, so build-time ages would
+  // freeze at "fresh". Starts at build time so server and client HTML match.
+  const [now, setNow] = React.useState(summary.builtAt);
+  const [query, setQuery] = React.useState('');
+  const [filters, setFilters] = React.useState<Record<FilterKey, string>>({
+    roaster: '',
+    origin: '',
+    process: '',
+    roast: '',
+  });
+  const [sort, setSort] = React.useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'per100g', dir: 'asc' });
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  const toolbarRef = React.useRef<HTMLDivElement>(null);
+  const wrapRef = React.useRef<HTMLDivElement>(null);
+  const deferredQuery = React.useDeferredValue(query);
+  // Matches Tailwind's lg breakpoint, where the table gains its Roaster,
+  // Process, Weight and Per 100 g columns. Content-driven: all seven
+  // columns only fit from ~1024px; below that the wrapper would clip the
+  // Per 100 g column.
+  const isDesktop = useMediaQuery('(min-width: 1024px)', true);
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    setNow(Date.now());
+    setReady(true);
+  }, []);
+
+  // Publishes the toolbar's real height as --ct-toolbar-h, so the sticky
+  // column headers can tuck exactly under it (its height varies as it wraps).
+  React.useEffect(() => {
+    const toolbar = toolbarRef.current;
+    const wrap = wrapRef.current;
+    if (!toolbar || !wrap) return;
+    const set = () => wrap.style.setProperty('--ct-toolbar-h', `${toolbar.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(toolbar);
+    return () => ro.disconnect();
+  }, []);
+
+  const options = React.useMemo(
+    () => ({
+      roaster: uniqueOptions(rows, 'roaster', lang),
+      origin: uniqueOptions(rows, 'origin', lang),
+      process: uniqueOptions(rows, 'process', lang),
+    }),
+    [rows, lang],
+  );
+
+  const visible = React.useMemo(() => {
+    const q = fold(deferredQuery.trim());
+    const matched = rows.filter(
+      (r) =>
+        (!q || fold(`${r.name} ${r.roaster}`).includes(q)) &&
+        (!filters.roaster || r.roaster === filters.roaster) &&
+        (!filters.origin || r.origin === filters.origin) &&
+        (!filters.process || r.process === filters.process) &&
+        (!filters.roast || r.roast === filters.roast),
+    );
+    const factor = sort.dir === 'asc' ? 1 : -1;
+    return matched.sort((a, b) => {
+      const va = sortValue(a, sort.key);
+      const vb = sortValue(b, sort.key);
+      if (va === null && vb === null) return 0;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      const diff =
+        typeof va === 'string' || typeof vb === 'string'
+          ? String(va).localeCompare(String(vb), lang)
+          : va - vb;
+      return diff * factor;
+    });
+  }, [rows, deferredQuery, filters, sort, lang]);
+
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
+  const anyActive = activeFilterCount > 0 || query.trim() !== '';
+
+  function setFilter(key: FilterKey, value: string) {
+    setFilters((f) => ({ ...f, [key]: value }));
+  }
+
+  function clearAll() {
+    setQuery('');
+    setFilters({ roaster: '', origin: '', process: '', roast: '' });
+    searchRef.current?.focus();
+  }
+
+  function toggleSort(key: SortKey) {
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' }));
+  }
+
+  const filterFields: { key: FilterKey; label: string; opts: { value: string; label: string }[] }[] = [
+    { key: 'roaster', label: t.roaster, opts: options.roaster },
+    { key: 'origin', label: t.origin, opts: options.origin },
+    { key: 'process', label: t.process, opts: options.process },
+    ...(roastLocked ? [] : [{ key: 'roast' as const, label: t.roast, opts: roastOptions }]),
+  ];
+
+  // `mobileKey`: on phones the price cell leads with €/100 g (its own column
+  // is hidden there), so that header sorts by €/100 g and shows its state.
+  const columns: { key: SortKey; label: string; numeric?: boolean; className?: string; mobileKey?: SortKey; mobileLabel?: string }[] = [
+    { key: 'name', label: t.coffee },
+    { key: 'roaster', label: t.roaster, className: 'max-lg:hidden' },
+    { key: 'origin', label: t.origin, className: 'max-[480px]:hidden' },
+    { key: 'process', label: t.process, className: 'max-lg:hidden' },
+    { key: 'weight', label: t.weight, numeric: true, className: 'max-lg:hidden' },
+    { key: 'price', label: t.price, numeric: true, mobileKey: 'per100g', mobileLabel: t.per100g },
+    { key: 'per100g', label: t.per100g, numeric: true, className: 'max-lg:hidden' },
+  ];
+
+  const noData = rows.length === 0;
+
+  const filtersTrigger = (
+    <Button id="filters-toggle" type="button" variant="outline" className="h-10 bg-card">
+      <SlidersHorizontalIcon aria-hidden="true" />
+      {t.filters}
+      {activeFilterCount > 0 && <Badge className="h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
+    </Button>
+  );
+
+  const filterControls = filterFields.map((f) => (
+    <div key={f.key} className="flex flex-col gap-2">
+      <Label
+        htmlFor={`filter-${f.key}`}
+        className="text-xs font-light tracking-[0.08em] text-muted-foreground uppercase"
+      >
+        {f.label}
+      </Label>
+      <NativeSelect
+        id={`filter-${f.key}`}
+        value={filters[f.key]}
+        onChange={(e) => setFilter(f.key, e.target.value)}
+        containerClassName="w-full"
+        className="h-11 w-full text-base lg:h-10 lg:text-sm"
+      >
+        <NativeSelectOption value="">{t.all}</NativeSelectOption>
+        {f.opts.map((o) => (
+          <NativeSelectOption key={o.value} value={o.value}>
+            {o.label}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </div>
+  ));
+  const dataAgeDays = summary.lastUpdated ? daysSince(summary.lastUpdated, now) : 0;
+  const dataStale = dataAgeDays > DATA_STALE_AFTER_DAYS;
+  const isRowStale = (r: TableRowData) => Boolean(r.lastSeen) && daysSince(r.lastSeen, now) > ROW_STALE_AFTER_DAYS;
+  const staleMarker = (r: TableRowData) =>
+    isRowStale(r) ? (
+      <StaleMarker title={t.staleTitle(formatDate(r.lastSeen, lang))} label={t.staleAriaLabel(formatDate(r.lastSeen, lang))} />
+    ) : null;
+
+  const trimmedQuery = query.trim();
+  const activeChips = filterFields
+    .filter((f) => filters[f.key])
+    .map((f) => ({
+      key: f.key,
+      label: `${f.label}: ${f.opts.find((o) => o.value === filters[f.key])?.label ?? filters[f.key]}`,
+    }));
+  const emptyTitle = noData
+    ? t.emptyNoData
+    : trimmedQuery && activeFilterCount > 0
+      ? t.emptySearchAndFilters
+      : trimmedQuery
+        ? t.emptySearch(trimmedQuery)
+        : t.emptyFiltered;
+  const sortColumnLabel = columns.find((c) => c.key === sort.key)?.label ?? '';
+
+  return (
+    <div ref={wrapRef} className="mt-6 flex flex-col gap-4">
+      {/* Each "·" belongs to the item after it, so a wrapped line never
+          ends on a dangling separator. */}
+      <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+        <strong className="font-medium text-foreground">{t.coffeeCount(summary.total)}</strong>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true">·</span>
+          <strong className="font-medium text-foreground">{t.roasterCount(summary.roasters)}</strong>
+        </span>
+        {summary.lowestPer100g !== null && (
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true">·</span>
+            {t.fromPer100g(eur(summary.lowestPer100g))}
+          </span>
+        )}
+        {summary.lastUpdated && (
+          <span className={cn('inline-flex items-center gap-1.5 max-sm:basis-full', dataStale && 'font-medium text-destructive')}>
+            <span aria-hidden="true" className="font-normal text-muted-foreground max-sm:hidden">
+              ·
+            </span>
+            {/* Pulses only while the data is fresh; an overdue update
+                gets a still dot in the warning colour. */}
+            <span
+              aria-hidden="true"
+              className={cn('size-2 rounded-full', dataStale ? 'bg-destructive' : 'bg-aqua-mist motion-safe:animate-pulse')}
+            />
+            <time dateTime={summary.lastUpdated} title={formatDate(summary.lastUpdated, lang)}>
+              {t.updatedAgo(formatDaysAgo(dataAgeDays, lang))}
+            </time>
+          </span>
+        )}
+      </p>
+
+      {dataStale && (
+        <Alert className="border-destructive/30 [&>svg]:text-destructive">
+          <ClockAlertIcon aria-hidden="true" />
+          <AlertTitle>{t.staleAlertTitle}</AlertTitle>
+          <AlertDescription>
+            <p className="m-0">{t.staleAlertBody(formatDaysAgo(dataAgeDays, lang))}</p>
+            <p className="m-0">{t.staleAlertLegend}</p>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div
+        ref={toolbarRef}
+        className="sticky top-[var(--site-header-h,5rem)] z-10 -mx-1 border-b bg-background px-1 py-2 short:static"
+      >
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+          {/* Phones: search and Filters share one row (the visible label
+              becomes screen-reader-only) to keep the sticky toolbar short. */}
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+            <Label
+              htmlFor="filter-search"
+              className="text-xs font-light tracking-[0.08em] text-muted-foreground uppercase max-sm:sr-only"
+            >
+              {t.search}
+            </Label>
+            <div className="relative w-full sm:w-64">
+              <SearchIcon
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                ref={searchRef}
+                id="filter-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                autoComplete="off"
+                aria-describedby="result-count"
+                className="h-10 bg-card pl-9 text-base lg:text-sm [&::-webkit-search-cancel-button]:appearance-none"
+              />
+            </div>
+          </div>
+
+          {isDesktop ? (
+            <Popover>
+              <PopoverTrigger asChild>{filtersTrigger}</PopoverTrigger>
+              <PopoverContent align="start" className="grid w-[min(28rem,calc(100vw-2rem))] gap-4 sm:grid-cols-2">
+                {filterControls}
+              </PopoverContent>
+            </Popover>
+          ) : (
+            // Phones: a bottom sheet in thumb reach, with an explicit way
+            // back to the results, instead of a popover over the table.
+            <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+              <SheetTrigger asChild>{filtersTrigger}</SheetTrigger>
+              <SheetContent side="bottom" className="max-h-[85svh] gap-0 overflow-y-auto rounded-t-2xl">
+                <SheetHeader>
+                  <SheetTitle>{t.filters}</SheetTitle>
+                  <SheetDescription className="sr-only">{t.filtersDescription}</SheetDescription>
+                </SheetHeader>
+                <div className="grid gap-4 px-4">{filterControls}</div>
+                <SheetFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
+                  <Button type="button" size="lg" className="h-12" onClick={() => setFiltersOpen(false)}>
+                    {t.showResults(visible.length)}
+                  </Button>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          )}
+
+          <div className="ml-auto flex items-center justify-end gap-4 max-sm:w-full">
+            {anyActive && (
+              <Button id="clear-filters" type="button" variant="ghost" className="h-10 max-sm:mr-auto" onClick={clearAll}>
+                <XIcon aria-hidden="true" />
+                {t.clear}
+              </Button>
+            )}
+            <span
+              id="result-count"
+              aria-live="polite"
+              className="min-w-24 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+            >
+              {ready ? t.coffeeCount(visible.length) : ''}
+            </span>
+          </div>
+        </div>
+        {/* Applied filters stay visible and individually removable, so
+            the toolbar always says *what* is filtered, not just how many. */}
+        {activeChips.length > 0 && (
+          <ul aria-label={t.activeFilters} className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+            {activeChips.map((chip) => (
+              <li key={chip.key}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="h-9 rounded-full pr-2 font-normal lg:h-7"
+                  aria-label={t.removeFilter(chip.label)}
+                  onClick={() => setFilter(chip.key, '')}
+                >
+                  {chip.label}
+                  <XIcon aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+
+      {visible.length === 0 ? (
+        <Empty id="empty-state" className="border border-solid bg-card">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <SearchXIcon aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle>{emptyTitle}</EmptyTitle>
+            {!noData && <EmptyDescription>{t.emptyHint}</EmptyDescription>}
+          </EmptyHeader>
+          {!noData && (
+            <EmptyContent>
+              <Button type="button" variant="outline" onClick={clearAll}>
+                <XIcon aria-hidden="true" />
+                {t.clear}
+              </Button>
+            </EmptyContent>
+          )}
+        </Empty>
+      ) : (
+        <Table
+          id="coffee-table"
+          containerId="table-wrap"
+          containerClassName="rounded-xl border bg-card lg:overflow-x-clip"
+          className="lg:min-w-[320px] lg:table-fixed"
+        >
+          <TableCaption className="sr-only">{t.tableCaption(sortColumnLabel, sort.dir === 'asc')}</TableCaption>
+          {/* Fixed proportions on desktop, so columns don't jump as
+              filtering changes which rows (and widths) are present. */}
+          <colgroup>
+            {['lg:w-[26%]', 'lg:w-[13%]', 'lg:w-[12%]', 'lg:w-[13%]', 'lg:w-[10%]', 'lg:w-[9%]', 'lg:w-[17%]'].map((w, i) => (
+              <col key={i} className={w} />
+            ))}
+          </colgroup>
+          <TableHeader className="bg-muted lg:sticky lg:top-[calc(var(--site-header-h,5rem)+var(--ct-toolbar-h,3.5rem))] lg:z-[1] short:static [&_tr]:border-b-0">
+            <TableRow className="hover:bg-transparent">
+              {columns.map((col) => {
+                const useMobile = !isDesktop && col.mobileKey;
+                const key = useMobile ? col.mobileKey! : col.key;
+                const label = useMobile ? col.mobileLabel! : col.label;
+                const active = sort.key === key;
+                const SortIcon = !active ? ArrowUpDownIcon : sort.dir === 'asc' ? ArrowUpIcon : ArrowDownIcon;
+                return (
+                  <TableHead
+                    key={col.key}
+                    aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                    className={cn('h-11 px-3 whitespace-normal lg:px-4 shadow-[inset_0_-1px_0_var(--border)]', col.numeric && 'text-right', col.className)}
+                  >
+                    <button
+                      type="button"
+                      data-sort={key}
+                      onClick={() => toggleSort(key)}
+                      className={cn(
+                        'inline-flex min-h-11 items-center gap-1 rounded-sm text-left text-xs font-light tracking-[0.08em] uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                        col.numeric && 'flex-row-reverse',
+                        active ? 'font-medium text-link' : 'text-muted-foreground',
+                      )}
+                    >
+                      {label}
+                      <SortIcon aria-hidden="true" className={cn('size-3.5', !active && 'opacity-40')} />
+                    </button>
+                  </TableHead>
+                );
+              })}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visible.map((r) => (
+              <TableRow
+                key={r.id}
+                data-name={r.name}
+                data-roaster={r.roaster}
+                data-origin={r.origin}
+                data-process={r.process}
+                data-roast={r.roast}
+                data-weight={r.weight ?? ''}
+                data-price={r.price}
+                data-per100g={r.per100g !== null && !r.priceUnclear ? r.per100g.toFixed(4) : ''}
+                data-price-unclear={r.priceUnclear || undefined}
+                data-best={r.best || undefined}
+                className="data-[best]:bg-aqua-mist/20 data-[best]:hover:bg-aqua-mist/30"
+              >
+                <TableCell className="relative px-3 py-3 whitespace-normal lg:pr-10 lg:pl-4">
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/link rounded-sm font-medium text-foreground decoration-primary/60 underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  >
+                    {nameHead(r.name)}
+                    {/* The arrow stays glued to the last word, never alone
+                        on its own line. */}
+                    <span className="whitespace-nowrap">
+                      {nameTail(r.name)}
+                      <ArrowUpRightIcon
+                        aria-hidden="true"
+                        className="ml-1 inline size-3 align-baseline text-muted-foreground transition-colors group-hover/link:text-foreground"
+                      />
+                    </span>
+                    <span className="sr-only"> {t.opensNewTab}</span>
+                  </a>
+                  {/* One-click "this row is wrong" report (issue #85), prefilled
+                      GitHub issue form. Quiet at rest: a correction
+                      affordance, not a feature to advertise. */}
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon-xs"
+                    className="absolute top-2.5 right-2 text-muted-foreground opacity-40 hover:opacity-100 focus-visible:opacity-100 max-lg:hidden"
+                  >
+                    <a
+                      href={r.reportHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={t.reportRowTitle(r.name)}
+                      aria-label={t.reportRowTitle(r.name)}
+                      // Out of the tab order: one per row would add ~440 tab
+                      // stops. Screen readers still reach it; keyboard users
+                      // have the footer's "Report a problem" link.
+                      tabIndex={-1}
+                    >
+                      <FlagIcon aria-hidden="true" />
+                    </a>
+                  </Button>
+                  {/* Secondary line. Desktop: the roast type (unless the
+                      page is locked to one), so capsules and drip bags never
+                      pass for bags of beans. Mobile: also the roaster and
+                      process, whose columns are hidden there. */}
+                  {!roastLocked && r.roastLabel && (
+                    <span className="mt-0.5 block text-xs text-muted-foreground max-lg:hidden">{r.roastLabel}</span>
+                  )}
+                  <span className="mt-0.5 block text-xs text-muted-foreground lg:hidden">
+                    {[r.roaster, !roastLocked && r.roastLabel, r.processLabel, r.decaf && 'Decaf']
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </TableCell>
+                <TableCell className="px-4 py-3 whitespace-normal max-lg:hidden">{r.roaster}</TableCell>
+                <TableCell className="px-4 py-3 whitespace-normal text-muted-foreground max-[480px]:hidden">
+                  {r.originLabel ?? '—'}
+                  {r.blendComposition && <span className="ml-1 text-xs">({r.blendComposition})</span>}
+                </TableCell>
+                <TableCell className="px-3 py-3 max-lg:hidden lg:px-4">
+                  {/* Decaf shows whether or not the process is known (#306). */}
+                  <span className="inline-flex flex-wrap items-center gap-1">
+                    {r.process ? (
+                      <Badge variant={r.processVariant} title={r.processLabel ?? undefined}>
+                        {r.processLabel}
+                      </Badge>
+                    ) : (
+                      !r.decaf && <span className="text-muted-foreground">—</span>
+                    )}
+                    {r.decaf && (
+                      <Badge variant="outline" title="Decaffeinated" className="ct-decaf-tag">
+                        Decaf
+                      </Badge>
+                    )}
+                  </span>
+                </TableCell>
+                <TableCell className="px-4 py-3 text-right text-[0.8125rem] tabular-nums max-lg:hidden">
+                  {r.weight !== null ? `${r.weight} g` : '—'}
+                  {r.variant && (
+                    <span className="ml-auto block max-w-40 text-xs whitespace-normal text-muted-foreground">
+                      {r.variant}
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="px-3 py-3 text-right tabular-nums lg:px-4">
+                  <span className="text-[0.8125rem] text-muted-foreground max-lg:hidden">{eur(r.price)}</span>
+                  {/* Mobile: the Weight and Per 100 g columns are hidden, so
+                      this cell carries all three, value first. */}
+                  <span className="flex flex-col items-end gap-0.5 lg:hidden">
+                    {/* The unit wraps under the amount only on very narrow
+                        screens (<360px), instead of widening the table. */}
+                    <span
+                      className={cn(
+                        'flex items-center justify-end gap-x-1 text-sm font-medium max-[359px]:flex-wrap',
+                        r.priceUnclear ? 'text-muted-foreground' : 'text-foreground',
+                      )}
+                    >
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                        {staleMarker(r)}
+                        {r.per100g !== null ? eur(r.per100g) : eur(r.price)}
+                      </span>
+                      {r.per100g !== null && <span className="whitespace-nowrap">/ 100 g</span>}
+                    </span>
+                    {r.per100g !== null && (
+                      <span className="text-xs text-muted-foreground">
+                        {eur(r.price)} · {r.weight} g
+                      </span>
+                    )}
+                    {r.best && (
+                      <Badge variant="outline" className="bg-card" title={t.bestValueTitle}>
+                        {t.bestValue}
+                      </Badge>
+                    )}
+                    {r.priceUnclear && <PriceUnclearBadge label={t.priceUnclear} explanation={t.priceUnclearTitle} />}
+                  </span>
+                </TableCell>
+                <TableCell className="px-4 py-3 text-right text-sm font-medium text-foreground tabular-nums max-lg:hidden">
+                  <span className="inline-flex items-center justify-end gap-2">
+                    {r.best && (
+                      <Badge variant="outline" className="bg-card font-normal" title={t.bestValueTitle}>
+                        {t.bestValue}
+                      </Badge>
+                    )}
+                    {r.priceUnclear && <PriceUnclearBadge label={t.priceUnclear} explanation={t.priceUnclearTitle} />}
+                    {staleMarker(r)}
+                    <span className={cn(r.priceUnclear && 'text-muted-foreground line-through decoration-muted-foreground/60')}>
+                      {r.per100g !== null ? eur(r.per100g) : '—'}
+                    </span>
+                  </span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+
+      <p className="m-0 text-xs text-muted-foreground">
+        {t.tipNudge}{' '}
+        <a
+          href="https://ko-fi.com/slovakcoffeemap"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-link underline underline-offset-2"
+        >
+          {t.tipNudgeLink}
+        </a>
+      </p>
+    </div>
+  );
+}

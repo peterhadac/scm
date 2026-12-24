@@ -15,6 +15,28 @@ function skCount(n: number, one: string, few: string, many: string): string {
   return many;
 }
 
+// Euro amounts in each locale's own convention: "€3.00" in English,
+// "3,00 €" in Slovak.
+const EUR_FORMATS: Record<Lang, Intl.NumberFormat> = {
+  en: new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }),
+  sk: new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR' }),
+};
+export function formatEur(amount: number, lang: Lang): string {
+  return EUR_FORMATS[lang].format(amount);
+}
+
+// "54 days ago" / "pred 54 dňami", "yesterday" / "včera".
+export function formatDaysAgo(days: number, lang: Lang): string {
+  return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-Math.max(0, Math.floor(days)), 'day');
+}
+
+// "12 Jul 2026" / "12. 7. 2026": ISO dates from the scraper, shown to people.
+export function formatDate(iso: string, lang: Lang): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(lang === 'sk' ? 'sk-SK' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(d);
+}
+
 export const UI = {
   en: {
     search: 'Search',
@@ -29,13 +51,16 @@ export const UI = {
     coffee: 'Coffee',
     weight: 'Weight',
     price: 'Price',
-    per100g: 'Per 100g',
+    per100g: 'Per 100 g',
     from: 'from',
+    fromPer100g: (price: string) => `from ${price} per 100 g`,
     updated: 'updated',
     emptyFiltered: 'No coffees match the selected filters.',
     emptyNoData: 'No coffees available right now — check back soon.',
     processLegendLabel: 'Process:',
-    bestValue: 'best value',
+    bestValue: 'Best value',
+    priceUnclear: 'Price unclear',
+    priceUnclearTitle: 'This shop lists the same price for several bag sizes, so the price per 100 g is probably wrong.',
     bestValueTitle: 'Lowest price per 100g',
     bestValueDesc: '= lowest €/100g',
     processColourKey: 'Process colour key',
@@ -46,6 +71,21 @@ export const UI = {
     priceDrop: 'price drop',
     priceDropTitle: (prev: string, date: string) => `Price dropped — was ${prev} on ${date}`,
     sparklineLabel: (from: string) => `Price history since ${from}`,
+    staleAlertTitle: 'Prices may be out of date',
+    staleAlertBody: (ago: string) =>
+      `The last successful update was ${ago}, and the daily refresh is overdue. Check the price on the roaster's page before you buy.`,
+    staleAlertLegend: 'Rows marked with a clock haven’t been confirmed for more than 3 weeks.',
+    updatedAgo: (ago: string) => `updated ${ago}`,
+    emptySearch: (q: string) => `No coffees match “${q}”.`,
+    emptySearchAndFilters: 'No coffees match your search and filters.',
+    emptyHint: 'Try a shorter search or fewer filters.',
+    activeFilters: 'Active filters',
+    filtersDescription: 'Narrow the table by roaster, origin, process and roast.',
+    showResults: (n: number) => `Show ${n} coffee${n !== 1 ? 's' : ''}`,
+    removeFilter: (label: string) => `Remove filter: ${label}`,
+    opensNewTab: '(opens in a new tab)',
+    tableCaption: (column: string, ascending: boolean) =>
+      `Coffees in stock at Slovak roasters, sorted by ${column.toLowerCase()}, ${ascending ? 'lowest first' : 'highest first'}.`,
     tipNudge: 'Found a cheaper coffee here? Consider tipping the difference:',
     tipNudgeLink: 'Ko-fi',
     reportRowTitle: (name: string) => `Report wrong data for ${name}`,
@@ -65,11 +105,14 @@ export const UI = {
     price: 'Cena',
     per100g: 'Za 100 g',
     from: 'od',
+    fromPer100g: (price: string) => `od ${price} za 100 g`,
     updated: 'aktualizované',
     emptyFiltered: 'Žiadna káva nezodpovedá zvoleným filtrom.',
     emptyNoData: 'Momentálne nie sú dostupné žiadne kávy — skúste to neskôr.',
     processLegendLabel: 'Spracovanie:',
-    bestValue: 'najlepšia cena',
+    bestValue: 'Najlepšia cena',
+    priceUnclear: 'Nejasná cena',
+    priceUnclearTitle: 'Obchod uvádza rovnakú cenu pre viacero veľkostí balenia, takže cena za 100 g je pravdepodobne nesprávna.',
     bestValueTitle: 'Najnižšia cena za 100 g',
     bestValueDesc: '= najnižšia €/100 g',
     processColourKey: 'Farebné označenie spracovania',
@@ -80,6 +123,21 @@ export const UI = {
     priceDrop: 'zľava',
     priceDropTitle: (prev: string, date: string) => `Cena klesla — predtým ${prev} (${date})`,
     sparklineLabel: (from: string) => `História ceny od ${from}`,
+    staleAlertTitle: 'Ceny môžu byť neaktuálne',
+    staleAlertBody: (ago: string) =>
+      `Posledná úspešná aktualizácia bola ${ago} a denná obnova mešká. Pred nákupom si cenu overte na stránke pražiarne.`,
+    staleAlertLegend: 'Riadky označené hodinami neboli overené viac ako 3 týždne.',
+    updatedAgo: (ago: string) => `aktualizované ${ago}`,
+    emptySearch: (q: string) => `Hľadaniu „${q}“ nezodpovedá žiadna káva.`,
+    emptySearchAndFilters: 'Hľadaniu a filtrom nezodpovedá žiadna káva.',
+    emptyHint: 'Skúste kratšie hľadanie alebo menej filtrov.',
+    activeFilters: 'Aktívne filtre',
+    filtersDescription: 'Zúžte tabuľku podľa pražiarne, pôvodu, spracovania a praženia.',
+    showResults: (n: number) => `Zobraziť výsledky (${n})`,
+    removeFilter: (label: string) => `Odstrániť filter: ${label}`,
+    opensNewTab: '(otvorí sa v novej karte)',
+    tableCaption: (column: string, ascending: boolean) =>
+      `Kávy skladom u slovenských pražiarní, zoradené podľa stĺpca ${column.toLowerCase()}, ${ascending ? 'od najnižšej hodnoty' : 'od najvyššej hodnoty'}.`,
     tipNudge: 'Našli ste tu lacnejšiu kávu? Zvážte, či rozdiel nepošlete ako tip:',
     tipNudgeLink: 'Ko-fi',
     reportRowTitle: (name: string) => `Nahlásiť nesprávne údaje pre ${name}`,

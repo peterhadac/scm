@@ -53,7 +53,7 @@ No other colour combinations are permitted.
 
 No other brand colours. Do not introduce greys, blues, greens, or off-palette neutrals.
 
-MD3 token values (`--md-sys-color-*` etc., seed `#FF6037`/`tonalSpot`) are now a static snapshot in `src/styles/custom.css` rather than generated live by a Starlight plugin (issue #121) — see CLAUDE.md's "Astro Site" section.
+In code these six colours live in `src/styles/tailwind.css`, mapped onto shadcn/ui's semantic roles (`--background`, `--primary`, `--muted`, …) with explicit light and dark values. Text on Toxic Orange uses Black Kite (white fails AA contrast there), and text-size links use a darker shade of Toxic Orange (`--link`), since `#FF6037` itself is too light to read as small text on Morning Snow.
 
 ## Typography
 

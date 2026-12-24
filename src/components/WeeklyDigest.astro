@@ -3,17 +3,18 @@
 // arrivals / price drops / price rises. Strings are kept local rather than
 // in lib/i18n.ts — this component owns them and nothing else shares them.
 import { buildDigest } from '../lib/digest';
-import { safeUrl } from '../lib/coffees';
-import type { Lang } from '../lib/i18n';
 import Comments from './Comments.astro';
+import { RssIcon } from 'lucide-react';
+import { cn } from 'cn';
+import { buttonVariants } from './ui/button';
+import DigestTable from './DigestTable';
+import { UI, formatDate, type Lang } from '../lib/i18n';
 
 interface Props {
-  // Explicit lang (issue #121), for pages rendered outside Starlight. Falls
-  // back to Starlight's own routing-derived lang when omitted.
-  lang?: Lang;
+  lang: Lang;
 }
-const { lang: langProp } = Astro.props;
-const lang: Lang = langProp ?? (Astro.locals.starlightRoute?.lang === 'sk' ? 'sk' : 'en');
+const { lang } = Astro.props;
+const ui = UI[lang];
 const digest = buildDigest();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -30,7 +31,7 @@ const T = {
     nothingNew: 'No new coffees this week.',
     noDrops: 'No price drops this week.',
     noRises: 'No price rises this week.',
-    was: (p: string) => `was ${p}`,
+    before: 'Before',
     rss: 'Subscribe via RSS',
     tip: 'Did a price drop save you money this week? Consider tipping the difference to keep the map running →',
     tipLink: 'Buy us a coffee on Ko-fi',
@@ -47,93 +48,53 @@ const T = {
     nothingNew: 'Tento týždeň nepribudli žiadne nové kávy.',
     noDrops: 'Tento týždeň nič nezlacnelo.',
     noRises: 'Tento týždeň nič nezdraželo.',
-    was: (p: string) => `predtým ${p}`,
+    before: 'Predtým',
     rss: 'Odoberať cez RSS',
     tip: 'Ušetrili ste tento týždeň vďaka zľave? Zvážte, či rozdiel nepošlete ako tip na chod mapy →',
     tipLink: 'Kúpte nám kávu na Ko-fi',
   },
 }[lang];
 
-const fmtEur = (n: number) => `€${n.toFixed(2)}`;
+const labels = { coffee: ui.coffee, roaster: ui.roaster, weight: ui.weight, price: ui.price, before: T.before };
+
 ---
 
 {!digest.hasHistory && <p>{T.noData}</p>}
-{digest.hasHistory && (
-  <>
-    <p class="wd-asof">{T.period(digest.from, digest.to)}</p>
-    {digest.isBaseline && <p>{T.baseline}</p>}
+{
+  digest.hasHistory && (
+    <>
+      <p class="text-sm text-muted-foreground">{T.period(formatDate(digest.from, lang), formatDate(digest.to, lang))}</p>
+      {digest.isBaseline && <p>{T.baseline}</p>}
 
-    <h2>{T.dropsHeading}</h2>
-    {digest.drops.length === 0 && <p>{T.noDrops}</p>}
-    {digest.drops.length > 0 && (
-      <ul>
-        {digest.drops.map((d) => (
-          <li>
-            <a href={safeUrl(d.row.url)} target="_blank" rel="noopener noreferrer">
-              {d.row.name}
-            </a>{' '}
-            ({d.row.roaster}, {d.row.weight_g} g{d.row.variant ? `, ${d.row.variant}` : ''}): <strong>{fmtEur(d.row.price)}</strong>{' '}
-            <s>{fmtEur(d.prevPrice)}</s>
-          </li>
-        ))}
-      </ul>
-    )}
-    {digest.drops.length > 0 && (
-      <p class="wd-tip">
-        {T.tip}{' '}
-        <a href="https://ko-fi.com/slovakcoffeemap" target="_blank" rel="noopener noreferrer">
-          {T.tipLink}
-        </a>
-      </p>
-    )}
+      <h2>{T.dropsHeading}</h2>
+      {digest.drops.length === 0 ? <p>{T.noDrops}</p> : <DigestTable rows={digest.drops} lang={lang} labels={labels} />}
+      {digest.drops.length > 0 && (
+        <p class="text-sm text-muted-foreground">
+          {T.tip}{' '}
+          <a href="https://ko-fi.com/slovakcoffeemap" target="_blank" rel="noopener noreferrer">
+            {T.tipLink}
+          </a>
+        </p>
+      )}
 
-    <h2>{T.newHeading}</h2>
-    {digest.newCoffees.length === 0 && !digest.isBaseline && <p>{T.nothingNew}</p>}
-    {digest.newCoffees.length > 0 && (
-      <ul>
-        {digest.newCoffees.map(({ row: c }) => (
-          <li>
-            <a href={safeUrl(c.url)} target="_blank" rel="noopener noreferrer">
-              {c.name}
-            </a>{' '}
-            ({c.roaster}) — {fmtEur(c.price)} / {c.weight_g} g{c.variant ? `, ${c.variant}` : ''}
-          </li>
-        ))}
-      </ul>
-    )}
+      <h2>{T.newHeading}</h2>
+      {digest.newCoffees.length === 0 ? (
+        !digest.isBaseline && <p>{T.nothingNew}</p>
+      ) : (
+        <DigestTable rows={digest.newCoffees.map(({ row }) => ({ row, prevPrice: null }))} lang={lang} labels={labels} />
+      )}
 
-    <h2>{T.risesHeading}</h2>
-    {digest.rises.length === 0 && <p>{T.noRises}</p>}
-    {digest.rises.length > 0 && (
-      <ul>
-        {digest.rises.map((d) => (
-          <li>
-            <a href={safeUrl(d.row.url)} target="_blank" rel="noopener noreferrer">
-              {d.row.name}
-            </a>{' '}
-            ({d.row.roaster}, {d.row.weight_g} g{d.row.variant ? `, ${d.row.variant}` : ''}): <strong>{fmtEur(d.row.price)}</strong>{' '}
-            <s>{fmtEur(d.prevPrice)}</s>
-          </li>
-        ))}
-      </ul>
-    )}
-  </>
-)}
+      <h2>{T.risesHeading}</h2>
+      {digest.rises.length === 0 ? <p>{T.noRises}</p> : <DigestTable rows={digest.rises} lang={lang} labels={labels} />}
+    </>
+  )
+}
 
-<p><a href={`${base}/digest.xml`}>{T.rss}</a></p>
+<a href={`${base}/digest.xml`} class={cn(buttonVariants({ variant: 'outline' }), 'mt-8 text-foreground no-underline')}>
+  <RssIcon aria-hidden="true" />
+  {T.rss}
+</a>
 
-{/* giscus comments (issue #86) — digest page only, and only once the
+{/* giscus comments (issue #86): digest page only, and only once the
     GISCUS_* repository variables are set (see Comments.astro). */}
 <Comments lang={lang} />
-
-<style>
-  .wd-asof {
-    color: var(--md-sys-color-outline);
-    font-size: var(--md-sys-typescale-label-small-size);
-  }
-  /* Donation nudge (issue #86): a quiet aside, not a banner. */
-  .wd-tip {
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-sys-typescale-label-small-size);
-  }
-</style>

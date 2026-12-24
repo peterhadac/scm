@@ -1,11 +1,13 @@
 ---
-// Freshness badge (issue #61): "data updated <date>" — computed at build
-// time from the newest last_seen across all ok products. Turns into the
-// tertiary (warning) role once the newest data is older than 8 days
-// (over a week of missed daily scrapes). Extracted from Footer.astro (issue #121) so both
-// the Starlight footer and the new Layout.astro footer render it identically.
+// Freshness note (issue #61): "data updated <date>", from the newest
+// last_seen across all ok products. Turns into the warning (destructive)
+// colour once that is older than 8 days (over a week of missed daily scrapes).
+//
+// The build sets the initial state, and the inline script re-checks it
+// against the visitor's clock: a site whose scraper stops also stops being
+// rebuilt, so a build-time verdict would read "fresh" forever.
 import { flattenProducts } from '../lib/coffees';
-import type { Lang } from '../lib/i18n';
+import { formatDate, type Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
@@ -17,50 +19,46 @@ const lastUpdated = flattenProducts().reduce(
   '',
 );
 const STALE_AFTER_DAYS = 8;
-const ageDays = lastUpdated
-  ? (Date.now() - new Date(lastUpdated).getTime()) / (1000 * 60 * 60 * 24)
-  : Infinity;
+const ageDays = lastUpdated ? (Date.now() - Date.parse(`${lastUpdated}T00:00:00Z`)) / 86_400_000 : Infinity;
 const stale = ageDays > STALE_AFTER_DAYS;
 
-const label =
-  lang === 'sk'
-    ? `Dáta aktualizované ${lastUpdated || '—'}`
-    : `Data updated ${lastUpdated || '—'}`;
+const label = lang === 'sk' ? 'Dáta aktualizované' : 'Data updated';
 const staleNote =
-  lang === 'sk'
-    ? ' (staršie ako týždeň — aktualizácia mešká)'
-    : ' (over a week old — update is overdue)';
+  lang === 'sk' ? '(staršie ako týždeň — aktualizácia mešká)' : '(over a week old — update is overdue)';
 ---
 
-{lastUpdated && (
-  <p class:list={['data-freshness', { 'data-freshness--stale': stale }]}>
-    {label}
-    {stale && staleNote}
-    {' · '}
-    <a
-      class="report-link"
-      href="https://github.com/peterhadac/scm/issues/new/choose"
-      target="_blank"
-      rel="noopener noreferrer"
+{
+  lastUpdated && (
+    <p
+      class:list={['m-0 data-[stale]:font-medium data-[stale]:text-destructive']}
+      data-freshness={lastUpdated}
+      data-stale-after={STALE_AFTER_DAYS}
+      data-stale={stale ? '' : undefined}
     >
-      {lang === 'sk' ? 'Nahlásiť problém' : 'Report a problem'}
-    </a>
-  </p>
-)}
+      {label} <time datetime={lastUpdated}>{formatDate(lastUpdated, lang)}</time>{' '}
+      <span data-stale-note hidden={!stale}>{staleNote}</span>
+      {' · '}
+      <a
+        class="underline underline-offset-2 hover:text-foreground"
+        href="https://github.com/peterhadac/scm/issues/new/choose"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {lang === 'sk' ? 'Nahlásiť problém' : 'Report a problem'}
+      </a>
+    </p>
+  )
+}
 
-<style>
-  .data-freshness {
-    margin: 0.5rem 0 0;
-    font-size: var(--md-sys-typescale-label-small-size, 0.75rem);
-    color: var(--md-sys-color-outline, var(--sl-color-gray-3));
-  }
-  .data-freshness--stale {
-    color: var(--md-sys-color-tertiary, var(--sl-color-orange));
-    font-weight: 500;
-  }
-  .report-link {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-</style>
+<script is:inline>
+  (function () {
+    var el = document.querySelector('[data-freshness]');
+    if (!el) return;
+    var t = Date.parse(el.getAttribute('data-freshness') + 'T00:00:00Z');
+    if (isNaN(t)) return;
+    var stale = (Date.now() - t) / 86400000 > Number(el.getAttribute('data-stale-after'));
+    el.toggleAttribute('data-stale', stale);
+    var note = el.querySelector('[data-stale-note]');
+    if (note) note.hidden = !stale;
+  })();
+</script>

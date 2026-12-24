@@ -8,12 +8,12 @@
 // worth commenting on. Caveat: commenting needs a GitHub login.
 import type { Lang } from '../lib/i18n';
 
+import { Separator } from './ui/separator';
+
 interface Props {
-  // Explicit lang (issue #121), for pages rendered outside Starlight. Falls
-  // back to Starlight's own routing-derived lang when omitted.
-  lang?: Lang;
+  lang: Lang;
 }
-const { lang: langProp } = Astro.props;
+const { lang } = Astro.props;
 
 const repo = 'peterhadac/scm';
 const repoId = process.env.GISCUS_REPO_ID;
@@ -21,12 +21,12 @@ const category = process.env.GISCUS_CATEGORY ?? 'General';
 const categoryId = process.env.GISCUS_CATEGORY_ID;
 const enabled = Boolean(repoId && categoryId);
 
-const lang: Lang = langProp ?? (Astro.locals.starlightRoute?.lang === 'sk' ? 'sk' : 'en');
 const heading = lang === 'sk' ? 'Komentáre' : 'Comments';
 ---
 
 {enabled && (
-  <section class="giscus-wrap" aria-label={heading}>
+  <section class="mt-12" aria-label={heading}>
+    <Separator className="mb-6" />
     <h2>{heading}</h2>
     <script
       src="https://giscus.app/client.js"
@@ -46,11 +46,3 @@ const heading = lang === 'sk' ? 'Komentáre' : 'Comments';
     ></script>
   </section>
 )}
-
-<style>
-  .giscus-wrap {
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--md-sys-color-outline-variant);
-  }
-</style>

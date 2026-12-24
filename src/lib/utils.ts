@@ -1,8 +1,4 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-
-// Standard shadcn/ui helper: merge conditional classnames (clsx) then
-// resolve conflicting Tailwind utilities in favor of the last one (twMerge).
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+// Upstream shadcn/ui components import `cn` from the `cn` package directly;
+// the Astro ports in src/components/ui import it from here. Re-exporting
+// keeps both on the same class-merging engine.
+export { cn } from 'cn';

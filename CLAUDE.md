@@ -15,7 +15,7 @@ scraper/
 data/
   products.yaml        ← per-product intermediate: fields, page_hash, status, packaging (see Architecture.md)
   scrape_status.yaml    ← per-roaster health: status + consecutive_non_ok streak, committed alongside products.yaml (see "Observability" below)
-  price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant), appended only when that tier's price is new or changed; a no-change week appends nothing
+  price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant, roast_type), `roast_type` set only for a URL split into several roast types, appended only when that tier's price is new or changed; a no-change week appends nothing
 src/
   layouts/Layout.astro   ← page shell: header/nav/lang-switcher/theme-toggle/footer (issue #121, no Starlight)
   pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below

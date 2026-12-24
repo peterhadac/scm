@@ -95,3 +95,10 @@ test('Slovak locale renders the table and filters still match on English keys', 
     expect(origin).toBe(firstOrigin);
   }
 });
+
+test('decaf page lists decaffeinated coffees of any roast type', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/decaf/');
+  const rows = await visibleRows(page).count();
+  expect(rows).toBeGreaterThan(0);
+  await expect(page.locator('#coffee-table .ct-decaf-tag')).toHaveCount(rows);
+});

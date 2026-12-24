@@ -102,6 +102,13 @@ function loadYaml<T>(relativePath: string): T {
   return load(fs.readFileSync(file, 'utf8')) as T;
 }
 
+// Decaf is a property of the coffee, not a roast type (issue #239). Entries
+// extracted before the flag existed lack it, and a page can say so only in
+// the product name, so the name counts too.
+function isDecaf(product: ProductEntry): boolean {
+  return product.is_decaffeinated === true || /decaf|bezkofe/i.test(product.name);
+}
+
 // Explodes each ok-status product's packaging tiers into flat rows, joined
 // with the roaster's display name from roasters.yaml by slug — mirrors
 // scraper/scrape.py's old flatten_to_coffees(), now run at site-build time
@@ -136,6 +143,7 @@ export function flattenProducts(): CoffeeRow[] {
             blend: true as const,
             ...(product.blend_origins?.length && { blend_origins: product.blend_origins }),
           }),
+          ...(isDecaf(product) && { is_decaffeinated: true }),
           discount_code: roasterBySlug.get(slug)?.discount_code,
           referral_url: roasterBySlug.get(slug)?.referral_url,
         });

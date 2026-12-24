@@ -20,13 +20,16 @@ interface Props {
   // duplicate), unset → no blend filtering ("All", origin pages).
   // Keys off the canonical `origin === 'Blend'` sentinel.
   blend?: boolean;
+  // When true, only decaffeinated coffees (the /coffees/decaf/ page) — of any
+  // roast type, so the Roast filter stays available.
+  decaf?: boolean;
   // Explicit lang (issue #121), for pages rendered outside Starlight. Falls
   // back to Starlight's own routing-derived lang when omitted, so the
   // still-Starlight callers of this component are unaffected.
   lang?: Lang;
 }
 
-const { roastType, origin, blend, lang: langProp } = Astro.props;
+const { roastType, origin, blend, decaf, lang: langProp } = Astro.props;
 
 const lang: Lang = langProp ?? (Astro.locals.starlightRoute?.lang === 'sk' ? 'sk' : 'en');
 const t = UI[lang];
@@ -36,6 +39,7 @@ let coffees = roastType
   ? allCoffees.filter((c) => c.roast_type === roastType)
   : allCoffees;
 if (origin) coffees = coffees.filter((c) => c.origin === origin);
+if (decaf) coffees = coffees.filter((c) => c.is_decaffeinated);
 if (blend !== undefined) coffees = coffees.filter((c) => (c.origin === 'Blend') === blend);
 
 // Price time series per (url, weight) from data/price_history.csv (issue
@@ -288,12 +292,12 @@ const fmtEur = (n: number) => `€${n.toFixed(2)}`;
                   ? <>
                       {blendComposition && <span class="ct-blend-comp" style={{marginRight: '3px'}}>({blendComposition})</span>}
                       <Badge variant={(PROCESS_BADGE_CLASSES.has(c.process) ? c.process : 'other') as 'washed' | 'honey' | 'natural' | 'other'} title={processLabel ?? undefined}>{processLabel}</Badge>
-                      {c.is_decaffeinated && (
-                        <span class="ct-decaf-tag" title="Decaffeinated">DEC</span>
-                      )}
                     </>
                   : <span class="ct-muted">—</span>
                 }
+                {c.is_decaffeinated && (
+                  <span class="ct-decaf-tag" title="Decaffeinated">DEC</span>
+                )}
               </td>
               <td class="ct-num">
                 {c.weight_g ?? '—'}

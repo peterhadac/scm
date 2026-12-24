@@ -4431,8 +4431,8 @@ def test_build_price_history_rows_records_every_ok_tier_on_first_run():
 
 def test_build_price_history_rows_appends_only_changed_prices():
     last = {
-        ("roaster-a", "https://a.sk/rwanda/", 250, ""): 12.5,   # unchanged
-        ("roaster-a", "https://a.sk/rwanda/", 1000, ""): 35.0,  # changed 35 -> 39
+        ("roaster-a", "https://a.sk/rwanda/", 250, "", ""): 12.5,   # unchanged
+        ("roaster-a", "https://a.sk/rwanda/", 1000, "", ""): 35.0,  # changed 35 -> 39
     }
     rows = scrape.build_price_history_rows(_history_products(), "2026-07-12", last)
     assert [(r["weight_g"], r["price"]) for r in rows] == [(1000, 39.0)]
@@ -4455,7 +4455,7 @@ def test_build_price_history_rows_treats_distinct_variants_as_distinct_keys():
             },
         ],
     }
-    last = {("roaster-a", "https://a.sk/decaf/", 1000, "Whole bean"): 34.0}
+    last = {("roaster-a", "https://a.sk/decaf/", 1000, "Whole bean", ""): 34.0}
     rows = scrape.build_price_history_rows(products, "2026-07-12", last)
     # Only the ground tier is new/changed — the whole-bean tier's price is
     # unchanged and must not be re-recorded just because a same-weight
@@ -4477,9 +4477,9 @@ def test_price_history_round_trip_last_wins(tmp_path):
         ],
         path,
     )
-    assert path.read_text().splitlines()[0] == "date,roaster,url,weight_g,price,name,variant"  # header once
+    assert path.read_text().splitlines()[0] == "date,roaster,url,weight_g,price,name,variant,roast_type"  # header once
     last = scrape.load_last_known_prices(path)
-    assert last == {("r", "https://a.sk/x/", 250, ""): 11.0}
+    assert last == {("r", "https://a.sk/x/", 250, "", ""): 11.0}
 
 
 def test_price_history_migrated_header_resolves_legacy_rows_to_blank_variant(tmp_path):
@@ -4493,7 +4493,7 @@ def test_price_history_migrated_header_resolves_legacy_rows_to_blank_variant(tmp
         "date,roaster,url,weight_g,price,name,variant\n"
         "2026-07-05,r,https://a.sk/x/,250,10.0,X\n"
     )
-    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 250, ""): 10.0}
+    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 250, "", ""): 10.0}
 
 
 def test_price_history_unmigrated_header_silently_drops_variant_not_crashes(tmp_path):
@@ -4510,7 +4510,7 @@ def test_price_history_unmigrated_header_silently_drops_variant_not_crashes(tmp_
         "date,roaster,url,weight_g,price,name\n"
         "2026-07-05,r,https://a.sk/x/,1000,48.0,X,Ground\n"
     )
-    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 1000, ""): 48.0}
+    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 1000, "", ""): 48.0}
 
 
 def test_append_price_history_no_rows_is_a_no_op(tmp_path):
@@ -4526,7 +4526,82 @@ def test_load_last_known_prices_skips_malformed_rows(tmp_path):
         "2026-07-05,r,https://a.sk/x/,250,10.0,X,\n"
         "2026-07-06,r,https://a.sk/x/,not-a-weight,11.0,X,\n"
     )
-    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 250, ""): 10.0}
+    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 250, "", ""): 10.0}
+
+
+def _duplicate_tier_products():
+    return {
+        "roaster-a": [
+            {
+                "name": "Barahona",
+                "url": "https://a.sk/barahona/",
+                "status": "ok",
+                "roast_type": "filter",
+                "packaging": [
+                    {"weight_g": 1000, "price": 33.9},
+                    {"weight_g": 250, "price": 10.9},
+                    {"weight_g": 1000, "price": 43.6},
+                    {"weight_g": 250, "price": 10.9},
+                ],
+            },
+        ],
+    }
+
+
+def test_price_history_conflicting_duplicate_tiers_do_not_flip_flop(tmp_path):
+    path = tmp_path / "price_history.csv"
+    products = _duplicate_tier_products()
+
+    def run_once(day):
+        rows = scrape.build_price_history_rows(products, day, scrape.load_last_known_prices(path))
+        scrape.append_price_history(rows, path)
+        return [(r["weight_g"], r["price"]) for r in rows]
+
+    assert run_once("2026-07-14") == [(1000, 33.9), (250, 10.9)]
+    assert run_once("2026-07-15") == []
+    # Same tiers in another order is still not a price change.
+    products["roaster-a"][0]["packaging"].reverse()
+    assert run_once("2026-07-16") == []
+
+
+def test_price_history_duplicate_tiers_still_record_a_real_change():
+    last = {
+        ("roaster-a", "https://a.sk/barahona/", 1000, "", ""): 30.0,
+        ("roaster-a", "https://a.sk/barahona/", 250, "", ""): 10.9,
+    }
+    rows = scrape.build_price_history_rows(_duplicate_tier_products(), "2026-07-14", last)
+    assert [(r["weight_g"], r["price"]) for r in rows] == [(1000, 33.9)]
+
+
+def test_price_history_keeps_roast_types_of_one_url_apart(tmp_path):
+    path = tmp_path / "price_history.csv"
+    # Row from before the roast_type column, shared by both roast types.
+    path.write_text(
+        "date,roaster,url,weight_g,price,name,variant,roast_type\n"
+        "2026-07-14,roaster-a,https://a.sk/duo/,250,11.3,Duo\n"
+    )
+    products = {
+        "roaster-a": [
+            {
+                "name": "Duo",
+                "url": "https://a.sk/duo/",
+                "status": "ok",
+                "roast_type": roast_type,
+                "packaging": [{"weight_g": 250, "price": 11.3}],
+            }
+            for roast_type in ("filter", "espresso")
+        ],
+    }
+
+    def run_once(day):
+        rows = scrape.build_price_history_rows(products, day, scrape.load_last_known_prices(path))
+        scrape.append_price_history(rows, path)
+        return [(r["roast_type"], r["price"]) for r in rows]
+
+    assert run_once("2026-07-15") == []
+    products["roaster-a"][1]["packaging"][0]["price"] = 12.0
+    assert run_once("2026-07-16") == [("espresso", 12.0)]
+    assert run_once("2026-07-17") == []
 
 
 @pytest.mark.asyncio

@@ -5,7 +5,7 @@
 // history's latest date, "price drop/rise" means the latest observation
 // differs from the one before it and is dated to the latest run.
 import { flattenProducts, type CoffeeRow } from './coffees';
-import { loadPriceHistory, historyKey, type PricePoint } from './priceHistory';
+import { loadPriceHistory, seriesFor, type PricePoint } from './priceHistory';
 
 export interface PriceChange {
   row: CoffeeRow;
@@ -50,8 +50,8 @@ export function buildDigest(): Digest {
   const rises: PriceChange[] = [];
 
   for (const row of rows) {
-    const series = history.get(historyKey(row.url, row.weight_g, row.variant));
-    if (!series || series.length === 0) continue;
+    const series = seriesFor(history, row);
+    if (series.length === 0) continue;
     const last: PricePoint = series[series.length - 1];
 
     if (series.length === 1 && last.date === runDate) {

@@ -486,6 +486,27 @@ a matching test in `test_scrape.py`, and `pytest` should pass before opening a P
 a behavior change in the table's filtering/sorting/i18n should keep
 `pnpm test:e2e` passing the same way.
 
+### Lighthouse budgets
+
+The `lighthouse` job in `.github/workflows/e2e.yml` (issue #63) audits the built
+`/scm/coffees/` page once on every PR and push to `main`, against the minimum
+scores in [`.lighthouserc.json`](./.lighthouserc.json):
+
+| Category | Minimum | Below it |
+|---|---|---|
+| Accessibility | 0.95 | The job fails |
+| Performance, SEO | 0.90 | Warning only (performance varies between CI runs) |
+| Best practices | none | Reported only |
+
+- **Changing a budget:** edit `ci.assert.assertions`; `error` fails the job, `warn` doesn't.
+- **A failed job doesn't stop a deploy:** `pages.yml` runs separately, and `main` has
+  no branch protection, so check it before merging.
+- **CI reports:** the job log links to each report on Lighthouse's public temporary
+  storage, which deletes it after a few days.
+- **Running it locally:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and
+  `npx @lhci/cli@0.15.x assert`. Reports go to `.lighthouseci/` (not gitignored, so don't commit them). `autorun` also
+  uploads the report publicly.
+
 ## Larger-feature planning (`docs/superpowers/`)
 
 Multi-task features get a paired design spec + implementation plan under

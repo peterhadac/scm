@@ -98,10 +98,12 @@ const rows: TableRowData[] = coffees.map((c, i) => {
 // than bags of beans, so they only appear on their own pages, where they
 // stretch the ruler.
 const isBag = (r: CoffeeRow) => r.roast_type === 'filter' || r.roast_type === 'espresso';
+// One tick per coffee, even when it is sold in both roasts.
+const oncePerCoffee = (r: CoffeeRow, i: number, all: CoffeeRow[]) => all.findIndex((o) => o.url === r.url) === i;
 const byPrice = coffeesByPrice();
 const selected = selectCoffees(byPrice, { roastType, origin, blend, decaf });
-const prices = (roastType ? selected : selected.filter(isBag)).map(pricePer100g);
-const others = byPrice.filter(isBag).map(pricePer100g);
+const prices = (roastType ? selected : selected.filter(isBag)).filter(oncePerCoffee).map(pricePer100g);
+const others = byPrice.filter(isBag).filter(oncePerCoffee).map(pricePer100g);
 const ruler = { prices, others, max: Math.ceil(Math.max(...others, ...prices)) + 1 };
 const outline = origin ? countryOutline(origin, 120, 120) : null;
 

@@ -122,7 +122,7 @@ export default function RidgeWalk({ lang, coffees }: { lang: Lang; coffees: Ridg
               className="font-display text-3xl leading-tight font-bold underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-signpost"
             >
               {here.name}
-              <ArrowUpRightIcon aria-hidden="true" className="ml-1 inline size-5" />
+              <ArrowUpRightIcon aria-hidden="true" className="t-learn-arrow ml-1 inline size-5" />
               <span className="sr-only"> {t.newTab}</span>
             </a>
             <p className="m-0 text-white/80">

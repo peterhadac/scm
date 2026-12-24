@@ -4,6 +4,7 @@
    Layout.astro imports first. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './transitions.css';
 
 /* The site's theme contract (Layout.astro): no data-theme attribute = follow
    prefers-color-scheme; data-theme="light" / "dark" = explicit choice.
@@ -199,6 +200,7 @@ html[data-theme='dark'] {
   a {
     text-underline-offset: 0.2em;
     text-decoration-thickness: from-font;
+    transition: color 200ms ease;
   }
 
   :focus-visible {
@@ -210,8 +212,10 @@ html[data-theme='dark'] {
     ::before,
     ::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }

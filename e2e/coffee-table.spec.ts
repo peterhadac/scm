@@ -169,6 +169,10 @@ test('homepage and table agree on how many coffees there are', async ({ page }) 
   const count = (await page.locator('main').innerText()).match(/(\d+) coffees from/)![1];
   await gotoTable(page, '/scm/coffees/');
   await expect(page.locator('main')).toContainText(`${count} coffees`);
+  // The ruler leaves out capsules and drip bags, but never counts one twice.
+  await page.getByRole('slider').press('PageDown');
+  const onRuler = (await page.locator('main').innerText()).match(/ of (\d+) coffees/)![1];
+  expect(Number(onRuler)).toBeLessThanOrEqual(Number(count));
 });
 
 const shownPrices = (page: Page) =>
@@ -208,4 +212,27 @@ test('the price limit works from the keyboard and with Clear', async ({ page }) 
   await expect(page.locator('#empty-state')).toBeVisible();
   await page.locator('#clear-filters').click();
   await expect(visibleRows(page)).toHaveCount(total);
+});
+
+test('sorting glides the rows, but not under reduced motion', async ({ page }) => {
+  const runningAfterSort = () =>
+    page.evaluate(() => {
+      document.querySelector<HTMLElement>('button[data-sort="name"]')!.click();
+      return new Promise<number>((resolve) =>
+        requestAnimationFrame(() =>
+          resolve(
+            document
+              .querySelector('#coffee-table tbody')!
+              .getAnimations({ subtree: true })
+              .filter((a) => !(a instanceof CSSTransition)).length,
+          ),
+        ),
+      );
+    });
+  await gotoTable(page, '/scm/coffees/decaf/');
+  expect(await runningAfterSort()).toBeGreaterThan(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoTable(page, '/scm/coffees/decaf/');
+  expect(await runningAfterSort()).toBe(0);
 });

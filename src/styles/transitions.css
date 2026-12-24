@@ -1,0 +1,274 @@
+/* Motion: recipes from https://transitions.dev/library.html, adapted to
+   Radix/shadcn (Radix keeps a closing part mounted only for an animation, so
+   overlays use keyframes). Pick from that library before writing any new
+   motion. Reduced motion is handled once, by tailwind.css's base layer. */
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-pop: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+
+/* Page side-by-side, between documents. The header is its own group, so it
+   stays put while the page under it slides. Layout.astro's <head> opts in;
+   browsers without cross-document view transitions just navigate. */
+::view-transition {
+  background: var(--background);
+}
+
+::view-transition-old(root) {
+  animation: t-page-out 250ms var(--motion-ease) both;
+}
+
+::view-transition-new(root) {
+  animation: t-page-in 250ms var(--motion-ease) both;
+}
+
+@keyframes t-page-out {
+  to {
+    opacity: 0;
+    translate: -8px 0;
+    filter: blur(3px);
+  }
+}
+
+@keyframes t-page-in {
+  from {
+    opacity: 0;
+    translate: 8px 0;
+    filter: blur(3px);
+  }
+}
+
+@layer components {
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  /* Hover colour: quick in, softer out. Focus rings are box-shadows and
+     must stay instant, so box-shadow is never in these lists. */
+  .t-hover {
+    transition: 200ms ease;
+    transition-property: color, background-color, border-color, opacity, fill, stroke, stroke-width;
+  }
+
+  .t-hover:hover {
+    transition-duration: 120ms;
+  }
+
+  /* Button press and hover */
+  .t-press {
+    transition:
+      scale 150ms var(--motion-ease),
+      background-color 200ms ease,
+      color 200ms ease,
+      opacity 200ms ease;
+  }
+
+  .t-press:hover {
+    transition-duration: 150ms, 120ms, 120ms, 120ms;
+  }
+
+  .t-press:active {
+    scale: var(--press-scale, 0.97);
+    transition-duration: 80ms, 120ms, 120ms, 120ms;
+  }
+
+  .t-press-icon {
+    --press-scale: 0.95;
+  }
+
+  /* Menu dropdown */
+  [data-slot='popover-content'][data-state='open'],
+  [data-slot='navigation-menu-content'][data-state='open'] {
+    animation: t-overlay-in 250ms var(--motion-ease) both;
+  }
+
+  [data-slot='popover-content'][data-state='closed'],
+  [data-slot='navigation-menu-content'][data-state='closed'] {
+    animation: t-overlay-out 150ms var(--motion-ease) both;
+  }
+
+  /* Drawer / sheet */
+  [data-slot='sheet-content'] {
+    --sheet-from: 100% 0;
+  }
+
+  [data-slot='sheet-content'][data-side='left'] {
+    --sheet-from: -100% 0;
+  }
+
+  [data-slot='sheet-content'][data-side='top'] {
+    --sheet-from: 0 -100%;
+  }
+
+  [data-slot='sheet-content'][data-side='bottom'] {
+    --sheet-from: 0 100%;
+  }
+
+  [data-slot='sheet-content'][data-state='open'] {
+    animation: t-sheet-in 400ms var(--motion-ease) both;
+  }
+
+  [data-slot='sheet-content'][data-state='closed'] {
+    animation: t-sheet-out 250ms var(--motion-ease) both;
+  }
+
+  [data-slot='sheet-overlay'][data-state='open'] {
+    animation: t-fade-in 400ms var(--motion-ease) both;
+  }
+
+  [data-slot='sheet-overlay'][data-state='closed'] {
+    animation: t-fade-out 250ms var(--motion-ease) both;
+  }
+
+  /* Icon swap and Text states swap: every state shares one grid cell, so the
+     width is locked to the widest one. */
+  .t-swap {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .t-swap > * {
+    grid-area: 1 / 1;
+    opacity: 0;
+    filter: blur(2px);
+    transition: 250ms ease-in-out;
+    transition-property: opacity, filter, scale, translate, rotate;
+  }
+
+  .t-swap > svg {
+    scale: 0.25;
+  }
+
+  .t-swap > span {
+    translate: 0 4px;
+    transition-duration: 150ms;
+  }
+
+  .t-swap > [data-active] {
+    opacity: 1;
+    filter: none;
+    scale: 1;
+    translate: none;
+  }
+
+  /* Texts reveal: --i is the line's place in the stagger. */
+  .t-reveal {
+    animation: t-reveal 500ms var(--motion-ease) calc(var(--i, 0) * 40ms) backwards;
+  }
+
+  /* Text swap soft: re-key the element to replay it. */
+  .t-soft {
+    animation: t-soft 250ms ease-in-out;
+  }
+
+  /* Notification badge */
+  .t-pop {
+    animation: t-pop 500ms var(--motion-ease-pop);
+  }
+
+  /* Chip add and remove: the gap opens first; on the way out the chip fades,
+     then the gap folds. Grid tracks stand in for the recipe's measured width. */
+  .t-chip-wrap {
+    display: grid;
+    grid-template: 1fr / 1fr;
+    transition: grid-template 200ms var(--motion-ease);
+  }
+
+  .t-chip-wrap > * {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .t-chip {
+    transition: 200ms var(--motion-ease) 40ms;
+    transition-property: opacity, scale, filter;
+  }
+
+  .t-chip-wrap[data-state='closed'] {
+    grid-template: 0fr / 0fr;
+    transition: grid-template 180ms var(--motion-ease) 100ms;
+  }
+
+  .t-chip-wrap[data-state='closed'] .t-chip {
+    opacity: 0;
+    scale: 0.9;
+    filter: blur(3px);
+    /* Out of the tab order and the accessibility tree once faded. */
+    visibility: hidden;
+    transition: 100ms ease-out;
+    transition-property: opacity, scale, filter, visibility;
+  }
+
+  /* Learn more hover: the outbound arrow leans the way it points. */
+  .t-learn-arrow {
+    transition: translate 350ms var(--motion-ease);
+  }
+
+  @media (hover: hover) {
+    a:hover .t-learn-arrow {
+      translate: 2px -2px;
+    }
+  }
+}
+
+@keyframes t-overlay-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes t-overlay-out {
+  to {
+    opacity: 0;
+    scale: 0.99;
+  }
+}
+
+@keyframes t-sheet-in {
+  from {
+    translate: var(--sheet-from);
+  }
+}
+
+@keyframes t-sheet-out {
+  to {
+    translate: var(--sheet-from);
+  }
+}
+
+@keyframes t-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes t-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes t-reveal {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(3px);
+  }
+}
+
+@keyframes t-soft {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@keyframes t-pop {
+  from {
+    opacity: 0;
+    scale: 0;
+    filter: blur(2px);
+  }
+}

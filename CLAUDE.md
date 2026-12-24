@@ -305,6 +305,13 @@ footer. React is available only as the runtime for shadcn/ui components
   - Never accept shadcn CLI edits that add its default neutral palette to
     `tailwind.css`; every colour role there maps to `Design.md`.
 
+- **Motion — transitions.dev only** (binding, set by the owner 2026-12-24):
+  every transition comes from <https://transitions.dev/library.html>, adapted
+  in `src/styles/transitions.css`. Any new or changed UI uses the matching
+  recipe; the list of what is used where is in `Design.md` ("Motion").
+  shadcn CLI output arrives with `animate-in`/`transition-all` classes:
+  replace them with the recipe.
+
 - **Pages** (`src/pages/` + `src/pages/sk/` mirrors; routes are thin, the
   layout lives in a component that takes `lang`):
   - `coffees/*.astro` and `origins/[slug].astro`: `CoffeeTable.astro` with a `title`. It
@@ -446,7 +453,7 @@ footer. React is available only as the runtime for shadcn/ui components
 
 ## Brand & Design System
 
-See [`Design.md`](./Design.md) — logo, colour palette, typography, and spacing rules. All rules there are binding when writing UI code.
+See [`Design.md`](./Design.md) — logo, colour palette, typography, motion, and spacing rules. All rules there are binding when writing UI code.
 
 ## Testing
 

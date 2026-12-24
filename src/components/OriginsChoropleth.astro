@@ -122,6 +122,10 @@ const displayName = (originKey: string | null, atlasName: string) =>
   .oc-shape {
     stroke: var(--color-spruce);
     stroke-width: 0.75;
+    transition: fill 200ms ease;
+  }
+  a:hover .oc-shape {
+    transition-duration: 120ms;
   }
   a {
     outline: none;

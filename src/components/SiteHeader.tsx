@@ -49,6 +49,8 @@ const THEME_ICONS: Record<Theme, typeof SunIcon> = { auto: MonitorIcon, light: S
 // applies a stored choice before first render, so this only has to read it.
 function ThemeToggle({ label }: { label: string }) {
   const [theme, setTheme] = React.useState<Theme>('auto');
+  // Off until the first click, so restoring a stored theme on load doesn't animate.
+  const [animate, setAnimate] = React.useState(false);
 
   React.useEffect(() => {
     const t = document.documentElement.dataset.theme;
@@ -62,10 +64,12 @@ function ThemeToggle({ label }: { label: string }) {
     } catch {}
     if (next === 'auto') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = next;
+    setAnimate(true);
     setTheme(next);
   }
 
-  const Icon = THEME_ICONS[theme];
+  const themes = Object.keys(THEME_LABELS) as Theme[];
+  const swap = cn('t-swap', !animate && '*:transition-none');
   return (
     <Button
       type="button"
@@ -75,8 +79,22 @@ function ThemeToggle({ label }: { label: string }) {
       aria-label={`${label}: ${THEME_LABELS[theme]}`}
       className="max-md:h-10"
     >
-      <Icon aria-hidden="true" />
-      <span aria-live="polite">{THEME_LABELS[theme]}</span>
+      <span aria-hidden="true" className={swap}>
+        {themes.map((key) => {
+          const Icon = THEME_ICONS[key];
+          return <Icon key={key} data-active={key === theme || undefined} />;
+        })}
+      </span>
+      <span aria-hidden="true" className={swap}>
+        {themes.map((key) => (
+          <span key={key} data-active={key === theme || undefined}>
+            {THEME_LABELS[key]}
+          </span>
+        ))}
+      </span>
+      <span aria-live="polite" className="sr-only">
+        {THEME_LABELS[theme]}
+      </span>
     </Button>
   );
 }

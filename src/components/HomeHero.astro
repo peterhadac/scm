@@ -69,15 +69,15 @@ const T = {
 <section class="relative left-1/2 -mt-8 w-screen -translate-x-1/2 overflow-hidden bg-signpost text-spruce">
   <div class="@container relative mx-auto flex max-w-[110rem] flex-col gap-8 px-4 py-12 sm:px-6 xl:block xl:p-0">
     <h1
-      class="m-0 text-[clamp(3.5rem,13vw,7rem)] leading-[0.86] xl:pointer-events-none xl:absolute xl:top-[33%] xl:left-[31%] xl:z-10 xl:text-[6.4cqw] xl:text-white"
+      class="t-reveal m-0 text-[clamp(3.5rem,13vw,7rem)] leading-[0.86] xl:pointer-events-none xl:absolute xl:top-[33%] xl:left-[31%] xl:z-10 xl:text-[6.4cqw] xl:text-white"
     >
       {T.heading.map((line) => <span class="block">{line} </span>)}
     </h1>
-    <div class="xl:absolute xl:top-[73%] xl:left-[66%] xl:z-10 xl:w-[31%]">
+    <div style="--i: 1" class="t-reveal xl:absolute xl:top-[73%] xl:left-[66%] xl:z-10 xl:w-[31%]">
       <p class="m-0 max-w-[46ch] text-lg leading-snug xl:text-base">{T.body}</p>
       <a
         href={`${root}/coffees/`}
-        class="signpost mt-6 inline-flex h-14 items-center bg-spruce pl-6 text-lg font-bold text-signpost no-underline transition-[padding] hover:pr-14 xl:mt-4"
+        class="signpost mt-6 inline-flex h-14 items-center bg-spruce pl-6 text-lg font-bold text-signpost no-underline t-press xl:mt-4"
       >
         {T.cta}
       </a>
@@ -139,7 +139,10 @@ const T = {
     fill: var(--color-signpost);
     stroke: var(--color-spruce);
     stroke-width: 2;
-    transition: fill 150ms;
+    transition: fill 200ms ease;
+  }
+  .town:hover .dot {
+    transition-duration: 120ms;
   }
   .town:hover .dot,
   .town:focus-visible .dot {

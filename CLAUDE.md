@@ -63,14 +63,23 @@ source language):
   `carbonic-maceration` | `other` | `null`
 - `roast_type`: `filter` | `espresso` | `nespresso` (Nespresso-compatible
   capsules) | `drip-bag` (single-serve drip bags) — never `null` on an `ok`
-  entry
+  entry. Set in this order: a capsule or drip-bag word in the name; a name
+  that says exactly one of espresso or filter; the roaster's stated label on
+  the page; the model; the category hint. Grind options (`"V60"`,
+  `"Mletá na filter"`) never count. A product whose structured variants name
+  different roasts becomes one entry per roast. An omni roast (the page says
+  "omni", or its roast label names both, e.g. "Praženie: Espresso/Filter")
+  is listed as both `filter` and `espresso`; a list of suitable brew methods
+  is not an omni roast and takes the first method named.
 - `origin`: an English country name, matched against
   [`data/coffee_origins.yaml`](./data/coffee_origins.yaml) — falls back to
   scanning the product name for a country mention when the site doesn't
   state one (e.g. `"brazil • doce citrus"` → `Brazil`). A product whose name
   marks it as a multi-origin blend (`"blend"` / `"zmes"` / `"mix"`) and that
   matches no single country gets the sentinel `"Blend"` instead of staying
-  `null` — it genuinely has no one source country to report. The model can
+  `null` — it genuinely has no one source country to report. Two or more
+  countries in the stated origin, or in a name with a blend word, also give
+  `"Blend"`. The model can
   also mark a blend explicitly (`blend: true` tool param, issue #91), which
   fills a missing origin with the sentinel — but never overrides a stated
   country.
@@ -138,13 +147,14 @@ Full design in [`Architecture.md`](./Architecture.md). Summary:
 
 1. Load `roasters.yaml`.
 2. Per roaster, **discover** product URLs from the listing page(s) via crawl4ai's `prefetch=True` mode (cheap — no LLM call), following pagination by hand.
-3. Per discovered URL, fetch via crawl4ai (markdown output), hash it, and **skip the LLM call** if the hash matches what's already stored for that URL in `data/products.yaml`. Otherwise call the model (tool call left optional, not forced, so it can decline non-product pages) to extract `name`/`origin`/`process`/`roast_type`/`packaging` (multi-weight).
+3. Per discovered URL, fetch via crawl4ai (markdown output), hash it, and **skip the LLM call** if the hash matches what's already stored for that URL in `data/products.yaml`. Otherwise call the model (tool call left optional, not forced, so it can decline non-product pages) to extract `name`/`origin`/`process`/`roast_type`/`packaging` (multi-weight; `"3 x 200g"` counts as 600 g).
 4. Diff this run's discovered URLs against `data/products.yaml`'s existing entries for that roaster — anything missing is genuinely delisted and gets dropped; anything new gets fetched. This diff only runs when discovery for that roaster completed cleanly (see `partial` below) — an incomplete discovery pass must never be read as "everything not rediscovered is gone".
 5. Write a `scrape_status` summary (logged to stdout; not stored in either file).
 
 ### Scrape status values (per product, in `data/products.yaml`)
 - `ok` — extracted a name and ≥1 valid price/weight tier
 - `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model every run)
+- A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
 - A fetch failure or JS-rendered-looking page leaves the existing entry untouched (no status overwrite, `last_seen` doesn't advance)
 
 ### Roaster-level scrape statuses (`scrape_status` summary)

@@ -9,7 +9,7 @@ import threading
 import time
 import unicodedata
 from contextlib import AsyncExitStack
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -55,7 +55,7 @@ except ImportError:
 # Slovak for "packaging"; "weight" covers sites that keep the English
 # WooCommerce taxonomy slug untranslated — sites pick whichever taxonomy
 # name they set up; ponytail: extend if a roaster uses yet another term).
-WEIGHT_ATTRIBUTE_KEYWORDS = ("hmotnost", "vaha", "weight", "balenie")
+WEIGHT_ATTRIBUTE_KEYWORDS = ("hmotnost", "vaha", "weight", "balenie", "velkost-balenia")
 
 # Bump whenever normalize_product's rules change in a way that would alter
 # the output for already-scraped pages — this forces process_roaster's
@@ -73,7 +73,9 @@ WEIGHT_ATTRIBUTE_KEYWORDS = ("hmotnost", "vaha", "weight", "balenie")
 # v21: per-tier `variant` label disambiguates packaging tiers that share a
 # v21: per-tier `variant` label disambiguates packaging tiers that share a
 # weight_g (e.g. whole bean vs ground) instead of colliding into one.
-SCHEMA_VERSION = 22
+# v23: non-coffee rules, stated roast type over model, roast-split tiers,
+#   multipack weights, multi-country blends.
+SCHEMA_VERSION = 23
 
 # Default processing methods per origin (issue #145):
 # When model extraction returns null/missing process, use the country's
@@ -268,29 +270,22 @@ LLM_CONCURRENCY = 3
 # subscriptions, accessories). Kept deliberately conservative — each token is
 # unambiguous enough that a real single-origin coffee won't contain it. Note we
 # intentionally do NOT list "kapsule"/"capsule" (those can be actual coffee).
+# Matched diacritic-free at a word start, so inflections are covered.
 NON_COFFEE_KEYWORDS = (
     # subscriptions / vouchers / gifts
-    "predplatné",
     "predplatne",
     "subscription",
-    "darčeková poukážka",
     "darcekova poukazka",
-    "darčekový poukaz",
     "darcekovy poukaz",
-    "degustačný balíček",
     "degustacny balicek",
-    "darčekový balíček",
     "darcekovy balicek",
-    "poukážka",
     "poukazka",
     "gift card",
     "gift voucher",
     "voucher",
     # brewing equipment
-    "mlynček",
     "mlyncek",
     "grinder",
-    "kávovar",
     "kavovar",  # generic "coffee maker/brewer" - catches unbranded machines too
     "french press",
     "aeropress",
@@ -300,75 +295,70 @@ NON_COFFEE_KEYWORDS = (
     "kanvica",
     "konvica",
     "kettle",
-    "váhy",
-    "vahy",
-    "kuchynská váha",
-    "scale",
+    "kuchynska vaha",
     "timemore",  # scale/grinder brand
     "tamper",
     "tampovacia",
-    "hrnček",
     "hrncek",
-    "šálka",
     "salka",
-    " mug",
     "espresso cup",  # not bare "cup" - collides with "cupping score/notes"
-    "s uškom",
     "s uskom",  # "with a handle" - mug/cup collection descriptor
-    "bez uška",
     "bez uska",  # "without a handle" - same
-    "štipec",
     "stipec",  # bag clip
-    "baristický kurz",
     "baristicky kurz",  # barista course - a service, not a product
-    "vakuová dóza",
     "vakuova doza",  # vacuum storage container
-    "nádoba nahrádna",
     "nadoba nahradna",  # replacement storage container
-    "kávoláda",
     "kavolada",  # coffee-flavored chocolate, not beans
-    "víno s kávou",
     "vino s kavou",  # coffee-infused wine, a bottled drink not beans
-    "punč",
-    "punc",  # coffee/mulled punch, a bottled drink not beans
     "eureka mignon",
     "bezzera",
-    "ecm classica",
-    "ecm portafilter",
-    "ecm sada",
     "rocket appartamento",
     # consumables / accessories that aren't coffee
-    "filtračné papiere",
     "filtracne papiere",
     "filter papers",
-    "papierové filtre",
     "papierove filtre",
-    "čistiaci",
     "cistiaci",
     "cleaning",
-    "odvápňovač",
     "odvapnovac",
     "descaler",
-    "tričko",
     "tricko",
     "t-shirt",
-    "nálepka",
     "nalepka",
     "sticker",
-    # tea / beverages (Slovak)
+    # tea / chocolate / other drinks
     "cajik",
-    "caj",
-    "čaj",
-    "zaváralo",
+    "cajnik",
+    "callebaut",
+    "cascara",
+    "matcha",
+    "rooibos",
+    "natierk",
+    "zavaralo",
     "termoska",
     # used goods / gift sets
-    "použité",
+    "pouzite",
     "second hand",
-    "setkačka",
+    "setkacka",
     # accessories / sundries
-    "káviar",
-    "kávica",
+    "kaviar",
+    "kavica",
 )
+# Short ones that could start a coffee name: must match the whole word.
+NON_COFFEE_WORDS = ("scale", "mug", "vahy", "vaha", "ecm", "tonic")
+# Also tasting notes: non-coffee only when nothing else in the name says coffee.
+# Nominative only on purpose — "s čokoládou" / "v čokoláde" is a flavour.
+NON_COFFEE_FOOD_WORDS = ("cokolada", "kakao", "caj", "cajova", "cajove", "cajovy", "punc", "sirup")
+COFFEE_WORDS = ("kava", "coffee", "espresso", "arabica", "arabika", "robusta", "blend", "zmes", "zrnkova")
+
+
+def _words_re(words, end=r"(?![a-z0-9])"):
+    return re.compile(r"(?<![a-z0-9])(?:%s)%s" % ("|".join(map(re.escape, words)), end))
+
+
+NON_COFFEE_STEM_RE = _words_re(NON_COFFEE_KEYWORDS, end="")
+NON_COFFEE_WORD_RE = _words_re(NON_COFFEE_WORDS)
+NON_COFFEE_FOOD_RE = _words_re(NON_COFFEE_FOOD_WORDS)
+COFFEE_WORD_RE = _words_re(COFFEE_WORDS)
 
 # URL path segments that mark a discovered link as site plumbing (cart,
 # account, legal, nav) or a listing page (category, brand, blog rubric)
@@ -477,8 +467,8 @@ EXTRACT_PRODUCT_TOOL = {
             "Extract structured data for a single coffee product. Only call this "
             "if the page is a single specific coffee's product-detail page — not "
             "a category/listing page, homepage, cart, account page, or a page "
-            "for something that isn't drinking coffee (tea, matcha, equipment, "
-            "gift cards, subscriptions). If the page doesn't qualify, don't call "
+            "for something that isn't drinking coffee (tea, matcha, chocolate, "
+            "cocoa, cascara, syrups, equipment, gift cards, subscriptions). If the page doesn't qualify, don't call "
             "this tool at all — just reply in plain text with a short reason."
         ),
         "parameters": {
@@ -525,13 +515,16 @@ EXTRACT_PRODUCT_TOOL = {
                         "(drip/filter roast), 'Espresso', 'Nespresso' (Nespresso-"
                         "compatible capsules), or 'Drip bag' (single-serve drip "
                         "bags that steep in a cup). Capsules and drip bags are "
-                        "usually obvious from the product name/format. For whole "
+                        "usually obvious from the product name/format. Reply 'Omni' if the "
+                        "page calls it an omni roast. For whole "
                         "beans, if the page doesn't state this directly, check for "
                         "a 'recommended preparation method' attribute/tag list "
                         "(e.g. 'Espresso, Moka, Pour-over') and infer from it: "
                         "'Espresso' if Espresso or Moka is listed, 'Filter' if only "
                         "pour-over/drip/V60/Chemex/Aeropress/French press methods are "
-                        "listed. Raw text (or your inference) as a string, null only if "
+                        "listed. Never infer it from grind options (e.g. 'ground for "
+                        "V60'), which say how to grind, not how it was roasted. "
+                        "Raw text (or your inference) as a string, null only if "
                         "truly nothing on the page suggests any of these."
                     ),
                 },
@@ -886,6 +879,18 @@ BLEND_KEYWORDS = ("blend", "zmes", "mix")
 BUNDLE_MULTIPLIER_RE = re.compile(r"\d+\s*x\s*\d")
 
 
+def _countries_in(lowered, aliases=None):
+    """Canonical countries whose alias starts a word in `lowered`, in alias order."""
+    aliases = COUNTRY_ALIASES if aliases is None else aliases
+    return list(
+        dict.fromkeys(
+            canonical
+            for alias, canonical in aliases.items()
+            if re.search(r"(?<![a-z0-9])" + re.escape(alias), lowered)
+        )
+    )
+
+
 def normalize_origin(raw, name, aliases=None):
     """Translate a stated origin to its canonical English country name.
 
@@ -907,24 +912,22 @@ def normalize_origin(raw, name, aliases=None):
     than staying null, since the coffee genuinely has no single origin to
     report, not a missed extraction.
     """
-    aliases = COUNTRY_ALIASES if aliases is None else aliases
-    if raw:
-        lowered = strip_diacritics(raw.lower())
-        for alias, canonical in aliases.items():
-            if alias in lowered:
-                return canonical
-        if any(keyword in lowered for keyword in BLEND_KEYWORDS):
-            return "Blend"
-        return None
-    if name:
-        lowered = strip_diacritics(name.lower())
-        for alias, canonical in aliases.items():
-            if alias in lowered:
-                return canonical
-        if any(keyword in lowered for keyword in BLEND_KEYWORDS):
-            return "Blend"
-        if "balicek" in lowered and BUNDLE_MULTIPLIER_RE.search(lowered):
-            return "Blend"
+    lowered_name = strip_diacritics((name or "").lower())
+    # A blend that names several countries beats a single stated one.
+    if any(k in lowered_name for k in BLEND_KEYWORDS) and len(_countries_in(lowered_name, aliases)) > 1:
+        return "Blend"
+    lowered = strip_diacritics(raw.lower()) if raw else lowered_name
+    countries = _countries_in(lowered, aliases)
+    if countries:
+        return "Blend" if raw and len(countries) > 1 else countries[0]
+    if any(keyword in lowered for keyword in BLEND_KEYWORDS):
+        # "Blend" claimed for a coffee named after one country ("RWANDA - Kigali").
+        named = _countries_in(lowered_name, aliases)
+        if len(named) == 1 and not any(k in lowered_name for k in BLEND_KEYWORDS):
+            return named[0]
+        return "Blend"
+    if not raw and "balicek" in lowered and BUNDLE_MULTIPLIER_RE.search(lowered):
+        return "Blend"
     return None
 
 
@@ -1003,13 +1006,7 @@ def extract_woocommerce_origin(soup):
         return None
     countries = set()
     for part in text.split(","):
-        part = strip_diacritics(part.strip().lower())
-        if not part:
-            continue
-        for alias, canonical in COUNTRY_ALIASES.items():
-            if alias in part:
-                countries.add(canonical)
-                break
+        countries.update(_countries_in(strip_diacritics(part.strip().lower()))[:1])
     if not countries:
         return None
     if len(countries) == 1:
@@ -1190,17 +1187,28 @@ def extract_woocommerce_variations(soup):
                 ),
                 None,
             )
+            labels = [variant_label]
+            # The roast axis beats any other (grind) as the variant; "" means
+            # WooCommerce "any", so every option of its <select> is on sale.
+            roast_key = next((k for k in attributes if "prazenie" in k.lower()), None)
+            if roast_key:
+                values = [attributes[roast_key]]
+                select = soup.find("select", attrs={"name": roast_key})
+                if values == [""] and select:
+                    values = [o["value"] for o in select.find_all("option") if o.get("value")]
+                labels = [v.replace("-", " ").strip() for v in values if v] or labels
             price = variation.get("display_price")
         except (AttributeError, TypeError):
             continue
-        tier_key = (weight_g, variant_label)
-        if not is_valid_tier(weight_g, price) or tier_key in seen_tiers:
-            continue
-        seen_tiers.add(tier_key)
-        tier = {"weight_g": weight_g, "price": float(price)}
-        if variant_label:
-            tier["variant"] = variant_label
-        tiers.append(tier)
+        for label in labels:
+            tier_key = (weight_g, label)
+            if not is_valid_tier(weight_g, price) or tier_key in seen_tiers:
+                continue
+            seen_tiers.add(tier_key)
+            tier = {"weight_g": weight_g, "price": float(price)}
+            if label:
+                tier["variant"] = label
+            tiers.append(tier)
     return raw_json, tiers
 
 
@@ -1769,6 +1777,40 @@ def extract_woocommerce_roast_type(soup):
     )
 
 
+# A label followed directly by a preparation method; grind selectors
+# ("Mletie", "Mletá na filter") carry no listed label.
+STATED_ROAST_RE = re.compile(
+    r"(?<![a-z])(?:(?P<roast>(?:profil|stupen) prazenia|praze?nie)|kava vhodna na|vhodna na|vhodna priprava|"
+    r"odporucana priprava|sposob pripravy|priprava|pouzitie)"
+    r"\s*[:\-–]?\s*(?:vyberte moznost\s*)?(?:(?:na|pre)\s+)?(?:(?:moderne|tradicne)\s+)?(?:v style\s+)?"
+    r"(?P<method>espresso|moka|mokka|kotogo|pakovy|filter|v60|chemex|aeropress|zalievan|prekvapk|omni)"
+    r"(?P<both>\s*(?:[/,·|+&]|alebo|aj|a)\s*(?:espresso|filter))?"
+)
+OMNI_RE = re.compile(r"(?<![a-z])omni(?:\b|[ -]?roast)", re.I)
+
+
+def extract_stated_roast_type(soup):
+    """Roast type the roaster states: a label in the page text, or the WooCommerce attribute row.
+
+    Returns "omni" when the first roast label says omni or names both roasts;
+    normalize_products() lists such a coffee under filter and espresso.
+    """
+    text = " ".join(strip_diacritics(soup.get_text(" ")).lower().split())
+    matches = list(STATED_ROAST_RE.finditer(text))
+    # First roast label only: later ones can belong to related products.
+    roast = next((m for m in matches if m["roast"]), None)
+    if roast and (roast["method"] == "omni" or (roast["both"] and roast["method"] in ("espresso", "filter"))):
+        return "omni"
+    roast_type = extract_woocommerce_roast_type(soup)
+    if roast_type:
+        return roast_type
+    for match in matches:
+        method = match["method"]
+        if method != "omni":
+            return "espresso" if method in ("espresso", "moka", "mokka", "kotogo", "pakovy") else "filter"
+    return None
+
+
 def extract_woocommerce_weight(soup):
     """Parse a WooCommerce product's built-in core "Weight" shipping field.
 
@@ -1796,6 +1838,18 @@ def extract_woocommerce_weight(soup):
     )
 
 
+MULTIPACK_RE = re.compile(r"(?<![\w.,])(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b", re.I)
+
+
+def parse_multipack(text):
+    """(pack count, grams per pack) for "3 x 200g"-style text, else None."""
+    match = MULTIPACK_RE.search((text or "").replace("\xa0", " "))
+    if not match:
+        return None
+    grams = float(match.group(2).replace(",", ".")) * (1000 if match.group(3).lower() == "kg" else 1)
+    return int(match.group(1)), int(round(grams))
+
+
 def parse_weight(text):
     """Extract a package weight in grams from free text (usually the product name).
 
@@ -1805,6 +1859,9 @@ def parse_weight(text):
     """
     if not text:
         return None
+    multipack = parse_multipack(text)
+    if multipack:
+        return multipack[0] * multipack[1]
     normalized = text.replace("\xa0", " ").replace(" ", " ").lower()
 
     grams_match = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram(?:ov|s)?)\b", normalized)
@@ -1866,8 +1923,31 @@ def is_coffee(name):
     """
     if not name:
         return True
-    lowered = name.replace("\xa0", " ").lower()
-    return not any(keyword in lowered for keyword in NON_COFFEE_KEYWORDS)
+    lowered = strip_diacritics(name.replace("\xa0", " ").lower())
+    if NON_COFFEE_STEM_RE.search(lowered) or NON_COFFEE_WORD_RE.search(lowered):
+        return False
+    if NON_COFFEE_FOOD_RE.search(lowered):
+        return bool(COFFEE_WORD_RE.search(lowered) or _countries_in(lowered))
+    return True
+
+
+def purge_non_coffee(entries):
+    """Turn stored products whose name fails is_coffee() into one not_a_product per URL."""
+    kept, purged = [], set()
+    for e in entries:
+        if e.get("status") not in ("ok", "incomplete") or is_coffee(e.get("name")):
+            kept.append(e)
+        elif e["url"] not in purged:
+            purged.add(e["url"])
+            kept.append(
+                {
+                    "url": e["url"],
+                    "status": "not_a_product",
+                    "last_seen": e["last_seen"],
+                    "page_hash": e.get("page_hash") or "",
+                }
+            )
+    return kept
 
 
 STOCK_STATUSES = ("in-stock", "out-of-stock", "pre-order")
@@ -1913,7 +1993,8 @@ EXTRACT_SYSTEM_PROMPT = (
     "Only call the extract_product tool if the page is a single specific "
     "coffee's product-detail page — not a category/listing page, homepage, "
     "cart, account page, or a page for something that isn't drinking coffee "
-    "(tea, matcha, equipment, gift cards, subscriptions). If the page "
+    "(tea, matcha, chocolate, cocoa, cascara, syrups, equipment, gift "
+    "cards, subscriptions). If the page "
     "doesn't qualify, don't call the tool at all — reply in plain text with "
     "a short reason instead. Never write product data as text or JSON in "
     "the reply itself."
@@ -2148,8 +2229,9 @@ class Hints:
     LLM's own origin guess when present — same reasoning: a WooCommerce
     attribute row beats an LLM inconsistently resolving a multi-country list.
 
-    `roast_type`, from `extract_woocommerce_roast_type()`, is trusted over
-    the LLM's own roast_type guess when present — same reasoning as origin.
+    `roast_type`, from `extract_stated_roast_type()`, is trusted over the
+    LLM's own roast_type guess when present — same reasoning as origin. A
+    capsule/drip-bag format or an espresso/filter word in the name beats it.
 
     `category_roast_type`, from `discover_roast_type_hints()` (which
     category/collection page linked to this product), is the last-resort
@@ -2235,7 +2317,30 @@ def _text_or_none(v):
     return v if isinstance(v, str) else None
 
 
-def normalize_product(raw, url, today, hints=None):
+# A variant that is a roast choice ("Praženie: Moderné espresso"), matched diacritic-free.
+ROAST_VARIANT_RE = re.compile(r"^(prazenie[^:]*:)?\s*(moderne|tradicne)?\s*(espresso|filter)\b(?:\s+(?:tmave|svetle)\b)?")
+
+
+def split_roast_variant(variant):
+    """(roast_type, leftover label) when a tier variant names a roast type, else None."""
+    match = ROAST_VARIANT_RE.match(strip_diacritics((variant or "").lower()))
+    if not match:
+        return None
+    return match.group(3), variant[match.end() :].strip(" -–,/|")
+
+
+def _name_roast_type(name):
+    """'espresso'/'filter' when the name says exactly one of them, else None."""
+    lowered = strip_diacritics(name.lower())
+    found = [
+        roast_type
+        for roast_type, pattern in (("espresso", r"(?<![a-z])espresso"), ("filter", r"(?<![a-z])filt(?:er|rova)"))
+        if re.search(pattern, lowered)
+    ]
+    return found[0] if len(found) == 1 else None
+
+
+def normalize_product(raw, url, today, hints=None, group_roast_type=None):
     """Turn a raw Gemini extraction into a products.yaml entry, or None if unusable.
 
     Returns None only when there's no coffee here at all (the model declined, or
@@ -2246,6 +2351,7 @@ def normalize_product(raw, url, today, hints=None):
 
     `hints` carries the deterministic per-page extraction signals (see the
     Hints dataclass for each field's source and precedence).
+    `group_roast_type` is set when normalize_products() split a page by roast.
     """
     hints = hints or Hints()
     if not raw or not isinstance(raw, dict) or not raw.get("name") or not is_coffee(raw["name"]):
@@ -2253,7 +2359,7 @@ def normalize_product(raw, url, today, hints=None):
 
     name = raw["name"]
     if hints.variation_tiers:
-        packaging = list(hints.variation_tiers)
+        packaging = [dict(tier) for tier in hints.variation_tiers]
     else:
         packaging = []
         for tier in raw.get("packaging") or []:
@@ -2282,6 +2388,13 @@ def normalize_product(raw, url, today, hints=None):
     if not packaging:
         return None
 
+    # "3 x 200g" in the name with a 200 g tier: the price buys all three.
+    multipack = parse_multipack(name)
+    if multipack:
+        for i, tier in enumerate(packaging):
+            if tier["weight_g"] == multipack[1]:
+                packaging[i] = dict(tier, weight_g=multipack[0] * multipack[1])
+
     # Centralized cleanup so every source (plain-LLM tiers above, or
     # variation_tiers from a structural extractor) ends up with the same
     # "variant present only when meaningful" contract — strip whitespace,
@@ -2296,8 +2409,13 @@ def normalize_product(raw, url, today, hints=None):
             tier.pop("variant", None)
 
     process = normalize_process(raw.get("process"))
-    roast_type = hints.roast_type or normalize_roast_type(
-        raw.get("roast_type"), raw.get("process"), name, hints.category_roast_type
+    name_format = normalize_roast_type(name)
+    roast_type = (
+        (name_format if name_format in ("nespresso", "drip-bag") else None)
+        or group_roast_type
+        or _name_roast_type(name)
+        or hints.roast_type
+        or normalize_roast_type(raw.get("roast_type"), raw.get("process"), name, hints.category_roast_type)
     )
     # Gate the hint origin through normalize_origin() too — a deterministic
     # hint source (extract_woocommerce_origin, and any future platform
@@ -2426,16 +2544,36 @@ def normalize_products(raw, url, today, hints=None):
     alongside tagged ones once a split is triggered, is ambiguous — dropped
     rather than guessed into a group.
 
-    hints.variation_tiers (WooCommerce/Shopify structured data) is out of
-    scope for splitting: neither extractor produces a per-tier roast_type
-    today, and no known WooCommerce/Shopify roaster exhibits this two-axis
-    pattern. A single normalize_product() call is used whenever
-    variation_tiers is provided, same as before.
+    hints.variation_tiers (structured data) is split the same way when every
+    tier's variant names a roast type; grind or other options don't split.
 
     Returns a list of 0, 1, or 2+ entries (never None).
     """
     hints = hints or Hints()
-    if hints.variation_tiers or not raw or not isinstance(raw, dict):
+    if hints.variation_tiers and raw and isinstance(raw, dict):
+        groups = {}
+        for tier in hints.variation_tiers:
+            split = split_roast_variant(tier.get("variant"))
+            if not split:
+                groups = {}
+                break
+            groups.setdefault(split[0], []).append(dict(tier, variant=split[1]))
+        if groups:
+            results = [
+                normalize_product(raw, url, today, replace(hints, variation_tiers=groups[r]), r)
+                for r in ("filter", "espresso")
+                if r in groups
+            ]
+            return [r for r in results if r]
+    if not raw or not isinstance(raw, dict):
+        return []
+    # An omni roast is made for both, so it is listed under both.
+    omni = normalize_roast_type(raw.get("name")) not in ("nespresso", "drip-bag") and (
+        hints.roast_type == "omni"
+        or any(OMNI_RE.search(str(raw.get(key) or "")) for key in ("name", "roast_type"))
+        or any(OMNI_RE.match(tier.get("variant") or "") for tier in hints.variation_tiers or [])
+    )
+    if hints.variation_tiers and not omni:
         result = normalize_product(raw, url, today, hints)
         return [result] if result else []
 
@@ -2445,6 +2583,9 @@ def normalize_products(raw, url, today, hints=None):
             groups.setdefault(normalize_roast_type(tier.get("roast_type")), []).append(tier)
 
     distinct_tagged = {g for g in groups if g is not None}
+    if omni and (hints.variation_tiers or len(distinct_tagged) < 2):
+        results = [normalize_product(raw, url, today, hints, r) for r in ("filter", "espresso")]
+        return [r for r in results if r]
     if len(distinct_tagged) < 2:
         # 0 or 1 distinct tagged roast type present — no split needed, but a
         # single unanimous tier tag should still win over a missing/weaker
@@ -2461,7 +2602,7 @@ def normalize_products(raw, url, today, hints=None):
         if not group_tiers:
             continue
         group_raw = dict(raw, packaging=group_tiers, roast_type=roast_type)
-        result = normalize_product(group_raw, url, today, hints)
+        result = normalize_product(group_raw, url, today, hints, roast_type)
         if result:
             results.append(result)
     return results
@@ -2516,6 +2657,8 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
     # List-keyed, not single-value: a normalize_products() split means two
     # entries (one per roast type) can share a url, so the previous run's
     # data for a url may already hold more than one entry.
+    # Before any return path: stored non-coffee must go even if this run fails.
+    existing_entries = purge_non_coffee(existing_entries)
     existing_by_url = {}
     for e in existing_entries:
         existing_by_url.setdefault(e["url"], []).append(e)
@@ -2653,7 +2796,7 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
         hints = Hints(
             variation_tiers=v_tiers,
             origin=extract_woocommerce_origin(soup),
-            roast_type=extract_woocommerce_roast_type(soup),
+            roast_type=extract_stated_roast_type(soup),
             category_roast_type=r_hints.get(url),
             weight_g=extract_woocommerce_weight(soup),
         )

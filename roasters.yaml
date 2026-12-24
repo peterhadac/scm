@@ -192,6 +192,7 @@ roasters:
   extra_scrape_urls:
   - https://www.doraz.sk/blendy/
   - https://www.doraz.sk/limitky/
+  - https://www.doraz.sk/edicia-takoj/
   - https://www.doraz.sk/vhodne-na-filter/
   slug: doraz
   url: https://doraz.sk/

@@ -1,7 +1,7 @@
 ---
 import { flattenProducts, safeUrl, type RoastType } from '../lib/coffees';
 import { UI, localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
-import { loadPriceHistory, historyKey, sparklinePoints } from '../lib/priceHistory';
+import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import Badge from './ui/Badge.astro';
 
 interface Props {
@@ -236,9 +236,7 @@ const fmtEur = (n: number) => `€${n.toFixed(2)}`;
           // a single point draws nothing meaningful, and rows without
           // history (file absent, or product newer than the history file)
           // render exactly as before.
-          const series = c.weight_g
-            ? priceHistory.get(historyKey(c.url, c.weight_g, c.variant)) ?? []
-            : [];
+          const series = c.weight_g ? seriesFor(priceHistory, c) : [];
           const hasSpark = series.length >= 2;
           const prevPoint = hasSpark ? series[series.length - 2] : null;
           const dropped = prevPoint !== null && series[series.length - 1].price < prevPoint.price;

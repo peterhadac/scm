@@ -1,11 +1,12 @@
 // Build-time reader for data/price_history.csv (issue #54) — the
 // append-only price time series the scraper maintains (issue #41, one row
-// per (date, roaster, url, weight_g, variant) observation, appended only
-// on change). `variant` disambiguates two tiers that share a weight (e.g.
-// whole bean vs ground) — "" for rows without one, including every row
-// written before this column existed. Returns one chronological series per
-// (url, weight_g, variant) so CoffeeTable can draw sparklines and
-// price-drop badges without cross-contaminating unrelated same-weight
+// per (date, roaster, url, weight_g, variant, roast_type) observation,
+// appended only on change). `variant` disambiguates two tiers that share a
+// weight (e.g. whole bean vs ground) — "" for rows without one, including every row
+// written before this column existed. `roast_type` is set only for a URL the
+// scraper split into one entry per roast type, "" otherwise. Returns one
+// chronological series per (url, weight_g, variant, roast_type) so
+// CoffeeTable can draw sparklines and price-drop badges without cross-contaminating unrelated same-weight
 // tiers. The file not existing yet (it appears with the first scrape after
 // #50) — or any row being malformed — must degrade to "no history", never
 // break the build.
@@ -17,9 +18,9 @@ export interface PricePoint {
   price: number;
 }
 
-// Minimal RFC-4180-ish line splitter: the `name` column (last) is quoted by
+// Minimal RFC-4180-ish line splitter: the `name` column is quoted by
 // Python's csv writer whenever it contains a comma/quote, and pulling in a
-// CSV dependency for one 6-column file isn't worth it.
+// CSV dependency for one small file isn't worth it.
 export function splitCsvLine(line: string): string[] {
   const fields: string[] = [];
   let current = '';
@@ -48,8 +49,21 @@ export function splitCsvLine(line: string): string[] {
   return fields;
 }
 
-export function historyKey(url: string, weightG: number, variant?: string | null): string {
-  return `${url}|${weightG}|${variant ?? ''}`;
+function historyKey(url: string, weightG: number, variant = '', roastType = ''): string {
+  return `${url}|${weightG}|${variant}|${roastType}`;
+}
+
+// The observations for one table row. Rows recorded without a roast type
+// apply to every roast type of that URL; rows recorded with one apply only
+// to it, so the two are merged.
+export function seriesFor(
+  history: Map<string, PricePoint[]>,
+  row: { url: string; weight_g: number; variant?: string; roast_type: string },
+): PricePoint[] {
+  const shared = history.get(historyKey(row.url, row.weight_g, row.variant)) ?? [];
+  const own = history.get(historyKey(row.url, row.weight_g, row.variant, row.roast_type)) ?? [];
+  if (own.length === 0) return shared;
+  return [...shared, ...own].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function loadPriceHistory(
@@ -59,19 +73,21 @@ export function loadPriceHistory(
   const file = path.join(process.cwd(), relativePath);
   if (!fs.existsSync(file)) return series;
 
-  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  // Python's csv writer ends rows with \r\n; a plain '\n' split would leave
+  // the '\r' in the last column and give those rows a key nothing looks up.
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   // Header order is a contract with the scraper's PRICE_HISTORY_COLUMNS:
-  // date,roaster,url,weight_g,price,name,variant — a row written before
-  // this column existed simply has no 7th field, so `variantRaw` comes
-  // back `undefined` and falls through to "" below, same as an explicitly
-  // blank variant.
+  // date,roaster,url,weight_g,price,name,variant,roast_type — a row written
+  // before one of the last two columns existed simply lacks that field, so
+  // it comes back `undefined` and falls through to "" below, same as an
+  // explicitly blank value.
   for (const line of lines.slice(1)) {
     if (!line.trim()) continue;
-    const [date, , url, weightRaw, priceRaw, , variantRaw] = splitCsvLine(line);
+    const [date, , url, weightRaw, priceRaw, , variantRaw, roastTypeRaw] = splitCsvLine(line);
     const weightG = Number.parseInt(weightRaw, 10);
     const price = Number.parseFloat(priceRaw);
     if (!date || !url || Number.isNaN(weightG) || Number.isNaN(price)) continue;
-    const key = historyKey(url, weightG, variantRaw || '');
+    const key = historyKey(url, weightG, variantRaw || '', roastTypeRaw || '');
     const points = series.get(key);
     if (points) points.push({ date, price });
     else series.set(key, [{ date, price }]);

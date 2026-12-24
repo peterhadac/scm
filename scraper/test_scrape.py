@@ -298,6 +298,23 @@ def test_extract_woocommerce_variations_recognizes_balenie_weight_slug():
     ]
 
 
+@pytest.mark.parametrize(
+    "attribute, slug",
+    [("attribute_pa_velkost", "250-g"), ("attribute_balicek", "250g"), ("attribute_pa_gramaz", "250")],
+)
+def test_extract_woocommerce_variations_reads_other_slovak_size_attributes(attribute, slug):
+    variations = [{"attributes": {attribute: slug}, "display_price": 11.500001}]
+    html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
+    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    assert tiers == [{"weight_g": 250, "price": 11.5}]
+
+
+def test_extract_woocommerce_variations_ignores_clothing_sizes():
+    variations = [{"attributes": {"attribute_velkost": "XL"}, "display_price": 29}]
+    html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
+    assert scrape.extract_woocommerce_variations(_soup(html))[1] == []
+
+
 def test_extract_woocommerce_variations_absent_returns_empty():
     raw_json, tiers = scrape.extract_woocommerce_variations(_soup("<html><body>no form here</body></html>"))
     assert raw_json == ""
@@ -627,6 +644,8 @@ def test_is_coffee_drops_non_coffee(name):
         "https://x.sk/prislusenstvo/salky/",
         "https://x.sk/",  # bare site root, never a product page
         "https://x.sk",
+        "https://x.sk/sk",  # language home page
+        "https://x.sk/en/",
     ],
 )
 def test_looks_like_product_link_rejects_site_plumbing(href):
@@ -1343,6 +1362,41 @@ def test_normalize_product_incomplete_when_price_decreases_with_weight():
     assert result["status"] == "incomplete"
     assert "price" in result["missing_fields"]
     assert len(result["packaging"]) == 2
+
+
+def _tiers_with_stated_prices(page_text, *tiers):
+    raw = {
+        "name": "Brazil Almas",
+        "origin": "Brazil",
+        "roast_type": "espresso",
+        "packaging": [{"weight": w, "price": p} for w, p in tiers],
+    }
+    hints = scrape.Hints(stated_prices=scrape.extract_stated_prices(page_text))
+    entry = scrape.normalize_product(raw, "https://x.sk/almas/", "2026-12-24", hints=hints)
+    return entry["status"], [(t["weight_g"], t["price"]) for t in entry["packaging"]]
+
+
+def test_normalize_product_drops_prices_the_page_does_not_state():
+    guessed = [("250 g", "9,90 €"), ("500 g", "17,50 €"), ("1 kg", "32,00 €")]
+    assert _tiers_with_stated_prices("od **9,90 €** 250g 500g 1kg", *guessed) == ("ok", [(250, 9.9)])
+
+
+def test_normalize_product_gives_a_lone_price_to_the_smallest_size():
+    repeated = [("1 kg", "13.50 €"), ("200 g", "13.50 €"), ("500 g", "13.50 €")]
+    assert _tiers_with_stated_prices("#### 13.50 € s DPH", *repeated) == ("ok", [(200, 13.5)])
+
+
+def test_normalize_product_keeps_every_stated_price():
+    tiers = [("250 g", "11,40 €"), ("1 kg", "45,60 €")]
+    assert _tiers_with_stated_prices("250 g 11,40€ / 1 kg €45,60", *tiers) == ("ok", [(250, 11.4), (1000, 45.6)])
+
+
+def test_normalize_product_incomplete_when_no_price_is_on_the_page():
+    assert _tiers_with_stated_prices("Doprava zadarmo nad 40 €", ("250 g", "12,90 €"))[0] == "incomplete"
+
+
+def test_extract_stated_prices_skips_struck_through_prices():
+    assert scrape.extract_stated_prices("~~29,00 €~~**26,10 €** −10%") == {26.1}
 
 
 def test_normalize_product_ok_when_price_increases_with_weight():
@@ -2558,7 +2612,7 @@ async def test_process_roaster_splits_two_roast_types_from_one_url():
     crawler = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " 11,00 €")),
+            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " 11,00 € 18,00 €")),
         }
     )
     client = MagicMock()
@@ -2579,7 +2633,7 @@ async def test_process_roaster_splits_two_roast_types_from_one_url():
 
 @pytest.mark.asyncio
 async def test_process_roaster_hash_gate_matches_both_split_entries_on_second_run():
-    markdown_text = LONG_TEXT + " 11,00 €"
+    markdown_text = LONG_TEXT + " 11,00 € 18,00 €"
     client = MagicMock()
     client.chat.completions.create.return_value = fake_completion([suca_tool_call()])
 
@@ -2620,7 +2674,7 @@ async def test_process_roaster_reextracts_both_split_entries_when_page_changes()
     crawler_v1 = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " 11,00 €")),
+            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " 11,00 € 18,00 €")),
         }
     )
     entries_v1, _ = await scrape.process_roaster(crawler_v1, client, ROASTER, [], "2026-07-08")
@@ -2632,7 +2686,7 @@ async def test_process_roaster_reextracts_both_split_entries_when_page_changes()
     crawler_v2 = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " changed 11,00 €")),
+            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " changed 11,00 € 19,00 €")),
         }
     )
     entries_v2, _ = await scrape.process_roaster(crawler_v2, client, ROASTER, entries_v1, "2026-07-09")
@@ -2646,7 +2700,7 @@ async def test_process_roaster_reextracts_both_split_entries_when_page_changes()
 async def test_process_roaster_schema_version_bump_forces_resplit_of_legacy_single_entry():
     # Mirrors the real production bug shape: one legacy entry, stale/missing
     # schema_version, packaging with the duplicate-pair signature.
-    markdown_text = LONG_TEXT + " 11,00 €"
+    markdown_text = LONG_TEXT + " 11,00 € 18,00 €"
     page_hash = scrape.compute_page_hash(markdown_text)
     crawler = FakeCrawler(
         {

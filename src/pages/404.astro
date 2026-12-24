@@ -6,7 +6,9 @@
 // single 404.html, so the body carries EN + SK together and a tiny inline
 // script flips which one leads when the missed path was under /sk/.
 import Layout from '../layouts/Layout.astro';
-import Button from '../components/ui/Button.astro';
+import { cn } from 'cn';
+import { buttonVariants } from '../components/ui/button';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -15,29 +17,33 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   title="Page not found"
   description="This page doesn't exist — but the coffee does. Browse every coffee in stock at Slovak roasters."
 >
-  <section class="nf">
-    <p class="nf-code" aria-hidden="true">404</p>
-    <h1 data-lang-en>Page not found</h1>
-    <h1 data-lang-sk hidden>Stránka neexistuje</h1>
-    <p class="nf-tagline" data-lang-en>
-      This page doesn't exist — maybe it was delisted, like a sold-out
-      microlot. The coffee itself is still here:
-    </p>
-    <p class="nf-tagline" data-lang-sk hidden>
-      Táto stránka neexistuje — možno bola vyradená ako vypredaný mikrolot.
-      Káva samotná tu ale stále je:
-    </p>
-    <div class="nf-actions">
-      <Button href={`${base}/coffees/`} variant="primary">
+  <Empty className="py-16">
+    <EmptyHeader className="max-w-lg">
+      <p aria-hidden="true" class="m-0 font-serif text-[clamp(5rem,16vw,9rem)] leading-none text-primary/30">404</p>
+      <EmptyTitle className="font-serif text-4xl font-normal tracking-[-0.02em]">
+        <h1 data-lang-en class="text-inherit">Page not found</h1>
+        <h1 data-lang-sk hidden class="text-inherit">Stránka neexistuje</h1>
+      </EmptyTitle>
+      <EmptyDescription className="text-base">
+        <span data-lang-en>
+          This page doesn't exist — maybe it was delisted, like a sold-out microlot. The coffee itself is still here:
+        </span>
+        <span data-lang-sk hidden>
+          Táto stránka neexistuje — možno bola vyradená ako vypredaný mikrolot. Káva samotná tu ale stále je:
+        </span>
+      </EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent className="nf-actions flex-row flex-wrap justify-center">
+      <a href={`${base}/coffees/`} class={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}>
         <span data-lang-en>Browse coffees →</span>
         <span data-lang-sk hidden>Prezrieť kávy →</span>
-      </Button>
-      <Button href={`${base}/`} variant="secondary">
+      </a>
+      <a href={`${base}/`} class={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'rounded-full')}>
         <span data-lang-en>Back to the homepage</span>
         <span data-lang-sk hidden>Späť na úvod</span>
-      </Button>
-    </div>
-  </section>
+      </a>
+    </EmptyContent>
+  </Empty>
 
   <script is:inline>
     // If the missed URL was under the Slovak locale, lead with Slovak and
@@ -53,48 +59,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       document.querySelectorAll('[data-lang-sk]').forEach(function (el) {
         el.hidden = false;
       });
-      // Button.astro doesn't forward data-* props, so target the two
-      // action links positionally: [coffees, homepage].
+      // The two action links, positionally: [coffees, homepage].
       var links = document.querySelectorAll('.nf-actions a');
       if (links[0]) links[0].setAttribute('href', base + '/sk/coffees/');
       if (links[1]) links[1].setAttribute('href', base + '/sk/');
     })();
   </script>
 </Layout>
-
-<style>
-  .nf {
-    text-align: center;
-    padding: 3rem 0 4rem;
-  }
-
-  .nf-code {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(5rem, 16vw, 9rem);
-    line-height: 1;
-    color: var(--md-sys-color-primary);
-    opacity: 0.25;
-  }
-
-  .nf h1 {
-    font-family: var(--font-serif);
-    font-size: var(--md-sys-typescale-display-small-size);
-    letter-spacing: var(--md-sys-typescale-display-small-tracking);
-    margin: 0.5rem 0 1rem;
-  }
-
-  .nf-tagline {
-    max-width: 34rem;
-    margin: 0 auto 1.5rem;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-sys-typescale-title-medium-size);
-  }
-
-  .nf-actions {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-</style>

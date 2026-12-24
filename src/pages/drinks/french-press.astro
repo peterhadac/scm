@@ -4,6 +4,7 @@
 // hand-conversion.
 import Layout from '../../layouts/Layout.astro';
 import { getEntry, render } from 'astro:content';
+import { mdxComponents } from '../../components/mdxComponents';
 
 const entry = await getEntry('docs', 'drinks/french-press');
 const { Content } = await render(entry);
@@ -11,5 +12,7 @@ const { Content } = await render(entry);
 
 <Layout title={entry.data.title} description={entry.data.description}>
   <h1>{entry.data.title}</h1>
-  <Content />
+  <div class="prose-scm">
+    <Content components={mdxComponents} />
+  </div>
 </Layout>

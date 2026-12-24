@@ -17,16 +17,20 @@ data/
   scrape_status.yaml    ← per-roaster health: status + consecutive_non_ok streak, committed alongside products.yaml (see "Observability" below)
   price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant, roast_type), `roast_type` set only for a URL split into several roast types, appended only when that tier's price is new or changed; a no-change run appends nothing
 src/
-  layouts/Layout.astro   ← page shell: header/nav/lang-switcher/theme-toggle/footer (issue #121, no Starlight)
+  layouts/Layout.astro   ← page shell: header island + main + footer, plus the non-UI inline scripts (theme pre-paint, lang persistence, analytics)
   pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below
   content/docs/          ← MDX for the remaining thin-wrapper pages only (drinks, brew-methods, ai-coffee, about-data)
-  components/CoffeeTable.astro  ← filterable/sortable table UI
+  components/ui/*.tsx    ← shadcn/ui components (installed by the shadcn CLI; ours to edit)
+  components/SiteHeader.tsx ← header island: NavigationMenu (desktop), Sheet (mobile), theme toggle
+  components/CoffeeTable.astro  ← build-time half of the table: selects rows, computes summary/best value, localizes labels
+  components/CoffeeTableIsland.tsx ← hydrated table UI: search, filter Popover, sorting, shadcn Table
   lib/coffees.ts       ← build-time data layer: reads data/products.yaml + roasters.yaml, flattens to table rows
   lib/i18n.ts           ← EN/SK UI string table + origin/process/roast_type display-label maps
   lib/lang.ts           ← lang-from-URL-path helper (issue #121, replaces Starlight's locale routing)
   lib/nav.ts            ← header nav data (EN/SK label pairs + hrefs)
-astro.config.mjs       ← Astro config (site + base for project Pages; @astrojs/mdx + @astrojs/sitemap integrations)
-package.json           ← astro, @astrojs/mdx, @astrojs/sitemap (pnpm)
+astro.config.mjs       ← Astro config (site + base for project Pages; @astrojs/mdx + @astrojs/sitemap + @astrojs/react integrations)
+package.json           ← astro, @astrojs/mdx, @astrojs/sitemap, @astrojs/react + react, cn (pnpm)
+components.json        ← shadcn/ui CLI config (new-york style, @/ aliases → src/)
 .github/workflows/
   scrape.yml           ← daily cron, commits products.yaml (its push does NOT trigger pages.yml — see below)
   pages.yml            ← build Astro + deploy to Pages on push to main / scrape.yml completion / manual
@@ -259,7 +263,37 @@ framework); dropped in favor of a hand-rolled `Layout.astro` (issue #82 →
 #121, Phase A) since a filterable data table plus a handful of content
 pages don't need a docs-site shell. Every page renders through
 `src/layouts/Layout.astro` — header/nav/language-switcher/theme-toggle/
-footer — no framework beyond plain Astro.
+footer. React is available only as the runtime for shadcn/ui components
+(see "UI components" below).
+
+- **UI components — shadcn/ui only** (binding, see `PRODUCT.md`): every UI
+  element comes from shadcn/ui. Install upstream components with
+  `npx shadcn@latest add <name>` (config in `components.json`, style
+  `new-york`, React via `@astrojs/react`), which writes
+  `src/components/ui/<name>.tsx`. Those files are ours to edit (shadcn's
+  model): local changes so far are the Badge process variants
+  (`washed`/`honey`/`natural`/`process`), serif CardTitle/SheetTitle (DM Sans
+  600 isn't loaded), `text-link` on the `link` variants, and
+  `containerClassName` props on Table and NativeSelect. Upstream components
+  import `cn` from the `cn` npm package (shadcn's clsx + tailwind-merge
+  replacement); `src/lib/utils.ts` re-exports it. Icons are `lucide-react`.
+  - **Static by default**: a shadcn component used in an `.astro` file
+    without a `client:*` directive renders to plain HTML and ships no JS.
+    Only two islands hydrate (`client:load`): `SiteHeader` (every page) and
+    `CoffeeTableIsland` (the table pages).
+  - **`asChild` doesn't cross the Astro→React boundary**: Astro wraps
+    slotted children in its own element, so Radix `Slot` never reaches the
+    `<a>`. In `.astro` files style links with
+    `class={cn(buttonVariants({...}), ...)}` instead of
+    `<Button asChild><a/></Button>`; `asChild` is fine inside `.tsx`.
+  - **Composite components that need JSX logic** (e.g. a mapped table) go
+    in their own `.tsx` file (`DigestTable.tsx`, `mdxComponents.tsx`):
+    `.astro` frontmatter can't contain JSX.
+  - **MDX**: the thin wrapper pages pass `components={mdxComponents}` to
+    `<Content />`, so Markdown tables render as shadcn Table, and wrap it in
+    `.prose-scm` for long-form typography.
+  - Never accept shadcn CLI edits that add its default neutral palette to
+    `tailwind.css`; every colour role there maps to `Design.md`.
 
 - **Pages**: two kinds, both under `src/pages/` (+ `src/pages/sk/` mirrors):
   - **Hand-written `.astro` pages** for anything with bespoke UI: landing
@@ -274,41 +308,85 @@ footer — no framework beyond plain Astro.
     `docsSchema`) via `getEntry()`/`render()` and drops the result into
     `Layout.astro`. Kept this pages' Markdown/table content out of hand-JSX
     conversion; the `@astrojs/mdx` integration handles the compile step.
-- **Theme**: Material Design 3 token *names* (`--md-sys-color-*`,
-  `--md-sys-typescale-*`, `--md-sys-shape-*`, etc.) are kept as the styling
-  vocabulary, but the values are now static, hand-maintained CSS custom
-  properties in `src/styles/custom.css` (light + dark blocks) rather than
-  generated live by the `starlight-theme-md3` plugin — that plugin (and
-  `@astrojs/starlight` itself) is no longer a dependency. The color roles
-  not already brand-overridden (primary/error/inverse/scrim) were
-  snapshotted from the plugin's last real output (seed `#FF6037`,
-  `tonalSpot`) so removing it was a visual no-op; shape/typescale/motion
-  tokens are spec-constant and were copied as-is. Reworking these values
-  into a real design system (rather than a frozen snapshot) is Phase B.
-  Brand palette: Morning Snow `#F5F4ED`, Amazon Mist `#ECECDC`, Black Kite
-  `#351E1C`, Aqua Mist `#A0C9CB`, Toxic Orange `#FF6037`, Garnet `#733635`.
-  A minimal baseline prose stylesheet (headings/tables/lists/code, scoped
-  with `:where()` so component styles always win) covers the thin-wrapper
-  content pages, which have no other typography of their own.
+- **Theme**: `src/styles/tailwind.css` is the single source of design
+  tokens: shadcn's semantic roles (`--background`, `--primary`, `--muted`,
+  `--border`, …) with explicit light and dark values drawn from the
+  `Design.md` palette, plus `--link` (a darker Toxic Orange for text links,
+  since `#FF6037` is ~2.7:1 on Morning Snow) and the wordmark colours.
+  `primary-foreground` is Black Kite, not white (white on Toxic Orange fails
+  AA). Radii sit on the 8px grid. The old Material Design 3 token snapshot
+  (`--md-sys-*`) is gone; `custom.css` now only self-hosts the two font
+  families. Preflight is on; `.prose-scm` (components layer, zero-specificity
+  `:where()`) styles long-form content and is opt-in by class so it can't
+  leak into components. Brand palette: Morning Snow `#F5F4ED`, Amazon Mist
+  `#ECECDC`, Black Kite `#351E1C`, Aqua Mist `#A0C9CB`, Toxic Orange
+  `#FF6037`, Garnet `#733635`.
 - **Data source**: `src/lib/coffees.ts` reads `data/products.yaml` +
   `roasters.yaml` directly at build time (via `js-yaml`) and flattens them
-  into table rows consumed by `CoffeeTable.astro` — no separate generated
+  into table rows consumed by `CoffeeTable.astro`, which hands them to the
+  island as props — no separate generated
   JSON file, and local dev uses the same real data. A new scrape requires a
   rebuild (handled by `pages.yml`).
 - **`astro.config.mjs`**: set `site: 'https://<user>.github.io'` and
   `base: '/scm'` for a project Pages site, or links 404. Integrations are
-  just `@astrojs/mdx` (content-collection MDX) and `@astrojs/sitemap`
-  (bundled automatically by Starlight before; now explicit).
-- **UI**: filterable/sortable table
-  - Dropdowns: roaster, origin, process
-  - Sort: price (asc/desc)
-  - Implementation: vanilla JS in a `<script>` inside the `.astro` component, no framework island.
-  - **Stale indicator** (issue #28): each row's `last_seen` is compared at
-    build time (`new Date()` in the frontmatter) against a 21-day
-    threshold; a row older than that gets a small
-    muted warning icon next to its price (`.ct-stale`, reusing the tertiary
-    / Garnet role already used for the "natural" process badge — no new
-    color) with a title/aria-label explaining the price may be outdated.
+  `@astrojs/mdx` (content-collection MDX), `@astrojs/sitemap` (bundled
+  automatically by Starlight before; now explicit), and `@astrojs/react`
+  (shadcn/ui components).
+- **UI**: filterable/sortable table (`CoffeeTableIsland.tsx`)
+  - Search (diacritics-folded) + filter Popover with NativeSelects: roaster,
+    origin, process, and roast (hidden on the roast-type pages; the decaf
+    page, `decaf` prop (#306), keeps it since decafs come in every roast)
+  - The "Decaf" badge (`.ct-decaf-tag`, the e2e hook) shows whether or not
+    the coffee's process is known
+  - Sort: any column header, defaulting to price per 100 g ascending (the
+    product's core comparison); rows with no value for the sort column stay
+    at the bottom either way
+  - The row with the lowest €/100g carries a "Best value" badge and a light
+    Aqua Mist tint (only with 3+ rows on the page); the summary line's
+    "from € … per 100 g" uses the same figure
+  - Probable scrape errors (one product listing the same price for
+    several different weights) still show, but with a "Price unclear"
+    badge, a struck-through €/100g, an empty `data-per100g`, and sorting
+    with the no-value rows; they never become "Best value" or the summary
+    figure (`isSuspect()` in `CoffeeTable.astro`)
+  - Rows show weight with units, the packaging variant's value (the
+    "Option: value" prefix stripped; bare weights like "500g" dropped),
+    and the roast type under the coffee name; on mobile the roaster,
+    roast type and process fold into that line and the price cell stacks
+    €/100g over price · weight
+  - **Responsive (content-driven, not device-driven):** the full
+    seven-column table needs ~1024px, so the `lg` breakpoint (not `md`)
+    switches between it and the compact layout (meta line under the name,
+    stacked €/100g · price · weight cell). Below `lg` the price column's
+    header sorts by €/100g (its own column is hidden there), filters open
+    in a bottom Sheet with a "Show N coffees" button instead of a Popover,
+    the per-row report flag is hidden, and form controls use 16px text so
+    iOS doesn't zoom on focus. Short viewports (`short:` variant, max-height
+    500px, e.g. phones in landscape) drop `position: sticky` from the
+    header, toolbar and column headers. The header strip turns solid once
+    the page scrolls.
+  - Prices use `formatEur(amount, lang)` (`src/lib/i18n.ts`): "€3.00" in
+    English, "3,00 €" in Slovak
+  - `#result-count` is empty in the server HTML and filled after
+    hydration; the e2e suite uses it as the "interactive" signal.
+  - **Freshness is computed against the visitor's clock, not the build's**
+    (a site whose scraper stops also stops rebuilding, so build-time ages
+    would freeze at "fresh"). The island starts from the build timestamp
+    (so server and client HTML match) and switches to `Date.now()` on
+    hydration; `FreshnessBadge.astro` re-checks with a tiny inline script.
+    - Data older than 8 days: the summary reads "updated N days ago" in the
+      warning colour with a still dot (it pulses only while fresh), and a
+      shadcn Alert above the toolbar says prices may be out of date.
+    - **Stale rows** (issue #28, restored after #151 removed it): a row
+      whose `last_seen` is over 21 days old gets a quiet clock icon beside
+      its €/100g, with the date in a title and sr-only text; the Alert is
+      its legend.
+  - Applied filters show as removable chips under the toolbar; the empty
+    state names its cause (search, filters, or both) and offers Clear.
+  - Accessibility: the table has an sr-only caption naming the sort;
+    coffee links announce "(opens in a new tab)"; the per-row report flag
+    is out of the tab order (screen readers still reach it, keyboard users
+    have the footer's "Report a problem").
 - **Internationalization (English + Slovak)**: fully custom (issue #121) —
   no framework i18n integration, since routing was already hand-managed
   via content collections and dynamic routes even under Starlight.
@@ -318,14 +396,13 @@ footer — no framework beyond plain Astro.
   - **Content pages**: every page has a 1:1 mirror under `/sk/` (both the
     hand-written `.astro` pages and the `src/content/docs/sk/` MDX mirrors
     for the thin-wrapper pages), with hand-written Slovak prose/labels.
-  - **`CoffeeTable.astro` UI strings and data-field display translation**:
+  - **Table UI strings and data-field display translation**:
     `src/lib/i18n.ts` holds the EN/SK string table (`UI`) plus display-label
     maps for the controlled-vocabulary fields (`ORIGIN_LABELS`,
     `PROCESS_LABELS`, `ROAST_TYPE_LABELS`, keyed by the canonical English
     value from `data/products.yaml`). Components take an explicit `lang`
-    prop from their page (falling back to `Astro.locals.starlightRoute?.lang`
-    only as a dead-but-harmless legacy path); the client `<script>` still
-    reads `document.documentElement.lang` (set by `Layout.astro`). Only the
+    prop from their page; `CoffeeTable.astro` localizes labels at build
+    time and passes `lang` to the island. Only the
     *rendered* text changes with language — every
     `data-origin`/`data-process`/`data-roast` attribute (and the filter
     `<select>` option **values**) stays the stable English key from
@@ -341,14 +418,13 @@ footer — no framework beyond plain Astro.
     triggers was tried and breaks the switcher — the destination page would
     immediately read back its own just-visited language and bounce.)
 - **Light/dark theme**: a three-state toggle (`auto` → `light` → `dark` →
-  `auto`) in `Layout.astro`'s header, persisted in `localStorage`
-  (`scm-theme`) and applied via `data-theme` on `<html>` — absence of the
-  attribute means "auto" (follows `prefers-color-scheme`), matching
-  `custom.css`'s selectors. A separate pre-paint inline script in `<head>`
-  applies any stored preference before first render (no flash); the
-  click-handler script itself must run *after* the button exists in the
-  DOM (i.e. from the end of `<body>`, not `<head>` like the lang-persistence
-  script) since it uses `getElementById` rather than event delegation.
+  `auto`) in the `SiteHeader` island, persisted in `localStorage`
+  (`scm-theme`) and applied via `data-theme` on `<html>`: absence of the
+  attribute means "auto" (follows `prefers-color-scheme`). `tailwind.css`'s
+  token blocks and its custom `dark` variant (used by `dark:` classes in
+  shadcn components) both honour that contract. A pre-paint inline script
+  in `<head>` applies any stored preference before first render (no
+  flash).
 
 ## Brand & Design System
 
@@ -366,17 +442,20 @@ uv run --directory scraper pytest test_scrape.py -v
 ```
 
 Site-side, `e2e/coffee-table.spec.ts` is a Playwright smoke suite (issue #43)
-covering CoffeeTable.astro's client logic against the real built site: rows
-render, the origin filter narrows to matching `data-origin` rows, the price
-header flips the default cheapest-first sort, and the `/sk` locale filters on
+covering the table island's client logic against the real built site: rows
+render, the origin filter narrows to matching `data-origin` rows, the
+default sort is €/100g ascending and the price header sorts and flips, and
+the `/sk` locale filters on
 the stable English keys. Run it with `pnpm build && pnpm test:e2e` (the
-config's `webServer` starts `astro preview` on `dist/` itself); CI runs it in
+config's `webServer` starts `astro preview` on `dist/` itself; in an
+automated agent session `astro preview` detaches into the background, so
+start it yourself first and Playwright reuses it); CI runs it in
 `.github/workflows/e2e.yml`. Playwright artifacts (`test-results/`,
 `playwright-report/`) are gitignored.
 
 Any change to `scraper/scrape.py`'s extraction/normalization logic should come with
 a matching test in `test_scrape.py`, and `pytest` should pass before opening a PR;
-a behavior change in `CoffeeTable.astro`'s filtering/sorting/i18n should keep
+a behavior change in the table's filtering/sorting/i18n should keep
 `pnpm test:e2e` passing the same way.
 
 ## Larger-feature planning (`docs/superpowers/`)

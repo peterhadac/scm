@@ -1,61 +1,121 @@
 # Product
 
-## Register
+<!-- impeccable:product-schema 1 -->
 
-product
+## Platform
+
+web
 
 ## Users
 
-Slovak coffee drinkers deciding where to buy beans right now — home brewers comparing
-price-per-100g across roasters, and people who already know a roaster but want to check
-current stock, origin, or process before ordering. They arrive with a specific
-in-progress question ("what's in stock, and is it worth it") rather than to browse or be
-inspired. Session is short: filter/sort, click through to the roaster's own shop to buy.
+- **Home brewers buying beans (primary).** Slovak coffee drinkers deciding where to buy
+  right now: comparing price-per-100g across roasters, or checking a known roaster's
+  current stock, origin, or process before ordering. They arrive with a specific
+  in-progress question ("what's in stock, and is it worth it"). Sessions are short:
+  filter or sort, then click through to the roaster's own shop to buy.
+- **Coffee newcomers.** People learning what to buy and how to brew it, served by the
+  drinks and brew-method guides, the origin pages, and the weekly digest. They need
+  orientation before they can use the table.
+- **Roasters.** Tracked roasters see how their catalogue is represented and the referral
+  traffic the site sends them (GoatCounter outbound-click events). Accurate, fair
+  representation of their products is what earns their cooperation.
+- **AI agents and developers.** Consumers of the public data: `coffees.json`,
+  `digest.xml`, `api/stats.json`, and the installable agent skill
+  (`npx skills add peterhadac/scm`) that recommends in-stock coffees from live data.
 
 ## Product Purpose
 
-A daily-scraped, single-table catalogue of every coffee currently sold by tracked
-Slovak roasters — scraped, normalized, and published automatically. Success is the table
-being accurate and current enough that the "data updated" timestamp is trustworthy, and
-that filtering by roaster/origin/process/roast gets someone to the right product page in
-a few clicks. The site is a lookup tool wrapped in a light custom layout, not a
-retailer — it never sells directly; every row links out to the roaster's own site.
+An automatically scraped (daily), normalized record of every coffee currently
+sold by tracked Slovak roasters, growing from a lookup table into the go-to Slovak
+specialty-coffee reference: the live data plus editorial guides and discovery surfaces
+(map, origins, digest). The site is never a retailer. It never sells directly; every
+product links out to the roaster's own page.
 
-## Brand Personality
+Success: the data is accurate and current enough that the "data updated" timestamp is
+trustworthy; a buyer gets from question to the right roaster product page in a few
+clicks; a newcomer leaves knowing what to buy; agents can rely on the public dataset.
 
-Precise, editorial, quietly confident. Reads like a well-made reference tool or
-specialist publication, not a storefront — confidence comes from accurate data and
-restrained typography, not from persuasive copy or promotional styling.
+## Positioning
 
-## Anti-references
+- **Complete and neutral.** Every tracked Slovak roaster in one place, with no paid
+  placement and no direct sales.
+- **Fresh, honest data.** An automated daily scrape with visible staleness and gaps, plus
+  an append-only price history over time.
+- **Price-per-100g comparison.** Value normalized across roasters and bag sizes.
+- **Bilingual.** Full English and Slovak mirrors of every page, serving locals as well as
+  expats and visitors.
 
-Generic e-commerce/SaaS: no Shopify-storefront product cards, no SaaS-dashboard stock
-icons or hero-metric templates, no promotional badges/urgency framing ("only 2 left!").
-The existing brand system (`Design.md`, `brand-spec.md`) already constrains palette and
-type to two families — do not introduce third-party visual conventions from either genre
-to compensate.
+## Operating Context
 
-## Design Principles
+- Data is scraped daily (GitHub Actions scrape, then a rebuild to GitHub Pages).
+  Every surface is static and rebuilt from `data/products.yaml` and `roasters.yaml`.
+- Surfaces: the coffee table and its roast-type variants (filter, espresso, Nespresso
+  capsules, drip bags, blends, decaf), the roaster map, origin pages, "this week" digest
+  plus RSS, drinks and brew-method guides, the AI Coffee Picker page, about-data, and
+  stats.
+- Every page exists in EN at `/` and SK at `/sk/` as a 1:1 mirror; the chosen language
+  persists across visits.
 
-- **The table is the product.** Every other surface (hero, docs sidebar, recipe pages)
-  exists to support or contextualize the filterable table, not to compete with it for
-  attention.
-- **Data honesty over polish.** Missing fields (`—`), stale timestamps, and
-  `incomplete`/`not_a_product` states should read as trustworthy gaps, not be hidden or
-  smoothed over — an editorial tool earns trust by showing its limits.
-- **Restraint within the fixed system.** Work inside the existing palette, two type
-  families, and 8px spacing grid (`Design.md`) rather than reaching for e-commerce or
-  SaaS conventions to add visual interest.
-- **Task-first interaction.** Filtering, sorting, and scanning price-per-100g should stay
-  fast and low-friction; decorative motion or copy that slows down comparison is off-brand
-  here even where it might suit a marketing page.
-- **Link out, don't lock in.** The site's job ends at "here's the coffee and where to buy
-  it" — never obscure or compete with the outbound link to the roaster's own product page.
+## Capabilities and Constraints
+
+- Controlled vocabularies (process, roast type, English origin names, the `Blend`
+  sentinel) are the stable keys. Display labels are translated; filter values never are.
+- Coffee names and roaster names are scraped proper nouns and are never translated.
+- Only `status: ok` products appear on the site. `incomplete` and `not_a_product` entries
+  stay in the data but are excluded from display.
+- A product's `last_seen` stops advancing when its roaster's scrape fails; rows older
+  than 21 days are flagged as possibly stale.
+- **UI is built only from shadcn/ui components** (binding, set by the owner
+  2026-12-24). Every UI element uses a shadcn component (upstream, installed with the
+  shadcn CLI into `src/components/ui/`), and no bespoke one-off widgets are added
+  alongside them. shadcn sets the component set and structure; `Design.md` still sets
+  every visual value. React (`@astrojs/react`) is the runtime for those components;
+  pages stay static, and only the site header and the coffee table hydrate in the
+  browser. Custom-drawn exceptions, which have no shadcn equivalent: the Leaflet roaster
+  map, the origins choropleth, the recipe grind scale, and the logo and wordmark.
+
+## Brand Commitments
+
+- Name: Slovak Coffee Map. The logo, palette, type families, and spacing grid in
+  `Design.md` are binding.
+- Personality: precise, editorial, quietly confident. It reads like a well-made reference
+  tool or specialist publication, not a storefront. Confidence comes from accurate data
+  and restrained typography, not persuasive copy or promotional styling.
+- Anti-references: generic e-commerce and SaaS. No Shopify-storefront product cards, no
+  SaaS-dashboard stock icons or hero-metric templates, no promotional badges or urgency
+  framing ("only 2 left!").
+
+## Evidence on Hand
+
+- Live dataset: 31 tracked roasters, ~200 in-stock (`ok`) products as of 2026-12-24
+  (`data/products.yaml`, `roasters.yaml`).
+- Price time series: `data/price_history.csv`.
+- Per-roaster scrape health: `data/scrape_status.yaml`.
+- Public outputs: `coffees.json`, `digest.xml`, `api/stats.json`, and the agent skill.
+- Brand assets: `public/logo-mark.svg`, `public/favicon.svg`, `logo-mark-512/1024.png`,
+  `src/components/LogoIcon.astro`, and roaster logos used by the landing-page slider.
+- Absent; do not fabricate: user testimonials, roaster endorsements or partnerships,
+  press coverage, traffic figures, and tasting notes or reviews written by the site.
+
+## Product Principles
+
+- **The data is the foundation of the hub.** Guides, map, origins, and digest earn their
+  place by leading people to real, current coffees. Editorial content never drifts from
+  the live data, and it never buries the table for someone who came to buy.
+- **Data honesty over polish.** Missing fields (`—`), stale timestamps, and excluded
+  states read as trustworthy gaps. They are never hidden or smoothed over.
+- **Neutral by construction.** Every roaster is represented by the same rules. Ordering,
+  emphasis, and copy never imply paid placement or editorial favoritism.
+- **Task-first for buyers, guiding for newcomers.** Filtering, sorting, and price-per-100g
+  scanning stay fast. Guidance lives on the surfaces newcomers use and doesn't slow
+  comparison.
+- **Link out, don't lock in.** The job ends at "here's the coffee and where to buy it."
+  Nothing obscures or competes with the outbound link to the roaster's product page.
 
 ## Accessibility & Inclusion
 
-WCAG AA baseline: ≥4.5:1 body text contrast, ≥3:1 for large text/UI components, full
-keyboard operability for the filter/sort controls, and a `prefers-reduced-motion`
-alternative for any animation (the existing row-stagger-in animation and freshness-dot
-pulse need reduced-motion fallbacks). No unusual user-population constraints beyond
-standard AA.
+WCAG AA baseline: ≥4.5:1 body-text contrast, ≥3:1 for large text and UI components, full
+keyboard operability for the filter and sort controls, and a `prefers-reduced-motion`
+alternative for every animation (including the row stagger-in and the freshness-dot
+pulse). Full parity between the EN and SK experiences. No unusual user-population
+constraints beyond standard AA.

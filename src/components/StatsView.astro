@@ -1,0 +1,93 @@
+---
+// Catalogue statistics, rendered at build time from the same numbers as
+// /api/stats.json (lib/stats.ts). Plain tables: these are reference
+// figures, not a dashboard.
+import { buildStats } from '../lib/stats';
+import { formatEur, localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const stats = buildStats();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const T = {
+  en: {
+    overview: 'Overview',
+    listed: 'Coffees listed on the site',
+    incomplete: 'Coffees held back (missing price, weight, origin or roast)',
+    roasters: 'Tracked roasters',
+    priceRange: 'Price range',
+    byRoast: 'By roast',
+    byProcess: 'By process',
+    byOrigin: 'By origin',
+    count: 'Coffees',
+    generated: 'Generated',
+    json: 'Raw data as JSON',
+  },
+  sk: {
+    overview: 'Prehľad',
+    listed: 'Kávy zobrazené na webe',
+    incomplete: 'Zadržané kávy (chýba cena, hmotnosť, pôvod alebo praženie)',
+    roasters: 'Sledované pražiarne',
+    priceRange: 'Cenové rozpätie',
+    byRoast: 'Podľa praženia',
+    byProcess: 'Podľa spracovania',
+    byOrigin: 'Podľa pôvodu',
+    count: 'Kávy',
+    generated: 'Vygenerované',
+    json: 'Surové dáta ako JSON',
+  },
+}[lang];
+
+const fmtEur = (n: number) => formatEur(n, lang);
+const sortDesc = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]);
+
+const groups = [
+  { title: T.byRoast, rows: sortDesc(stats.roastTypeCounts).map(([k, v]) => [localizedRoastType(k, lang) ?? k, v] as const) },
+  { title: T.byProcess, rows: sortDesc(stats.processCounts).map(([k, v]) => [localizedProcess(k, lang) ?? k, v] as const) },
+  { title: T.byOrigin, rows: sortDesc(stats.originCounts).map(([k, v]) => [localizedOrigin(k, lang) ?? k, v] as const) },
+];
+const tableBox = 'rounded-xl border bg-card';
+---
+
+<h2 class="mt-8 mb-4">{T.overview}</h2>
+<Table containerClassName={tableBox}>
+  <TableBody>
+    <TableRow><TableCell className="px-4 py-3 whitespace-normal">{T.listed}</TableCell><TableCell className="px-4 py-3 text-right font-medium tabular-nums">{stats.totalOk}</TableCell></TableRow>
+    <TableRow><TableCell className="px-4 py-3 whitespace-normal">{T.incomplete}</TableCell><TableCell className="px-4 py-3 text-right font-medium tabular-nums">{stats.totalIncomplete}</TableCell></TableRow>
+    <TableRow><TableCell className="px-4 py-3 whitespace-normal">{T.roasters}</TableCell><TableCell className="px-4 py-3 text-right font-medium tabular-nums">{stats.totalRoasters}</TableCell></TableRow>
+    <TableRow><TableCell className="px-4 py-3 whitespace-normal">{T.priceRange}</TableCell><TableCell className="px-4 py-3 text-right font-medium tabular-nums">{fmtEur(stats.priceRange.min)} – {fmtEur(stats.priceRange.max)}</TableCell></TableRow>
+  </TableBody>
+</Table>
+
+<div class="mt-12 grid items-start gap-8 md:grid-cols-3">
+  {groups.map((g) => (
+    <section>
+      <h2 class="mt-0 mb-4 text-2xl">{g.title}</h2>
+      <Table containerClassName={tableBox}>
+        <TableHeader className="bg-muted">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="px-4"><span class="sr-only">{g.title}</span></TableHead>
+            <TableHead className="px-4 text-right">{T.count}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {g.rows.map(([label, value]) => (
+            <TableRow>
+              <TableCell className="px-4 py-2 whitespace-normal">{label}</TableCell>
+              <TableCell className="px-4 py-2 text-right tabular-nums">{value}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </section>
+  ))}
+</div>
+
+<p class="mt-8 text-xs text-muted-foreground">
+  {T.generated} <time datetime={stats.generatedAt}>{stats.generatedAt.slice(0, 10)}</time> ·{' '}
+  <a href={`${base}/api/stats.json`} class="underline underline-offset-2 hover:text-foreground">{T.json}</a>
+</p>

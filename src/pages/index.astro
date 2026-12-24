@@ -3,8 +3,7 @@
 // mirror: src/pages/sk/index.astro. Content ported verbatim from the old
 // src/content/docs/index.mdx (now unused by this route).
 import Layout from '../layouts/Layout.astro';
-import Card from '../components/Card.astro';
-import CardGrid from '../components/CardGrid.astro';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import MemeCard from '../components/MemeCard.astro';
 import HeroVideoDark from '../components/HeroVideoDark.astro';
 import RoasterLogoSlider from '../components/RoasterLogoSlider.astro';
@@ -29,25 +28,45 @@ const topRoasters = topRoastersByCoffeeCount();
 
   <RoasterLogoSlider roasters={topRoasters} lang="en" />
 
-  <CardGrid>
-    <Card title="Compare, don't tab-hop">
-      ~30 Slovak roasters and ~600 coffees in one table — filter by origin,
+  <div class="my-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <Card className="gap-3 shadow-none">
+      <CardHeader>
+        <CardTitle>Compare, don't tab-hop</CardTitle>
+      </CardHeader>
+      <CardContent className="leading-relaxed text-muted-foreground">
+        ~30 Slovak roasters and ~600 coffees in one table — filter by origin,
       process, and roast, sort by price per 100 g, and buy directly from the
       roaster. Nobody pays to be listed.
+      </CardContent>
     </Card>
-    <Card title="Daily price checks">
-      Once a day an automated scrape tries to re-check every price and
+    <Card className="gap-3 shadow-none">
+      <CardHeader>
+        <CardTitle>Daily price checks</CardTitle>
+      </CardHeader>
+      <CardContent className="leading-relaxed text-muted-foreground">
+        Once a day an automated scrape tries to re-check every price and
       delisting. Stale data gets flagged, not hidden.
+      </CardContent>
     </Card>
-    <Card title="Catch the price drops">
-      Price history per coffee, drop badges in the table, and a weekly
+    <Card className="gap-3 shadow-none">
+      <CardHeader>
+        <CardTitle>Catch the price drops</CardTitle>
+      </CardHeader>
+      <CardContent className="leading-relaxed text-muted-foreground">
+        Price history per coffee, drop badges in the table, and a weekly
       changes page with an RSS feed.
+      </CardContent>
     </Card>
-    <Card title="Explore by origin">
-      Landing pages and a world map for every origin country on the Slovak
+    <Card className="gap-3 shadow-none">
+      <CardHeader>
+        <CardTitle>Explore by origin</CardTitle>
+      </CardHeader>
+      <CardContent className="leading-relaxed text-muted-foreground">
+        Landing pages and a world map for every origin country on the Slovak
       market — from Brazil to Yemen.
+      </CardContent>
     </Card>
-  </CardGrid>
+  </div>
 
   <MemeCard
     src={`${base}/kamenicky-2024.jpg`}
@@ -57,18 +76,10 @@ const topRoasters = topRoastersByCoffeeCount();
     creditHref="https://commons.wikimedia.org/wiki/File:Ladislav_Kamenicky,_2024.jpg"
   />
 
-  <p class="closing">
+  <p class="mx-auto mt-8 max-w-2xl text-center text-muted-foreground">
     At least here you can see exactly who raised which price, and when. The
     map is independent, free, and built for people who take their coffee —
     if not their fiscal policy — seriously.
   </p>
 </Layout>
 
-<style>
-  .closing {
-    max-width: 40rem;
-    margin: 2rem auto 0;
-    text-align: center;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-</style>

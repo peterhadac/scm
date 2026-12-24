@@ -6,14 +6,12 @@
 import { buildMapData } from '../lib/mapData';
 import { safeUrl } from '../lib/coffees';
 import type { Lang } from '../lib/i18n';
+import { Spinner } from './ui/spinner';
 
 interface Props {
-  // Explicit lang (issue #121), for pages rendered outside Starlight. Falls
-  // back to Starlight's own routing-derived lang when omitted.
-  lang?: Lang;
+  lang: Lang;
 }
-const { lang: langProp } = Astro.props;
-const lang: Lang = langProp ?? (Astro.locals.starlightRoute?.lang === 'sk' ? 'sk' : 'en');
+const { lang } = Astro.props;
 const { markers, unmapped } = buildMapData();
 
 const T = {
@@ -21,10 +19,12 @@ const T = {
     coffees: (n: number) => `${n} coffee${n !== 1 ? 's' : ''}`,
     unmappedIntro:
       'Not on the map yet (roastery town unknown):',
+    loading: 'Loading map…',
   },
   sk: {
     coffees: (n: number) => `${n} ${n === 1 ? 'káva' : n < 5 ? 'kávy' : 'káv'}`,
     unmappedIntro: 'Zatiaľ nie sú na mape (nepoznáme mesto pražiarne):',
+    loading: 'Načítava sa mapa…',
   },
 }[lang];
 
@@ -44,22 +44,24 @@ const payload = {
 };
 ---
 
-<!-- `not-content` opts the map out of Starlight's prose spacing rule
-     (`.sl-markdown-content * + *`), which was otherwise adding a
-     margin-top to every Leaflet tile img but the first, splitting the
-     tile grid into two misaligned bands with visible gaps. -->
-<div id="roaster-map" class="roaster-map not-content">
-  <div class="roaster-map-spinner" role="status" aria-live="polite">Loading map...</div>
+<div
+  id="roaster-map"
+  class="roaster-map relative z-0 mt-6 h-[480px] overflow-hidden rounded-xl border bg-muted"
+>
+  <div role="status" aria-live="polite" class="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+    <Spinner />
+    {T.loading}
+  </div>
 </div>
 <script id="roaster-map-data" type="application/json" set:html={JSON.stringify(payload)} />
 
 {unmapped.length > 0 && (
-  <p class="roaster-map-unmapped">
+  <p class="mt-4 text-xs text-muted-foreground">
     {T.unmappedIntro}{' '}
     {unmapped.map((r, i) => (
       <>
         {i > 0 && ', '}
-        <a href={safeUrl(r.url)} target="_blank" rel="noopener noreferrer">
+        <a href={safeUrl(r.url)} target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-foreground">
           {r.name}
         </a>
       </>
@@ -75,15 +77,14 @@ const payload = {
   const dataEl = document.getElementById('roaster-map-data');
   if (el && dataEl) {
     const { markers } = JSON.parse(dataEl.textContent || '{"markers":[]}');
+    el.querySelector('[role="status"]')?.remove();
     const map = L.map(el, { scrollWheelZoom: false }).setView([48.7, 19.1], 8);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
-    const accent =
-      getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim() ||
-      '#FF6037';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ff6037';
 
     for (const m of markers) {
       const marker = L.circleMarker([m.lat, m.lng], {
@@ -97,12 +98,11 @@ const payload = {
       // Build popup DOM with text nodes — roaster names are scraped-config
       // strings and must not be interpolated as HTML.
       const div = document.createElement('div');
+      div.className = 'roaster-popup';
       const title = document.createElement('strong');
       title.textContent = m.city;
       div.appendChild(title);
       const list = document.createElement('ul');
-      list.style.margin = '0.3em 0 0';
-      list.style.paddingLeft = '1.1em';
       for (const r of m.roasters) {
         const li = document.createElement('li');
         const a = document.createElement('a');
@@ -120,16 +120,46 @@ const payload = {
   }
 </script>
 
-<style>
-  .roaster-map {
-    height: 480px;
-    border-radius: var(--md-sys-shape-corner-large, 16px);
-    /* Leaflet panes stack above Starlight's header without this cap. */
-    z-index: 0;
+<style is:global>
+  /* Leaflet's own stylesheet is unlayered, so these overrides are too.
+     They theme the popup and attribution with the site tokens (dark mode
+     included) instead of Leaflet's fixed white. */
+  .roaster-map .leaflet-popup-content-wrapper,
+  .roaster-map .leaflet-popup-tip {
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 8px 24px rgb(53 30 28 / 0.18);
   }
-  .roaster-map-unmapped {
-    margin-top: 1rem;
-    color: var(--md-sys-color-outline);
-    font-size: var(--md-sys-typescale-label-small-size, 0.8rem);
+  .roaster-map .leaflet-popup-content-wrapper {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .roaster-map .leaflet-popup-content {
+    margin: 12px 16px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .roaster-map .roaster-popup strong {
+    font-weight: 500;
+  }
+  .roaster-map .roaster-popup ul {
+    margin: 4px 0 0;
+    padding-left: 16px;
+    list-style: disc;
+  }
+  .roaster-map .roaster-popup a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+  .roaster-map .leaflet-container a.leaflet-popup-close-button {
+    color: var(--muted-foreground);
+  }
+  .roaster-map .leaflet-control-attribution {
+    background: color-mix(in oklab, var(--card) 85%, transparent);
+    color: var(--muted-foreground);
+  }
+  .roaster-map .leaflet-control-attribution a {
+    color: var(--link);
   }
 </style>

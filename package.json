@@ -11,15 +11,20 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
+    "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/dm-serif-display": "^5.3.1",
-    "@fontsource/playfair-display": "^5.3.1",
     "astro": "^7.5.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cn": "^0.5.2",
     "js-yaml": "^5.5.0",
     "leaflet": "^1.9.4",
+    "lucide-react": "^1.96.0",
+    "radix-ui": "^1.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
@@ -28,12 +33,15 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
     "d3-geo": "^3.1.2",
     "playwright": "^1.66.1",
     "tailwindcss": "^4.3.5",
     "topojson-client": "^3.1.0",
+    "tw-animate-css": "^1.5.0",
     "world-atlas": "^2.0.2"
   },
   "pnpm": {

@@ -3,19 +3,20 @@
 // generated grind-size scale (SVG — consistent and license-free, unlike
 // sourced photos), grinder click ranges, steps, and the upstream credit.
 import { RECIPES } from '../lib/recipes';
+import { Card, CardContent, CardFooter } from './ui/card';
+import { Separator } from './ui/separator';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
   method: keyof typeof RECIPES | string;
-  // Explicit lang (issue #121), for pages rendered outside Starlight. Falls
-  // back to Starlight's own routing-derived lang when omitted.
   lang?: Lang;
 }
 const { method, lang: langProp } = Astro.props;
 const recipe = RECIPES[method];
 if (!recipe) throw new Error(`RecipeCard: unknown method "${method}"`);
 
-const lang: Lang = langProp ?? (Astro.locals.starlightRoute?.lang === 'sk' ? 'sk' : 'en');
+// MDX callers don't pass lang; derive it from the URL like Layout.astro.
+const lang: Lang = langProp ?? (Astro.url.pathname.includes('/sk/') ? 'sk' : 'en');
 
 const T = {
   en: {
@@ -57,122 +58,61 @@ const dots = Array.from({ length: DOTS }, (_, i) => {
 });
 ---
 
-<aside class="rc">
-  <dl class="rc-params">
-    <div><dt>{T.dose}</dt><dd>{recipe.dose}</dd></div>
-    <div><dt>{T.water}</dt><dd>{recipe.water}</dd></div>
-    <div><dt>{T.ratio}</dt><dd>{recipe.ratio}</dd></div>
-    <div><dt>{T.temp}</dt><dd>{recipe.temp}</dd></div>
-    <div><dt>{T.time}</dt><dd>{recipe.time}</dd></div>
-    <div><dt>{T.grind}</dt><dd>{recipe.grindLabel[lang]}</dd></div>
-  </dl>
-
-  <div class="rc-grind">
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label={`${T.grind}: ${recipe.grindLabel[lang]}`}
-      class="rc-grind-svg"
-    >
-      <rect
-        x={8 + bandStart * (W - 16) - 6}
-        y="2"
-        width={(bandEnd - bandStart) * (W - 16) + 12}
-        height={H - 4}
-        rx="8"
-        class="rc-band"
-      />
-      {dots.map((d) => (
-        <circle cx={d.cx} cy={d.cy} r={d.r} class={d.active ? 'rc-dot rc-dot--active' : 'rc-dot'} />
+<Card className="my-6 gap-6 shadow-none">
+  <CardContent className="flex flex-col gap-6">
+    <dl class="m-0 grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-x-4 gap-y-3">
+      {[
+        [T.dose, recipe.dose],
+        [T.water, recipe.water],
+        [T.ratio, recipe.ratio],
+        [T.temp, recipe.temp],
+        [T.time, recipe.time],
+        [T.grind, recipe.grindLabel[lang]],
+      ].map(([term, value]) => (
+        <div>
+          <dt class="text-xs font-light tracking-[0.08em] text-muted-foreground uppercase">{term}</dt>
+          <dd class="m-0 font-medium tabular-nums">{value}</dd>
+        </div>
       ))}
-    </svg>
-    <div class="rc-grind-ends" aria-hidden="true">
-      <span>{T.fine}</span>
-      <span>{T.coarse}</span>
+    </dl>
+
+    <div class="max-w-sm">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${T.grind}: ${recipe.grindLabel[lang]}`} class="block h-auto w-full">
+        <rect
+          x={8 + bandStart * (W - 16) - 6}
+          y="2"
+          width={(bandEnd - bandStart) * (W - 16) + 12}
+          height={H - 4}
+          rx="8"
+          class="fill-primary/20 stroke-primary"
+          stroke-width="1"
+        ></rect>
+        {dots.map((d) => <circle cx={d.cx} cy={d.cy} r={d.r} class={d.active ? 'fill-primary' : 'fill-border'}></circle>)}
+      </svg>
+      <div aria-hidden="true" class="flex justify-between text-xs text-muted-foreground">
+        <span>{T.fine}</span>
+        <span>{T.coarse}</span>
+      </div>
     </div>
-  </div>
 
-  <p class="rc-clicks">
-    {T.clicks} <strong>Comandante C40: {recipe.c40}</strong> · <strong>Timemore C2: {recipe.c2}</strong>
-    <br />
-    <span class="rc-clicks-note">{T.clicksNote}</span>
-  </p>
+    <p class="m-0">
+      {T.clicks} <strong class="font-medium">Comandante C40: {recipe.c40}</strong> ·{' '}
+      <strong class="font-medium">Timemore C2: {recipe.c2}</strong>
+      <span class="mt-1 block text-xs text-muted-foreground">{T.clicksNote}</span>
+    </p>
 
-  <ol class="rc-steps">
-    {recipe.steps[lang].map((step) => (
-      <li>{step}</li>
-    ))}
-  </ol>
+    <Separator />
 
-  <p class="rc-credit">
-    {T.basedOn}{' '}
-    <a href={recipe.basedOn.href} target="_blank" rel="noopener noreferrer">
-      {recipe.basedOn.label[lang]}
-    </a>
-  </p>
-</aside>
-
-<style>
-  .rc {
-    margin: 1.5rem 0;
-    padding: 1.25rem 1.5rem;
-    border: 1px solid var(--md-sys-color-outline-variant, var(--sl-color-gray-5));
-    border-radius: var(--md-sys-shape-corner-large, 16px);
-    background: var(--md-sys-color-surface-container-low, var(--sl-color-gray-6));
-  }
-  .rc-params {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    gap: 0.75rem 1rem;
-    margin: 0;
-  }
-  .rc-params dt {
-    font-size: var(--md-sys-typescale-label-small-size, 0.7rem);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .rc-params dd {
-    margin: 0;
-    font-weight: 600;
-  }
-  .rc-grind {
-    max-width: 22rem;
-    margin-top: 1rem;
-  }
-  .rc-grind-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-  .rc-band {
-    fill: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
-    stroke: var(--md-sys-color-primary);
-    stroke-width: 1;
-  }
-  .rc-dot { fill: var(--md-sys-color-outline-variant); }
-  .rc-dot--active { fill: var(--md-sys-color-primary); }
-  .rc-grind-ends {
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--md-sys-typescale-label-small-size, 0.7rem);
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .rc-clicks {
-    margin: 1rem 0 0;
-  }
-  .rc-clicks-note {
-    font-size: var(--md-sys-typescale-label-small-size, 0.75rem);
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .rc-steps {
-    margin: 1rem 0 0;
-    padding-left: 1.25rem;
-  }
-  .rc-credit {
-    margin: 0.75rem 0 0;
-    font-size: var(--md-sys-typescale-label-small-size, 0.75rem);
-    color: var(--md-sys-color-outline);
-  }
-  .rc-credit a { color: inherit; }
-</style>
+    <ol class="m-0 list-decimal space-y-1 pl-5">
+      {recipe.steps[lang].map((step) => <li>{step}</li>)}
+    </ol>
+  </CardContent>
+  <CardFooter className="text-xs text-muted-foreground">
+    <p class="m-0">
+      {T.basedOn}{' '}
+      <a href={recipe.basedOn.href} target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-foreground">
+        {recipe.basedOn.label[lang]}
+      </a>
+    </p>
+  </CardFooter>
+</Card>

@@ -1,5 +1,5 @@
 // RSS feed of the weekly digest (issue #55): one item per price drop and
-// new arrival from the latest scrape. Buttondown/feed readers can consume
+// new arrival from the last seven days. Buttondown/feed readers can consume
 // this directly, so the digest is subscribable before any newsletter
 // infrastructure exists. Prerendered at build time like the rest of the
 // static site.
@@ -18,7 +18,6 @@ export const GET: APIRoute = ({ site }) => {
   const digest = buildDigest();
   const siteUrl = `${site ?? 'https://peterhadac.github.io'}`.replace(/\/$/, '');
   const pageUrl = `${siteUrl}/scm/this-week/`;
-  const pubDate = digest.runDate ? new Date(digest.runDate).toUTCString() : new Date().toUTCString();
 
   const items: string[] = [];
   for (const d of digest.drops) {
@@ -26,19 +25,19 @@ export const GET: APIRoute = ({ site }) => {
     items.push(`    <item>
       <title>${esc(`↓ ${d.row.name} (${d.row.roaster}) — €${d.row.price.toFixed(2)}, was €${d.prevPrice.toFixed(2)}`)}</title>
       <link>${esc(d.row.url)}</link>
-      <guid isPermaLink="false">${esc(`${d.row.url}|${d.row.weight_g}|${d.row.variant ?? ''}|${digest.runDate}`)}</guid>
-      <pubDate>${pubDate}</pubDate>
+      <guid isPermaLink="false">${esc(`${d.row.url}|${d.row.weight_g}|${d.row.variant ?? ''}|${d.date}`)}</guid>
+      <pubDate>${new Date(d.date).toUTCString()}</pubDate>
       <description>${esc(`${d.row.name} (${d.row.roaster}, ${weightText}) dropped from €${d.prevPrice.toFixed(2)} to €${d.row.price.toFixed(2)}.`)}</description>
     </item>`);
   }
   if (!digest.isBaseline) {
-    for (const c of digest.newCoffees) {
+    for (const { row: c, date } of digest.newCoffees) {
       const weightText = `${c.weight_g} g${c.variant ? `, ${c.variant}` : ''}`;
       items.push(`    <item>
       <title>${esc(`NEW: ${c.name} (${c.roaster}) — €${c.price.toFixed(2)} / ${c.weight_g} g`)}</title>
       <link>${esc(c.url)}</link>
-      <guid isPermaLink="false">${esc(`${c.url}|new|${digest.runDate}`)}</guid>
-      <pubDate>${pubDate}</pubDate>
+      <guid isPermaLink="false">${esc(`${c.url}|new|${date}`)}</guid>
+      <pubDate>${new Date(date).toUTCString()}</pubDate>
       <description>${esc(`${c.name} by ${c.roaster} is newly listed at €${c.price.toFixed(2)} for ${weightText} (${c.origin}${c.process ? `, ${c.process}` : ''}, ${c.roast_type}).`)}</description>
     </item>`);
     }
@@ -49,9 +48,9 @@ export const GET: APIRoute = ({ site }) => {
   <channel>
     <title>Slovak Coffee Map — weekly changes</title>
     <link>${esc(pageUrl)}</link>
-    <description>New coffees and price changes across Slovak specialty roasters, updated weekly.</description>
+    <description>New coffees and price changes across Slovak specialty roasters, from the last seven days.</description>
     <language>en</language>
-    <lastBuildDate>${pubDate}</lastBuildDate>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 ${items.join('\n')}
   </channel>
 </rss>

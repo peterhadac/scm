@@ -1,82 +1,97 @@
 // Weekly digest data (issue #55): what changed on the Slovak coffee market
-// in the most recent scrape, derived entirely at build time from
+// over the last WINDOW_DAYS days, derived entirely at build time from
 // data/price_history.csv (issue #41) + the current products.yaml rows.
-// No scraper changes: "new" means a tier's first observation carries the
-// history's latest date, "price drop/rise" means the latest observation
-// differs from the one before it and is dated to the latest run.
+// The scrape runs daily, so the window is a rolling one ending at the build
+// date rather than "the latest run". "New" means the coffee's first ever
+// observation falls inside the window; a price change compares today's
+// price with the one that applied when the window opened.
 import { flattenProducts, type CoffeeRow } from './coffees';
-import { loadPriceHistory, seriesFor, type PricePoint } from './priceHistory';
+import { loadPriceHistory, seriesFor } from './priceHistory';
+
+const WINDOW_DAYS = 7;
 
 export interface PriceChange {
   row: CoffeeRow;
   prevPrice: number;
-  prevDate: string;
+  // Day the current price was first observed.
+  date: string;
+}
+
+export interface NewCoffee {
+  row: CoffeeRow;
+  // Day the coffee was first observed.
+  date: string;
 }
 
 export interface Digest {
-  // Date of the newest observation in the history file — null when the
-  // file doesn't exist yet (before the first scrape after #50) or is
-  // empty; the page shows a "come back after Monday" note instead.
-  runDate: string | null;
-  // True on the seeding run: the first history append records EVERY tier
-  // at once, which would make the digest shout "596 new coffees!" —
-  // meaningless as news, so the page explains instead of listing.
+  // First and last day covered, ISO dates.
+  from: string;
+  to: string;
+  // False before the scraper has recorded any price at all.
+  hasHistory: boolean;
+  // True when so much is new at once (the first ever run, or a catalogue
+  // refilled after an outage) that listing it all would not be news.
   isBaseline: boolean;
-  newCoffees: CoffeeRow[];
+  newCoffees: NewCoffee[];
   drops: PriceChange[];
   rises: PriceChange[];
 }
 
-// Above this share of all listed tiers being "new on the same date", the
-// data is a baseline seed, not a week's arrivals.
+// Above this share of all listed coffees being new in one window, the data
+// is a (re)fill, not a week's arrivals.
 const BASELINE_NEW_FRACTION = 0.3;
 
-export function buildDigest(): Digest {
+export function buildDigest(now = new Date()): Digest {
+  const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+  const to = isoDay(now);
+  const from = isoDay(new Date(now.getTime() - (WINDOW_DAYS - 1) * 24 * 60 * 60 * 1000));
+
   const rows = flattenProducts();
   const history = loadPriceHistory();
+  const tracked = rows
+    .map((row) => ({ row, series: seriesFor(history, row) }))
+    .filter(({ series }) => series.length > 0);
 
-  let runDate: string | null = null;
-  for (const series of history.values()) {
-    const last = series[series.length - 1];
-    if (last && (runDate === null || last.date > runDate)) runDate = last.date;
-  }
-  if (runDate === null) {
-    return { runDate: null, isBaseline: false, newCoffees: [], drops: [], rises: [] };
+  // By URL, not tier: a new pack size doesn't make a known coffee new.
+  const firstSeen = new Map<string, string>();
+  for (const { row, series } of tracked) {
+    const known = firstSeen.get(row.url);
+    if (known === undefined || series[0].date < known) firstSeen.set(row.url, series[0].date);
   }
 
-  const newCoffees: CoffeeRow[] = [];
-  const seenNewUrls = new Set<string>();
+  const newByUrl = new Map<string, NewCoffee>();
   const drops: PriceChange[] = [];
   const rises: PriceChange[] = [];
-
-  for (const row of rows) {
-    const series = seriesFor(history, row);
-    if (series.length === 0) continue;
-    const last: PricePoint = series[series.length - 1];
-
-    if (series.length === 1 && last.date === runDate) {
-      // One tier is enough to call the coffee new — don't list a
-      // three-tier product three times.
-      if (!seenNewUrls.has(row.url)) {
-        seenNewUrls.add(row.url);
-        newCoffees.push(row);
-      }
+  for (const { row, series } of tracked) {
+    const first = firstSeen.get(row.url)!;
+    if (first >= from) {
+      // One tier is enough — don't list a three-tier product three times.
+      if (!newByUrl.has(row.url)) newByUrl.set(row.url, { row, date: first });
       continue;
     }
-
-    if (series.length >= 2 && last.date === runDate) {
-      const prev = series[series.length - 2];
-      const change = { row, prevPrice: prev.price, prevDate: prev.date };
-      if (last.price < prev.price) drops.push(change);
-      else if (last.price > prev.price) rises.push(change);
-    }
+    const before = series.filter((p) => p.date < from).at(-1);
+    const last = series[series.length - 1];
+    if (!before || last.date < from) continue;
+    const change = { row, prevPrice: before.price, date: last.date };
+    if (last.price < before.price) drops.push(change);
+    else if (last.price > before.price) rises.push(change);
   }
 
-  const isBaseline = rows.length > 0 && newCoffees.length / rows.length > BASELINE_NEW_FRACTION;
+  const newCoffees = [...newByUrl.values()];
+  const isBaseline =
+    firstSeen.size > 0 && newCoffees.length / firstSeen.size > BASELINE_NEW_FRACTION;
   // Biggest saving first reads as news; new arrivals alphabetical.
   drops.sort((a, b) => (b.prevPrice - b.row.price) - (a.prevPrice - a.row.price));
   rises.sort((a, b) => (b.row.price - b.prevPrice) - (a.row.price - a.prevPrice));
-  newCoffees.sort((a, b) => a.name.localeCompare(b.name));
+  newCoffees.sort((a, b) => a.row.name.localeCompare(b.row.name));
 
-  return { runDate, isBaseline, newCoffees: isBaseline ? [] : newCoffees, drops, rises };
+  return {
+    from,
+    to,
+    hasHistory: history.size > 0,
+    isBaseline,
+    newCoffees: isBaseline ? [] : newCoffees,
+    drops,
+    rises,
+  };
 }

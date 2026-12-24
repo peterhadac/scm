@@ -95,12 +95,16 @@ const displayName = (originKey: string | null, atlasName: string) =>
   .oc-shape {
     stroke: var(--border);
     stroke-width: 0.5;
+    transition: 200ms ease;
+    transition-property: stroke, stroke-width;
   }
   a .oc-shape:hover {
+    transition-duration: 120ms;
     stroke: var(--foreground);
     stroke-width: 1;
   }
   a:focus-visible .oc-shape {
+    transition: none;
     stroke: var(--ring);
     stroke-width: 1.5;
   }

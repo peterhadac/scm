@@ -68,6 +68,28 @@ Two families. Never introduce a third.
 
 Google Fonts import: `family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500`.
 
+## Motion
+
+All motion comes from the [transitions.dev library](https://transitions.dev/library.html). Any new or changed UI uses the matching recipe from it; never invent a one-off animation or keep shadcn's stock `animate-in` / `transition-all` classes. The adapted recipes live in `src/styles/transitions.css`:
+
+| Part | Recipe | How |
+|---|---|---|
+| Moving between pages | Page side-by-side | automatic (cross-document view transition) |
+| Buttons | Button press and hover | automatic (`buttonVariants`) |
+| Popover, header menu, map popup | Menu dropdown | automatic (`data-slot`) |
+| Mobile menu, mobile filters | Drawer / sheet | automatic (`data-slot`) |
+| Rows, badges, menu links, other hover colour | Hover: 120 ms in, 200 ms out | `t-hover` |
+| Theme toggle, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |
+| Hero, empty state | Texts reveal | `t-reveal`, `--i` for the stagger |
+| Result count, Clear button | Text swap soft | `t-soft`, re-key to replay |
+| Filter count | Notification badge | `t-pop` |
+| Filter chips | Chip add and remove | `t-chip-wrap` + `t-chip` |
+| Sorting | Table sort reorder | `CoffeeTableIsland.tsx`; a cross-fade above 50 rows |
+| Outbound arrow | Learn more hover | `t-learn-arrow` |
+| Map loading | Skeleton reveal | `RoasterMap.astro` |
+
+Never animated: focus rings, table rows while filtering, content on first load (the hero excepted), and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
+
 ## Spacing Grid
 
 All spacing is a multiple of **8 px**. Use only: `4 8 16 24 32 48 64 96 px`. Do not introduce arbitrary values like `10px`, `15px`, `20px`, or `36px`.

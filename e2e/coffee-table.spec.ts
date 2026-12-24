@@ -136,3 +136,26 @@ test('decaf page lists decaffeinated coffees of any roast type', async ({ page }
   expect(rows).toBeGreaterThan(0);
   await expect(page.locator('#coffee-table .ct-decaf-tag')).toHaveCount(rows);
 });
+
+test('sorting glides the rows, but not under reduced motion', async ({ page }) => {
+  const runningAfterSort = () =>
+    page.evaluate(() => {
+      document.querySelector<HTMLElement>('button[data-sort="name"]')!.click();
+      return new Promise<number>((resolve) =>
+        requestAnimationFrame(() =>
+          resolve(
+            document
+              .querySelector('#coffee-table tbody')!
+              .getAnimations({ subtree: true })
+              .filter((a) => !(a instanceof CSSTransition)).length,
+          ),
+        ),
+      );
+    });
+  await gotoTable(page, '/scm/coffees/decaf/');
+  expect(await runningAfterSort()).toBeGreaterThan(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoTable(page, '/scm/coffees/decaf/');
+  expect(await runningAfterSort()).toBe(0);
+});

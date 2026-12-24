@@ -1,6 +1,5 @@
 import * as React from 'react';
 import {
-  ArrowDownIcon,
   ArrowUpDownIcon,
   ArrowUpIcon,
   ArrowUpRightIcon,
@@ -173,6 +172,8 @@ function sortValue(row: TableRowData, key: SortKey): number | string | null {
   }
 }
 
+const topOf = (el: Element) => el.getBoundingClientRect().top;
+
 function uniqueOptions(rows: TableRowData[], key: 'roaster' | 'origin' | 'process', lang: Lang) {
   const seen = new Map<string, string>();
   for (const r of rows) {
@@ -206,6 +207,11 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
   const searchRef = React.useRef<HTMLInputElement>(null);
   const toolbarRef = React.useRef<HTMLDivElement>(null);
   const wrapRef = React.useRef<HTMLDivElement>(null);
+  const bodyRef = React.useRef<HTMLTableSectionElement>(null);
+  // Row positions just before a sort, for the reorder glide below.
+  const rowTops = React.useRef<Map<Element, number> | null>(null);
+  // Last value of each filter: a removed chip keeps its label while it leaves.
+  const [lastFilters, setLastFilters] = React.useState(filters);
   const deferredQuery = React.useDeferredValue(query);
   // Matches Tailwind's lg breakpoint, where the table gains its Roaster,
   // Process, Weight and Per 100 g columns. Content-driven: all seven
@@ -266,11 +272,37 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
     });
   }, [rows, deferredQuery, filters, sort, lang]);
 
+  // Table sort reorder (transitions.dev): rows glide to their new place.
+  // Long tables cross-fade instead: hundreds of gliding rows are only noise.
+  React.useLayoutEffect(() => {
+    const body = bodyRef.current;
+    const before = rowTops.current;
+    rowTops.current = null;
+    if (!body || !before || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (before.size > 50) {
+      body.animate({ opacity: [0, 1] }, { duration: 250, easing: 'ease-in-out' });
+      return;
+    }
+    const rows = [...body.children];
+    // A glide still running would skew the new positions.
+    for (const row of rows) for (const a of row.getAnimations()) a.cancel();
+    const moves = rows.map((row) => (before.get(row) ?? topOf(row)) - topOf(row));
+    rows.forEach((row, i) => {
+      if (moves[i]) {
+        row.animate(
+          { translate: [`0 ${moves[i]}px`, '0 0'] },
+          { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        );
+      }
+    });
+  }, [sort]);
+
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
   const anyActive = activeFilterCount > 0 || query.trim() !== '';
 
   function setFilter(key: FilterKey, value: string) {
     setFilters((f) => ({ ...f, [key]: value }));
+    if (value) setLastFilters((f) => ({ ...f, [key]: value }));
   }
 
   function clearAll() {
@@ -280,6 +312,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
   }
 
   function toggleSort(key: SortKey) {
+    rowTops.current = new Map([...(bodyRef.current?.children ?? [])].map((row) => [row, topOf(row)]));
     setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' }));
   }
 
@@ -308,7 +341,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
     <Button id="filters-toggle" type="button" variant="outline" className="h-10 bg-card">
       <SlidersHorizontalIcon aria-hidden="true" />
       {t.filters}
-      {activeFilterCount > 0 && <Badge className="h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
+      {activeFilterCount > 0 && <Badge className="t-pop h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
     </Button>
   );
 
@@ -345,12 +378,14 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
     ) : null;
 
   const trimmedQuery = query.trim();
-  const activeChips = filterFields
-    .filter((f) => filters[f.key])
-    .map((f) => ({
+  const chips = filterFields.map((f) => {
+    const value = filters[f.key] || lastFilters[f.key];
+    return {
       key: f.key,
-      label: `${f.label}: ${f.opts.find((o) => o.value === filters[f.key])?.label ?? filters[f.key]}`,
-    }));
+      open: Boolean(filters[f.key]),
+      label: `${f.label}: ${f.opts.find((o) => o.value === value)?.label ?? value}`,
+    };
+  });
   const emptyTitle = noData
     ? t.emptyNoData
     : trimmedQuery && activeFilterCount > 0
@@ -467,7 +502,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
 
           <div className="ml-auto flex items-center justify-end gap-4 max-sm:w-full">
             {anyActive && (
-              <Button id="clear-filters" type="button" variant="ghost" className="h-10 max-sm:mr-auto" onClick={clearAll}>
+              <Button id="clear-filters" type="button" variant="ghost" className="t-soft h-10 max-sm:mr-auto" onClick={clearAll}>
                 <XIcon aria-hidden="true" />
                 {t.clear}
               </Button>
@@ -477,36 +512,46 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
               aria-live="polite"
               className="min-w-24 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
             >
-              {ready ? t.coffeeCount(visible.length) : ''}
+              {ready && (
+                <span key={visible.length} className="t-soft inline-block">
+                  {t.coffeeCount(visible.length)}
+                </span>
+              )}
             </span>
           </div>
         </div>
         {/* Applied filters stay visible and individually removable, so
             the toolbar always says *what* is filtered, not just how many. */}
-        {activeChips.length > 0 && (
-          <ul aria-label={t.activeFilters} className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
-            {activeChips.map((chip) => (
-              <li key={chip.key}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="h-9 rounded-full pr-2 font-normal lg:h-7"
-                  aria-label={t.removeFilter(chip.label)}
-                  onClick={() => setFilter(chip.key, '')}
-                >
-                  {chip.label}
-                  <XIcon aria-hidden="true" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul
+          aria-label={t.activeFilters}
+          inert={activeFilterCount === 0}
+          className="-mx-1 my-0 flex list-none flex-wrap p-0"
+        >
+          {chips.map((chip) => (
+            <li key={chip.key} className="t-chip-wrap" data-state={chip.open ? 'open' : 'closed'}>
+              <div>
+                <div className="t-chip px-1 pt-2 pb-1">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="h-9 rounded-full pr-2 font-normal lg:h-7"
+                    aria-label={t.removeFilter(chip.label)}
+                    onClick={() => setFilter(chip.key, '')}
+                  >
+                    {chip.label}
+                    <XIcon aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
 
 
       {visible.length === 0 ? (
-        <Empty id="empty-state" className="border border-solid bg-card">
+        <Empty id="empty-state" className="t-reveal border border-solid bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <SearchXIcon aria-hidden="true" />
@@ -545,7 +590,6 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
                 const key = useMobile ? col.mobileKey! : col.key;
                 const label = useMobile ? col.mobileLabel! : col.label;
                 const active = sort.key === key;
-                const SortIcon = !active ? ArrowUpDownIcon : sort.dir === 'asc' ? ArrowUpIcon : ArrowDownIcon;
                 return (
                   <TableHead
                     key={col.key}
@@ -557,20 +601,26 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
                       data-sort={key}
                       onClick={() => toggleSort(key)}
                       className={cn(
-                        'inline-flex min-h-11 items-center gap-1 rounded-sm text-left text-xs font-light tracking-[0.08em] uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                        't-hover inline-flex min-h-11 items-center gap-1 rounded-sm text-left text-xs font-light tracking-[0.08em] uppercase outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50',
                         col.numeric && 'flex-row-reverse',
                         active ? 'font-medium text-link' : 'text-muted-foreground',
                       )}
                     >
                       {label}
-                      <SortIcon aria-hidden="true" className={cn('size-3.5', !active && 'opacity-40')} />
+                      <span aria-hidden="true" className="t-swap">
+                        <ArrowUpDownIcon data-active={!active || undefined} className="size-3.5 data-[active]:opacity-40" />
+                        <ArrowUpIcon
+                          data-active={active || undefined}
+                          className={cn('size-3.5', active && sort.dir === 'desc' && 'rotate-180')}
+                        />
+                      </span>
                     </button>
                   </TableHead>
                 );
               })}
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody ref={bodyRef}>
             {visible.map((r) => (
               <TableRow
                 key={r.id}
@@ -600,7 +650,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
                       {nameTail(r.name)}
                       <ArrowUpRightIcon
                         aria-hidden="true"
-                        className="ml-1 inline size-3 align-baseline text-muted-foreground transition-colors group-hover/link:text-foreground"
+                        className="t-learn-arrow ml-1 inline size-3 align-baseline text-muted-foreground group-hover/link:text-foreground"
                       />
                     </span>
                     <span className="sr-only"> {t.opensNewTab}</span>

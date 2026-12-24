@@ -66,6 +66,16 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="alternate" hreflang={otherLang} href={otherLangHref} />
 
+    <style is:inline>
+      /* Page transitions (transitions.css). Inline because the browser can
+         decide on the opt-in before an external stylesheet has loaded. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+
     <script is:inline>
       // Applies a stored theme preference before first paint (no FOUC).
       // Absence of data-theme means "auto" (follows prefers-color-scheme),
@@ -203,6 +213,12 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
           observer.observe(document.body, { childList: true, subtree: true });
         }
       });
+    </script>
+
+    <script is:inline>
+      // iOS Safari only applies :active (the button press) once a touch
+      // listener exists.
+      document.addEventListener('touchstart', function () {}, { passive: true });
     </script>
 
     <script is:inline>

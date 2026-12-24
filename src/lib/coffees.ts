@@ -4,7 +4,7 @@
 // can reuse it, and so it's unit-testable without rendering.
 import fs from 'node:fs';
 import path from 'node:path';
-import yaml from 'js-yaml';
+import { load } from 'js-yaml';
 
 // `url` traces back to a scraped/discovered link — attacker-influenced
 // data. Astro escapes text but does NOT neutralize dangerous URL schemes in
@@ -99,7 +99,7 @@ export interface CoffeeRow {
 
 function loadYaml<T>(relativePath: string): T {
   const file = path.join(process.cwd(), relativePath);
-  return yaml.load(fs.readFileSync(file, 'utf8')) as T;
+  return load(fs.readFileSync(file, 'utf8')) as T;
 }
 
 // Explodes each ok-status product's packaging tiers into flat rows, joined

@@ -7,7 +7,7 @@
 // instead of silently omitting them.
 import fs from 'node:fs';
 import path from 'node:path';
-import yaml from 'js-yaml';
+import { load } from 'js-yaml';
 import { flattenProducts } from './coffees';
 
 export const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
@@ -59,7 +59,7 @@ export interface MapData {
 
 export function buildMapData(): MapData {
   const roasters = (
-    yaml.load(fs.readFileSync(path.join(process.cwd(), 'roasters.yaml'), 'utf8')) as {
+    load(fs.readFileSync(path.join(process.cwd(), 'roasters.yaml'), 'utf8')) as {
       roasters: RoasterEntry[];
     }
   ).roasters;

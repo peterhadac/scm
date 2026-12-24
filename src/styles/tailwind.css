@@ -222,6 +222,12 @@ html[data-theme='dark'] {
 }
 
 @layer components {
+  /* Ko-fi's floating button sits above everything (z-index 99999999) and
+     would cover an open sheet's own buttons on phones. */
+  body:has([data-slot='sheet-content']) > [id^='kofi-widget-overlay'] {
+    visibility: hidden;
+  }
+
   /* Long-form text (the MDX guides, page intros, the weekly digest).
      Opt-in by class so it never leaks into shadcn components the way the
      old `main :where(...)` baseline leaked borders into the coffee table. */

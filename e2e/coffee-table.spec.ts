@@ -236,3 +236,21 @@ test('sorting glides the rows, but not under reduced motion', async ({ page }) =
   await gotoTable(page, '/scm/coffees/decaf/');
   expect(await runningAfterSort()).toBe(0);
 });
+
+test('the Ko-fi button makes way for an open sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoTable(page, '/scm/coffees/');
+  // A stand-in with the widget's id prefix, so the test needs no third party.
+  await page.evaluate(() => {
+    const widget = document.createElement('div');
+    widget.id = 'kofi-widget-overlay-e2e';
+    widget.textContent = 'Donate';
+    document.body.append(widget);
+  });
+  const widget = page.locator('#kofi-widget-overlay-e2e');
+  await expect(widget).toBeVisible();
+  await openFilters(page);
+  await expect(widget).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(widget).toBeVisible();
+});

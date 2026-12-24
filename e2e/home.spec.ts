@@ -23,6 +23,6 @@ test('walking the ridge goes from the cheapest coffee to the dearest', async ({ 
   expect(await price()).toBeGreaterThanOrEqual(lowest);
   await slider.press('End');
   expect(await price()).toBeGreaterThan(lowest);
-  // Capsules and multi-bag bundles would fake the summit.
-  expect(await slider.getAttribute('aria-valuetext')).not.toMatch(/[ck]apsul|nespresso|\d\s*x\s*\d+\s*g/i);
+  // The ridge is bags of beans: a capsule would fake the summit.
+  expect(await slider.getAttribute('aria-valuetext')).not.toMatch(/[ck]apsul|nespresso/i);
 });

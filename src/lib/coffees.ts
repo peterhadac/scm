@@ -158,11 +158,6 @@ export function flattenProducts(): CoffeeRow[] {
 
 export const per100g = (row: CoffeeRow) => (row.price / row.weight_g) * 100;
 
-// Capsules filed as filter coffee, and bundles ("3 x 200g") filed under the
-// weight of a single bag: their price per 100 g comes out several times too high.
-const isMisfiled = (r: CoffeeRow) =>
-  (r.roast_type !== 'nespresso' && /[ck]apsul|nespresso/i.test(r.name)) || /\d\s*x\s*\d+\s*g/i.test(r.name);
-
 // Which coffees a page shows; every field left out means "any".
 export interface CoffeeSelection {
   roastType?: RoastType;
@@ -189,7 +184,7 @@ export function coffeesByPrice(): CoffeeRow[] {
   const isSuspect = priceSuspects(rows);
   const seen = new Set<string>();
   return rows
-    .filter((r) => r.weight_g && !isSuspect(r) && !isMisfiled(r))
+    .filter((r) => r.weight_g && !isSuspect(r))
     .sort((a, b) => per100g(a) - per100g(b))
     .filter((r) => {
       const key = `${r.url}|${r.roast_type}`;

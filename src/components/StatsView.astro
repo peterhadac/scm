@@ -62,10 +62,13 @@ interface Part {
   color: string;
   dark: boolean;
 }
-// Greens from spruce to pale, biggest first.
+// Greens from dark to pale, biggest first. The mid-greens between 82% and 55%
+// are skipped: neither white nor dark text is readable on them.
 const shade = (i: number, n: number) => {
-  const p = 100 - (i / Math.max(n - 1, 1)) * 80;
-  return { color: `color-mix(in oklab, #11633f ${p.toFixed(0)}%, #f4f7f2)`, dark: p >= 72 };
+  const t = i / Math.max(n - 1, 1);
+  const dark = t < 0.3;
+  const p = dark ? 100 - (t / 0.3) * 18 : 55 - ((t - 0.3) / 0.7) * 40;
+  return { color: `color-mix(in oklab, #11633f ${p.toFixed(0)}%, #f4f7f2)`, dark };
 };
 const shaded = (o: Record<string, number>, name: (k: string) => string): Part[] =>
   sortDesc(o).map(([k, count], i, all) => ({ label: name(k), count, ...shade(i, all.length) }));
@@ -104,7 +107,7 @@ const LABEL_FROM = 0.055;
 const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + q.count, 0) >= LABEL_FROM;
 ---
 
-<p class="text-lg">{T.intro(stats.totalOk + stats.totalIncomplete, stats.totalRoasters)}</p>
+<p class="text-lg">{T.intro(stats.totalOk + stats.totalIncomplete - twice, stats.totalRoasters)}</p>
 
 {
   bands.map((band) => (

@@ -63,14 +63,23 @@ source language):
   `carbonic-maceration` | `other` | `null`
 - `roast_type`: `filter` | `espresso` | `nespresso` (Nespresso-compatible
   capsules) | `drip-bag` (single-serve drip bags) — never `null` on an `ok`
-  entry
+  entry. Set in this order: a capsule or drip-bag word in the name; a name
+  that says exactly one of espresso or filter; the roaster's stated label on
+  the page; the model; the category hint. Grind options (`"V60"`,
+  `"Mletá na filter"`) never count. A product whose structured variants name
+  different roasts becomes one entry per roast. An omni roast (the page says
+  "omni", or its roast label names both, e.g. "Praženie: Espresso/Filter")
+  is listed as both `filter` and `espresso`; a list of suitable brew methods
+  is not an omni roast and takes the first method named.
 - `origin`: an English country name, matched against
   [`data/coffee_origins.yaml`](./data/coffee_origins.yaml) — falls back to
   scanning the product name for a country mention when the site doesn't
   state one (e.g. `"brazil • doce citrus"` → `Brazil`). A product whose name
   marks it as a multi-origin blend (`"blend"` / `"zmes"` / `"mix"`) and that
   matches no single country gets the sentinel `"Blend"` instead of staying
-  `null` — it genuinely has no one source country to report. The model can
+  `null` — it genuinely has no one source country to report. Two or more
+  countries in the stated origin, or in a name with a blend word, also give
+  `"Blend"`. The model can
   also mark a blend explicitly (`blend: true` tool param, issue #91), which
   fills a missing origin with the sentinel — but never overrides a stated
   country.
@@ -138,19 +147,20 @@ Full design in [`Architecture.md`](./Architecture.md). Summary:
 
 1. Load `roasters.yaml`.
 2. Per roaster, **discover** product URLs from the listing page(s) via crawl4ai's `prefetch=True` mode (cheap — no LLM call), following pagination by hand.
-3. Per discovered URL, fetch via crawl4ai (markdown output), hash it, and **skip the LLM call** if the hash matches what's already stored for that URL in `data/products.yaml`. Otherwise call the model (tool call left optional, not forced, so it can decline non-product pages) to extract `name`/`origin`/`process`/`roast_type`/`packaging` (multi-weight).
+3. Per discovered URL, fetch via crawl4ai (markdown output), hash it, and **skip the LLM call** if the hash matches what's already stored for that URL in `data/products.yaml`. Otherwise call the model (tool call left optional, not forced, so it can decline non-product pages) to extract `name`/`origin`/`process`/`roast_type`/`packaging` (multi-weight; `"3 x 200g"` counts as 600 g).
 4. Diff this run's discovered URLs against `data/products.yaml`'s existing entries for that roaster — anything missing is genuinely delisted and gets dropped; anything new gets fetched. This diff only runs when discovery for that roaster completed cleanly (see `partial` below) — an incomplete discovery pass must never be read as "everything not rediscovered is gone".
 5. Write a `scrape_status` summary (logged to stdout; not stored in either file).
 
 ### Scrape status values (per product, in `data/products.yaml`)
 - `ok` — extracted a name and ≥1 valid price/weight tier
 - `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model every run)
+- A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
 - A fetch failure or JS-rendered-looking page leaves the existing entry untouched (no status overwrite, `last_seen` doesn't advance)
 
 ### Roaster-level scrape statuses (`scrape_status` summary)
 Distinct from the per-product statuses above — one of these is reported per roaster in the stdout summary, and returned by `process_roaster()`/`discover_product_urls()`:
 - `ok` — listing discovery completed cleanly (no fetch failure, no `MAX_PAGES` cap hit) and every entry not rediscovered this run is genuinely delisted and dropped.
-- `failed` — the listing page itself couldn't be fetched; existing entries untouched.
+- `failed` — the listing page itself couldn't be fetched, or the roaster crashed or ran past `ROASTER_TIMEOUT_SECONDS` (25 min); existing entries untouched.
 - `needs_js` — the listing page looks JS-rendered (or a successful crawl found zero product links despite prior data existing); existing entries untouched.
 - `partial` — listing discovery started but didn't finish: either a fetch on page 2+ of pagination failed (`failed_midway`), or pagination hit the `MAX_PAGES` cap (currently 30) while a further page was still linked (`capped`) — both logged as a warning by `discover_product_urls()`. Products freshly (re)discovered this run are still processed normally; any prior entry whose URL wasn't rediscovered is **preserved as-is** (no `last_seen`/`page_hash` change) rather than dropped, since it may simply live on a listing page this run never reached (issue #22).
 - `suspect` — discovery looked clean but would have dropped most of the roaster's known-good products in one run (more than `MASS_DELIST_GUARD_FRACTION` (50%) of `ok`/`incomplete` priors, and at least `MASS_DELIST_GUARD_MIN_DROPPED` (3) of them) — far more likely a site redesign that still parses as a listing than a real catalogue wipeout (issue #39). Prior entries are preserved exactly like a `partial` run; only `ok`/`incomplete` priors count, so a mass drop of `not_a_product` noise (e.g. after a discovery-filter tightening) doesn't trip it. A verified real change is accepted per roaster with `accept_delist_before` (see Roaster Config).
@@ -316,7 +326,7 @@ footer. React is available only as the runtime for shadcn/ui components
   tokens: shadcn's semantic roles (`--background`, `--primary`, `--muted`,
   `--border`, …) with explicit light and dark values from `Design.md`'s
   signpost palette, plus `--link`/`--ring` (trail blue, since yellow is
-  unreadable on white) and `--shade` (the origins map's scale). It also holds
+  unreadable on white). It also holds
   the two brand shapes, `.signpost` (link plates) and `.trail-mark` (process
   marks). `custom.css` only self-hosts Sofia Sans and Sofia Sans Extra
   Condensed. Preflight is on; `.prose-scm` (components layer,

@@ -79,18 +79,16 @@ class FakeCrawler:
         return result
 
     async def arun_many(self, urls, config=None):
-        """Parallel arun via asyncio.gather — returns results in input order."""
+        """Like the real one: each result carries its requested URL, and the
+        list is NOT in request order (completion order; here, reversed)."""
         if not urls:
             return []
 
         async def _one(url):
-            self.calls.append(url)
-            result = self.responses.get(url)
-            if result is None:
-                return fake_result(success=False)
-            return result
+            result = await self.arun(url, config)
+            return SimpleNamespace(**{**vars(result), "url": url})
 
-        return await asyncio.gather(*[_one(url) for url in urls])
+        return (await asyncio.gather(*[_one(url) for url in urls]))[::-1]
 
 
 @pytest.fixture(autouse=True)
@@ -3176,10 +3174,10 @@ async def test_politeness_wait_disabled_when_throttle_is_none(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_process_roaster_delays_between_same_domain_fetches_but_not_the_first(monkeypatch):
-    # One listing fetch + two product fetches = 3 same-domain fetches for
-    # this roaster -> exactly 2 politeness sleeps, never before the very
-    # first fetch.
+async def test_process_roaster_delays_each_shopify_request_but_not_plain_pages(monkeypatch):
+    # Product pages are fetched as one batch, which arun_many paces itself.
+    # Only the extra Shopify `.js` request per product needs a delay; a plain
+    # page makes no further request, so waiting after it is dead time.
     sleep_calls = []
 
     async def recording_sleep(seconds):
@@ -3190,7 +3188,9 @@ async def test_process_roaster_delays_between_same_domain_fetches_but_not_the_fi
     crawler = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/rwanda/", "https://x.sk/kenya/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(LONG_TEXT + " 12,50 €")),
+            "https://x.sk/rwanda/": fake_result(
+                html=SHOPIFY_MARKER_HTML, markdown=fake_markdown(LONG_TEXT + " 12,50 €")
+            ),
             "https://x.sk/kenya/": fake_result(markdown=fake_markdown(LONG_TEXT + " 13,50 €")),
         }
     )
@@ -3206,16 +3206,13 @@ async def test_process_roaster_delays_between_same_domain_fetches_but_not_the_fi
     entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
     assert status == "ok"
     assert len(entries) == 2
-    assert sleep_calls == [scrape.POLITENESS_DELAY_SECONDS, scrape.POLITENESS_DELAY_SECONDS]
+    assert sleep_calls == [scrape.POLITENESS_DELAY_SECONDS]
 
 
 @pytest.mark.asyncio
-async def test_process_roaster_shares_throttle_across_discovery_hints_and_products(monkeypatch):
-    # A roast_type_urls-configured roaster fetches: the main listing, the
-    # "espresso" hint category listing, and one product page -> 3 total
-    # same-domain fetches -> 2 politeness sleeps. Confirms the throttle
-    # flows through discover_product_urls AND discover_roast_type_hints,
-    # not just the per-product loop.
+async def test_process_roaster_shares_throttle_across_discovery_and_hints(monkeypatch):
+    # Main listing, then the "espresso" hint category listing: the second
+    # must wait, so the throttle flows through both discovery steps.
     sleep_calls = []
 
     async def recording_sleep(seconds):
@@ -3246,7 +3243,7 @@ async def test_process_roaster_shares_throttle_across_discovery_hints_and_produc
 
     entries, status = await scrape.process_roaster(crawler, client, roaster, [], "2026-07-04")
     assert status == "ok"
-    assert len(sleep_calls) == 2
+    assert sleep_calls == [scrape.DISCOVERY_POLITENESS_DELAY]
 
 
 # --- process_roaster "partial" discovery (issue #22) --------------------------
@@ -5373,6 +5370,39 @@ def test_scrape_workflow_canary_gates_the_scrape_with_identical_llm_config():
     steps = [s for s in job["steps"] if "scrape.py" in s.get("run", "")]
     assert ["--canary" in s["run"] for s in steps] == [True, False]
     assert steps[0]["env"] == steps[1]["env"] == {"OPENROUTER_API_KEY": "${{ secrets.OPENROUTER_API_KEY }}"}
-    assert job["env"] == {"OPENROUTER_MODELS": scrape.DEFAULT_MODELS}
+    assert job["env"] == {
+        "OPENROUTER_MODELS": scrape.DEFAULT_MODELS,
+        "PYTHONUNBUFFERED": "1",
+    }
     # A failed canary or scrape must stop the commit step too.
     assert not any("if" in s or s.get("continue-on-error") for s in job["steps"])
+
+
+@pytest.mark.asyncio
+async def test_batch_fetch_matches_pages_by_url_not_position():
+    # arun_many yields completion order; pairing by position stored one
+    # coffee's price and origin under another coffee's URL.
+    urls = [f"https://x.sk/kava-{i}/" for i in range(5)]
+    crawler = FakeCrawler({u: fake_result(html=u) for u in urls})
+    fetched = await scrape._batch_fetch(crawler, urls, None)
+    assert {u: r.html for u, r in fetched.items()} == {u: u for u in urls}
+
+
+@pytest.mark.asyncio
+async def test_run_reports_hung_roaster_as_failed_and_keeps_its_data(tmp_path, monkeypatch):
+    async def hang(*_args, **_kwargs):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(scrape, "process_roaster", hang)
+    monkeypatch.setattr(scrape, "ROASTER_TIMEOUT_SECONDS", 0.01)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    roaster = {"name": "X", "slug": "x", "url": "https://x.sk/", "scrape_url": "https://x.sk/",
+               "metadata": {"city": "Trnava"}}
+    roasters, products, status = (tmp_path / n for n in ("r.yaml", "p.yaml", "s.yaml"))
+    roasters.write_text(yaml.safe_dump({"roasters": [roaster]}))
+    prior = {"x": [_ok_prior_entry("https://x.sk/a/")]}
+    products.write_text(yaml.safe_dump(prior))
+    await scrape.run(roasters_path=roasters, products_path=products, status_path=status,
+                     history_path=tmp_path / "h.csv")
+    assert scrape.load_products(products) == prior
+    assert scrape.load_scrape_status(status)["x"]["status"] == "failed"

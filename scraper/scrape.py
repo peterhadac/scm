@@ -154,6 +154,13 @@ MAX_MARKDOWN_CHARS = 18000
 # 429/5xx/timeout on one product shouldn't fail the whole cron run.
 EXTRACT_RETRY_ATTEMPTS = 3
 EXTRACT_RETRY_BACKOFF_SECONDS = 2
+# Per attempt. The SDK defaults (10 min, plus 2 retries of its own on top of
+# ours) let one stuck request hold an LLM slot for over an hour.
+LLM_TIMEOUT_SECONDS = 60
+
+# A roaster still running after this is reported `failed` with its prior data
+# kept, so one hung site can't cost the whole run (the job stops at 180 min).
+ROASTER_TIMEOUT_SECONDS = 40 * 60
 
 # Output cap per extraction. A tool call truncated by this is unusable, so it
 # leaves room for a product with many packaging tiers plus tasting notes.
@@ -1292,23 +1299,22 @@ async def _politeness_wait(throttle, delay=None):
 
 async def _batch_fetch(
     crawler, urls: list[str], config: CrawlerRunConfig
-) -> dict[str, "CrawlResult | None"]:
-    """Fetch product URLs concurrently via arun_many.
-    Returns {url: CrawlResult} mapping. Errors → None.
-    Wraps URL in indexed tuples to guarantee ordering on return."""
+) -> dict[str, "CrawlResult"]:
+    """Fetch product URLs concurrently via arun_many, keyed by URL.
+
+    arun_many returns results in COMPLETION order, so each one is matched by
+    its own `url`, never by position: pairing by position filed one product's
+    page under another product's URL. A URL with no result is absent.
+    """
     if not urls:
         return {}
-    indexed_urls = [(i, url) for i, url in enumerate(urls)]
     try:
-        results = await crawler.arun_many([u for _, u in indexed_urls], config=config)
-        if isinstance(results, list):
-            return {u: r for (_, u), r in zip(indexed_urls, results)}
-        collected = []
-        async for r in results:
-            collected.append(r)
-        return {u: r for (_, u), r in zip(indexed_urls, collected)}
-    except Exception:
-        return {u: None for (_, u) in indexed_urls}
+        results = await crawler.arun_many(urls, config=config)
+    except Exception as exc:
+        print(f"  WARNING: batch fetch of {len(urls)} page(s) failed: {exc!r}")
+        return {}
+    requested = set(urls)
+    return {r.url: r for r in results if r.url in requested}
 
 
 def _extract_markdown(result) -> str:
@@ -2588,11 +2594,11 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
             kept.extend(group_priors)
             continue
 
-        # Need LLM extraction — get Shopify variations first (single req)
-        await _politeness_wait(throttle)
+        # Need LLM extraction — get Shopify variations first (single req,
+        # which throttles itself; the page is already fetched)
         if not variation_tiers:
             try:
-                variation_tiers = await extract_shopify_variations(crawler, result.html, url)
+                variation_tiers = await extract_shopify_variations(crawler, result.html, url, throttle)
             except Exception:
                 variation_tiers = []
 
@@ -2927,6 +2933,15 @@ def _require_openrouter_api_key():
     return api_key
 
 
+def _llm_client():
+    return OpenAI(
+        base_url=OPENROUTER_BASE_URL,
+        api_key=_require_openrouter_api_key(),
+        timeout=LLM_TIMEOUT_SECONDS,
+        max_retries=0,
+    )
+
+
 async def run(
     only=None,
     roasters_path=ROASTERS_PATH,
@@ -2935,7 +2950,7 @@ async def run(
     history_path=HISTORY_PATH,
 ):
     print(f"LLM: {OPENROUTER_BASE_URL} | {', '.join(MODELS)}")
-    client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=_require_openrouter_api_key())
+    client = _llm_client()
     all_roasters = load_roasters(roasters_path)
     roasters = all_roasters
     if only:
@@ -3001,9 +3016,10 @@ async def run(
             async with run_semaphore:
                 started = time.monotonic()
                 try:
-                    entries, status = await process_roaster(
-                        crawler, client, roaster, products.get(slug, []), today
-                    )
+                    async with asyncio.timeout(ROASTER_TIMEOUT_SECONDS):
+                        entries, status = await process_roaster(
+                            crawler, client, roaster, products.get(slug, []), today
+                        )
                 except ScrapeAborted:
                     # Not this roaster's problem: the whole run is broken.
                     raise
@@ -3024,6 +3040,7 @@ async def run(
                     entries, status = products.get(slug, []), "failed"
                 finally:
                     duration = time.monotonic() - started
+            print(f"[ROASTER] {roaster['name']}: {status} after {duration:.0f}s")
             # Checkpoint as soon as THIS roaster completes — not all at once
             # at the end — so a crash later in the run only loses later
             # roasters' not-yet-integrated work, and this roaster's
@@ -3149,7 +3166,7 @@ def main():
     )
     args = parser.parse_args()
     if args.canary:
-        client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=_require_openrouter_api_key())
+        client = _llm_client()
         passed = run_canary(client)
         report_llm_usage()
         raise SystemExit(0 if passed else 1)

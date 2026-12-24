@@ -121,7 +121,10 @@ export function flattenProducts(): CoffeeRow[] {
   const seen = new Set<string>();
   const rows: CoffeeRow[] = [];
   for (const [slug, entries] of Object.entries(products)) {
-    const roasterName = roasterBySlug.get(slug)?.name ?? slug;
+    // products.yaml keeps entries for roasters since dropped from
+    // roasters.yaml — nothing scrapes those any more, so never list them.
+    const roasterName = roasterBySlug.get(slug)?.name;
+    if (roasterName === undefined) continue;
     for (const product of entries) {
       if (product.status !== 'ok') continue;
       for (const tier of product.packaging ?? []) {

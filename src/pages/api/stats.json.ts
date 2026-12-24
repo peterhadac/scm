@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import yaml from 'js-yaml';
+import { load } from 'js-yaml';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 
@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
   try {
     const productsPath = join(cwd, 'data', 'products.yaml');
     if (existsSync(productsPath)) {
-      products = yaml.load(readFileSync(productsPath, 'utf8')) || {};
+      products = load(readFileSync(productsPath, 'utf8')) || {};
     }
   } catch {
     products = {};
@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
   try {
     const roastersPath = join(cwd, 'roasters.yaml');
     if (existsSync(roastersPath)) {
-      roasters = (yaml.load(readFileSync(roastersPath, 'utf8')) || {}) as Record<string, unknown>;
+      roasters = (load(readFileSync(roastersPath, 'utf8')) || {}) as Record<string, unknown>;
     }
   } catch {
     roasters = {};

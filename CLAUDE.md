@@ -181,7 +181,12 @@ happened.
    for each one.
 
 ### LLM extraction (OpenRouter)
-One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-2.5-flash-lite` with fallback to `google/gemini-2.5-flash` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page.
+One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-2.5-flash-lite` with fallback to `google/gemini-3.1-flash-lite` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page. The request and the response parser must use the same format: a JSON object written as reply text is an `ExtractionFailed`, never a decline.
+
+Failures are handled at three levels:
+- **One page** (`ExtractionFailed`): empty, truncated, malformed or nameless reply, or the API call failing after retries. Prior entries are kept and nothing is cached.
+- **Access refused** (`LLMAccessError`, HTTP 401/402/403): no retries; the whole run aborts with a non-zero exit.
+- **Most extractions failed** (more than `EXTRACTION_FAILURE_MAX_FRACTION` of at least `EXTRACTION_FAILURE_MIN_ATTEMPTS`): the run finishes, then exits non-zero.
 
 ## GitHub Actions
 
@@ -198,8 +203,9 @@ permissions:
   issues: write              # for the escalation step below (issue #28)
 ```
 
-Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-setup` (installs Playwright/Patchright browsers) → run scraper → **escalate roasters non-ok for 3+ consecutive runs** → commit `data/products.yaml` + `data/scrape_status.yaml` + `data/price_history.csv` → push.
+Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-setup` (installs Playwright/Patchright browsers) → **LLM canary** (`scrape.py --canary`) → run scraper → **escalate roasters non-ok for 3+ consecutive runs** → commit `data/products.yaml` + `data/scrape_status.yaml` + `data/price_history.csv` → push.
 
+- The canary (issue #62) extracts one fixture page with the same key and models as the scrape. If it or the scraper exits non-zero, the job fails and the later steps are skipped, so a broken run never commits data or opens issues.
 - The escalation step (issue #28) reads `data/scrape_status.yaml` (just
   written by the scraper) with a small inline Python snippet, and for every
   roaster whose `consecutive_non_ok >= 3` uses the `gh` CLI (preinstalled on
@@ -393,7 +399,7 @@ workflow, a new site section).
 
 ## Environment Variables / Secrets
 
-- `OPENROUTER_API_KEY` — required by scraper (OpenRouter, models `google/gemini-2.5-flash-lite` → `google/gemini-2.5-flash` fallback), stored as GitHub Actions secret
+- `OPENROUTER_API_KEY` — required by scraper (OpenRouter, models `google/gemini-2.5-flash-lite` → `google/gemini-3.1-flash-lite` fallback), stored as GitHub Actions secret
 - `OPENROUTER_MODELS` — optional comma-separated ordered override of the extraction model list (issue #42)
 - `GOATCOUNTER_CODE` — optional GoatCounter site code (issue #56), stored as a GitHub Actions **repository variable** (not a secret) and passed to `pnpm build` by `pages.yml`. When unset (local dev, forks) the analytics scripts are simply not emitted. Enables pageviews + `out:<host><path>` outbound-click events on roaster links — the numbers behind referral conversations.
 

@@ -4623,22 +4623,22 @@ def test_run_canary_passes_on_expected_extraction(capsys):
     assert scrape.run_canary(_canary_client(CANARY_GOOD_ARGS)) is True
     out = capsys.readouterr().out
     assert "LLM canary: ok" in out
-    assert "::warning::" not in out
+    assert "::error::" not in out
 
 
-def test_run_canary_warns_on_field_drift(capsys):
+def test_run_canary_errors_on_field_drift(capsys):
     args = dict(CANARY_GOOD_ARGS, origin="Brazil")  # wrong on purpose
     assert scrape.run_canary(_canary_client(args)) is False
     out = capsys.readouterr().out
-    assert "::warning::LLM canary: extraction drift" in out
+    assert "::error::LLM canary: extraction drift" in out
     assert "origin" in out
 
 
-def test_run_canary_warns_on_decline(capsys):
+def test_run_canary_errors_on_decline(capsys):
     client = MagicMock()
     client.chat.completions.create.return_value = fake_completion(content="not a product page")
     assert scrape.run_canary(client) is False
-    assert "::warning::LLM canary: model declined" in capsys.readouterr().out
+    assert "::error::LLM canary: model declined" in capsys.readouterr().out
 
 
 # ── Data integrity: stored origins stay canonical (see also issue #14) ──────
@@ -4868,3 +4868,270 @@ def test_normalize_product_optional_fields_absent():
     product = scrape.normalize_product(raw, "https://x.sk/test/", "2026-07-04")
     assert product.get("is_decaffeinated") is None
     assert product.get("tasting_notes") is None
+
+
+# ── LLM request/response contract and broken-run handling ───────────────────
+
+
+def _status_error(cls, status):
+    import httpx
+
+    request = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+    return cls("refused", response=httpx.Response(status, request=request), body=None)
+
+
+def _raw_call(arguments, name="extract_product"):
+    call = fake_tool_call(name, {})
+    call.function.arguments = arguments
+    return call
+
+
+def test_extract_product_request_and_parser_use_the_same_format():
+    # Issue #244 switched the request to JSON mode while the parser kept
+    # reading tool calls, and every test still passed because the fakes
+    # returned tool calls regardless of what was asked for. This fake answers
+    # in whatever format the request actually asked for, like a real model.
+    product = {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]}
+
+    def model(**kwargs):
+        if kwargs.get("tools"):
+            return fake_completion(
+                [fake_tool_call(kwargs["tools"][0]["function"]["name"], product)], finish_reason="tool_calls"
+            )
+        return fake_completion(content=json.dumps(product))
+
+    client = MagicMock()
+    client.chat.completions.create.side_effect = model
+    assert scrape.extract_product(client, "https://x.sk/rwanda/", "markdown") == product
+
+    kwargs = client.chat.completions.create.call_args.kwargs
+    assert kwargs["tools"] == [scrape.EXTRACT_PRODUCT_TOOL]
+    assert "response_format" not in kwargs
+    assert kwargs.get("tool_choice", "auto") == "auto"  # the model must be able to decline
+    assert "extract_product tool" in kwargs["messages"][0]["content"]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        fake_completion([_raw_call("{}")]),
+        fake_completion([_raw_call("[]")]),
+        fake_completion([_raw_call("null")]),
+        fake_completion([_raw_call('{"packaging": []}')]),
+        fake_completion([_raw_call('{"name": " "}')]),
+        fake_completion([_raw_call('{"name": 5}')]),
+        fake_completion([_raw_call('{"name": "Rwanda"}', name="other_tool")], content="text"),
+        fake_completion([_raw_call('{"name": "Rwanda"}')], finish_reason="length"),
+        fake_completion(content='{"name": "Rwanda", "packaging": []}'),
+        fake_completion(content='```json\n{"name": "Rwanda"}\n```'),
+        fake_completion(content="This page is", finish_reason="length"),
+        fake_completion(content="blocked", finish_reason="content_filter"),
+        MagicMock(choices=None),
+        MagicMock(choices=[]),
+        MagicMock(choices=[MagicMock(message=None, finish_reason="stop")]),
+    ],
+)
+def test_extract_product_raises_on_ambiguous_response(response):
+    client = MagicMock()
+    client.chat.completions.create.return_value = response
+    with pytest.raises(scrape.ExtractionFailed):
+        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
+
+
+@pytest.mark.parametrize(
+    "cls,status",
+    [(openai.AuthenticationError, 401), (openai.APIStatusError, 402), (openai.PermissionDeniedError, 403)],
+)
+def test_extract_product_does_not_retry_refused_access(monkeypatch, cls, status):
+    monkeypatch.setattr(scrape.time, "sleep", lambda *_: pytest.fail("must not back off"))
+    client = MagicMock()
+    client.chat.completions.create.side_effect = _status_error(cls, status)
+    with pytest.raises(scrape.LLMAccessError, match=str(status)):
+        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
+    assert client.chat.completions.create.call_count == 1
+
+
+def _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=1):
+    """Real run() + process_roaster() over three offline roasters."""
+    responses = {}
+    for r in three_roasters():
+        urls = [f"{r['url']}coffee-{i}/" for i in range(pages_per_roaster)]
+        responses[r["url"]] = listing_result(urls)
+        responses[r["url"]].url = r["url"]  # discovery only follows same-host links
+        responses.update({u: fake_result(markdown=fake_markdown(LONG_TEXT + u)) for u in urls})
+
+    class OfflineCrawler(FakeWebCrawler, FakeCrawler):
+        def __init__(self, *args, **kwargs):
+            FakeCrawler.__init__(self, responses)
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(scrape, "AsyncWebCrawler", OfflineCrawler)
+    monkeypatch.setattr(scrape, "OpenAI", lambda **kwargs: client)
+    paths = {
+        "roasters_path": tmp_path / "roasters.yaml",
+        "products_path": tmp_path / "products.yaml",
+        "status_path": tmp_path / "scrape_status.yaml",
+        "history_path": tmp_path / "price_history.csv",
+    }
+    write_roasters_yaml(paths["roasters_path"], three_roasters())
+    return paths
+
+
+@pytest.mark.asyncio
+async def test_run_aborts_on_refused_access_and_keeps_prior_data(monkeypatch, tmp_path):
+    client = MagicMock()
+    client.chat.completions.create.side_effect = _status_error(openai.AuthenticationError, 401)
+    paths = _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=100)
+    prior = {
+        r["slug"]: [
+            {
+                "name": "Known",
+                "url": f"{r['url']}coffee-0/",
+                "status": "ok",
+                "last_seen": "2026-07-01",
+                "page_hash": "old",
+                "packaging": [{"weight_g": 250, "price": 12.5}],
+            }
+        ]
+        for r in three_roasters()
+    }
+    scrape.save_products(prior, paths["products_path"])
+
+    with pytest.raises(scrape.LLMAccessError):
+        await scrape.run(**paths)
+
+    # Calls in flight when the first refusal lands, plus the few that grab a
+    # freed slot before cancellation reaches them; not one per page (300).
+    assert client.chat.completions.create.call_count <= 4 * 3 * scrape.LLM_CONCURRENCY
+    assert scrape.load_products(paths["products_path"]) == prior
+    assert not paths["status_path"].exists()
+    assert not paths["history_path"].exists()
+
+
+@pytest.mark.asyncio
+async def test_run_raises_when_most_extractions_fail(monkeypatch, tmp_path):
+    client = MagicMock()
+    client.chat.completions.create.return_value = fake_completion()  # empty reply
+    paths = _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=4)
+    with pytest.raises(scrape.ScrapeAborted, match="12 of 12"):
+        await scrape.run(**paths)
+    assert not paths["history_path"].exists()
+
+
+@pytest.mark.parametrize("attempted,failed,aborts", [(9, 9, False), (10, 5, False), (10, 6, True), (0, 0, False)])
+def test_check_extraction_failure_rate_thresholds(monkeypatch, attempted, failed, aborts):
+    monkeypatch.setattr(scrape, "EXTRACTION_STATS", {"attempted": attempted, "failed": failed})
+    if aborts:
+        with pytest.raises(scrape.ScrapeAborted):
+            scrape.check_extraction_failure_rate()
+    else:
+        scrape.check_extraction_failure_rate()
+
+
+@pytest.mark.asyncio
+async def test_process_roaster_llm_calls_overlap_and_leave_the_event_loop_free():
+    # The barrier only opens once LLM_CONCURRENCY calls are inside create()
+    # simultaneously. Calls made on the event loop run one at a time, so the
+    # barrier would time out and every extraction fail.
+    import threading
+
+    barrier = threading.Barrier(scrape.LLM_CONCURRENCY, timeout=5)
+
+    def create(**kwargs):
+        barrier.wait()
+        return fake_completion(
+            [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "9 €", "weight": "250 g"}]})]
+        )
+
+    urls = [f"https://x.sk/coffee-{i}/" for i in range(scrape.LLM_CONCURRENCY)]
+    crawler = FakeCrawler(
+        {"https://x.sk/": listing_result(urls)} | {u: fake_result(markdown=fake_markdown(LONG_TEXT)) for u in urls}
+    )
+    client = MagicMock()
+    client.chat.completions.create.side_effect = create
+    entries, _ = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
+    assert {e["url"] for e in entries} == set(urls)
+
+
+@pytest.mark.asyncio
+async def test_process_roaster_unusable_extraction_costs_only_that_product(monkeypatch):
+    urls = ["https://x.sk/bad/", "https://x.sk/good/"]
+    crawler = FakeCrawler(
+        {"https://x.sk/": listing_result(urls)} | {u: fake_result(markdown=fake_markdown(LONG_TEXT + u)) for u in urls}
+    )
+
+    def create(**kwargs):
+        bad = "https://x.sk/bad/" in kwargs["messages"][1]["content"]
+        packaging = 5 if bad else [{"price": "9 €", "weight": "250 g"}]
+        return fake_completion([fake_tool_call("extract_product", {"name": "Rwanda", "packaging": packaging})])
+
+    client = MagicMock()
+    client.chat.completions.create.side_effect = create
+    monkeypatch.setattr(scrape, "EXTRACTION_STATS", {"attempted": 0, "failed": 0})
+    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
+    assert status == "ok"
+    assert [e["url"] for e in entries] == ["https://x.sk/good/"]
+    assert scrape.EXTRACTION_STATS == {"attempted": 2, "failed": 1}
+
+
+def test_normalize_product_nulls_schema_invalid_optional_fields():
+    raw = {
+        "name": "Rwanda",
+        "origin": "Rwanda",
+        "roast_type": "filter",
+        "packaging": [{"price": 12.5, "weight": "250 g"}],  # bare number, not a string
+        "is_decaffeinated": "no",
+        "price_from": 0,
+        "price_to": "15,90 €",
+        "quantity": -1,
+        "tasting_notes": ["plum"],
+        "stock_status": "Skladom",
+    }
+    entry = scrape.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
+    entry["page_hash"] = "h"
+    scrape.validate_entry(entry)
+    assert entry["packaging"] == [{"weight_g": 250, "price": 12.5}]
+    assert entry["price_to"] == 15.9
+    for field in ("is_decaffeinated", "price_from", "quantity", "tasting_notes", "stock_status"):
+        assert entry[field] is None
+
+
+@pytest.mark.parametrize("passed,code", [(True, 0), (False, 1)])
+def test_main_canary_exit_code(monkeypatch, passed, code):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr("sys.argv", ["scrape.py", "--canary"])
+    monkeypatch.setattr(scrape, "run_canary", lambda client: passed)
+    with pytest.raises(SystemExit) as exc:
+        scrape.main()
+    assert exc.value.code == code
+
+
+def test_main_exits_non_zero_on_aborted_run(monkeypatch, capsys):
+    async def aborted(only=None):
+        raise scrape.LLMAccessError("HTTP 401")
+
+    monkeypatch.setattr("sys.argv", ["scrape.py"])
+    monkeypatch.setattr(scrape, "run", aborted)
+    with pytest.raises(SystemExit) as exc:
+        scrape.main()
+    assert exc.value.code == 1
+    assert "::error::Scrape aborted: HTTP 401" in capsys.readouterr().out
+
+
+def test_run_canary_fails_cleanly_on_refused_access(capsys):
+    client = MagicMock()
+    client.chat.completions.create.side_effect = _status_error(openai.AuthenticationError, 401)
+    assert scrape.run_canary(client) is False
+    assert "::error::LLM canary" in capsys.readouterr().out
+
+
+def test_scrape_workflow_canary_gates_the_scrape_with_identical_llm_config():
+    workflow = yaml.safe_load((scrape.ROOT / ".github/workflows/scrape.yml").read_text())
+    job = workflow["jobs"]["scrape"]
+    steps = [s for s in job["steps"] if "scrape.py" in s.get("run", "")]
+    assert ["--canary" in s["run"] for s in steps] == [True, False]
+    assert steps[0]["env"] == steps[1]["env"] == {"OPENROUTER_API_KEY": "${{ secrets.OPENROUTER_API_KEY }}"}
+    assert job["env"] == {"OPENROUTER_MODELS": scrape.DEFAULT_MODELS}
+    # A failed canary or scrape must stop the commit step too.
+    assert not any("if" in s or s.get("continue-on-error") for s in job["steps"])

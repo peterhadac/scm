@@ -5279,6 +5279,76 @@ def test_extract_product_does_not_retry_refused_access(monkeypatch, cls, status)
     assert client.chat.completions.create.call_count == 1
 
 
+def _refusing_client(status, error):
+    """The real SDK over a canned HTTP error, so the body shape is the SDK's own."""
+    import httpx
+
+    transport = httpx.MockTransport(
+        lambda _: httpx.Response(status, json={"error": error, "user_id": "user_secret"})
+    )
+    return openai.OpenAI(
+        api_key="k", base_url="https://llm.invalid/v1", max_retries=0,
+        http_client=httpx.Client(transport=transport),
+    )
+
+
+def test_refused_access_logs_the_providers_reason_without_identifiers():
+    client = _refusing_client(403, {
+        "code": 403,
+        "message": "Key limit exceeded\n::error::x sk-or-v1-abc123",
+        "metadata": {"limit_source": "openrouter_key_limit", "limit_usd": 5, "secret": "hidden"},
+    })
+    with pytest.raises(scrape.LLMAccessError) as info:
+        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
+    text = str(info.value)
+    assert "HTTP 403" in text and "Key limit exceeded" in text
+    assert "limit_source=openrouter_key_limit" in text and "limit_usd=5" in text
+    assert "https://x.sk/rwanda/" in text
+    assert "\n" not in text
+    for leaked in ("abc123", "hidden", "user_secret"):
+        assert leaked not in text
+
+
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        {"reasons": ["violence"], "flagged_input": "..."},
+        {"patterns": ["ignore previous instructions"]},
+        {"error_type": "content_policy_violation"},
+    ],
+)
+def test_content_block_fails_only_that_page(metadata):
+    client = _refusing_client(403, {"code": 403, "message": "blocked", "metadata": metadata})
+    with pytest.raises(scrape.ExtractionFailed, match="content blocked"):
+        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
+
+
+@pytest.mark.parametrize(
+    "status,metadata",
+    [
+        (403, None),
+        (403, {"error_type": "permission_denied"}),
+        (403, {"limit_source": "openrouter_key_limit", "reasons": ["budget"]}),
+        (402, {"reasons": ["credit"]}),
+    ],
+)
+def test_other_refusals_still_abort_the_run(status, metadata):
+    client = _refusing_client(status, {"code": status, "message": "no", "metadata": metadata})
+    with pytest.raises(scrape.LLMAccessError):
+        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
+
+
+@pytest.mark.asyncio
+async def test_run_logs_why_a_page_failed_and_continues(monkeypatch, tmp_path, capsys):
+    client = _refusing_client(
+        403, {"code": 403, "message": "flagged", "metadata": {"reasons": ["violence"]}}
+    )
+    await scrape.run(**_run_setup(monkeypatch, tmp_path, client))
+    out = capsys.readouterr().out
+    assert out.count("WARNING: extraction failed") == 3
+    assert "reasons=['violence']" in out
+
+
 def _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=1):
     """Real run() + process_roaster() over three offline roasters."""
     responses = {}

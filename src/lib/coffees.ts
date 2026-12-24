@@ -175,7 +175,8 @@ export function topRoastersByCoffeeCount(limit = 12): RoasterCoffeeCount[] {
       name: r.name,
       slug: r.slug,
       url: r.url,
-      count: (products[r.slug] ?? []).filter((p) => p.status === 'ok').length,
+      // By URL: a coffee sold as filter and espresso has two entries.
+      count: new Set((products[r.slug] ?? []).filter((p) => p.status === 'ok').map((p) => p.url)).size,
     }))
     .filter((r) => r.count > 0)
     .sort((a, b) => b.count - a.count)

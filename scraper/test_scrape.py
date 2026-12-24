@@ -607,6 +607,8 @@ def test_is_coffee_keeps_real_coffees(name):
         "Červené víno s kávou 0,75l",
         "Alternatívny kávovar Hario V60 - set",
         "Vianočný punč cascara",
+        "Čajová súprava",
+        "Čajník Hario",
     ],
 )
 def test_is_coffee_drops_non_coffee(name):
@@ -924,6 +926,11 @@ def test_normalize_origin_blend_name_falls_back_to_blend(name):
     # A multi-origin blend rarely states one source country — "Blend" is the
     # honest origin here, not a gap to keep chasing.
     assert scrape.normalize_origin(None, name) == "Blend"
+
+
+def test_normalize_origin_single_country_name_beats_claimed_blend():
+    assert scrape.normalize_origin("Blend", "RWANDA - Kigali") == "Rwanda"
+    assert scrape.normalize_origin("Blend", "Rwanda House Blend") == "Blend"
 
 
 def test_normalize_origin_country_alias_wins_over_blend_keyword():
@@ -1714,6 +1721,68 @@ def test_normalize_products_heuristics_scoped_per_split_group():
     result = scrape.normalize_products(raw, "https://x.sk/colombia/", "2026-07-04")
     assert len(result) == 2
     assert all(e["status"] == "ok" for e in result)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Praženie OMNIROAST",
+        "Stupeň praženia: Omni roast Príprava: filter, espresso",
+        "Stredné praženie v štýle omni roast",
+        "Praženie Vyberte možnosť Omni",
+        "Vhodná na espresso aj filter. Praženie Espresso/ Filter 85",
+        "Praženie: Espresso alebo Filter",
+    ],
+)
+def test_extract_stated_roast_type_omni(text):
+    assert scrape.extract_stated_roast_type(_soup(f"<p>{text}</p>")) == "omni"
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        # A list of suitable brew methods is not an omni roast.
+        ("Použitie: espresso, moka kanvička, filter", "espresso"),
+        # A related product's roast must not leak in.
+        ("Praženie: Espresso Podobné: Kolumbia Praženie Omni", "espresso"),
+        ("Praženie pre moderné espresso, prípadne omni roast", "espresso"),
+    ],
+)
+def test_extract_stated_roast_type_not_omni(text, expected):
+    assert scrape.extract_stated_roast_type(_soup(f"<p>{text}</p>")) == expected
+
+
+OMNI_RAW = {"name": "Funky Filter", "origin": "Colombia", "packaging": [{"weight": "250 g", "price": "14 €"}]}
+
+
+@pytest.mark.parametrize(
+    "raw, hints",
+    [
+        (OMNI_RAW, scrape.Hints(roast_type="omni")),
+        (dict(OMNI_RAW, roast_type="Omni roast"), None),
+        (dict(OMNI_RAW, name="Humming Bird, omni roast"), None),
+        (OMNI_RAW, scrape.Hints(variation_tiers=[{"weight_g": 250, "price": 14.0, "variant": "Omni"}])),
+    ],
+)
+def test_normalize_products_lists_omni_as_filter_and_espresso(raw, hints):
+    result = scrape.normalize_products(raw, "https://x.sk/a/", "2026-12-24", hints)
+    assert [(e["roast_type"], e["status"], len(e["packaging"])) for e in result] == [
+        ("filter", "ok", 1),
+        ("espresso", "ok", 1),
+    ]
+
+
+def test_normalize_products_omni_entries_do_not_share_tiers():
+    # Shared dicts would be dumped as YAML anchors in products.yaml.
+    tiers = [{"weight_g": 250, "price": 14.0, "variant": "Omni"}]
+    a, b = scrape.normalize_products(OMNI_RAW, "https://x.sk/a/", "2026-12-24", scrape.Hints(variation_tiers=tiers))
+    assert a["packaging"] == b["packaging"] and a["packaging"][0] is not b["packaging"][0]
+
+
+def test_normalize_products_omni_capsules_stay_capsules():
+    raw = dict(OMNI_RAW, name="Omni kapsule Nespresso")
+    result = scrape.normalize_products(raw, "https://x.sk/a/", "2026-12-24")
+    assert [e["roast_type"] for e in result] == ["nespresso"]
 
 
 def test_normalize_products_returns_empty_list_when_claude_declined():
@@ -4742,16 +4811,10 @@ def test_products_yaml_origins_are_canonical():
 
 
 def test_non_coffee_keywords_include_tea_and_accessories():
-    assert "cajik" in scrape.NON_COFFEE_KEYWORDS
-    assert "caj" in scrape.NON_COFFEE_KEYWORDS
-    assert "čaj" in scrape.NON_COFFEE_KEYWORDS
-    assert "zaváralo" in scrape.NON_COFFEE_KEYWORDS
-    assert "termoska" in scrape.NON_COFFEE_KEYWORDS
-    assert "použité" in scrape.NON_COFFEE_KEYWORDS
-    assert "second hand" in scrape.NON_COFFEE_KEYWORDS
-    assert "setkačka" in scrape.NON_COFFEE_KEYWORDS
-    assert "káviar" in scrape.NON_COFFEE_KEYWORDS
-    assert "kávica" in scrape.NON_COFFEE_KEYWORDS
+    # Keywords are matched diacritic-free, so only the stripped forms are listed.
+    for word in ("cajik", "zavaralo", "termoska", "pouzite", "second hand", "setkacka", "kaviar", "kavica"):
+        assert word in scrape.NON_COFFEE_KEYWORDS
+    assert "caj" in scrape.NON_COFFEE_FOOD_WORDS
 
 
 def test_is_non_coffee_url_detects_teapots():
@@ -5376,3 +5439,181 @@ def test_scrape_workflow_canary_gates_the_scrape_with_identical_llm_config():
     assert job["env"] == {"OPENROUTER_MODELS": scrape.DEFAULT_MODELS}
     # A failed canary or scrape must stop the commit step too.
     assert not any("if" in s or s.get("continue-on-error") for s in job["steps"])
+
+
+# --- content classification (2026-12-24) -------------------------------------
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Zrnková káva Guatemala – 100 % arabica s čokoládou a citrusom",
+        "Brazília chocolate - výberová - espresso",
+        "Casa del Caffe CHOCOLAT zrnková káva 1 kg",
+        "Bolívia Yungas – zrnková káva s jablkom v čokoláde",
+        "Peru Mestiza Cajamarca",
+        "Costa Rica Escalera",
+        "Kolumbia kakao a karamel",  # tasting note next to a country
+        "Espresso čokoláda",  # tasting note next to a coffee word
+    ],
+)
+def test_is_coffee_keeps_coffees_with_tasting_note_words(name):
+    assert scrape.is_coffee(name) is True
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Callebaut horká čokoláda 2kg",
+        "Callebaut mliečna čokoláda 2kg sweet",
+        "Horúca čokoláda",
+        "Biely čaj",
+        "CASCARA - čaj z kávových čerešní",
+        "CASCARA COSTA-RICA HACIENDA SONORA",
+        "Ecm Classika Pid",
+        "NITRO COLD BREW TONIC",
+    ],
+)
+def test_is_coffee_drops_drinks_and_gear(name):
+    assert scrape.is_coffee(name) is False
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [("3 x 200g", 600), ("3x200g", 600), ("4x250 g", 1000), ("2 × 1 kg", 2000), ("V60 200g", 200)],
+)
+def test_parse_weight_multipack(text, expected):
+    assert scrape.parse_weight(text) == expected
+
+
+def test_normalize_product_multipack_name_scales_the_single_pack_weight():
+    raw = {"name": "Balíček DOBRODRUH 3 x 200g", "packaging": [{"weight": "200 g", "price": "30 €"}]}
+    result = scrape.normalize_product(raw, "https://x.sk/b/", "2026-12-24")
+    assert result["packaging"][0]["weight_g"] == 600
+
+
+def test_normalize_origin_alias_only_at_word_start():
+    assert scrape.normalize_origin(None, "Chinchiná Colombia") == "Colombia"
+    assert scrape.normalize_origin(None, "Chinchiná") is None
+
+
+def test_normalize_origin_multi_country_blend():
+    assert scrape.normalize_origin("Brazil", "Espresso Blend Brazil / India") == "Blend"
+    assert scrape.normalize_origin("Brazília, India", "Dom") == "Blend"
+    assert scrape.normalize_origin("Colombia", "Colombia Huila") == "Colombia"
+
+
+@pytest.mark.parametrize(
+    "name, model, hint, expected",
+    [
+        ("Capsule Nespresso Brazil", "Filter", "filter", "nespresso"),
+        ("Brazil drip bag", "Espresso", None, "drip-bag"),
+        ("Milkyway espresso blend", "Filter", "filter", "espresso"),
+        ("FUNKY FILTER", "Espresso", "espresso", "filter"),
+        ("Espresso / Filter Brazil", "Filter", "espresso", "espresso"),  # both = no signal
+        ("Brazil Santos", "Filter", "espresso", "espresso"),
+        ("Brazil Santos", "Filter", None, "filter"),
+    ],
+)
+def test_normalize_product_roast_type_precedence(name, model, hint, expected):
+    raw = {"name": name, "roast_type": model, "packaging": [{"weight": "250 g", "price": "9 €"}]}
+    result = scrape.normalize_product(raw, "https://x.sk/a/", "2026-12-24", scrape.Hints(roast_type=hint))
+    assert result["roast_type"] == expected
+
+
+@pytest.mark.parametrize(
+    "html, expected",
+    [
+        ("<p>Káva vhodná na : Espresso, Kotogo, Zalievaná káva</p>", "espresso"),
+        ("<p>Vhodná na</p> <p>espresso</p>", "espresso"),
+        ("<p>Praženie: <select><option>Vyberte možnosť</option><option>Filter</option></select></p>", "filter"),
+        ("<p>Príprava - V60, Chemex</p>", "filter"),
+        ("<p>Praženie pre moderné espresso. Vhodnejšie bude praženie na filter.</p>", "espresso"),
+        ("<p>Profil praženia: omni</p><p>Použitie: pákový kávovar</p>", "omni"),
+        ("<p>Prazena na takzvane moderne espresso. Vhodna priprava na moderne espresso</p>", "espresso"),
+        ("<p>Mletie: <select><option>Espresso</option><option>V60/Batch brew</option></select></p>", None),
+        ("<p>Mletá na filter</p>", None),
+        ("<script>praženie: filter</script>", None),
+    ],
+)
+def test_extract_stated_roast_type(html, expected):
+    assert scrape.extract_stated_roast_type(_soup(html)) == expected
+
+
+def test_normalize_products_splits_structured_tiers_by_roast_type():
+    tiers = [
+        {"weight_g": 250, "price": 9.0, "variant": "Praženie: Filter"},
+        {"weight_g": 250, "price": 10.0, "variant": "Praženie: Moderné espresso"},
+        {"weight_g": 1000, "price": 30.0, "variant": "espresso tmave"},
+    ]
+    raw = {"name": "Kenya", "packaging": []}
+    hints = scrape.Hints(variation_tiers=tiers, roast_type="filter")
+    result = scrape.normalize_products(raw, "https://x.sk/k/", "2026-12-24", hints)
+    assert [(e["roast_type"], e["packaging"]) for e in result] == [
+        ("filter", [{"weight_g": 250, "price": 9.0}]),
+        ("espresso", [{"weight_g": 250, "price": 10.0}, {"weight_g": 1000, "price": 30.0}]),
+    ]
+    assert tiers[0]["variant"] == "Praženie: Filter"  # input not mutated
+
+
+def test_normalize_products_does_not_split_on_grind_options():
+    tiers = [
+        {"weight_g": 250, "price": 9.0, "variant": "Espresso"},
+        {"weight_g": 250, "price": 9.0, "variant": "Zrnková"},
+    ]
+    result = scrape.normalize_products(
+        {"name": "Kenya"}, "https://x.sk/k/", "2026-12-24", scrape.Hints(variation_tiers=tiers, roast_type="filter")
+    )
+    assert len(result) == 1
+    assert result[0]["roast_type"] == "filter"
+    assert len(result[0]["packaging"]) == 2
+
+
+def test_extract_woocommerce_variations_expands_any_prazenie_from_the_select():
+    variations = [
+        {
+            "attributes": {"attribute_pa_mletie": "zrnko", "attribute_pa_velkost-balenia": "250g", "attribute_pa_prazenie": ""},
+            "display_price": 9,
+        }
+    ]
+    html = (
+        f"<form data-product_variations='{json.dumps(variations)}'>"
+        "<select name='attribute_pa_prazenie'><option value=''>Vyberte</option>"
+        "<option value='espresso-tmave'>E</option><option value='filter-svetle'>F</option></select></form>"
+    )
+    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    assert [t["variant"] for t in tiers] == ["espresso tmave", "filter svetle"]
+
+
+def test_price_history_split_url_is_not_a_price_change():
+    tier = {"weight_g": 250, "price": 9.0}
+    products = {
+        "r": [
+            {"url": "u", "status": "ok", "name": "K", "roast_type": roast, "packaging": [tier]}
+            for roast in ("filter", "espresso")
+        ]
+    }
+    assert scrape.build_price_history_rows(products, "2026-12-24", {("r", "u", 250, "", ""): 9.0}) == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("listing_ok", [True, False])
+async def test_process_roaster_purges_non_coffee_priors(listing_ok):
+    url = "https://x.sk/choc/"
+    pages = {"https://x.sk/": fake_result(success=False)}
+    if listing_ok:
+        pages = {
+            "https://x.sk/": listing_result([url]),
+            url: fake_result(markdown=fake_markdown(LONG_TEXT)),
+        }
+    client = MagicMock()
+    client.chat.completions.create.return_value = fake_completion(content="Not coffee.")
+    prior = {
+        "name": "Horúca čokoláda", "url": url, "status": "ok", "last_seen": "2026-07-01",
+        "page_hash": "stale", "packaging": [{"weight_g": 250, "price": 5.0}],
+    }
+    entries, _ = await scrape.process_roaster(
+        FakeCrawler(pages), client, ROASTER, [prior, dict(prior)], "2026-12-24"
+    )
+    assert [e["status"] for e in entries] == ["not_a_product"]
+    assert entries[0]["url"] == url

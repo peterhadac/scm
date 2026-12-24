@@ -18,7 +18,7 @@
     weight_g: null
   page_hash: 8014c7407aa0cbe7f3b95207f1dd019227e01885e944b59e1a29f54d98a5a13e
   process: washed
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.coffeeart.me/9-grams-coffee-real-gentleman/
@@ -32,7 +32,7 @@
     weight_g: 1000
   page_hash: 9fb02efbf8ff4ddc14d1788adfe29d71ddc2448b7c6ee1826fcc3a94c28a7ec5
   process: natural
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-ethiopia-djimmah-gr5-natural/
@@ -46,13 +46,11 @@
     weight_g: 250
   page_hash: 8ea8ae3b824ae235640e5bd9b660f1ab2dfcb56ab9b40e87812803e7d3a89d38
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-uganda-robusta-clean-screen-18/
 - last_seen: '2026-07-10'
-  missing_fields:
-  - roast_type
   name: 9 Grams Coffee India Robusta Parchment AB
   origin: India
   packaging:
@@ -60,13 +58,12 @@
     weight_g: 250
   page_hash: 4b018c4129710c7f5a270c3f4814fbbf961f9471d30a92efed9ead514d058cc8
   process: washed
-  roast_type: null
+  roast_type: espresso
   schema_version: 16
-  status: incomplete
+  status: ok
   url: https://www.coffeeart.me/9-grams-coffee-india-robusta-parchment-ab/
 - last_seen: '2026-07-10'
   missing_fields:
-  - roast_type
   - price
   name: 9 Grams Coffee Ethiopia SHANTAWENE GR1 natural
   origin: Ethiopia
@@ -85,7 +82,7 @@
     weight_g: 1000
   page_hash: 0694a8742e4f81935f7b05fffdfb17ad50294e5f75057a0ead3ac0d4dfb7bc41
   process: natural
-  roast_type: null
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.coffeeart.me/9-grams-coffee-ethiopia-shantawene-gr1-natural/
@@ -99,7 +96,7 @@
     weight_g: 1000
   page_hash: 38c0ea98841716f27964c5f76c06540ed859bb79ae34ce15f2c61d73f1a591d8
   process: washed
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-el-salvador-el-borbollon-washed/
@@ -113,7 +110,7 @@
     weight_g: 250
   page_hash: c5cd03749e48973c78b92e4337b0f2e93083a951bfbd0b7ed61561a0ca9f84ce
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-ethiopia-sidamo-gr2-guji-washed/
@@ -127,23 +124,13 @@
     weight_g: 250
   page_hash: 65d584adc90ec77ab5c79a43947a941c1e223076143e3ae1f8ec4a028c50c032
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-honduras-shg-calan-washed/
 - last_seen: '2026-07-10'
-  missing_fields:
-  - roast_type
-  name: Callebaut mliečna čokoláda 2kg sweet
-  origin: Brazil
-  packaging:
-  - price: 57.0
-    weight_g: 2000
   page_hash: deca28a2da4df7d414a006195cacd2e4240f08dc4d60ecf37f2ec95ed3e9cf3b
-  process: null
-  roast_type: null
-  schema_version: 16
-  status: incomplete
+  status: not_a_product
   url: https://www.coffeeart.me/callebaut-mliecna-cokolada-2kg-2/
 - last_seen: '2026-07-10'
   missing_fields:
@@ -187,7 +174,7 @@
     weight_g: 1000
   page_hash: 9ba3de59d30520598103f5e55faf184135e847359a092cc8673244820457d8e5
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.coffeeart.me/9-grams-coffee-brazil-santos-flor-de-mococa/
@@ -201,7 +188,7 @@
     weight_g: 1000
   page_hash: 8669cb4e8b637e29f32097422201afbc07494bf6142e742becb3140fbbb064ba
   process: washed
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-grandpa-blend/
@@ -215,21 +202,13 @@
     weight_g: 250
   page_hash: 3b09c213b6f9d40c80578b418fc9b92a8f76fe6d56c591a50fda6d07608936e7
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-dominikanska-republika-barahona-aa-washed/
 - last_seen: '2026-07-10'
-  name: Callebaut horká čokoláda 2kg
-  origin: Brazil
-  packaging:
-  - price: 57.0
-    weight_g: 2000
   page_hash: 5945e72ebc2417a23e976355fc1507cb9a58e59cd8181b08c504b82ab4fcc92c
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
+  status: not_a_product
   url: https://www.coffeeart.me/callebaut-horka-cokolada-2kg/
 - last_seen: '2026-07-10'
   name: 9 Grams Coffee Ethiopia SHAKISO GR3 Natural
@@ -241,7 +220,7 @@
     weight_g: 1000
   page_hash: 3786e5bdfac9f061d1320b70589e6123ab1dd4a763077c7d20b9120ed5b24214
   process: natural
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-ethiopia-shakiso-gr3-natural/
@@ -253,7 +232,7 @@
     weight_g: 9
   page_hash: 39b5ea3b00e2e348267cd7cd7b4d05f804c77c4b5a7ccfe912fe5004ca37cf3e
   process: null
-  roast_type: filter
+  roast_type: nespresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-capsule-nespresso-brazil-10ks/
@@ -272,8 +251,6 @@
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-barrel-age-coffee--cofa/
 - last_seen: '2026-07-10'
-  missing_fields:
-  - roast_type
   name: 9 Grams Coffee RUM Age Coffee (CANA)
   origin: Brazil
   packaging:
@@ -283,25 +260,13 @@
     weight_g: 250
   page_hash: 5ce232bdd7b623fea228cba05c7d3e3030d63ba00fb8648fb0412c3e76c04272
   process: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 16
-  status: incomplete
+  status: ok
   url: https://www.coffeeart.me/9-grams-coffee-rum-age-coffee--cana/
 - last_seen: '2026-07-10'
-  missing_fields:
-  - origin
-  - roast_type
-  - weight_g
-  name: Ecm Classika Pid
-  origin: null
-  packaging:
-  - price: 1429.0
-    weight_g: null
   page_hash: 011665f1542073e1e348be67cc239f8a8bf721c0f8c9c85889736317e0dd4e82
-  process: null
-  roast_type: null
-  schema_version: 16
-  status: incomplete
+  status: not_a_product
   url: https://www.coffeeart.me/ecm-classika-pid/
 - last_seen: '2026-07-10'
   name: 9 Grams Coffee Queen Bean Blend
@@ -319,7 +284,6 @@
   url: https://www.coffeeart.me/9-grams-coffee-queen-bean-blend/
 - last_seen: '2026-07-10'
   missing_fields:
-  - roast_type
   - price
   name: 9 Grams Coffee Ethiopia SIDAMO GR4 Guji natural
   origin: Ethiopia
@@ -334,13 +298,12 @@
     weight_g: 1000
   page_hash: ee665048beb9711d514daf8f8d7c23e9a129224a4fbd2935059dbf47601dda6b
   process: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.coffeeart.me/9-grams-coffee-ethiopia-sidamo-gr4-guji-natural/
 - last_seen: '2026-07-10'
   missing_fields:
-  - roast_type
   - weight_g
   name: 9 Grams Coffee Brazil GC NY3/4 Natural
   origin: Brazil
@@ -377,7 +340,7 @@
     weight_g: null
   page_hash: 56ce345bc572af4d82c2fcb0464c7374356bfc9b56fb8935a74baf55c8bae7fd
   process: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.coffeeart.me/9-grams-coffee-brazil-alta-mogiana-gc-ny-3--4-natural/
@@ -415,13 +378,11 @@
     weight_g: 1000
   page_hash: 5a64db2f82ba7e61cd1c665a17a46edb197038088fe5a9aa79877498b109bf70
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.coffeeart.me/9-grams-coffee-decaf-blend/
 - last_seen: '2026-07-10'
-  missing_fields:
-  - roast_type
   name: 9 Grams Coffee Brazil Decaf CO2 SANTOS
   origin: Brazil
   packaging:
@@ -437,9 +398,9 @@
     weight_g: 250
   page_hash: 9b8623fd81871eb6f9d4a6509ef13286fd6bd6ae81354f7ce0f8f2f347ef5a3c
   process: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 16
-  status: incomplete
+  status: ok
   url: https://www.coffeeart.me/9-grams-coffee-brazil-decaf-co2-santos/
 - last_seen: '2026-07-10'
   missing_fields:
@@ -480,7 +441,7 @@
     weight_g: 250
   page_hash: 8520c965bdcc5ff6b2721b0dc533c0c30d955a3436cc4db75538b0361f7eee6f
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-lady-milk-blend/
@@ -499,6 +460,20 @@
   page_hash: 1f5906010591b59556fedcde2d1f6e8a18e7cb8905aba555da8c2a069fe93b38
   process: other
   roast_type: filter
+  schema_version: 16
+  status: ok
+  url: https://www.coffeeart.me/9-grams-coffee-colombia-excelso-la-flaca-sugar-cane-decaf/
+- last_seen: '2026-07-10'
+  name: 9 Grams Coffee Colombia Excelso La Flaca Sugar Cane DECAF
+  origin: Colombia
+  packaging:
+  - price: 39.9
+    weight_g: 1000
+  - price: 13.9
+    weight_g: 250
+  page_hash: 1f5906010591b59556fedcde2d1f6e8a18e7cb8905aba555da8c2a069fe93b38
+  process: other
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.coffeeart.me/9-grams-coffee-colombia-excelso-la-flaca-sugar-cane-decaf/
@@ -526,18 +501,8 @@ alternativ-coffee:
   status: not_a_product
   url: https://avcoffee.sk/85-velkoobchod
 - last_seen: '2026-07-14'
-  missing_fields:
-  - roast_type
-  name: CASCARA - čaj z kávových čerešní
-  origin: Costa Rica
-  packaging:
-  - price: 5.9
-    weight_g: 150
   page_hash: 6b52cc9fe64eb36f791d58467568621bb1501d194d8d917bb933168465a78dfd
-  process: natural
-  roast_type: null
-  schema_version: 20
-  status: incomplete
+  status: not_a_product
   url: https://avcoffee.sk/prazena-kava/810-cascara-caj-z-kavovych-ceresni.html
 - last_seen: '2026-09-07'
   page_hash: b8928ab9c2c4fcd597da139fd5a6d29c164f2eb32671308f820746a4d4bf383f
@@ -620,10 +585,57 @@ alternativ-coffee:
     weight_g: 1000
   page_hash: 8523c337b6bcf8ca656cea244e21b4f189d1b217fd6d586b4b1b33a850264746
   process: other
+  roast_type: filter
+  schema_version: 16
+  status: ok
+  url: https://avcoffee.sk/prazena-kava/17231-19852-indonesia-flowertron-zrnkova-kava.html
+- last_seen: '2026-07-10'
+  name: Indonesia Flowertron zrnková káva
+  origin: Indonesia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  - price: 56.0
+    weight_g: 1000
+  page_hash: 8523c337b6bcf8ca656cea244e21b4f189d1b217fd6d586b4b1b33a850264746
+  process: other
   roast_type: espresso
   schema_version: 16
   status: ok
   url: https://avcoffee.sk/prazena-kava/17231-19852-indonesia-flowertron-zrnkova-kava.html
+- acidity: null
+  bitterness: null
+  blend: true
+  blend_origins:
+  - Indonesia
+  - Colombia
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-08-22'
+  name: Strawberry Kiss - jahodová káva
+  origin: Blend
+  packaging:
+  - price: 13.5
+    weight_g: 250
+  - price: 54.0
+    weight_g: 1000
+  page_hash: 2417fbf41387a3e13a9acd0c17858a4e48427067c4f2b3430b94fc72f807de75
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: 'Jemné tóny jahôd
+
+    Vyvážená sladkosť s jemnou aciditou
+
+    Hĺbka a komplexnosť chutí'
+  url: https://avcoffee.sk/prazena-kava/17491-19783-strawberry-kiss-jahodova-kava-.html
 - acidity: null
   bitterness: null
   blend: true
@@ -688,8 +700,6 @@ alternativ-coffee:
   brewing_recommendations: espresso aj filter
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Ethiopia Sheba - zrnková káva
   origin: Ethiopia
   packaging:
@@ -702,9 +712,34 @@ alternativ-coffee:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: filter
   schema_version: 22
-  status: incomplete
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: Čierny čaj ,Citrus ,Broskyňa, Hnedý cukor, Slivka
+  url: https://avcoffee.sk/prazena-kava/17525-19879-ethiopia-sheba-zrnkova-kava.html
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: espresso aj filter
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Ethiopia Sheba - zrnková káva
+  origin: Ethiopia
+  packaging:
+  - price: 10.3
+    weight_g: 250
+  - price: 41.2
+    weight_g: 1000
+  page_hash: bf9b7c57acc5fb78d35702e3c8952bf786a960ca8fb4bf356a6012d4f7c55ac8
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: Čierny čaj ,Citrus ,Broskyňa, Hnedý cukor, Slivka
@@ -741,6 +776,31 @@ alternativ-coffee:
   price_to: null
   process: honey
   quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: Červené ríbezle, med, čokoláda, ruža
+  url: https://avcoffee.sk/prazena-kava/17515-19838-rwanda-honeyfer-zrnkova-kava.html
+- acidity: 10
+  bitterness: null
+  body: null
+  brewing_recommendations: espresso aj filter
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Rwanda Honeyfer zrnková káva
+  origin: Rwanda
+  packaging:
+  - price: 11.5
+    weight_g: 250
+  - price: 46.0
+    weight_g: 1000
+  page_hash: 827c4b35f291b254c266f6dda2c65c57a17206c8de941406a6c9338f1aee53b1
+  price_from: null
+  price_to: null
+  process: honey
+  quantity: null
   roast_type: espresso
   schema_version: 22
   status: ok
@@ -759,6 +819,20 @@ alternativ-coffee:
   page_hash: cb394478f8b2c2b766e1c39db49f31b505f2c38126d38c2450291ee57d8bb770
   process: null
   roast_type: filter
+  schema_version: 20
+  status: ok
+  url: https://avcoffee.sk/prazena-kava/17497-19802-indonesia-gayo-avarata.html
+- last_seen: '2026-07-14'
+  name: Indonesia Gayo Avatara zrnková káva
+  origin: Indonesia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  - price: 55.0
+    weight_g: 1000
+  page_hash: cb394478f8b2c2b766e1c39db49f31b505f2c38126d38c2450291ee57d8bb770
+  process: null
+  roast_type: espresso
   schema_version: 20
   status: ok
   url: https://avcoffee.sk/prazena-kava/17497-19802-indonesia-gayo-avarata.html
@@ -830,6 +904,31 @@ alternativ-coffee:
   price_to: null
   process: null
   quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: Kola, karamel, ríbezľa, čerešňa
+  url: https://avcoffee.sk/prazena-kava/17516-19842-indonesia-black-star-zrnkova-kavy-.html
+- acidity: null
+  bitterness: null
+  body: 10
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Indonesia Black Star zrnková kávy
+  origin: Indonesia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  - price: 56.0
+    weight_g: 1000
+  page_hash: 2b42b84d78f9bb26615fad495d2cca3e9a8d4b36b4cb2ca010efc2480d79d8c6
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
   roast_type: espresso
   schema_version: 22
   status: ok
@@ -837,6 +936,20 @@ alternativ-coffee:
   sweetness: null
   tasting_notes: Kola, karamel, ríbezľa, čerešňa
   url: https://avcoffee.sk/prazena-kava/17516-19842-indonesia-black-star-zrnkova-kavy-.html
+- last_seen: '2026-07-10'
+  name: Burundi Turaco
+  origin: Burundi
+  packaging:
+  - price: 12.0
+    weight_g: 250
+  - price: 48.0
+    weight_g: 1000
+  page_hash: 2c75244d3be2da671a9a48222dac6eb52f82810926029acc45acee91a2fc00a9
+  process: null
+  roast_type: filter
+  schema_version: 16
+  status: ok
+  url: https://avcoffee.sk/prazena-kava/17473-19768-burundi-turaco.html
 - last_seen: '2026-07-10'
   name: Burundi Turaco
   origin: Burundi
@@ -1093,11 +1206,11 @@ caffe4u:
   origin: Blend
   packaging:
   - price: 32.3
-    weight_g: 200
+    weight_g: 600
   - price: 32.3
-    weight_g: 200
+    weight_g: 600
   - price: 32.3
-    weight_g: 200
+    weight_g: 600
   page_hash: a96ace5c26f180010436041167c48719bb3d26236b4fa80bf340d19e448c3bde
   process: null
   roast_type: espresso
@@ -1266,9 +1379,9 @@ caffe4u:
   origin: Blend
   packaging:
   - price: 44.5
-    weight_g: 200
+    weight_g: 600
   - price: 37.8
-    weight_g: 200
+    weight_g: 600
   page_hash: a7a0ae1320a028ad01793f495e5289528296a60d176d63b1887031dd1b94e432
   process: null
   roast_type: espresso
@@ -1316,7 +1429,7 @@ caffe4u:
   origin: Blend
   packaging:
   - price: 37.83
-    weight_g: 200
+    weight_g: 600
   page_hash: 14f76efbd6536d3615c351764644615056013e0dc68d22d56325bd1c7dde9296
   price_from: 37.83
   price_to: null
@@ -1572,10 +1685,8 @@ coffeein:
   brewing_recommendations: moderné espresso
   is_decaffeinated: false
   last_seen: '2026-07-20'
-  missing_fields:
-  - origin
   name: Ethiopia Adorsi - stredné praženie
-  origin: null
+  origin: Ethiopia
   packaging:
   - price: 10.5
     weight_g: 200
@@ -1584,9 +1695,9 @@ coffeein:
   price_to: null
   process: null
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: sušené ovocie, karamel, korenisté tóny
@@ -1654,16 +1765,8 @@ concept-coffee-roasters:
   origin: Colombia
   packaging:
   - price: 18.0
-    variant: 'Praženie: Filter'
     weight_g: 250
   - price: 62.0
-    variant: 'Praženie: Filter'
-    weight_g: 1000
-  - price: 18.0
-    variant: 'Praženie: Espresso'
-    weight_g: 250
-  - price: 62.0
-    variant: 'Praženie: Espresso'
     weight_g: 1000
   page_hash: ab3ff37d5bf5967808a7008d5834f4fae6b59f7150dad897555b2a1d39d4b49e
   price_from: 18
@@ -1680,6 +1783,31 @@ concept-coffee-roasters:
 - acidity: null
   bitterness: null
   body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Strawberry Icecream – Colombia
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 62.0
+    weight_g: 1000
+  page_hash: ab3ff37d5bf5967808a7008d5834f4fae6b59f7150dad897555b2a1d39d4b49e
+  price_from: 18
+  price_to: 62
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: jahody, červené ovocie, smotana, citrusy
+  url: https://www.conceptcoffee.sk/strawberry-icecream-colombia/
+- acidity: null
+  bitterness: null
+  body: null
   brewing_recommendations: Recommended for cold brew (filter roast)
   is_decaffeinated: null
   last_seen: '2026-07-20'
@@ -1687,16 +1815,8 @@ concept-coffee-roasters:
   origin: Colombia
   packaging:
   - price: 18.5
-    variant: 'Praženie: Filter'
     weight_g: 250
   - price: 66.0
-    variant: 'Praženie: Filter'
-    weight_g: 1000
-  - price: 18.5
-    variant: 'Praženie: Espresso'
-    weight_g: 250
-  - price: 66.0
-    variant: 'Praženie: Espresso'
     weight_g: 1000
   page_hash: ff7b67287e2f17764b4a1e61b5f4ec2b7118f02c889981122785bd306da017db
   price_from: null
@@ -1713,6 +1833,31 @@ concept-coffee-roasters:
 - acidity: null
   bitterness: null
   body: null
+  brewing_recommendations: Recommended for cold brew (filter roast)
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Summerjam – Colombia
+  origin: Colombia
+  packaging:
+  - price: 18.5
+    weight_g: 250
+  - price: 66.0
+    weight_g: 1000
+  page_hash: ff7b67287e2f17764b4a1e61b5f4ec2b7118f02c889981122785bd306da017db
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: sweet yellow fruit, pineapple, yogurt, citrus, cocoa
+  url: https://www.conceptcoffee.sk/summerjam-colombia/
+- acidity: null
+  bitterness: null
+  body: null
   brewing_recommendations: Recommended on coldbrew (filter roast)
   is_decaffeinated: null
   last_seen: '2026-07-20'
@@ -1720,16 +1865,8 @@ concept-coffee-roasters:
   origin: Colombia
   packaging:
   - price: 18.5
-    variant: 'Praženie: Filter'
     weight_g: 250
   - price: 66.0
-    variant: 'Praženie: Filter'
-    weight_g: 1000
-  - price: 18.5
-    variant: 'Praženie: Espresso'
-    weight_g: 250
-  - price: 66.0
-    variant: 'Praženie: Espresso'
     weight_g: 1000
   page_hash: 83c2fd5f6e4d6e0203ca6f4077f5772d934d75a863e9cafb8e295d7d0359bf18
   price_from: null
@@ -1737,6 +1874,31 @@ concept-coffee-roasters:
   process: null
   quantity: null
   roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: ostružiny, čučoriedky, maliny, pomaranč, citrusy
+  url: https://www.conceptcoffee.sk/berry-blast-colombia/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: Recommended on coldbrew (filter roast)
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Berry Blast – Colombia
+  origin: Colombia
+  packaging:
+  - price: 18.5
+    weight_g: 250
+  - price: 66.0
+    weight_g: 1000
+  page_hash: 83c2fd5f6e4d6e0203ca6f4077f5772d934d75a863e9cafb8e295d7d0359bf18
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: null
@@ -1753,16 +1915,8 @@ concept-coffee-roasters:
   origin: Burundi
   packaging:
   - price: 15.0
-    variant: 'Praženie: Filter'
     weight_g: 250
   - price: 54.0
-    variant: 'Praženie: Filter'
-    weight_g: 1000
-  - price: 15.0
-    variant: 'Praženie: Espresso'
-    weight_g: 250
-  - price: 54.0
-    variant: 'Praženie: Espresso'
     weight_g: 1000
   page_hash: 7a0ed3d4420e70382006a94545dfa7dab022f295b492c7f3311687a6a6fd18f4
   price_from: null
@@ -1770,6 +1924,31 @@ concept-coffee-roasters:
   process: natural
   quantity: null
   roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: 8
+  tasting_notes: granátové jablko, čierne ríbezle, ibištek, kakao
+  url: https://www.conceptcoffee.sk/nemba-burundi/
+- acidity: 8
+  bitterness: null
+  body: 8
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Nemba – Burundi
+  origin: Burundi
+  packaging:
+  - price: 15.0
+    weight_g: 250
+  - price: 54.0
+    weight_g: 1000
+  page_hash: 7a0ed3d4420e70382006a94545dfa7dab022f295b492c7f3311687a6a6fd18f4
+  price_from: null
+  price_to: null
+  process: natural
+  quantity: null
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -1800,16 +1979,8 @@ concept-coffee-roasters:
   origin: Colombia
   packaging:
   - price: 22.0
-    variant: 'Praženie: Filter'
     weight_g: 250
   - price: 80.0
-    variant: 'Praženie: Filter'
-    weight_g: 1000
-  - price: 22.0
-    variant: 'Praženie: Espresso'
-    weight_g: 250
-  - price: 80.0
-    variant: 'Praženie: Espresso'
     weight_g: 1000
   page_hash: 43e6518c7385fa869b10b0a6f1084b9c3fd375c9c6c9cdd865bda5c1795a2786
   price_from: null
@@ -1826,6 +1997,31 @@ concept-coffee-roasters:
 - acidity: null
   bitterness: null
   body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Java Cloud – Colombia
+  origin: Colombia
+  packaging:
+  - price: 22.0
+    weight_g: 250
+  - price: 80.0
+    weight_g: 1000
+  page_hash: 43e6518c7385fa869b10b0a6f1084b9c3fd375c9c6c9cdd865bda5c1795a2786
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: jazmín, citrónová tráva, kvetinový buket, melón, citrusy
+  url: https://www.conceptcoffee.sk/java-cloud-colombia/
+- acidity: null
+  bitterness: null
+  body: null
   brewing_recommendations: Filter Espresso
   is_decaffeinated: false
   last_seen: '2026-07-20'
@@ -1833,16 +2029,8 @@ concept-coffee-roasters:
   origin: Ethiopia
   packaging:
   - price: 14.0
-    variant: 'Praženie: Filter'
     weight_g: 250
   - price: 53.0
-    variant: 'Praženie: Filter'
-    weight_g: 1000
-  - price: 14.0
-    variant: 'Praženie: Espresso'
-    weight_g: 250
-  - price: 53.0
-    variant: 'Praženie: Espresso'
     weight_g: 1000
   page_hash: a6627cab22a9708711ac40e14a268823d7d499ea958ea5f82e014ee30f3cbe92
   price_from: 14
@@ -1850,6 +2038,31 @@ concept-coffee-roasters:
   process: natural
   quantity: null
   roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: raspberry, peach, bergamot, lime, floral notes
+  url: https://www.conceptcoffee.sk/gedicho-ethiopia/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: Filter Espresso
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Gedicho – Ethiopia
+  origin: Ethiopia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  - price: 53.0
+    weight_g: 1000
+  page_hash: a6627cab22a9708711ac40e14a268823d7d499ea958ea5f82e014ee30f3cbe92
+  price_from: 14
+  price_to: 53
+  process: natural
+  quantity: null
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -1894,16 +2107,8 @@ concept-coffee-roasters:
   origin: Indonesia
   packaging:
   - price: 14.0
-    variant: 'Praženie: Filter'
     weight_g: 250
   - price: 51.0
-    variant: 'Praženie: Filter'
-    weight_g: 1000
-  - price: 14.0
-    variant: 'Praženie: Espresso'
-    weight_g: 250
-  - price: 51.0
-    variant: 'Praženie: Espresso'
     weight_g: 1000
   page_hash: bd4b74d7fc8def59264916ea6cfa8e9a9da5fb65aeea416c4b781b619c747b50
   price_from: null
@@ -1911,6 +2116,31 @@ concept-coffee-roasters:
   process: anaerobic
   quantity: null
   roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: null
+  tasting_notes: varené víno, slivky, hrozienka, kakao
+  url: https://www.conceptcoffee.sk/kerinci-indonesia/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Kerinci - Indonesia
+  origin: Indonesia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  - price: 51.0
+    weight_g: 1000
+  page_hash: bd4b74d7fc8def59264916ea6cfa8e9a9da5fb65aeea416c4b781b619c747b50
+  price_from: null
+  price_to: null
+  process: anaerobic
+  quantity: null
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -1941,16 +2171,8 @@ concept-coffee-roasters:
   origin: Colombia
   packaging:
   - price: 16.0
-    variant: 'Praženie: Filter'
     weight_g: 250
   - price: 60.0
-    variant: 'Praženie: Filter'
-    weight_g: 1000
-  - price: 16.0
-    variant: 'Praženie: Espresso'
-    weight_g: 250
-  - price: 60.0
-    variant: 'Praženie: Espresso'
     weight_g: 1000
   page_hash: 7ac5868fba013ce59827793a35ad59f01549889f6dd8aba96b1eff0c7f0ca761
   price_from: null
@@ -1958,6 +2180,31 @@ concept-coffee-roasters:
   process: natural
   quantity: null
   roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: out-of-stock
+  sweetness: null
+  tasting_notes: červené bobule, tropické ovocie, čerešňa, kakaové bôby
+  url: https://www.conceptcoffee.sk/cold-shock-colombia/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Cold Shock – Colombia
+  origin: Colombia
+  packaging:
+  - price: 16.0
+    weight_g: 250
+  - price: 60.0
+    weight_g: 1000
+  page_hash: 7ac5868fba013ce59827793a35ad59f01549889f6dd8aba96b1eff0c7f0ca761
+  price_from: null
+  price_to: null
+  process: natural
+  quantity: null
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: out-of-stock
@@ -1984,8 +2231,6 @@ diamonds-roastery:
   status: not_a_product
   url: https://diroastery.sk/preco-nakupit-v-diamonds-roastery-slovenska-rodinna-praziaren/
 - last_seen: '2026-07-10'
-  missing_fields:
-  - roast_type
   name: Kolumbia El Buho Decaf – bezkofeínová káva
   origin: Colombia
   packaging:
@@ -1997,9 +2242,25 @@ diamonds-roastery:
     weight_g: 1000
   page_hash: 3aa8e972c2b190675c83006260c84c5cdc1ee72fe7ba3a62427293a9f41603d6
   process: null
-  roast_type: null
+  roast_type: filter
   schema_version: 16
-  status: incomplete
+  status: ok
+  url: https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/
+- last_seen: '2026-07-10'
+  name: Kolumbia El Buho Decaf – bezkofeínová káva
+  origin: Colombia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  - price: 26.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  page_hash: 3aa8e972c2b190675c83006260c84c5cdc1ee72fe7ba3a62427293a9f41603d6
+  process: null
+  roast_type: espresso
+  schema_version: 16
+  status: ok
   url: https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/
 - last_seen: '2026-07-20'
   page_hash: c924c2b3d6bba1f724acd5c875f57c20fcc2d79f712cb251caccb5cd1e34dca1
@@ -2340,16 +2601,8 @@ doraz:
   tasting_notes: Chocolate, hazelnut, sweetness
   url: https://doraz.sk/obchod/brasil-cerrado-doce-diamantina/
 - last_seen: '2026-07-14'
-  name: CASCARA COSTA-RICA HACIENDA SONORA
-  origin: Costa Rica
-  packaging:
-  - price: 4.2
-    weight_g: 80
   page_hash: d7469151e9aaa91097e353271057d63c02d90139fabe1edff0d0b0f7c579b70e
-  process: natural
-  roast_type: filter
-  schema_version: 20
-  status: ok
+  status: not_a_product
   url: https://doraz.sk/obchod/cascara-costa-rica-hacienda-sonora/
 - last_seen: '2026-07-20'
   page_hash: dba2ff635f12035d99f367b52d06427d7e39a2e22f1e5bc9a36e5f793fcb3a62
@@ -2441,14 +2694,12 @@ epera-coffee:
   brewing_recommendations: espresso, french press, zalievaná káva
   is_decaffeinated: false
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Káva KOLUMBIA
   origin: Colombia
   packaging:
   - price: 9.5
     weight_g: 250
-  - price: 15.9
+  - price: 16.5
     weight_g: 500
   - price: 29.9
     weight_g: 1000
@@ -2457,9 +2708,9 @@ epera-coffee:
   price_to: 29.9
   process: washed
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: horká čokoláda, sušené figy, karamel
@@ -2488,7 +2739,7 @@ epera-coffee:
     weight_g: 250
   - price: 32.9
     weight_g: 1000
-  - price: 21.5
+  - price: 17.9
     weight_g: 500
   page_hash: 2daddbf46762b407cee8c2db657d97c96be0a4fd869a34693808313d785620f6
   process: null
@@ -2503,7 +2754,7 @@ epera-coffee:
   packaging:
   - price: 8.9
     weight_g: 250
-  - price: 15.5
+  - price: 15.9
     weight_g: 500
   - price: 28.5
     weight_g: 1000
@@ -2526,7 +2777,7 @@ epera-coffee:
   packaging:
   - price: 8.5
     weight_g: 250
-  - price: 15.9
+  - price: 14.9
     weight_g: 500
   - price: 26.9
     weight_g: 1000
@@ -2549,7 +2800,7 @@ epera-coffee:
   packaging:
   - price: 12.2
     weight_g: 250
-  - price: 22.5
+  - price: 20.9
     weight_g: 500
   - price: 38.9
     weight_g: 1000
@@ -2565,7 +2816,7 @@ epera-coffee:
   packaging:
   - price: 9.7
     weight_g: 250
-  - price: 16.5
+  - price: 17.9
     weight_g: 500
   - price: 31.9
     weight_g: 1000
@@ -2581,14 +2832,12 @@ epera-coffee:
   brewing_recommendations: espresso, french press, moka
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Káva DOMINIKÁNSKA REPUBLIKA
   origin: Dominican Republic
   packaging:
   - price: 9.7
     weight_g: 250
-  - price: 15.9
+  - price: 17.9
     weight_g: 500
   - price: 31.9
     weight_g: 1000
@@ -2597,9 +2846,9 @@ epera-coffee:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: vanilka, kakao, ovocie
@@ -2617,7 +2866,7 @@ epera-coffee:
   packaging:
   - price: 8.5
     weight_g: 250
-  - price: 14.5
+  - price: 14.9
     weight_g: 500
   - price: 26.9
     weight_g: 1000
@@ -2644,7 +2893,7 @@ epera-coffee:
   packaging:
   - price: 8.9
     weight_g: 250
-  - price: 17.5
+  - price: 15.9
     weight_g: 500
   - price: 28.9
     weight_g: 1000
@@ -2655,18 +2904,50 @@ epera-coffee:
   status: ok
   url: https://www.praziarenepera.sk/produkt/salvador-shg/
 - last_seen: '2026-07-10'
+  name: Káva SALVÁDOR SHG
+  origin: El Salvador
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: 500
+  - price: 28.9
+    weight_g: 1000
+  page_hash: f532155620eea32ebea4c4b525e0229bc2e8788f816927aec3f7f36f27d9f735
+  process: null
+  roast_type: espresso
+  schema_version: 16
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/salvador-shg/
+- last_seen: '2026-07-10'
   name: Káva BRAZÍLIA
   origin: Brazil
   packaging:
   - price: 8.9
     weight_g: 250
-  - price: 18.5
+  - price: 15.9
     weight_g: 500
   - price: 28.5
     weight_g: 1000
   page_hash: 9f9420c1202087d2d74482dcc67de34e6644b9510d6db7cb0c76fd044fa1d778
   process: null
   roast_type: filter
+  schema_version: 16
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/brazilia/
+- last_seen: '2026-07-10'
+  name: Káva BRAZÍLIA
+  origin: Brazil
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: 500
+  - price: 28.5
+    weight_g: 1000
+  page_hash: 9f9420c1202087d2d74482dcc67de34e6644b9510d6db7cb0c76fd044fa1d778
+  process: null
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.praziarenepera.sk/produkt/brazilia/
@@ -2683,6 +2964,22 @@ epera-coffee:
   page_hash: a804960f06333ac7bee6cd52e47f56aa81e28e28c8587ac1786b0951fe14deef
   process: null
   roast_type: filter
+  schema_version: 20
+  status: ok
+  url: https://www.praziarenepera.sk/produkt/mexiko-esmeralda/
+- last_seen: '2026-07-14'
+  name: Káva MEXIKO ESMERALDA
+  origin: Mexico
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: 500
+  - price: 28.9
+    weight_g: 1000
+  page_hash: a804960f06333ac7bee6cd52e47f56aa81e28e28c8587ac1786b0951fe14deef
+  process: null
+  roast_type: espresso
   schema_version: 20
   status: ok
   url: https://www.praziarenepera.sk/produkt/mexiko-esmeralda/
@@ -2707,6 +3004,33 @@ epera-coffee:
   process: washed
   quantity: null
   roast_type: filter
+  schema_version: 22
+  status: ok
+  stock_status: in-stock
+  sweetness: 6
+  tasting_notes: bergamot, grapefruit, čokoláda
+  url: https://www.praziarenepera.sk/produkt/kava-kena/
+- acidity: 8
+  bitterness: 3
+  body: 7
+  brewing_recommendations: Espresso, Filter
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Káva KEŇA
+  origin: Kenya
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: 500
+  - price: 28.9
+    weight_g: 1000
+  page_hash: 7c24c3b78ea557d398ce5ac2a3af0c3ff5f8e67f2605d463eabe6675a028aeb0
+  price_from: null
+  price_to: null
+  process: washed
+  quantity: null
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -2740,6 +3064,33 @@ epera-coffee:
   sweetness: null
   tasting_notes: citrónová tráva, magnólia, sušené slivky
   url: https://www.praziarenepera.sk/produkt/etiopia/
+- acidity: 5
+  bitterness: null
+  body: null
+  brewing_recommendations: filter, espresso
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Káva ETIÓPIA
+  origin: Ethiopia
+  packaging:
+  - price: 8.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: 500
+  - price: 28.9
+    weight_g: 1000
+  page_hash: d5740aab5ebf8fb18274c6bfcf0cd79a0b0bec292d5bece28c3565c98bfbb369
+  price_from: null
+  price_to: null
+  process: washed
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: citrónová tráva, magnólia, sušené slivky
+  url: https://www.praziarenepera.sk/produkt/etiopia/
 - last_seen: '2026-07-20'
   page_hash: 4c1a7f25735685bc7f52bde9bb15c0c439afe641fbfb9478a0de7fa57f17718e
   status: not_a_product
@@ -2764,7 +3115,7 @@ epera-coffee:
   packaging:
   - price: 7.9
     weight_g: 250
-  - price: 12.9
+  - price: 13.9
     weight_g: 500
   - price: 24.9
     weight_g: 1000
@@ -2774,25 +3125,9 @@ epera-coffee:
   schema_version: 20
   status: ok
   url: https://www.praziarenepera.sk/produkt/vietnam-100-robusta/
-- blend: true
-  blend_origins:
-  - Brazil
-  last_seen: '2026-07-14'
-  missing_fields:
-  - weight_g
-  name: NITRO COLD BREW TONIC
-  origin: Blend
-  packaging:
-  - price: 2.85
-    weight_g: null
-  - price: 97.8
-    weight_g: null
+- last_seen: '2026-07-14'
   page_hash: 5cf75cdc8f734efb78fd994698a34eb769791675cb376e66a5ef37be12bfb9eb
-  process: null
-  reextract_attempts: 1
-  roast_type: filter
-  schema_version: 20
-  status: incomplete
+  status: not_a_product
   url: https://www.praziarenepera.sk/produkt/nitro-cold-brew-tonic/
 - acidity: null
   bitterness: null
@@ -2800,14 +3135,12 @@ epera-coffee:
   brewing_recommendations: Espresso, Filter
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Káva GUATEMALA
   origin: Guatemala
   packaging:
   - price: 8.9
     weight_g: 250
-  - price: 14.9
+  - price: 15.9
     weight_g: 500
   - price: 28.9
     weight_g: 1000
@@ -2816,9 +3149,9 @@ epera-coffee:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: arašidy, horká čokoláda, pomelo
@@ -2834,7 +3167,7 @@ epera-coffee:
   packaging:
   - price: 8.7
     weight_g: 250
-  - price: 14.5
+  - price: 15.5
     weight_g: 500
   - price: 27.9
     weight_g: 1000
@@ -2856,7 +3189,7 @@ epera-coffee:
   packaging:
   - price: 8.9
     weight_g: 250
-  - price: 14.5
+  - price: 15.9
     weight_g: 500
   - price: 28.5
     weight_g: 1000
@@ -2916,7 +3249,7 @@ goriffee:
     weight_g: 1000
   page_hash: 7f367d91e048b2e56acf935198d01d1f169af4bd1bdb6ebc6f678465d2c907d3
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/milkyway-espresso-blend/
@@ -3123,20 +3456,8 @@ green-plantation:
   status: incomplete
   url: https://www.gpkava.sk/p/indonezia-barokah-kerinci-filter
 - last_seen: '2026-07-10'
-  missing_fields:
-  - roast_type
-  name: Biely čaj
-  origin: Vietnam
-  packaging:
-  - price: 7.7
-    weight_g: 50
-  - price: 9.1
-    weight_g: 50
   page_hash: 7e31885ea2eb4b9ec61ece567bbab9c79e2a129e8cffc4bd087d6f0b8efd0cab
-  process: null
-  roast_type: null
-  schema_version: 16
-  status: incomplete
+  status: not_a_product
   url: https://www.gpkava.sk/biely-caj
 - last_seen: '2026-07-20'
   page_hash: 88e41b55cc9c4f251f5d335d87bdc3ac9777f107fc60168be1480da1d702acbb
@@ -3180,7 +3501,6 @@ green-plantation:
   url: https://www.gpkava.sk/cukor
 - last_seen: '2026-07-10'
   missing_fields:
-  - roast_type
   - price
   name: Kolumbia - Neiva | OMNI
   origin: Colombia
@@ -3191,7 +3511,23 @@ green-plantation:
     weight_g: 1000
   page_hash: 0de1095c310ea34003691e2b5ca9984c1b13ef93b3577f5e97754937ba0ed225
   process: null
-  roast_type: null
+  roast_type: filter
+  schema_version: 16
+  status: incomplete
+  url: https://www.gpkava.sk/p/kolumbia-neiva-omni
+- last_seen: '2026-07-10'
+  missing_fields:
+  - price
+  name: Kolumbia - Neiva | OMNI
+  origin: Colombia
+  packaging:
+  - price: 13.2
+    weight_g: 250
+  - price: 13.2
+    weight_g: 1000
+  page_hash: 0de1095c310ea34003691e2b5ca9984c1b13ef93b3577f5e97754937ba0ed225
+  process: null
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.gpkava.sk/p/kolumbia-neiva-omni
@@ -3253,7 +3589,6 @@ green-plantation:
   url: https://www.gpkava.sk/zaujimave-videa-na-temu-kava
 - last_seen: '2026-07-10'
   missing_fields:
-  - roast_type
   - price
   name: Kolumbia - Maracuya| OMNI
   origin: Colombia
@@ -3264,7 +3599,23 @@ green-plantation:
     weight_g: 1000
   page_hash: 3188813d8e8d0f760992a31bec84a6e4fc9fd7cc9f890debae4e9df75119f730
   process: null
-  roast_type: null
+  roast_type: filter
+  schema_version: 16
+  status: incomplete
+  url: https://www.gpkava.sk/p/kolumbia-maracuya-omni
+- last_seen: '2026-07-10'
+  missing_fields:
+  - price
+  name: Kolumbia - Maracuya| OMNI
+  origin: Colombia
+  packaging:
+  - price: 51.1
+    weight_g: 1000
+  - price: 42.94
+    weight_g: 1000
+  page_hash: 3188813d8e8d0f760992a31bec84a6e4fc9fd7cc9f890debae4e9df75119f730
+  process: null
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.gpkava.sk/p/kolumbia-maracuya-omni
@@ -3754,20 +4105,8 @@ green-plantation:
   status: not_a_product
   url: https://www.gpkava.sk/recepty-na-kavu
 - last_seen: '2026-07-10'
-  missing_fields:
-  - roast_type
-  name: Rooibos
-  origin: South Africa
-  packaging:
-  - price: 5.9
-    weight_g: 1000
-  - price: 3.1
-    weight_g: 50
   page_hash: cda40356a470e9dd1af986d583b3bcd74b11e4cd27c3937efdfafa19d060ca33
-  process: null
-  roast_type: null
-  schema_version: 16
-  status: incomplete
+  status: not_a_product
   url: https://www.gpkava.sk/rooibos
 - last_seen: '2026-07-20'
   page_hash: 60ac0300d2cc756be38456dd0f1f1a2dfa766704bd5c45e934eceb076b58bac6
@@ -4089,7 +4428,7 @@ incuple:
   origin: null
   packaging:
   - price: 36.0
-    weight_g: 250
+    weight_g: 1000
   page_hash: 5047c191ed521ebdec0818d75178fa9f85b37c395674169efc5f1bccdc80794f
   process: null
   roast_type: filter
@@ -4104,7 +4443,7 @@ incuple:
   origin: null
   packaging:
   - price: 36.0
-    weight_g: 125
+    weight_g: 750
   page_hash: bec3e2363aef2c09dc8e925433623feffb6bfe8c3804f9350646840fd59647db
   process: null
   roast_type: null
@@ -4352,15 +4691,12 @@ jungle-roastery:
   url: https://www.jungleroastery.sk/honduras/
 - acidity: null
   bitterness: null
-  blend: true
   body: null
   brewing_recommendations: Filter
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: RWANDA - Kigali
-  origin: Blend
+  origin: Rwanda
   packaging:
   - price: 44.0
     variant: 'Praženie: Filter - Light roast'
@@ -4373,9 +4709,9 @@ jungle-roastery:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: filter
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: egreš, pomaranč, čierny čaj, muškátový oriešok, karamel
@@ -4428,7 +4764,6 @@ kaan-roastery:
   is_decaffeinated: null
   last_seen: '2026-07-20'
   missing_fields:
-  - roast_type
   - price
   name: Banana Bread
   origin: Blend
@@ -4442,7 +4777,7 @@ kaan-roastery:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
   status: incomplete
   stock_status: null
@@ -4489,8 +4824,6 @@ kaan-roastery:
   brewing_recommendations: espresso, automatický kávovar, moka kanvička
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Feeling good
   origin: Blend
   packaging:
@@ -4501,9 +4834,9 @@ kaan-roastery:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: mliečna čokoláda, orechy, sušené hrozienka
@@ -4528,7 +4861,7 @@ kaan-roastery:
   price_to: null
   process: washed
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: null
@@ -4552,7 +4885,7 @@ kaan-roastery:
   price_to: null
   process: washed
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: null
@@ -4566,7 +4899,6 @@ kaan-roastery:
   is_decaffeinated: false
   last_seen: '2026-07-20'
   missing_fields:
-  - roast_type
   - price
   name: Brazília Cerrado Fine
   origin: Brazil
@@ -4582,7 +4914,7 @@ kaan-roastery:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
   status: incomplete
   stock_status: null
@@ -4607,8 +4939,6 @@ kaan-roastery:
   brewing_recommendations: espresso, moka kanvička, automatický kávovar
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Sumatra Avatara
   origin: Indonesia
   packaging:
@@ -4619,9 +4949,9 @@ kaan-roastery:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: čerešňa, marhuľa, jazmín
@@ -4648,7 +4978,7 @@ kaan-roastery:
   price_to: null
   process: null
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: incomplete
   stock_status: null
@@ -4683,7 +5013,7 @@ kaan-roastery:
   price_to: null
   process: other
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -4760,10 +5090,8 @@ kaffa-roastery:
   brewing_recommendations: Espresso
   is_decaffeinated: false
   last_seen: '2026-07-20'
-  missing_fields:
-  - origin
   name: Ethiopia Shantawene Ayla
-  origin: null
+  origin: Ethiopia
   packaging:
   - price: 13.69
     weight_g: 250
@@ -4774,7 +5102,7 @@ kaffa-roastery:
   quantity: null
   roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: Jahoda, čokoládový bonbón, bergamot, pomarančový kvet
@@ -4809,8 +5137,6 @@ karma-coffee:
   brewing_recommendations: null
   is_decaffeinated: true
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: CONDOR - DECAFE
   origin: Colombia
   packaging:
@@ -4821,10 +5147,32 @@ karma-coffee:
   price_to: null
   process: null
   quantity: null
-  reextract_attempts: 1
-  roast_type: null
+  roast_type: filter
   schema_version: 22
-  status: incomplete
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: ČOKOLÁDA – MANDLE – KARAMEL
+  url: https://www.karmacoffee.sk/obchod/condor-decafe-kolumbia/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: true
+  last_seen: '2026-07-20'
+  name: CONDOR - DECAFE
+  origin: Colombia
+  packaging:
+  - price: 12.0
+    weight_g: 250
+  page_hash: 830da25327bf4df961c3459117a5b0f23f6aa2c0ebe312681435539db2929f15
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: ČOKOLÁDA – MANDLE – KARAMEL
@@ -4851,8 +5199,6 @@ karma-coffee:
   brewing_recommendations: null
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: ARICHA - BARREL AGED EDITION ETIÓPIA - YIRGACHEFFE
   origin: Ethiopia
   packaging:
@@ -4863,10 +5209,32 @@ karma-coffee:
   price_to: null
   process: null
   quantity: null
-  reextract_attempts: 2
-  roast_type: null
+  roast_type: filter
   schema_version: 22
-  status: incomplete
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: TROPICKÉ OVOCIE – HROZIENKA – RUMOVÉ PRALINKY
+  url: https://www.karmacoffee.sk/obchod/aricha-barrel-aged-etiopia-copy/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: ARICHA - BARREL AGED EDITION ETIÓPIA - YIRGACHEFFE
+  origin: Ethiopia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  page_hash: f1353dcbc8b7dc8d70ccfa605ed10edef332c72369a11851347c66e4ab8c535c
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: TROPICKÉ OVOCIE – HROZIENKA – RUMOVÉ PRALINKY
@@ -4917,6 +5285,29 @@ karma-coffee:
   sweetness: null
   tasting_notes: JAHODY – LESNÉ OVOCIE
   url: https://www.karmacoffee.sk/obchod/funky-filter-kolumbia/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-10-14'
+  name: FUNKY FILTER
+  origin: Colombia
+  packaging:
+  - price: 14.0
+    weight_g: 250
+  page_hash: 617668a533530bb125f80f63e4a39e655b4386b0758ab0b898c5cff8afda4a12
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: JAHODY – LESNÉ OVOCIE
+  url: https://www.karmacoffee.sk/obchod/funky-filter-kolumbia/
 - last_seen: '2026-10-18'
   page_hash: 36c20d6adc5aa9865ff392f16022bfe8e7225c2b884b6dc3ed6441cc27d732bc
   status: not_a_product
@@ -4931,8 +5322,6 @@ karma-coffee:
   brewing_recommendations: null
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: MANDALA BLEND
   origin: Blend
   packaging:
@@ -4943,10 +5332,46 @@ karma-coffee:
   price_to: null
   process: null
   quantity: null
-  reextract_attempts: 2
-  roast_type: null
+  roast_type: filter
   schema_version: 22
-  status: incomplete
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: SUŠENÉ OVOCIE – ČOKOLÁDA – RUM Mandala Blend je nami vytvorená zmes
+    káv vyváženej chuti s tónmi orieškov v sladkej mliečnej čokoláde s náznakom ovocných
+    tónov lesného ovocia. Zloženie je obmieňané počas roka za účelom využitia maximálne
+    čerstvých zberov pri zachovaní identického chuťového profilu. Mandala Blend je
+    vhodná ako moderné espresso, či vynikajúci základ pre mliečne kávové nápoje. Aktuálne
+    sme Mandala blend namiešali z dvoch vynikajúcich naturálok z Kolumbie z farmy
+    La Claudina a Brazílie Monte Alto. Rumovo čokoládová Monte Alto tvorí základ blendu,
+    ktorú dopĺňa ovocná a šťavnatá La Claudina z regiónu Antioquia, Kolumbia V chuti
+    očakávajte mix ovocia, čokolády a sladkej rumovej dochuti. Pre maximálny pôžitok
+    spotrebujte kávu do 6 mesiacov od dátumu praženia vyznačeného na obale. Skladujte
+    v suchu a pri izbovej teplote.
+  url: https://www.karmacoffee.sk/obchod/mandala-blend-brazilia-kolumbia/
+- acidity: null
+  bitterness: null
+  blend: true
+  blend_origins:
+  - Brazil
+  - Colombia
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: MANDALA BLEND
+  origin: Blend
+  packaging:
+  - price: 12.0
+    weight_g: 250
+  page_hash: 5cc6cf89c1d393d47304f2d2982ecdc9a017da5c9cfca132bfbc1c4460f98cfa
+  price_from: null
+  price_to: null
+  process: null
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: SUŠENÉ OVOCIE – ČOKOLÁDA – RUM Mandala Blend je nami vytvorená zmes
@@ -5573,7 +5998,7 @@ kavoholik:
   origin: Blend
   packaging:
   - price: 38.62
-    weight_g: 80
+    weight_g: 640
   page_hash: fbc6a3b12d508ebff365626b98a4dafa7c5399af0b8f2d63bfbb12c2b1a2d80c
   price_from: null
   price_to: null
@@ -6155,7 +6580,7 @@ praziaren-velke-zaluzie:
   price_to: 34
   process: washed
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -6774,7 +7199,7 @@ ready-after:
     weight_g: 1000
   page_hash: c92998624a1e1c3d5f0478077674779931bbdb04c5103c1794dd43f80cd343f7
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 16
   status: ok
   url: https://www.readyafter.sk/vietnam-lang-biang-anaerobic/
@@ -6981,8 +7406,6 @@ simple-coffee:
   brewing_recommendations: null
   is_decaffeinated: false
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Zrnková káva Mexiko – jemná s čokoládou a orieškami
   origin: Mexico
   packaging:
@@ -6995,9 +7418,9 @@ simple-coffee:
   price_to: 35.9
   process: null
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: in-stock
   sweetness: null
   tasting_notes: čokoláda, oriešky, jemné ovocné tóny
@@ -7057,7 +7480,7 @@ simple-coffee:
     weight_g: 1000
   page_hash: 06c82491f93613300649283df167743cd97fdf8397a93fd7b06e67969dc384ea
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 20
   status: ok
   url: https://simplecoffee.sk/produkt/zrnkova-kava-z-guatemala-guatemala-el-quiche/
@@ -7086,7 +7509,7 @@ simple-coffee:
   price_to: 35.9
   process: null
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -7181,8 +7604,6 @@ simple-coffee:
     dlho, stratí sladkosť a vystúpi horkosť.'
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Zrnková káva z Dominikánskej republiky – karibská 100 % arabica
   origin: Dominican Republic
   packaging:
@@ -7195,9 +7616,9 @@ simple-coffee:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: karamelová aróma, orechová chuť, stredná acidita, plné telo a jemne
@@ -7225,7 +7646,7 @@ simple-coffee:
   price_to: 35.9
   process: null
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -7285,7 +7706,7 @@ simple-coffee:
   price_to: null
   process: null
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -7317,7 +7738,7 @@ simple-coffee:
   price_to: null
   process: null
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: ok
   stock_status: in-stock
@@ -7387,7 +7808,7 @@ simple-coffee:
   price_to: null
   process: null
   quantity: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 22
   status: incomplete
   stock_status: null
@@ -7404,13 +7825,14 @@ simple-coffee:
     weight_g: 1000
   page_hash: 64b9cf377f2ff3cdcf6ff12274115964f0494d0f511704e814bca84cb37a2b0b
   process: other
-  roast_type: filter
+  roast_type: espresso
   schema_version: 20
   status: ok
   url: https://simplecoffee.sk/produkt/zrnkova-bezkofeinova-kava-decaf/
-- last_seen: '2026-07-14'
+- blend: true
+  last_seen: '2026-07-14'
   name: Espresso Blend Brazil / India 80/20
-  origin: Brazil
+  origin: Blend
   packaging:
   - price: 8.9
     weight_g: 250
@@ -7453,7 +7875,7 @@ simple-coffee:
     weight_g: 1000
   page_hash: 6f02a141ad30fe1617b62e17d01b4be69edbba1ab82d5527ce2af276570c39e2
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 20
   status: ok
   url: https://simplecoffee.sk/produkt/simple-special-praziara/
@@ -7535,7 +7957,7 @@ simple-coffee:
     weight_g: 1000
   page_hash: 769bb9ef0fe7a903eefba5916bab7f1390f3cca22799b817870b7e569d57ce35
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 20
   status: ok
   url: https://simplecoffee.sk/produkt/zrnkova-kava-z-bolivie/
@@ -7586,7 +8008,7 @@ simple-coffee:
     weight_g: 1000
   page_hash: b8b50ff79f29440d3bb8757f79a837793b02a87f3b6b87d858fd781d15627c9e
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 20
   status: ok
   url: https://simplecoffee.sk/produkt/zrnkova-kava-z-burundi/
@@ -7656,8 +8078,6 @@ spojka-roastery:
   brewing_recommendations: null
   is_decaffeinated: false
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Humming Bird, omni roast
   origin: Costa Rica
   packaging:
@@ -7672,10 +8092,36 @@ spojka-roastery:
   price_to: null
   process: washed
   quantity: null
-  reextract_attempts: 1
-  roast_type: null
+  roast_type: filter
   schema_version: 22
-  status: incomplete
+  status: ok
+  stock_status: out-of-stock
+  sweetness: null
+  tasting_notes: floral, hibiscus, chocolate, cherry
+  url: https://shop.spojkaroastery.com/en/products/humming-bird
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  name: Humming Bird, omni roast
+  origin: Costa Rica
+  packaging:
+  - price: 19.0
+    weight_g: 200
+  - price: 46.0
+    weight_g: 500
+  - price: 90.0
+    weight_g: 1000
+  page_hash: d7d695037450e850aa82b9463c8c457c8e93f5229c650184408305e4bdc8bd19
+  price_from: null
+  price_to: null
+  process: washed
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
   stock_status: out-of-stock
   sweetness: null
   tasting_notes: floral, hibiscus, chocolate, cherry
@@ -7834,11 +8280,25 @@ suca-roastery:
     weight_g: 250
   - price: 11.5
     weight_g: null
+  page_hash: 14304bb10c3d47899d7385d1171b30393962bd477d5e0557c9bdc9dca75c8943
+  process: null
+  roast_type: filter
+  schema_version: 6
+  status: incomplete
+  url: https://www.sucaroastery.sk/zrnkova-kava-na-filter
+- last_seen: '2026-07-08'
+  missing_fields:
+  - weight_g
+  name: Kenya Endebess natural
+  origin: Kenya
+  packaging:
+  - price: 9.8
+    weight_g: 250
   - price: 11.5
     weight_g: null
   page_hash: 14304bb10c3d47899d7385d1171b30393962bd477d5e0557c9bdc9dca75c8943
   process: null
-  roast_type: filter
+  roast_type: espresso
   schema_version: 6
   status: incomplete
   url: https://www.sucaroastery.sk/zrnkova-kava-na-filter
@@ -7880,6 +8340,31 @@ suca-roastery:
   page_hash: 72fd0062c2d7d0649e6297ada38080732511cf34f77e52defb4fd77e9bdee748
   process: null
   roast_type: filter
+  schema_version: 16
+  status: incomplete
+  url: https://www.sucaroastery.sk/co-fermented
+- last_seen: '2026-07-10'
+  missing_fields:
+  - origin
+  - weight_g
+  name: Co-fermented
+  origin: null
+  packaging:
+  - price: 9.8
+    weight_g: 250
+  - price: 10.0
+    weight_g: null
+  - price: 10.9
+    weight_g: 250
+  - price: 15.9
+    weight_g: null
+  - price: 11.0
+    weight_g: null
+  - price: 12.9
+    weight_g: null
+  page_hash: 72fd0062c2d7d0649e6297ada38080732511cf34f77e52defb4fd77e9bdee748
+  process: null
+  roast_type: espresso
   schema_version: 16
   status: incomplete
   url: https://www.sucaroastery.sk/co-fermented
@@ -8009,16 +8494,39 @@ suca-roastery:
   origin: Kenya
   packaging:
   - price: 11.5
-    variant: espresso 250g
+    variant: 250g
     weight_g: 250
   - price: 11.5
-    variant: filter 250g
-    weight_g: 250
-  - price: 11.5
-    variant: espresso 500g
+    variant: 500g
     weight_g: 500
+  page_hash: 13d483d027c914830b8d92c7631f573dea399186992a277a4ae1a0ff0b880be7
+  price_from: 9.8
+  price_to: null
+  process: natural
+  quantity: null
+  roast_type: filter
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: jahodový džem, čučoriedky, mango a dezertné víno
+  url: https://www.sucaroastery.sk/p/kenya-endebess-natural
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  missing_fields:
+  - price
+  name: Kenya Endebess natural
+  origin: Kenya
+  packaging:
   - price: 11.5
-    variant: filter 500g
+    variant: 250g
+    weight_g: 250
+  - price: 11.5
+    variant: 500g
     weight_g: 500
   page_hash: 13d483d027c914830b8d92c7631f573dea399186992a277a4ae1a0ff0b880be7
   price_from: 9.8
@@ -8143,10 +8651,8 @@ suca-roastery:
   status: not_a_product
   url: https://www.sucaroastery.sk/https-www-sucaroastery-sk-kontakty-praziaren
 - last_seen: '2026-07-12'
-  missing_fields:
-  - origin
   name: Ethiopia Abebe Hilu Yirgacheffe
-  origin: null
+  origin: Ethiopia
   packaging:
   - price: 9.3
     weight_g: 250
@@ -8156,13 +8662,11 @@ suca-roastery:
   process: natural
   roast_type: filter
   schema_version: 19
-  status: incomplete
+  status: ok
   url: https://www.sucaroastery.sk/p/ethiopia-abebe-hilu-yirgacheffe
 - last_seen: '2026-07-12'
-  missing_fields:
-  - origin
   name: Ethiopia Abebe Hilu Yirgacheffe
-  origin: null
+  origin: Ethiopia
   packaging:
   - price: 9.3
     weight_g: 250
@@ -8172,7 +8676,7 @@ suca-roastery:
   process: natural
   roast_type: espresso
   schema_version: 19
-  status: incomplete
+  status: ok
   url: https://www.sucaroastery.sk/p/ethiopia-abebe-hilu-yirgacheffe
 - last_seen: '2026-07-20'
   page_hash: 4873ef2d1d7604eb5aa7ea3c3bc58727f80964aacf8984458deb5dea54f9ae14
@@ -8784,10 +9288,8 @@ trinity-beans:
   brewing_recommendations: espresso, automatické kávovary aj moka konvičku
   is_decaffeinated: false
   last_seen: '2026-07-20'
-  missing_fields:
-  - origin
   name: Brasil Cerrado Fine
-  origin: null
+  origin: Brazil
   packaging:
   - price: 9.0
     weight_g: 250
@@ -8802,7 +9304,7 @@ trinity-beans:
   quantity: null
   roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: in-stock
   sweetness: null
   tasting_notes: Nugát Horká čokoláda Vlašské orechy Sladkosť hrozienok
@@ -9186,8 +9688,6 @@ triple-five-coffee:
   brewing_recommendations: Kalita, Chemex, French press, V60, Aeropress
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Colombia Pink Bourbon
   origin: Colombia
   packaging:
@@ -9200,9 +9700,9 @@ triple-five-coffee:
   price_to: null
   process: null
   quantity: null
-  roast_type: null
+  roast_type: filter
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: floral, brown sugar, brown spice, black tea, citrus fruit
@@ -9230,7 +9730,7 @@ two-hands:
     weight_g: 1000
   page_hash: 7bc6fcf549e0046282b1e1f191eef5686568904e28b0d9ac86362f740c03ca1c
   process: washed
-  roast_type: filter
+  roast_type: espresso
   schema_version: 20
   status: ok
   url: https://www.twohands.sk/kena/
@@ -9260,8 +9760,6 @@ two-hands:
   brewing_recommendations: filter, espresso, V60, aeropress, moka
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Rwanda – Wild Gorillas
   origin: Rwanda
   packaging:
@@ -9274,9 +9772,34 @@ two-hands:
   price_to: null
   process: washed
   quantity: null
-  roast_type: null
+  roast_type: filter
   schema_version: 22
-  status: incomplete
+  status: ok
+  stock_status: null
+  sweetness: null
+  tasting_notes: pomaranč, citrón, zelený čaj, slivka
+  url: https://www.twohands.sk/rwanda-wild-gorillas/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: filter, espresso, V60, aeropress, moka
+  is_decaffeinated: null
+  last_seen: '2026-07-20'
+  name: Rwanda – Wild Gorillas
+  origin: Rwanda
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 44.0
+    weight_g: 500
+  page_hash: 7dee679cd120fe4ed46e22d26bd81d38663f971d81ab292f64d6e66242e5c63b
+  price_from: null
+  price_to: null
+  process: washed
+  quantity: null
+  roast_type: espresso
+  schema_version: 22
+  status: ok
   stock_status: null
   sweetness: null
   tasting_notes: pomaranč, citrón, zelený čaj, slivka
@@ -9322,8 +9845,6 @@ two-hands:
   brewing_recommendations: espresso, moka pot, džezva
   is_decaffeinated: null
   last_seen: '2026-07-20'
-  missing_fields:
-  - roast_type
   name: Guatemala Las Moritas
   origin: Guatemala
   packaging:
@@ -9336,9 +9857,9 @@ two-hands:
   price_to: 37
   process: washed
   quantity: null
-  roast_type: null
+  roast_type: espresso
   schema_version: 22
-  status: incomplete
+  status: ok
   stock_status: in-stock
   sweetness: null
   tasting_notes: červené zrelé ovocie, vanilka, mliečna čokoláda, mandle
@@ -9411,7 +9932,6 @@ two-hands:
   last_seen: '2026-07-20'
   missing_fields:
   - origin
-  - roast_type
   name: Single Cherry Lady
   origin: null
   packaging:
@@ -9426,7 +9946,36 @@ two-hands:
   price_to: 32
   process: washed
   quantity: null
-  roast_type: null
+  roast_type: filter
+  schema_version: 22
+  status: incomplete
+  stock_status: null
+  sweetness: null
+  tasting_notes: yuzu,ríbezle, karamel
+  url: https://www.twohands.sk/single-cherry-lady/
+- acidity: null
+  bitterness: null
+  body: null
+  brewing_recommendations: null
+  is_decaffeinated: false
+  last_seen: '2026-07-20'
+  missing_fields:
+  - origin
+  name: Single Cherry Lady
+  origin: null
+  packaging:
+  - price: 14.0
+    variant: 200g
+    weight_g: 200
+  - price: 32.0
+    variant: 500g
+    weight_g: 500
+  page_hash: 38427857892883059563a3cf236879194d23a11b85b3990d8d18267fdb2b25f4
+  price_from: 14
+  price_to: 32
+  process: washed
+  quantity: null
+  roast_type: espresso
   schema_version: 22
   status: incomplete
   stock_status: null
@@ -9434,11 +9983,8 @@ two-hands:
   tasting_notes: yuzu,ríbezle, karamel
   url: https://www.twohands.sk/single-cherry-lady/
 - last_seen: '2026-07-14'
-  missing_fields:
-  - origin
-  - roast_type
   name: Etiópia – Don’t touch
-  origin: null
+  origin: Ethiopia
   packaging:
   - price: 16.0
     weight_g: 200
@@ -9446,9 +9992,23 @@ two-hands:
     weight_g: 500
   page_hash: f43198647d98a017f9d06d4d281e550d7ae892e253ddcaff3c5c4e91a88236e7
   process: natural
-  roast_type: null
+  roast_type: filter
   schema_version: 20
-  status: incomplete
+  status: ok
+  url: https://www.twohands.sk/etiopia-dont-touch/
+- last_seen: '2026-07-14'
+  name: Etiópia – Don’t touch
+  origin: Ethiopia
+  packaging:
+  - price: 16.0
+    weight_g: 200
+  - price: 46.0
+    weight_g: 500
+  page_hash: f43198647d98a017f9d06d4d281e550d7ae892e253ddcaff3c5c4e91a88236e7
+  process: natural
+  roast_type: espresso
+  schema_version: 20
+  status: ok
   url: https://www.twohands.sk/etiopia-dont-touch/
 - last_seen: '2026-10-12'
   page_hash: 34ab110a88c97d344a2c187a13310f5e6aba7e180385a58ece6a9a631b8fa5c4

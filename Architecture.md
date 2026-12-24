@@ -98,8 +98,8 @@ sharing both weight *and* price is fine, though, when they carry distinct
 the same) — this heuristic only looks at distinct weights, so it never
 flags that case. Every entry
 is validated against `data/products.schema.yaml` (via `validate_entry()`)
-before being kept — a validation failure means a bug in this module, not bad
-website content.
+before being kept — an entry that fails validation is logged and discarded,
+keeping whatever was stored for that URL before.
 
 A `SCHEMA_VERSION` constant is stamped on every `ok`/`incomplete` entry.
 `process_roaster`'s hash-gate only skips re-extraction when the prior
@@ -128,7 +128,7 @@ anymore. `incomplete`/`not_a_product` entries never reach the site.
 
 ## Cost & Politeness
 
-Model: `google/gemini-2.5-flash-lite`, falling back to `google/gemini-2.5-flash` on model-level errors (ordered `MODELS` list, `OPENROUTER_MODELS` env override — issue #42), via [OpenRouter](https://openrouter.ai/) ($0.10/$0.40 per 1M input/output tokens; originally `claude-haiku-4-5-20251001` direct via Anthropic at $1/$5 — switched for lower per-call cost, same tool-call-optional extraction behavior). The old pipeline made ~1 LLM call per roaster (~23/day, whole-listing extraction). Per-product detail fetching means one call per *product*, but the hash gate keeps steady-state cost low — verified live: a second run over unchanged pages made **zero** LLM calls. The one-time cost is the first run over all products per roaster (dozens), plus one wasted call per nav/category link that slips past discovery's filter (also a one-time cost — subsequently cached as `not_a_product`).
+Model: `google/gemini-2.5-flash-lite`, falling back to `google/gemini-3.1-flash-lite` on model-level errors (ordered `MODELS` list, `OPENROUTER_MODELS` env override — issue #42), via [OpenRouter](https://openrouter.ai/) ($0.10/$0.40 per 1M input/output tokens; originally `claude-haiku-4-5-20251001` direct via Anthropic at $1/$5 — switched for lower per-call cost, same tool-call-optional extraction behavior). The old pipeline made ~1 LLM call per roaster (~23/day, whole-listing extraction). Per-product detail fetching means one call per *product*, but the hash gate keeps steady-state cost low — verified live: a second run over unchanged pages made **zero** LLM calls. The one-time cost is the first run over all products per roaster (dozens), plus one wasted call per nav/category link that slips past discovery's filter (also a one-time cost — subsequently cached as `not_a_product`).
 
 No per-domain rate limiting/delay exists yet — roasters are still processed sequentially (one at a time, no concurrency), which limits worst-case request rate against any single domain, but there's no explicit inter-request delay within a roaster's product loop.
 

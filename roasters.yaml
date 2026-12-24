@@ -9,7 +9,7 @@ roasters:
 - metadata:
     city: Bratislava
   name: Kavoholik
-  scrape_url: https://kavoholik.sk/12-e-shop
+  scrape_url: https://kavoholik.sk/750-cerstvo-prazena-zrnkova-kava
   slug: kavoholik
   url: https://kavoholik.sk/
 - metadata:

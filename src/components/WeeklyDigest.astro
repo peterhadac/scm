@@ -20,10 +20,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const T = {
   en: {
     noData:
-      'The change feed starts with the next weekly update (Mondays around 8:00). Check back then — or subscribe to the RSS feed below so you don’t have to.',
+      'The change feed starts with the next daily update. Check back then — or subscribe to the RSS feed below so you don’t have to.',
     baseline:
-      'This was the first tracked week, so every coffee counts as “new”. Real week-over-week changes start appearing with the next update.',
-    asOf: (d: string) => `Changes from the update on ${d}`,
+      'A large part of the catalogue was added this week, so new coffees aren’t listed one by one. Individual arrivals return once a normal week has passed.',
+    period: (from: string, to: string) => `Changes from ${from} to ${to}`,
     newHeading: 'New this week',
     dropsHeading: 'Price drops',
     risesHeading: 'Price rises',
@@ -37,10 +37,10 @@ const T = {
   },
   sk: {
     noData:
-      'Prehľad zmien sa začne najbližšou týždennou aktualizáciou (pondelky okolo 8:00). Vráťte sa potom — alebo si nižšie pridajte RSS feed a nemusíte.',
+      'Prehľad zmien sa začne najbližšou dennou aktualizáciou. Vráťte sa potom — alebo si nižšie pridajte RSS feed a nemusíte.',
     baseline:
-      'Toto bol prvý sledovaný týždeň, takže ako „nová“ sa počíta každá káva. Skutočné medzitýždňové zmeny sa začnú zobrazovať od najbližšej aktualizácie.',
-    asOf: (d: string) => `Zmeny z aktualizácie ${d}`,
+      'Tento týždeň pribudla veľká časť katalógu, preto nové kávy nevypisujeme jednotlivo. Jednotlivé novinky sa vrátia po bežnom týždni.',
+    period: (from: string, to: string) => `Zmeny od ${from} do ${to}`,
     newHeading: 'Novinky tohto týždňa',
     dropsHeading: 'Zlacnené kávy',
     risesHeading: 'Zdražené kávy',
@@ -57,10 +57,10 @@ const T = {
 const fmtEur = (n: number) => `€${n.toFixed(2)}`;
 ---
 
-{digest.runDate === null && <p>{T.noData}</p>}
-{digest.runDate !== null && (
+{!digest.hasHistory && <p>{T.noData}</p>}
+{digest.hasHistory && (
   <>
-    <p class="wd-asof">{T.asOf(digest.runDate)}</p>
+    <p class="wd-asof">{T.period(digest.from, digest.to)}</p>
     {digest.isBaseline && <p>{T.baseline}</p>}
 
     <h2>{T.dropsHeading}</h2>
@@ -88,10 +88,10 @@ const fmtEur = (n: number) => `€${n.toFixed(2)}`;
     )}
 
     <h2>{T.newHeading}</h2>
-    {digest.newCoffees.length === 0 && <p>{T.nothingNew}</p>}
+    {digest.newCoffees.length === 0 && !digest.isBaseline && <p>{T.nothingNew}</p>}
     {digest.newCoffees.length > 0 && (
       <ul>
-        {digest.newCoffees.map((c) => (
+        {digest.newCoffees.map(({ row: c }) => (
           <li>
             <a href={safeUrl(c.url)} target="_blank" rel="noopener noreferrer">
               {c.name}

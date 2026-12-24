@@ -153,7 +153,7 @@ Full design in [`Architecture.md`](./Architecture.md). Summary:
 
 ### Scrape status values (per product, in `data/products.yaml`)
 - `ok` — extracted a name and ≥1 valid price/weight tier
-- `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model every run)
+- `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model until the page or `SCHEMA_VERSION` changes; the model's reason is logged as `declined:`)
 - A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
 - A fetch failure or JS-rendered-looking page leaves the existing entry untouched (no status overwrite, `last_seen` doesn't advance)
 
@@ -200,7 +200,7 @@ happened.
    for each one.
 
 ### LLM extraction (OpenRouter)
-One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-2.5-flash-lite` with fallback to `google/gemini-3.1-flash-lite` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page. The request and the response parser must use the same format: a JSON object written as reply text is an `ExtractionFailed`, never a decline.
+One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-3.1-flash-lite` with fallback to `google/gemini-2.5-flash-lite` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page. The request and the response parser must use the same format: a JSON object written as reply text is an `ExtractionFailed`, never a decline.
 
 Failures are handled at three levels:
 - **One page** (`ExtractionFailed`): empty, truncated, malformed or nameless reply, the provider refusing that page (an HTTP 403 that doesn't name a spent budget), or the API call failing after retries. Prior entries are kept and nothing is cached.
@@ -534,7 +534,7 @@ workflow, a new site section).
 
 ## Environment Variables / Secrets
 
-- `OPENROUTER_API_KEY` — required by scraper (OpenRouter, models `google/gemini-2.5-flash-lite` → `google/gemini-3.1-flash-lite` fallback), stored as GitHub Actions secret
+- `OPENROUTER_API_KEY` — required by scraper (OpenRouter, models `google/gemini-3.1-flash-lite` → `google/gemini-2.5-flash-lite` fallback), stored as GitHub Actions secret
 - `OPENROUTER_MODELS` — optional comma-separated ordered override of the extraction model list (issue #42)
 - `GOATCOUNTER_CODE` — optional GoatCounter site code (issue #56), stored as a GitHub Actions **repository variable** (not a secret) and passed to `pnpm build` by `pages.yml`. When unset (local dev, forks) the analytics scripts are simply not emitted. Enables pageviews + `out:<host><path>` outbound-click events on roaster links — the numbers behind referral conversations.
 

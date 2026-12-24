@@ -1806,7 +1806,7 @@ def test_extract_product_returns_tool_input():
     assert result == {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]}
 
 
-def test_extract_product_returns_none_when_model_explicitly_declines():
+def test_extract_product_returns_none_when_model_explicitly_declines(capsys):
     fake_client = MagicMock()
     fake_client.chat.completions.create.return_value = fake_completion(
         content="This is a category listing page, not a single coffee product."
@@ -1814,6 +1814,8 @@ def test_extract_product_returns_none_when_model_explicitly_declines():
 
     result = scrape.extract_product(fake_client, "https://x.sk/kava/", "markdown text")
     assert result is None
+    # The reason is logged: a wrongly rejected coffee is invisible otherwise.
+    assert "declined: https://x.sk/kava/ — 'This is a category listing page" in capsys.readouterr().out
 
 
 def test_extract_product_raises_on_empty_response():
@@ -3586,6 +3588,12 @@ async def test_process_roaster_caches_not_a_product_to_avoid_repeat_calls():
     entries2, _ = await scrape.process_roaster(crawler, client, ROASTER, entries, "2026-07-05")
     assert client.chat.completions.create.call_count == 1
     assert entries2[0]["last_seen"] == "2026-07-05"
+
+    # A rejection from an older schema version is re-checked once.
+    del entries2[0]["schema_version"]
+    entries3, _ = await scrape.process_roaster(crawler, client, ROASTER, entries2, "2026-07-06")
+    assert client.chat.completions.create.call_count == 2
+    assert entries3[0]["schema_version"] == scrape.SCHEMA_VERSION
 
 
 @pytest.mark.asyncio

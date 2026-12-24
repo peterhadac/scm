@@ -163,3 +163,5 @@ definitions:
       url: {type: string}
       last_seen: {type: string}
       page_hash: {type: string}
+      # Absent on entries from before v24, which are therefore re-checked once.
+      schema_version: {type: integer}

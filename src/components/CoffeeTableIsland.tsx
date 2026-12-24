@@ -756,7 +756,11 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                   {/* Decaf shows whether or not the process is known (#306). */}
                   <span className="inline-flex flex-wrap items-center gap-1">
                     {r.process ? (
-                      <Badge variant={r.processVariant} title={r.processLabel ?? undefined}>
+                      <Badge
+                        variant={r.processVariant}
+                        title={r.processLabel ?? undefined}
+                        className="shrink whitespace-normal"
+                      >
                         {r.processLabel}
                       </Badge>
                     ) : (

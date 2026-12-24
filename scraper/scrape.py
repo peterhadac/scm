@@ -327,6 +327,7 @@ NON_COFFEE_KEYWORDS = (
     "odvapnovac",
     "descaler",
     "tricko",
+    "triciek",
     "t-shirt",
     "nalepka",
     "sticker",
@@ -337,6 +338,11 @@ NON_COFFEE_KEYWORDS = (
     "cascara",
     "matcha",
     "rooibos",
+    # unroasted beans
+    "neprazen",
+    "zelena kava",
+    "green coffee",
+    "unroasted",
     "natierk",
     "zavaralo",
     "termoska",
@@ -1295,6 +1301,46 @@ def extract_shoptet_variations(soup):
         tiers.append(tier)
     raw_projection = json.dumps(sorted(pairs), ensure_ascii=False) if pairs else ""
     return raw_projection, tiers
+
+
+def extract_upgates_variations(soup):
+    """Parse an Upgates product page's (e.g. sucaroastery.sk) variant prices.
+
+    The page shows only the selected variant's price, so the model repeats it
+    for every weight. The `var upgates = {...}` script has every price but no
+    labels; the labels are the `select.variantsObject` options, in the same
+    order. That order is the only link between them, so anything that doesn't
+    line up (several selects, different counts) returns no tiers.
+
+    Same contract as `extract_shoptet_variations()`.
+    """
+    select = soup.select("select.variantsObject")
+    script = soup.find("script", string=re.compile(r"var upgates = \{"))
+    if len(select) != 1 or not script:
+        return "", []
+    text = script.string
+    try:
+        data, _ = json.JSONDecoder().raw_decode(text, text.index("var upgates = ") + len("var upgates = "))
+        prices = [float(o["price"]["withVat"]) for o in data["product"]["options"]]
+    except (ValueError, KeyError, TypeError):
+        return "", []
+    labels = [o.get_text(" ", strip=True) for o in select[0].find_all("option") if o.get("value") != "--"]
+    if data.get("currency") != "EUR" or len(labels) != len(prices):
+        return "", []
+
+    tiers = []
+    seen_tiers = set()
+    for label, price in zip(labels, prices):
+        weight_g = parse_weight(label)
+        variant = " ".join(re.sub(r"\d+(?:[.,]\d+)?\s*k?g\b", " ", label, flags=re.I).split())
+        if not is_valid_tier(weight_g, price) or (weight_g, variant) in seen_tiers:
+            continue
+        seen_tiers.add((weight_g, variant))
+        tier = {"weight_g": weight_g, "price": price}
+        if variant:
+            tier["variant"] = variant
+        tiers.append(tier)
+    return json.dumps(sorted(zip(labels, prices)), ensure_ascii=False), tiers
 
 
 async def _politeness_wait(throttle, delay=None):
@@ -2798,8 +2844,11 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
         shoptet_raw, shoptet_tiers = extract_shoptet_variations(soup)
         if not variation_tiers:
             variation_tiers = shoptet_tiers
+        upgates_raw, upgates_tiers = extract_upgates_variations(soup)
+        if not variation_tiers:
+            variation_tiers = upgates_tiers
 
-        page_hash = compute_page_hash(markdown, variations_raw + shoptet_raw)
+        page_hash = compute_page_hash(markdown, variations_raw + shoptet_raw + upgates_raw)
         hash_gate_ok = bool(group_priors) and all(
             p.get("page_hash") == page_hash
             and p.get("status") in ("ok", "incomplete", "not_a_product")

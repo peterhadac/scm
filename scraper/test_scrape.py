@@ -5775,3 +5775,59 @@ async def test_process_roaster_purges_non_coffee_priors(listing_ok):
     )
     assert [e["status"] for e in entries] == ["not_a_product"]
     assert entries[0]["url"] == url
+
+
+@pytest.mark.parametrize(
+    "name", ["Kostarika Bach – nepražená", "Zelená káva čistá", "Green Coffee Brazil", "Limitovaná edícia tričiek"]
+)
+def test_unroasted_beans_and_shirts_are_not_coffee(name):
+    assert not scrape.is_coffee(name)
+
+
+# --- extract_upgates_variations ----------------------------------------------
+
+
+def _upgates_html(labels, prices, currency="EUR", selects=1):
+    options = [{"id": str(i), "price": {"withVat": p, "withoutVat": 1}} for i, p in enumerate(prices)]
+    blob = json.dumps({"currency": currency, "product": {"options": options}})
+    select = "".join(f'<option value="{i}">{label}</option>' for i, label in enumerate(labels))
+    select = f'<select class="variantsObject"><option value="--">Vyberte ...</option>{select}</select>'
+    return f"<html><script>var upgates = {blob};upgates.callEvents=[];</script><body>{select * selects}</body></html>"
+
+
+def test_extract_upgates_variations_pairs_labels_with_prices_in_page_order():
+    raw, tiers = scrape.extract_upgates_variations(
+        _soup(_upgates_html(["omni 250g", "omni 1kg", "omni 100g"], [16.9, 59, 9]))
+    )
+    assert tiers == [
+        {"weight_g": 250, "price": 16.9, "variant": "omni"},
+        {"weight_g": 1000, "price": 59.0, "variant": "omni"},
+        {"weight_g": 100, "price": 9.0, "variant": "omni"},
+    ]
+    assert "16.9" in raw  # a price-only change must bust the page hash
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        "<html><body>plain</body></html>",
+        _upgates_html(["espresso 250g", "espresso 500g"], [8.9]),
+        _upgates_html(["250g"], [8.9], currency="CZK"),
+        _upgates_html(["250g"], [8.9], selects=2),
+        '<script>var upgates = {"product": null};</script><select class="variantsObject"></select>',
+        '<script>var upgates = {broken</script><select class="variantsObject"></select>',
+    ],
+)
+def test_extract_upgates_variations_gives_up_when_it_cannot_pair(html):
+    assert scrape.extract_upgates_variations(_soup(html)) == ("", [])
+
+
+def test_upgates_tiers_split_into_one_entry_per_roast():
+    _, tiers = scrape.extract_upgates_variations(
+        _soup(_upgates_html(["espresso 250g", "filter 250g", "espresso 500g", "filter 500g"], [11.5, 11.5, 18.6, 20.7]))
+    )
+    raw = {"name": "Sumatra Gayo", "origin": "Indonesia", "packaging": [{"price": "11,50 €", "weight": "250 g"}]}
+    entries = scrape.normalize_products(raw, "https://x.sk/s/", "2026-12-25", scrape.Hints(variation_tiers=tiers))
+    got = {e["roast_type"]: [(p["weight_g"], p["price"]) for p in e["packaging"]] for e in entries}
+    assert got == {"espresso": [(250, 11.5), (500, 18.6)], "filter": [(250, 11.5), (500, 20.7)]}
+    assert {e["status"] for e in entries} == {"ok"}

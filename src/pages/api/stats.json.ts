@@ -34,7 +34,9 @@ export const GET: APIRoute = async () => {
   let totalOk = 0;
   let totalIncomplete = 0;
 
-  for (const [, entries] of Object.entries(products)) {
+  const listed = new Set(((roasters.roasters || []) as { slug: string }[]).map((r) => r.slug));
+  for (const [slug, entries] of Object.entries(products)) {
+    if (!listed.has(slug)) continue;
     for (const entry of entries) {
       if (entry.status === 'ok') {
         totalOk++;

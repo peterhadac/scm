@@ -2103,20 +2103,6 @@ dobra-kava:
   status: not_a_product
   url: https://www.dobrakava.eu/kava/prazena
 - last_seen: '2026-07-08'
-  name: Burundi Kibingo washed
-  origin: Burundi
-  packaging:
-  - price: 13.2
-    weight_g: 300
-  - price: 41.8
-    weight_g: 1000
-  page_hash: b2d517f5e37ad01439bf24bf8a69c6b195e8db86ca403ef139527f773a75e1b9
-  process: null
-  roast_type: filter
-  schema_version: 14
-  status: ok
-  url: https://www.dobrakava.eu/prazena/burundi-kibingo-washed
-- last_seen: '2026-07-08'
   page_hash: 95557a1bb003ec3bc756790223dc422b31210bf26a864e3690b0bbca80ac0ccc
   status: not_a_product
   url: https://www.dobrakava.eu/chut/kvetinova
@@ -2225,20 +2211,6 @@ dobra-kava:
   status: not_a_product
   url: https://www.dobrakava.eu/prislusenstvo
 - last_seen: '2026-07-08'
-  name: Uganda Mubuku honey
-  origin: Uganda
-  packaging:
-  - price: 11.7
-    weight_g: 300
-  - price: 37.05
-    weight_g: 1000
-  page_hash: 03da95218251ee877807adfe9557a787a4387016fcebd9413a3e77e483721dc2
-  process: null
-  roast_type: filter
-  schema_version: 14
-  status: ok
-  url: https://www.dobrakava.eu/prazena/uganda-mubuku-honey
-- last_seen: '2026-07-08'
   page_hash: cfdbf743ff246920f2304fa9ce3065ae38fa05b3183da4e78f91ee2b0ef881d5
   status: not_a_product
   url: https://www.dobrakava.eu/napoje/biele-vino-s-kavovymi-listami-075l
@@ -2262,20 +2234,6 @@ dobra-kava:
   page_hash: 069f3f5c2bcb4941dfcaed5d636f942a2b05fe2da4fffdaac74e830c522a461b
   status: not_a_product
   url: https://www.dobrakava.eu/prislusenstvo/priprava-servirovanie
-- last_seen: '2026-07-08'
-  name: Ethiopia
-  origin: Ethiopia
-  packaging:
-  - price: 11.7
-    weight_g: 300
-  - price: 37.05
-    weight_g: 1000
-  page_hash: fabc466aecca0aa0ca051a91843e19e637b3521f3d22220967eba9d542f260fe
-  process: null
-  roast_type: filter
-  schema_version: 14
-  status: ok
-  url: https://www.dobrakava.eu/prazena/ethiopia
 doraz:
 - last_seen: '2026-07-20'
   page_hash: 983a4697a2180df2c3c2e775746cb263c24831f6e82f50cb14f06ffdac661429
@@ -3229,18 +3187,6 @@ green-plantation:
   page_hash: 0c9f525c93ba58b2e25ee2bf7fc98d12774a2cb647811e98aa4f2d91cbee8c3c
   status: not_a_product
   url: https://www.gpkava.sk/rucne-mlynceky
-- last_seen: '2026-07-10'
-  name: Guatemala - Finca El Hato káva bez kofeínu CO₂ | Espresso
-  origin: Guatemala
-  packaging:
-  - price: 15.0
-    weight_g: 250
-  page_hash: 0761dc5a533ff1e2dd61386d574b3243176ea000d003c159ee3c6a21d390af02
-  process: washed
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/guatemala-finca-el-hato-kava-bez-kofeinu-co2-espresso
 - last_seen: '2026-07-20'
   page_hash: 0f78b43c0533ac2139d4c57701b2629e2f82139c5696f2af6a46cfb544bd1ffe
   status: not_a_product
@@ -3285,18 +3231,6 @@ green-plantation:
   schema_version: 16
   status: incomplete
   url: https://www.gpkava.sk/biely-caj
-- last_seen: '2026-07-10'
-  name: Simon Lévelt BIO GAYO BLUE MOUNTAIN zrnková káva 1 kg - bio
-  origin: Jamaica
-  packaging:
-  - price: 39.4
-    weight_g: 1000
-  page_hash: 6698826029b11006fe6b6af593ecc56e9f6aaf62f1e9f6e0585cb711c8ba666a
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/simon-levelt-bio-gayo-blue-mountain-zrnkova-kava-1-kg-bio
 - last_seen: '2026-07-20'
   page_hash: 88e41b55cc9c4f251f5d335d87bdc3ac9777f107fc60168be1480da1d702acbb
   status: not_a_product
@@ -3337,18 +3271,6 @@ green-plantation:
   page_hash: 7276e71dbd021ec5ebde037fad20989aefb8a9115d782a582986b48e39641b4a
   status: not_a_product
   url: https://www.gpkava.sk/cukor
-- last_seen: '2026-07-10'
-  name: Casa del Caffe FUEGO zrnková káva 1kg - 55% arabica, 45% robusta
-  origin: India
-  packaging:
-  - price: 27.3
-    weight_g: 1000
-  page_hash: 5bdf3e7bb720c0139d53d53130f10cfa4871c8ca50ae5964f21e6b9e2a5f6b1b
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/casa-del-caffe-fuego-zrnkova-kava-1kg-55-arabica-45-robusta
 - last_seen: '2026-07-10'
   missing_fields:
   - roast_type
@@ -3440,20 +3362,6 @@ green-plantation:
   status: incomplete
   url: https://www.gpkava.sk/p/kolumbia-maracuya-omni
 - last_seen: '2026-07-10'
-  name: Etiópia Guji Mancity | Filter
-  origin: Ethiopia
-  packaging:
-  - price: 14.1
-    weight_g: 250
-  - price: 14.1
-    weight_g: 250
-  page_hash: 8d17c09bcd343dba723453916d4fa7487b4cdb1eb8e1c35db5242a2642c08d7a
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/etiopia-guji-mancity-filter
-- last_seen: '2026-07-10'
   missing_fields:
   - price
   name: Kolumbia Luis Anibal | Filter
@@ -3497,20 +3405,6 @@ green-plantation:
   page_hash: 8d25f53ec65838d939ebb4c2597d3f13bb2f3617d785a64f1878770ebc007a09
   status: not_a_product
   url: https://www.gpkava.sk/difuzory
-- last_seen: '2026-07-10'
-  name: Brazília Diamond Cooxupé | Espresso
-  origin: Brazil
-  packaging:
-  - price: 12.3
-    weight_g: 250
-  - price: 43.0
-    weight_g: 1000
-  page_hash: 857de3db1a9f59c79539b610340a69ed9f155a0c77d45d98436c413c2afb565e
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/brazilia-diamond-cooxupe
 - last_seen: '2026-07-20'
   page_hash: 8ee90f8b9b1f5d16d7b441298a426d8a9acdeea9d14af425a6890cb23a046f62
   status: not_a_product
@@ -3593,18 +3487,6 @@ green-plantation:
   schema_version: 16
   status: incomplete
   url: https://www.gpkava.sk/twist-press
-- last_seen: '2026-07-10'
-  name: Kolumbia Luis Anibal | Filter
-  origin: Colombia
-  packaging:
-  - price: 19.2
-    weight_g: 250
-  page_hash: 2b5bf55fa651f419cb92af35faa846c1fbe1c44ccbcf00f1f9b113a2e19271d8
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/kolumbia-luis-anibal-filter-1
 - last_seen: '2026-07-20'
   page_hash: 72bcf893dab6bf95c85f718aa73e92f1bb864a02f68f0817d273500d2e5330be
   status: not_a_product
@@ -3617,30 +3499,6 @@ green-plantation:
   page_hash: b53a90b09ffe1459087ae3beec21fa9795e09156961f7e70c7e343087632a2ad
   status: not_a_product
   url: https://www.gpkava.sk/nahradne-diely
-- last_seen: '2026-07-10'
-  name: Tupinamba ROTONDO zrnková káva 1kg - 30% Arabica 70% Robusta
-  origin: Blend
-  packaging:
-  - price: 24.8
-    weight_g: 1000
-  page_hash: 0d6ec87bf5ed4b93fb880f9dc6f35a4c6181c38fd389a890536af237431fdbb1
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/tupinamba-rotondo-zrnkova-kava-1kg-30-arabica-70-robusta
-- last_seen: '2026-07-10'
-  name: Espresso zmes 90/10
-  origin: Blend
-  packaging:
-  - price: 11.8
-    weight_g: 250
-  page_hash: f52331ef5a5cee88f7e21f9b4ee8007666787a2e4e77c29cf8d968414d09255e
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/zmes-espressa-90-10
 - last_seen: '2026-07-20'
   page_hash: 5b401385b86278f80091139acb251c792cee933d20014274558263d96f029be8
   status: not_a_product
@@ -3749,18 +3607,6 @@ green-plantation:
   page_hash: f1276c5da7c9db23037fb286a77189e400942b19687d006326d5c1d0b6724e57
   status: not_a_product
   url: https://www.gpkava.sk/puck-screen
-- last_seen: '2026-07-10'
-  name: ATT Café NESSUN DORMA zrnková káva 1kg - zmes 8 druhov zŕn
-  origin: Blend
-  packaging:
-  - price: 32.3
-    weight_g: 1000
-  page_hash: b24f8710b56df696e2cff3d17a81463c8448eeab1be4568efc7542248e81d21d
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/att-cafe-nessun-dorma-zrnkova-kava-1kg-smes-8-druhu-zrn
 - last_seen: '2026-07-20'
   page_hash: b8a76a0fde1db0e8dbbd2899d7f69530664e1006a0ae4c15b7d8e3b0019a12e6
   status: not_a_product
@@ -3800,18 +3646,6 @@ green-plantation:
   schema_version: 16
   status: incomplete
   url: https://www.gpkava.sk/refraktometre-na-kavu
-- last_seen: '2026-07-10'
-  name: BIO Kolumbia Asoprocafees | Espresso
-  origin: Colombia
-  packaging:
-  - price: 13.6
-    weight_g: 250
-  page_hash: 229376e6358dcedda405b79415864d281d069c96b3b42dde0c0776ea28b972f1
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/organicke-kolumbijske-kavy-asoprocafees-espresso
 - last_seen: '2026-07-10'
   missing_fields:
   - origin
@@ -3900,18 +3734,6 @@ green-plantation:
   page_hash: f2e2de6e4b0e4da9d876f8aa9d6b5aa42a91c3cdd3e23460be0599c0b3ec9ddd
   status: not_a_product
   url: https://www.gpkava.sk/univerzalne-mlynceky-na-kavu
-- last_seen: '2026-07-10'
-  name: Etiópia Guji Mancity | Espresso
-  origin: Ethiopia
-  packaging:
-  - price: 14.1
-    weight_g: 250
-  page_hash: 67a6d510b5612c33f76e900362a65f728cda927ed2cf0094904ce8192c42c3eb
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/etiopia-guji-mancity-espresso
 - last_seen: '2026-07-10'
   missing_fields:
   - roast_type
@@ -4065,18 +3887,6 @@ green-plantation:
   status: not_a_product
   url: https://www.gpkava.sk/davkovac-vody
 - last_seen: '2026-07-10'
-  name: Perú Finca Churupampa | Espresso
-  origin: Peru
-  packaging:
-  - price: 13.6
-    weight_g: 250
-  page_hash: edba6ad8eac59ea7e968d09093107d2e0b3ed566391e12e0d879163c78c493d3
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/peru-finca-churupampa-espresso
-- last_seen: '2026-07-10'
   missing_fields:
   - price
   name: BIO Peru Cosecha de Mujer | Espresso
@@ -4132,34 +3942,10 @@ green-plantation:
   page_hash: 494d8eb8df04975f6d0e5f8f07c43f85b1fccd3114f2fea6c4fe0c81fda69fff
   status: not_a_product
   url: https://www.gpkava.sk/ajurvedske-bylinne-oleje
-- last_seen: '2026-07-10'
-  name: Kolumbia Bright Yellow | Filter
-  origin: Colombia
-  packaging:
-  - price: 20.5
-    weight_g: 250
-  page_hash: e05b00bc074c4c58f57941483ee520c2ed8bec211d57b589bdeb24645ddc081b
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/kolumbia-bright-yellow-filter
 - last_seen: '2026-07-20'
   page_hash: f9f3b054ab04fd20c40b2dac95dad53579b428621f2a590b26ac45cabcb248f7
   status: not_a_product
   url: https://www.gpkava.sk/zastery-pre-baristov
-- last_seen: '2026-07-10'
-  name: Tupinamba SUPREMO zrnková káva 1000g - 70% Arabica 30% Robusta
-  origin: Blend
-  packaging:
-  - price: 28.2
-    weight_g: 1000
-  page_hash: 8bef93d02cc6930f2bb003148d6ffb78782880270063e3313b5ad2ff98b3b9ba
-  process: null
-  roast_type: filter
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/tupinamba-supremo-zrnkova-kava-1000g-70-arabica-30-robusta
 - last_seen: '2026-07-20'
   page_hash: 117c37ae95c83e20277102882d5057015d292fa485c66d33a427e1fad27f86bc
   status: not_a_product
@@ -4188,38 +3974,10 @@ green-plantation:
   page_hash: 52fa2a31a1bad448c5f040eb70782616d1ffae10053b95a28d50749aedd98877
   status: not_a_product
   url: https://www.gpkava.sk/kofein-a-zdravie
-- last_seen: '2026-07-10'
-  name: Indonézia Barokah Kerinci Espresso
-  origin: Indonesia
-  packaging:
-  - price: 18.2
-    weight_g: 250
-  page_hash: 0cd37e983dff2e4cf62bba01a06f8f00046dfc1cadf6ab71ede9aeed1800dc0a
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/indonezia-barokah-kerinci-espresso
 - last_seen: '2026-07-20'
   page_hash: 963d96648ba8e5f1439823aa537c07d3bc7362ab2d410570d3283f691d495f54
   status: not_a_product
   url: https://www.gpkava.sk/salky-na-kavu
-- last_seen: '2026-07-10'
-  name: Espresso zmes 80/20
-  origin: Blend
-  packaging:
-  - price: 11.4
-    weight_g: 250
-  - price: 11.8
-    weight_g: 500
-  - price: 22.3
-    weight_g: 1000
-  page_hash: 8baa242298b3b6a064de6f82907fd660fb7c83ed954b9ed87bcb0f63394bb448
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/zmes-espressa-80-20
 - last_seen: '2026-07-20'
   page_hash: e66e5d7cfa237489d4d848055af93e7bdf6a7159e2d564556b6ff44666b75fc4
   status: not_a_product
@@ -4282,31 +4040,6 @@ green-plantation:
   schema_version: 16
   status: incomplete
   url: https://www.gpkava.sk/p/barista-no-1
-- last_seen: '2026-07-10'
-  name: Ekvádor Cruz Loma | Espresso
-  origin: Ecuador
-  packaging:
-  - price: 18.2
-    weight_g: 250
-  page_hash: fe2e43b78f356863bdf5e656a0ffb87489128969a09a7a08ba191b5df04d21cf
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/ekvador-cruz-loma-espresso
-- blend: true
-  last_seen: '2026-07-10'
-  name: Tupinamba Natural Milenium zrnková káva 3,5 kg - 100% Arabica
-  origin: Blend
-  packaging:
-  - price: 111.8
-    weight_g: 3500
-  page_hash: a1675fd647df73a04d9bdaa7f707e912e0a8d5beb3652d57f467257466844c81
-  process: null
-  roast_type: espresso
-  schema_version: 16
-  status: ok
-  url: https://www.gpkava.sk/p/tupinamba-natural-milenium-zrnkova-kava-3-5-kg-100-arabica
 - last_seen: '2026-07-20'
   page_hash: d3a8d6c582d46e36470853b49d8d61ce563a70624fe384c62fb3c99a88c31dbf
   status: not_a_product
@@ -9816,38 +9549,6 @@ two-hands:
   url: https://www.twohands.sk/tote-bag-2hr/
 urban-coffee:
 - last_seen: '2026-07-08'
-  name: Honduras Guara Verde - Pražená káva 100% Arabica
-  origin: Honduras
-  packaging:
-  - price: 10.0
-    weight_g: 250
-  - price: 18.0
-    weight_g: 500
-  - price: 31.0
-    weight_g: 1000
-  page_hash: 949970a14ab3abb0a946260bb12353bfa4fa82c0a0df2dc7e67674b023d4dee6
-  process: washed
-  roast_type: espresso
-  schema_version: 14
-  status: ok
-  url: https://www.urbancoffee.sk/honduras-guara-verde/
-- last_seen: '2026-07-08'
-  name: Brasil Santos Mogiana SS FC 17/18 - Pražená výberová káva 100% Arabica
-  origin: Brazil
-  packaging:
-  - price: 10.0
-    weight_g: 250
-  - price: 17.5
-    weight_g: 500
-  - price: 29.9
-    weight_g: 1000
-  page_hash: 0424cf754b96461426289f731a40c0cb970b98818f8b6a06f2ec11aa80156b5e
-  process: null
-  roast_type: filter
-  schema_version: 14
-  status: ok
-  url: https://www.urbancoffee.sk/brasil-santos-mogiana-ss-fc-17-18-prazena-vyberova-kava-100--arabica/
-- last_seen: '2026-07-08'
   missing_fields:
   - roast_type
   name: Peru Mestiza Cajamarca
@@ -9873,54 +9574,6 @@ urban-coffee:
   page_hash: 63a49a43126bf3e535b96c8861d34e0f634cfb47292151adb8b216e5a6a26c3d
   status: not_a_product
   url: https://www.urbancoffee.sk/
-- last_seen: '2026-07-08'
-  name: Ethiopia Sidamo Gr. 1 - Pražená výberová káva 100% Arabica
-  origin: Ethiopia
-  packaging:
-  - price: 12.5
-    weight_g: 250
-  - price: 19.5
-    weight_g: 500
-  - price: 28.5
-    weight_g: 1000
-  page_hash: 62880e33bc26df6ae6753f21a46793c7e4b67685c8ac60d5fefa77313b1f2b75
-  process: washed
-  roast_type: filter
-  schema_version: 14
-  status: ok
-  url: https://www.urbancoffee.sk/ethiopia-sidamo-gr--1-prazena-vyberova-kava/
-- last_seen: '2026-07-08'
-  name: Costa Rica Tres Nubes SHB EP - Pražená výberová káva 100% Arabica
-  origin: Costa Rica
-  packaging:
-  - price: 11.0
-    weight_g: 250
-  - price: 17.9
-    weight_g: 500
-  - price: 32.5
-    weight_g: 1000
-  page_hash: 582bde372d1fa96dfed5c625b2651284df76a2c62952931a831baa2bc1f47002
-  process: null
-  roast_type: espresso
-  schema_version: 14
-  status: ok
-  url: https://www.urbancoffee.sk/costa-rica-tres-nubes-prazena-vyberova-kava-100--arabica/
-- last_seen: '2026-07-08'
-  name: Mexico Topacio - Pražená výberová káva 100% Arabica
-  origin: Mexico
-  packaging:
-  - price: 12.0
-    weight_g: 250
-  - price: 18.9
-    weight_g: 500
-  - price: 33.5
-    weight_g: 1000
-  page_hash: eb79103e1934fd8904c8cf5455384ac7bc92858e4be20d5a27141fe59f158339
-  process: null
-  roast_type: filter
-  schema_version: 14
-  status: ok
-  url: https://www.urbancoffee.sk/mexico-topacio-prazena-vyberova-kava-100--arabica/
 - last_seen: '2026-07-08'
   page_hash: 962149217fb011ef811f9b13d40007f6459a6538b99501a2b8eb5dccc8d2063a
   status: not_a_product
@@ -9948,22 +9601,6 @@ urban-coffee:
   status: not_a_product
   url: https://www.urbancoffee.sk/galeria/
 - last_seen: '2026-07-08'
-  name: El Salvador Pacamara
-  origin: El Salvador
-  packaging:
-  - price: 9.0
-    weight_g: 250
-  - price: 15.5
-    weight_g: 500
-  - price: 26.5
-    weight_g: 1000
-  page_hash: 1b2c3036ced26e23e9803ce35133f6ec575fd549a2b192c0506366abfa5e149e
-  process: null
-  roast_type: espresso
-  schema_version: 14
-  status: ok
-  url: https://www.urbancoffee.sk/el-salvador-pacamara/
-- last_seen: '2026-07-08'
   missing_fields:
   - roast_type
   name: Guatemala Los Volcanes
@@ -9985,22 +9622,6 @@ urban-coffee:
   page_hash: 962149217fb011ef811f9b13d40007f6459a6538b99501a2b8eb5dccc8d2063a
   status: not_a_product
   url: https://www.urbancoffee.sk/e-shop/
-- last_seen: '2026-07-08'
-  name: Kenya AB Rungeto Kiangoi
-  origin: Kenya
-  packaging:
-  - price: 12.0
-    weight_g: 250
-  - price: 18.9
-    weight_g: 500
-  - price: 34.0
-    weight_g: 1000
-  page_hash: b94ec15bebe2380bbfc4efa225cf5dd59ccd01ecb27a48a752d766c4e2eec221
-  process: null
-  roast_type: filter
-  schema_version: 12
-  status: ok
-  url: https://www.urbancoffee.sk/kenya-ab-rungeto-kiangoi/
 - last_seen: '2026-07-08'
   page_hash: 75ad254738784da51def9b25fed89aff76ed14717f1b70604a66d55e002b4de1
   status: not_a_product

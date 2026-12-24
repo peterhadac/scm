@@ -4431,8 +4431,8 @@ def test_build_price_history_rows_records_every_ok_tier_on_first_run():
 
 def test_build_price_history_rows_appends_only_changed_prices():
     last = {
-        ("roaster-a", "https://a.sk/rwanda/", 250, ""): 12.5,   # unchanged
-        ("roaster-a", "https://a.sk/rwanda/", 1000, ""): 35.0,  # changed 35 -> 39
+        ("roaster-a", "https://a.sk/rwanda/", 250, "", ""): 12.5,   # unchanged
+        ("roaster-a", "https://a.sk/rwanda/", 1000, "", ""): 35.0,  # changed 35 -> 39
     }
     rows = scrape.build_price_history_rows(_history_products(), "2026-07-12", last)
     assert [(r["weight_g"], r["price"]) for r in rows] == [(1000, 39.0)]
@@ -4455,7 +4455,7 @@ def test_build_price_history_rows_treats_distinct_variants_as_distinct_keys():
             },
         ],
     }
-    last = {("roaster-a", "https://a.sk/decaf/", 1000, "Whole bean"): 34.0}
+    last = {("roaster-a", "https://a.sk/decaf/", 1000, "Whole bean", ""): 34.0}
     rows = scrape.build_price_history_rows(products, "2026-07-12", last)
     # Only the ground tier is new/changed — the whole-bean tier's price is
     # unchanged and must not be re-recorded just because a same-weight
@@ -4477,9 +4477,9 @@ def test_price_history_round_trip_last_wins(tmp_path):
         ],
         path,
     )
-    assert path.read_text().splitlines()[0] == "date,roaster,url,weight_g,price,name,variant"  # header once
+    assert path.read_text().splitlines()[0] == "date,roaster,url,weight_g,price,name,variant,roast_type"  # header once
     last = scrape.load_last_known_prices(path)
-    assert last == {("r", "https://a.sk/x/", 250, ""): 11.0}
+    assert last == {("r", "https://a.sk/x/", 250, "", ""): 11.0}
 
 
 def test_price_history_migrated_header_resolves_legacy_rows_to_blank_variant(tmp_path):
@@ -4493,7 +4493,7 @@ def test_price_history_migrated_header_resolves_legacy_rows_to_blank_variant(tmp
         "date,roaster,url,weight_g,price,name,variant\n"
         "2026-07-05,r,https://a.sk/x/,250,10.0,X\n"
     )
-    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 250, ""): 10.0}
+    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 250, "", ""): 10.0}
 
 
 def test_price_history_unmigrated_header_silently_drops_variant_not_crashes(tmp_path):
@@ -4510,7 +4510,7 @@ def test_price_history_unmigrated_header_silently_drops_variant_not_crashes(tmp_
         "date,roaster,url,weight_g,price,name\n"
         "2026-07-05,r,https://a.sk/x/,1000,48.0,X,Ground\n"
     )
-    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 1000, ""): 48.0}
+    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 1000, "", ""): 48.0}
 
 
 def test_append_price_history_no_rows_is_a_no_op(tmp_path):
@@ -4526,7 +4526,82 @@ def test_load_last_known_prices_skips_malformed_rows(tmp_path):
         "2026-07-05,r,https://a.sk/x/,250,10.0,X,\n"
         "2026-07-06,r,https://a.sk/x/,not-a-weight,11.0,X,\n"
     )
-    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 250, ""): 10.0}
+    assert scrape.load_last_known_prices(path) == {("r", "https://a.sk/x/", 250, "", ""): 10.0}
+
+
+def _duplicate_tier_products():
+    return {
+        "roaster-a": [
+            {
+                "name": "Barahona",
+                "url": "https://a.sk/barahona/",
+                "status": "ok",
+                "roast_type": "filter",
+                "packaging": [
+                    {"weight_g": 1000, "price": 33.9},
+                    {"weight_g": 250, "price": 10.9},
+                    {"weight_g": 1000, "price": 43.6},
+                    {"weight_g": 250, "price": 10.9},
+                ],
+            },
+        ],
+    }
+
+
+def test_price_history_conflicting_duplicate_tiers_do_not_flip_flop(tmp_path):
+    path = tmp_path / "price_history.csv"
+    products = _duplicate_tier_products()
+
+    def run_once(day):
+        rows = scrape.build_price_history_rows(products, day, scrape.load_last_known_prices(path))
+        scrape.append_price_history(rows, path)
+        return [(r["weight_g"], r["price"]) for r in rows]
+
+    assert run_once("2026-07-14") == [(1000, 33.9), (250, 10.9)]
+    assert run_once("2026-07-15") == []
+    # Same tiers in another order is still not a price change.
+    products["roaster-a"][0]["packaging"].reverse()
+    assert run_once("2026-07-16") == []
+
+
+def test_price_history_duplicate_tiers_still_record_a_real_change():
+    last = {
+        ("roaster-a", "https://a.sk/barahona/", 1000, "", ""): 30.0,
+        ("roaster-a", "https://a.sk/barahona/", 250, "", ""): 10.9,
+    }
+    rows = scrape.build_price_history_rows(_duplicate_tier_products(), "2026-07-14", last)
+    assert [(r["weight_g"], r["price"]) for r in rows] == [(1000, 33.9)]
+
+
+def test_price_history_keeps_roast_types_of_one_url_apart(tmp_path):
+    path = tmp_path / "price_history.csv"
+    # Row from before the roast_type column, shared by both roast types.
+    path.write_text(
+        "date,roaster,url,weight_g,price,name,variant,roast_type\n"
+        "2026-07-14,roaster-a,https://a.sk/duo/,250,11.3,Duo\n"
+    )
+    products = {
+        "roaster-a": [
+            {
+                "name": "Duo",
+                "url": "https://a.sk/duo/",
+                "status": "ok",
+                "roast_type": roast_type,
+                "packaging": [{"weight_g": 250, "price": 11.3}],
+            }
+            for roast_type in ("filter", "espresso")
+        ],
+    }
+
+    def run_once(day):
+        rows = scrape.build_price_history_rows(products, day, scrape.load_last_known_prices(path))
+        scrape.append_price_history(rows, path)
+        return [(r["roast_type"], r["price"]) for r in rows]
+
+    assert run_once("2026-07-15") == []
+    products["roaster-a"][1]["packaging"][0]["price"] = 12.0
+    assert run_once("2026-07-16") == [("espresso", 12.0)]
+    assert run_once("2026-07-17") == []
 
 
 @pytest.mark.asyncio
@@ -4623,22 +4698,22 @@ def test_run_canary_passes_on_expected_extraction(capsys):
     assert scrape.run_canary(_canary_client(CANARY_GOOD_ARGS)) is True
     out = capsys.readouterr().out
     assert "LLM canary: ok" in out
-    assert "::warning::" not in out
+    assert "::error::" not in out
 
 
-def test_run_canary_warns_on_field_drift(capsys):
+def test_run_canary_errors_on_field_drift(capsys):
     args = dict(CANARY_GOOD_ARGS, origin="Brazil")  # wrong on purpose
     assert scrape.run_canary(_canary_client(args)) is False
     out = capsys.readouterr().out
-    assert "::warning::LLM canary: extraction drift" in out
+    assert "::error::LLM canary: extraction drift" in out
     assert "origin" in out
 
 
-def test_run_canary_warns_on_decline(capsys):
+def test_run_canary_errors_on_decline(capsys):
     client = MagicMock()
     client.chat.completions.create.return_value = fake_completion(content="not a product page")
     assert scrape.run_canary(client) is False
-    assert "::warning::LLM canary: model declined" in capsys.readouterr().out
+    assert "::error::LLM canary: model declined" in capsys.readouterr().out
 
 
 # ── Data integrity: stored origins stay canonical (see also issue #14) ──────
@@ -4868,3 +4943,436 @@ def test_normalize_product_optional_fields_absent():
     product = scrape.normalize_product(raw, "https://x.sk/test/", "2026-07-04")
     assert product.get("is_decaffeinated") is None
     assert product.get("tasting_notes") is None
+
+
+# --- extra listings, variant URLs, listing retry, accepted delistings ---------
+
+
+def _listing_roaster(**overrides):
+    return dict(
+        {"name": "X", "url": "https://x.sk/", "scrape_url": "https://x.sk/espresso/"}, **overrides
+    )
+
+
+@pytest.mark.asyncio
+async def test_discover_product_urls_unions_extra_scrape_urls():
+    crawler = FakeCrawler(
+        {
+            "https://x.sk/espresso/": listing_result(["https://x.sk/a/", "https://x.sk/b/"]),
+            "https://x.sk/filter/": listing_result(["https://x.sk/b/", "https://x.sk/c/"]),
+        }
+    )
+    roaster = _listing_roaster(extra_scrape_urls=["https://x.sk/filter/"])
+    discovered, status = await scrape.discover_product_urls(crawler, roaster)
+    assert status == "ok"
+    assert discovered == {"https://x.sk/a/", "https://x.sk/b/", "https://x.sk/c/"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("extra", [None, fake_result(html="<html><body>x</body></html>")])
+async def test_discover_product_urls_partial_when_extra_listing_unreadable(extra, capsys):
+    # Products only the broken listing links to are unseen, not delisted.
+    responses = {"https://x.sk/espresso/": listing_result(["https://x.sk/a/"])}
+    if extra is not None:
+        responses["https://x.sk/filter/"] = extra
+    roaster = _listing_roaster(extra_scrape_urls=["https://x.sk/filter/"])
+    discovered, status = await scrape.discover_product_urls(FakeCrawler(responses), roaster)
+    assert status == "partial"
+    assert discovered == {"https://x.sk/a/"}
+    assert "https://x.sk/filter/" in capsys.readouterr().out
+
+
+class _FlakyCrawler:
+    """Fails the first `failures` fetches with `error`, then serves a listing."""
+
+    def __init__(self, error, failures=1, raises=False):
+        self.error, self.failures, self.raises, self.calls = error, failures, raises, 0
+
+    async def arun(self, url, config=None):
+        self.calls += 1
+        if self.calls > self.failures:
+            return listing_result(["https://x.sk/a/"])
+        if self.raises:
+            raise RuntimeError(self.error)
+        result = fake_result(success=False)
+        result.error_message = self.error
+        return result
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("raises", [False, True])
+async def test_listing_fetch_retries_once_on_timeout(raises):
+    crawler = _FlakyCrawler("Error: Request timed out: ", raises=raises)
+    discovered, status = await scrape.discover_product_urls(crawler, _listing_roaster())
+    assert (discovered, status, crawler.calls) == ({"https://x.sk/a/"}, "ok", 2)
+
+
+@pytest.mark.asyncio
+async def test_listing_fetch_gives_up_after_one_retry():
+    crawler = _FlakyCrawler("Connection failed: refused", failures=5)
+    assert await scrape.discover_product_urls(crawler, _listing_roaster()) == (None, "failed")
+    assert crawler.calls == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "error",
+    [
+        "HTTP request failed: HTTP 404: Unexpected status code",
+        "HTTP request failed: HTTP 503: Unexpected status code",
+        "Blocked by anti-bot protection: HTTP 403 with HTML content",
+        "Blocked by anti-bot protection: Cloudflare JS challenge",
+    ],
+)
+async def test_listing_fetch_never_retries_a_refusal(error):
+    crawler = _FlakyCrawler(error)
+    assert await scrape.discover_product_urls(crawler, _listing_roaster()) == (None, "failed")
+    assert crawler.calls == 1
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://x.sk/action/Language/changeLanguage/",
+        "https://x.sk/klient/zabudnute-heslo/",
+        "https://x.sk/eshop/page/2/",
+        "https://x.sk/en/pages/kontakty",
+        "https://x.sk/wp-content/uploads/Reklamacia25.pdf",
+    ],
+)
+def test_looks_like_product_link_rejects_platform_plumbing(url):
+    assert not scrape.looks_like_product_link(url)
+
+
+def test_collapse_prestashop_variants_keeps_stored_url():
+    old = "https://x.sk/kava/17231-19852-flowertron.html"
+    new = "https://x.sk/kava/17231-19853-flowertron.html"
+    assert scrape.collapse_prestashop_variants({new}, [_ok_prior_entry(old)]) == {old}
+
+
+def test_collapse_prestashop_variants_prefers_good_entry_over_not_a_product():
+    good = "https://x.sk/kava/5-20-kena.html"
+    junk = "https://x.sk/kava/5-10-kena.html"
+    entries = [{"url": junk, "status": "not_a_product"}, _ok_prior_entry(good)]
+    assert scrape.collapse_prestashop_variants({junk}, entries) == {good}
+
+
+def test_collapse_prestashop_variants_dedupes_new_products_only_by_id_and_slug():
+    urls = {
+        "https://x.sk/kava/482-91-decaf.html",
+        "https://x.sk/kava/482-decaf.html",
+        "https://x.sk/kava/483-decaf.html",
+        "https://x.sk/15-kava",
+        "https://x.sk/produkt/kena/",
+    }
+    collapsed = scrape.collapse_prestashop_variants(urls, [])
+    assert collapsed == urls - {"https://x.sk/kava/482-decaf.html"}
+
+
+@pytest.mark.asyncio
+async def test_process_roaster_variant_id_change_is_not_a_delisting():
+    prior = [_ok_prior_entry(f"https://x.sk/kava/{i}-1-c{i}.html") for i in range(4)]
+    urls = [f"https://x.sk/kava/{i}-2-c{i}.html" for i in range(4)]
+    crawler = FakeCrawler({"https://x.sk/": listing_result(urls)})
+    kept, status = await scrape.process_roaster(crawler, None, ROASTER, prior, "2026-07-04")
+    assert status == "ok"
+    assert {e["url"] for e in kept} == {e["url"] for e in prior}
+
+
+@pytest.mark.asyncio
+async def test_accept_delist_before_drops_only_entries_last_seen_before_it():
+    prior = [_ok_prior_entry(f"https://x.sk/old-{i}/") for i in range(4)]
+    roaster = dict(ROASTER, accept_delist_before="2026-07-02")
+    kept, status = await scrape.process_roaster(
+        _single_product_crawler(), _ok_extraction_client(), roaster, prior, "2026-07-04"
+    )
+    assert status == "ok"
+    assert [e["url"] for e in kept] == ["https://x.sk/new-one/"]
+
+    # Seen on or after the date: the guard still protects them.
+    roaster = dict(ROASTER, accept_delist_before="2026-07-01")
+    kept, status = await scrape.process_roaster(
+        _single_product_crawler(), _ok_extraction_client(), roaster, prior, "2026-07-04"
+    )
+    assert status == "suspect"
+    assert len(kept) == 5
+
+
+def test_roaster_schema_accepts_new_keys_and_rejects_bad_ones():
+    roaster = _listing_roaster(
+        slug="x",
+        metadata={"city": "Trnava"},
+        extra_scrape_urls=["https://x.sk/filter/"],
+        accept_delist_before="2026-12-24",
+    )
+    scrape.jsonschema.validate(roaster, scrape.ROASTERS_SCHEMA)
+    for bad in ({"extra_scrape_urls": []}, {"accept_delist_before": "yesterday"}):
+        with pytest.raises(scrape.jsonschema.ValidationError):
+            scrape.jsonschema.validate(dict(roaster, **bad), scrape.ROASTERS_SCHEMA)
+
+
+# ── LLM request/response contract and broken-run handling ───────────────────
+
+
+def _status_error(cls, status):
+    import httpx
+
+    request = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+    return cls("refused", response=httpx.Response(status, request=request), body=None)
+
+
+def _raw_call(arguments, name="extract_product"):
+    call = fake_tool_call(name, {})
+    call.function.arguments = arguments
+    return call
+
+
+def test_extract_product_request_and_parser_use_the_same_format():
+    # Issue #244 switched the request to JSON mode while the parser kept
+    # reading tool calls, and every test still passed because the fakes
+    # returned tool calls regardless of what was asked for. This fake answers
+    # in whatever format the request actually asked for, like a real model.
+    product = {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]}
+
+    def model(**kwargs):
+        if kwargs.get("tools"):
+            return fake_completion(
+                [fake_tool_call(kwargs["tools"][0]["function"]["name"], product)], finish_reason="tool_calls"
+            )
+        return fake_completion(content=json.dumps(product))
+
+    client = MagicMock()
+    client.chat.completions.create.side_effect = model
+    assert scrape.extract_product(client, "https://x.sk/rwanda/", "markdown") == product
+
+    kwargs = client.chat.completions.create.call_args.kwargs
+    assert kwargs["tools"] == [scrape.EXTRACT_PRODUCT_TOOL]
+    assert "response_format" not in kwargs
+    assert kwargs.get("tool_choice", "auto") == "auto"  # the model must be able to decline
+    assert "extract_product tool" in kwargs["messages"][0]["content"]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        fake_completion([_raw_call("{}")]),
+        fake_completion([_raw_call("[]")]),
+        fake_completion([_raw_call("null")]),
+        fake_completion([_raw_call('{"packaging": []}')]),
+        fake_completion([_raw_call('{"name": " "}')]),
+        fake_completion([_raw_call('{"name": 5}')]),
+        fake_completion([_raw_call('{"name": "Rwanda"}', name="other_tool")], content="text"),
+        fake_completion([_raw_call('{"name": "Rwanda"}')], finish_reason="length"),
+        fake_completion(content='{"name": "Rwanda", "packaging": []}'),
+        fake_completion(content='```json\n{"name": "Rwanda"}\n```'),
+        fake_completion(content="This page is", finish_reason="length"),
+        fake_completion(content="blocked", finish_reason="content_filter"),
+        MagicMock(choices=None),
+        MagicMock(choices=[]),
+        MagicMock(choices=[MagicMock(message=None, finish_reason="stop")]),
+    ],
+)
+def test_extract_product_raises_on_ambiguous_response(response):
+    client = MagicMock()
+    client.chat.completions.create.return_value = response
+    with pytest.raises(scrape.ExtractionFailed):
+        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
+
+
+@pytest.mark.parametrize(
+    "cls,status",
+    [(openai.AuthenticationError, 401), (openai.APIStatusError, 402), (openai.PermissionDeniedError, 403)],
+)
+def test_extract_product_does_not_retry_refused_access(monkeypatch, cls, status):
+    monkeypatch.setattr(scrape.time, "sleep", lambda *_: pytest.fail("must not back off"))
+    client = MagicMock()
+    client.chat.completions.create.side_effect = _status_error(cls, status)
+    with pytest.raises(scrape.LLMAccessError, match=str(status)):
+        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
+    assert client.chat.completions.create.call_count == 1
+
+
+def _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=1):
+    """Real run() + process_roaster() over three offline roasters."""
+    responses = {}
+    for r in three_roasters():
+        urls = [f"{r['url']}coffee-{i}/" for i in range(pages_per_roaster)]
+        responses[r["url"]] = listing_result(urls)
+        responses[r["url"]].url = r["url"]  # discovery only follows same-host links
+        responses.update({u: fake_result(markdown=fake_markdown(LONG_TEXT + u)) for u in urls})
+
+    class OfflineCrawler(FakeWebCrawler, FakeCrawler):
+        def __init__(self, *args, **kwargs):
+            FakeCrawler.__init__(self, responses)
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(scrape, "AsyncWebCrawler", OfflineCrawler)
+    monkeypatch.setattr(scrape, "OpenAI", lambda **kwargs: client)
+    paths = {
+        "roasters_path": tmp_path / "roasters.yaml",
+        "products_path": tmp_path / "products.yaml",
+        "status_path": tmp_path / "scrape_status.yaml",
+        "history_path": tmp_path / "price_history.csv",
+    }
+    write_roasters_yaml(paths["roasters_path"], three_roasters())
+    return paths
+
+
+@pytest.mark.asyncio
+async def test_run_aborts_on_refused_access_and_keeps_prior_data(monkeypatch, tmp_path):
+    client = MagicMock()
+    client.chat.completions.create.side_effect = _status_error(openai.AuthenticationError, 401)
+    paths = _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=100)
+    prior = {
+        r["slug"]: [
+            {
+                "name": "Known",
+                "url": f"{r['url']}coffee-0/",
+                "status": "ok",
+                "last_seen": "2026-07-01",
+                "page_hash": "old",
+                "packaging": [{"weight_g": 250, "price": 12.5}],
+            }
+        ]
+        for r in three_roasters()
+    }
+    scrape.save_products(prior, paths["products_path"])
+
+    with pytest.raises(scrape.LLMAccessError):
+        await scrape.run(**paths)
+
+    # Calls in flight when the first refusal lands, plus the few that grab a
+    # freed slot before cancellation reaches them; not one per page (300).
+    assert client.chat.completions.create.call_count <= 4 * 3 * scrape.LLM_CONCURRENCY
+    assert scrape.load_products(paths["products_path"]) == prior
+    assert not paths["status_path"].exists()
+    assert not paths["history_path"].exists()
+
+
+@pytest.mark.asyncio
+async def test_run_raises_when_most_extractions_fail(monkeypatch, tmp_path):
+    client = MagicMock()
+    client.chat.completions.create.return_value = fake_completion()  # empty reply
+    paths = _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=4)
+    with pytest.raises(scrape.ScrapeAborted, match="12 of 12"):
+        await scrape.run(**paths)
+    assert not paths["history_path"].exists()
+
+
+@pytest.mark.parametrize("attempted,failed,aborts", [(9, 9, False), (10, 5, False), (10, 6, True), (0, 0, False)])
+def test_check_extraction_failure_rate_thresholds(monkeypatch, attempted, failed, aborts):
+    monkeypatch.setattr(scrape, "EXTRACTION_STATS", {"attempted": attempted, "failed": failed})
+    if aborts:
+        with pytest.raises(scrape.ScrapeAborted):
+            scrape.check_extraction_failure_rate()
+    else:
+        scrape.check_extraction_failure_rate()
+
+
+@pytest.mark.asyncio
+async def test_process_roaster_llm_calls_overlap_and_leave_the_event_loop_free():
+    # The barrier only opens once LLM_CONCURRENCY calls are inside create()
+    # simultaneously. Calls made on the event loop run one at a time, so the
+    # barrier would time out and every extraction fail.
+    import threading
+
+    barrier = threading.Barrier(scrape.LLM_CONCURRENCY, timeout=5)
+
+    def create(**kwargs):
+        barrier.wait()
+        return fake_completion(
+            [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "9 €", "weight": "250 g"}]})]
+        )
+
+    urls = [f"https://x.sk/coffee-{i}/" for i in range(scrape.LLM_CONCURRENCY)]
+    crawler = FakeCrawler(
+        {"https://x.sk/": listing_result(urls)} | {u: fake_result(markdown=fake_markdown(LONG_TEXT)) for u in urls}
+    )
+    client = MagicMock()
+    client.chat.completions.create.side_effect = create
+    entries, _ = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
+    assert {e["url"] for e in entries} == set(urls)
+
+
+@pytest.mark.asyncio
+async def test_process_roaster_unusable_extraction_costs_only_that_product(monkeypatch):
+    urls = ["https://x.sk/bad/", "https://x.sk/good/"]
+    crawler = FakeCrawler(
+        {"https://x.sk/": listing_result(urls)} | {u: fake_result(markdown=fake_markdown(LONG_TEXT + u)) for u in urls}
+    )
+
+    def create(**kwargs):
+        bad = "https://x.sk/bad/" in kwargs["messages"][1]["content"]
+        packaging = 5 if bad else [{"price": "9 €", "weight": "250 g"}]
+        return fake_completion([fake_tool_call("extract_product", {"name": "Rwanda", "packaging": packaging})])
+
+    client = MagicMock()
+    client.chat.completions.create.side_effect = create
+    monkeypatch.setattr(scrape, "EXTRACTION_STATS", {"attempted": 0, "failed": 0})
+    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
+    assert status == "ok"
+    assert [e["url"] for e in entries] == ["https://x.sk/good/"]
+    assert scrape.EXTRACTION_STATS == {"attempted": 2, "failed": 1}
+
+
+def test_normalize_product_nulls_schema_invalid_optional_fields():
+    raw = {
+        "name": "Rwanda",
+        "origin": "Rwanda",
+        "roast_type": "filter",
+        "packaging": [{"price": 12.5, "weight": "250 g"}],  # bare number, not a string
+        "is_decaffeinated": "no",
+        "price_from": 0,
+        "price_to": "15,90 €",
+        "quantity": -1,
+        "tasting_notes": ["plum"],
+        "stock_status": "Skladom",
+    }
+    entry = scrape.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
+    entry["page_hash"] = "h"
+    scrape.validate_entry(entry)
+    assert entry["packaging"] == [{"weight_g": 250, "price": 12.5}]
+    assert entry["price_to"] == 15.9
+    for field in ("is_decaffeinated", "price_from", "quantity", "tasting_notes", "stock_status"):
+        assert entry[field] is None
+
+
+@pytest.mark.parametrize("passed,code", [(True, 0), (False, 1)])
+def test_main_canary_exit_code(monkeypatch, passed, code):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr("sys.argv", ["scrape.py", "--canary"])
+    monkeypatch.setattr(scrape, "run_canary", lambda client: passed)
+    with pytest.raises(SystemExit) as exc:
+        scrape.main()
+    assert exc.value.code == code
+
+
+def test_main_exits_non_zero_on_aborted_run(monkeypatch, capsys):
+    async def aborted(only=None):
+        raise scrape.LLMAccessError("HTTP 401")
+
+    monkeypatch.setattr("sys.argv", ["scrape.py"])
+    monkeypatch.setattr(scrape, "run", aborted)
+    with pytest.raises(SystemExit) as exc:
+        scrape.main()
+    assert exc.value.code == 1
+    assert "::error::Scrape aborted: HTTP 401" in capsys.readouterr().out
+
+
+def test_run_canary_fails_cleanly_on_refused_access(capsys):
+    client = MagicMock()
+    client.chat.completions.create.side_effect = _status_error(openai.AuthenticationError, 401)
+    assert scrape.run_canary(client) is False
+    assert "::error::LLM canary" in capsys.readouterr().out
+
+
+def test_scrape_workflow_canary_gates_the_scrape_with_identical_llm_config():
+    workflow = yaml.safe_load((scrape.ROOT / ".github/workflows/scrape.yml").read_text())
+    job = workflow["jobs"]["scrape"]
+    steps = [s for s in job["steps"] if "scrape.py" in s.get("run", "")]
+    assert ["--canary" in s["run"] for s in steps] == [True, False]
+    assert steps[0]["env"] == steps[1]["env"] == {"OPENROUTER_API_KEY": "${{ secrets.OPENROUTER_API_KEY }}"}
+    assert job["env"] == {"OPENROUTER_MODELS": scrape.DEFAULT_MODELS}
+    # A failed canary or scrape must stop the commit step too.
+    assert not any("if" in s or s.get("continue-on-error") for s in job["steps"])

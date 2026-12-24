@@ -213,10 +213,6 @@
     weight_g: 1000
   - price: 10.9
     weight_g: 250
-  - price: 43.6
-    weight_g: 1000
-  - price: 10.9
-    weight_g: 250
   page_hash: 3b09c213b6f9d40c80578b418fc9b92a8f76fe6d56c591a50fda6d07608936e7
   process: null
   roast_type: filter
@@ -766,14 +762,6 @@ alternativ-coffee:
   schema_version: 20
   status: ok
   url: https://avcoffee.sk/prazena-kava/17497-19802-indonesia-gayo-avarata.html
-- last_seen: '2026-07-14'
-  page_hash: a2d7f86e5a048287c93453bb43d751e4dcdfb48281d0dc2f10213a6fe9a9100d
-  status: not_a_product
-  url: https://avcoffee.sk/prazena-kava/17517-19846-nicaragua-don-roberto-zrnkova-kava-.html
-- last_seen: '2026-07-14'
-  page_hash: 03d36a6634dd3dcea44c7b860e96373c0689bec002ccae2408c6218e7fab748b
-  status: not_a_product
-  url: https://avcoffee.sk/prazena-kava/17495-19794-indonesia-kiss-miss.html
 - acidity: null
   bitterness: null
   body: null
@@ -1482,10 +1470,6 @@ coffeein:
   page_hash: cb599e183b1f34cc87426e8015cf61f88dd7209ba8e7fd1a2d57fbc3a7d4dfd5
   status: not_a_product
   url: https://www.coffeein.sk/odber-noviniek/
-- last_seen: '2026-07-20'
-  page_hash: 90df7fe25a30dff6e2cec5d9e48e909f86a159672c9c4321e0bb711dfea7f42c
-  status: not_a_product
-  url: https://www.coffeein.sk/detail/888/cuba-sierra-maestra-new-200-g-zrnkova-kava/
 - last_seen: '2026-07-20'
   page_hash: 9d0fa725b86c09ff6f77531a166188d5361ef59552523b8126bd82c45ddcf51c
   status: not_a_product
@@ -2928,99 +2912,6 @@ epera-coffee:
   page_hash: 69f590246203f5a52149065ef96aadb928e93a1ce866ab82f32a658b4024893b
   status: not_a_product
   url: https://www.praziarenepera.sk/ako-nakupovat/
-good-times-coffee-roasters:
-- last_seen: '2026-10-13'
-  page_hash: 067904df6faaa33ab83195f28281438e08a02dab59dbf7c25ac9037a596db64e
-  status: not_a_product
-  url: https://goodtimes.coffee/obchod/
-- last_seen: '2026-07-27'
-  page_hash: 40e197188f90107d3c4da63a55d494baf4195e5c56ba5648b8a5e550885bf01f
-  status: not_a_product
-  url: https://goodtimes.coffee/contact/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: Vhodné pre pákové kávovary, automatické kávovary a koťogo.
-  is_decaffeinated: null
-  last_seen: '2026-07-28'
-  name: Honduras COMSA co-operative
-  origin: Honduras
-  packaging:
-  - price: 10.0
-    weight_g: 200
-  - price: 40.0
-    weight_g: 1000
-  page_hash: f1108b1e451f4c6364d2df5dee3328e0bebfd5cd59bffc83ebfd1d84ab9cb1fa
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: filter
-  schema_version: 22
-  status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: Čučoriedky, portské víno
-  url: https://goodtimes.coffee/produkt/honduras-comsa-co-operative/
-- acidity: null
-  bitterness: null
-  blend: true
-  blend_origins:
-  - Brazil
-  - India
-  body: null
-  brewing_recommendations: Vhodné pre pákové kávovary, automatické kávovary a koťogo.
-  is_decaffeinated: false
-  last_seen: '2026-07-27'
-  name: Daily Espresso Seasonal Blend
-  origin: Blend
-  packaging:
-  - price: 8.5
-    weight_g: 200
-  - price: 32.0
-    weight_g: 1000
-  page_hash: c4033cc42244e077362de4fabc677da6fe2a3b91c094c36b7b8e14bbcb74ba8c
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: espresso
-  schema_version: 22
-  status: ok
-  stock_status: null
-  sweetness: null
-  tasting_notes: Tmavá čokoláda, vlašské orechy
-  url: https://goodtimes.coffee/produkt/daily-espresso-seasonal-blend/
-- last_seen: '2026-09-30'
-  page_hash: 4874cdc6686c972bd428db7a25458ee94be675755f71a7fef90a53cd28593154
-  status: not_a_product
-  url: https://goodtimes.coffee/kavieran/
-- acidity: null
-  bitterness: null
-  body: null
-  brewing_recommendations: Vhodné pre pákové kávovary, automatické kávovary a koťogo.
-  is_decaffeinated: null
-  last_seen: '2026-07-28'
-  name: Brazil Doce Diamantina
-  origin: Brazil
-  packaging:
-  - price: 9.0
-    weight_g: 200
-  - price: 35.0
-    weight_g: 1000
-  page_hash: 76cd8d21d8354107a72ee447c188639b17b5ae07dfc656765c4c545d68496b80
-  price_from: null
-  price_to: null
-  process: null
-  quantity: null
-  roast_type: espresso
-  schema_version: 22
-  status: ok
-  stock_status: in-stock
-  sweetness: null
-  tasting_notes: Lieskovce, kakaové bôby, cukrová trstina; Horká čokoláda, karamel,
-    lieskové orechy
-  url: https://goodtimes.coffee/produkt/brazil-doce-diamantina/
 goriffee:
 - acidity: null
   bitterness: null
@@ -3225,10 +3116,6 @@ green-plantation:
   page_hash: bfa5ef8c898fc954a1c524c843ede670271bd447838b0ec8fc1b8e074df218d9
   status: not_a_product
   url: https://www.gpkava.sk/cerstva-kava/pg-2
-- last_seen: '2026-07-20'
-  page_hash: ba9bf9ad50844e6d52dffff1a7d480a6f3017240e61956a09375f84fa4c76cb2
-  status: not_a_product
-  url: https://www.gpkava.sk/p/aitona-espresso-gourmet-zrnkova-kava-1kg-100-arabica
 - last_seen: '2026-07-20'
   page_hash: 0526a7ab5d80f2777737bd633e407d64539518fe0ba5bc658e11e354e4c48e5e
   status: not_a_product
@@ -3564,10 +3451,6 @@ green-plantation:
   status: not_a_product
   url: https://www.gpkava.sk/kavovary-na-kapsuly
 - last_seen: '2026-07-20'
-  page_hash: 551b51a4a58b3de948994549bdce3ff2c009ec8b3d686504dfc61ddb07b19bd8
-  status: not_a_product
-  url: https://www.gpkava.sk/p/tupinamba-equilibrium-zrnkova-kava-1kg-zmes-arabica-robusta
-- last_seen: '2026-07-20'
   page_hash: 193a44d5b708df7eb2ec8b7ab155ef2455d21361e875d3e6e86f4b6d72c6c5a3
   status: not_a_product
   url: https://www.gpkava.sk/cestovne-kavovary
@@ -3727,10 +3610,6 @@ green-plantation:
   schema_version: 16
   status: incomplete
   url: https://www.gpkava.sk/p/tupinamba-natural-dark-zrnkova-kava-1000g-80-arabica
-- last_seen: '2026-07-20'
-  page_hash: 4866e9cd08331b574e4207f95ba3b18fb97ff02e710544ab3881c0a65eb544c4
-  status: not_a_product
-  url: https://www.gpkava.sk/p/tupinamba-mleta-kava-1-kg-zmes-arabica-robusta-50-50
 - last_seen: '2026-07-20'
   page_hash: 06deaf8822afdc9e28804df5ced31014b891f0d3a301c2a50f158a4cf0e07d43
   status: not_a_product
@@ -3909,10 +3788,6 @@ green-plantation:
   status: not_a_product
   url: https://www.gpkava.sk/vyrazna-zlava
 - last_seen: '2026-07-20'
-  page_hash: 29e146315817e7aafd619e33e2365dddaebdecb29374ca0e08e992031997d6f0
-  status: not_a_product
-  url: https://www.gpkava.sk/p/tupinamba-top-quality-zrnkova-kava-1kg-100-arabica-italsky-styl
-- last_seen: '2026-07-20'
   page_hash: aff0e60e0b450ec13565bda242fecafc90af694f7a5b4926f3047241ff140d1f
   status: not_a_product
   url: https://www.gpkava.sk/nove-produkty
@@ -3920,10 +3795,6 @@ green-plantation:
   page_hash: e5e8d0f2e25b8d1af7f25d4e6789e6ab55fdb5c29c70c1c91c9bb846e90d2f8b
   status: not_a_product
   url: https://www.gpkava.sk/baristicke-utierky
-- last_seen: '2026-07-20'
-  page_hash: 8c8a5df7842ba44e8c3a2e9467367006f15669ae1b86ab9525fa416eff5f6708
-  status: not_a_product
-  url: https://www.gpkava.sk/p/kena-ibutiti-estate-aa-filter
 - last_seen: '2026-07-20'
   page_hash: e166cfb681a7aafd6668748957c6c23508729b99a6a04c854aa28d92b8977485
   status: not_a_product
@@ -4007,10 +3878,6 @@ green-plantation:
   status: not_a_product
   url: https://www.gpkava.sk/ventily
 - last_seen: '2026-07-20'
-  page_hash: f2906e37da87e0e562efe44adc0b6b8b62a40061726d04e36793e8fa343bb102
-  status: not_a_product
-  url: https://www.gpkava.sk/p/roura-bar-natural-zrnkova-kava-1kg-arabica-s-robustou
-- last_seen: '2026-07-20'
   page_hash: d9fc22f18407d7d1fc683e76bab74a8b0211064029b5a8c10af8deefd23d35b2
   status: not_a_product
   url: https://www.gpkava.sk/textilne-filtre-na-kavu
@@ -4092,10 +3959,6 @@ green-plantation:
   page_hash: 404f0dd732f55b92052758bc3fff9a0848e43c8a02afb4dffa97769ce686202a
   status: not_a_product
   url: https://www.gpkava.sk/koncove-uzavery-parnych-trysiek
-- last_seen: '2026-07-20'
-  page_hash: e3890004d64436bdd42c2307a68bf4513409c7a2fb3919fe6bd3c7d56f47ee90
-  status: not_a_product
-  url: https://www.gpkava.sk/p/bio-mexiko-fedesi-espresso
 - last_seen: '2026-07-20'
   page_hash: 3ecc6939490186116b80c3e51d7c5f3576289567ebea2324f37e21bdbdc69c3c
   status: not_a_product
@@ -4549,10 +4412,6 @@ incuple:
   page_hash: 86217bd207cd640b6bcc6e7f1e3ec0c574822ce80a22c3196395b9ddcc5093e8
   status: not_a_product
   url: https://incuple.sk/napisali-sme/
-- last_seen: '2026-07-20'
-  page_hash: 5b26a5d5f01e2f3fb4dbf7834758f13fb63e8c607fe3c651a5af41d9c205d092
-  status: not_a_product
-  url: https://incuple.sk/produkt/dominikanska-republika-aa/
 - last_seen: '2026-07-20'
   page_hash: 5d71d2d7a959eeb4b027b515411ba206eebd5d4a9771bb0cceffced7b6066411
   status: not_a_product
@@ -6620,10 +6479,6 @@ praziaren-velke-zaluzie:
   status: not_a_product
   url: https://www.praziarenvelkezaluzie.sk/odklepavace/
 - last_seen: '2026-07-20'
-  page_hash: a53fa58532e0c2be2345bd347d3f0483bb35f013273f2fc4b1bdc1ae194e2ca5
-  status: not_a_product
-  url: https://www.praziarenvelkezaluzie.sk/india/
-- last_seen: '2026-07-20'
   page_hash: b95aa856390e8c38d06733055c3d45a559011d85b4c16d157e851fdf90136ef4
   status: not_a_product
   url: https://www.praziarenvelkezaluzie.sk/konvice-a-servery/
@@ -6840,32 +6695,8 @@ praziaren-velke-zaluzie:
   packaging:
   - price: 17.0
     weight_g: 500
-  - price: 17.0
-    weight_g: 1000
-  - price: 17.0
-    weight_g: 250
-  - price: 17.0
-    weight_g: 750
-  - price: 17.0
-    weight_g: 300
-  - price: 17.0
-    weight_g: 800
-  - price: 17.0
-    weight_g: 550
   - price: 34.0
     weight_g: 1000
-  - price: 34.0
-    weight_g: 2000
-  - price: 34.0
-    weight_g: 1500
-  - price: 34.0
-    weight_g: 2500
-  - price: 34.0
-    weight_g: 1800
-  - price: 34.0
-    weight_g: 2200
-  - price: 34.0
-    weight_g: 3000
   page_hash: 941b36b1a28cbe095e7ab0edfbc60d5d8748b8d6f2e82d6ee2d61b45cf5f74e0
   process: null
   roast_type: filter
@@ -7003,10 +6834,6 @@ ready-after:
   status: not_a_product
   url: https://www.readyafter.sk/salky-na-espresso/
 - last_seen: '2026-07-20'
-  page_hash: 8bd40e3fa3c077f4a68654d95a0722497ce2bd3eb60d0d01ebab3084852bdd6f
-  status: not_a_product
-  url: https://www.readyafter.sk/vietnam-lang-biang-double-washed/
-- last_seen: '2026-07-20'
   page_hash: 84ccb96100543e46bc6550c208b3f4e7e947414e0f63a3d60635e72b3702f4a2
   status: not_a_product
   url: https://www.readyafter.sk/ostatne-prislusenstvo/
@@ -7055,10 +6882,6 @@ ready-after:
   status: not_a_product
   url: https://www.readyafter.sk/cold-brew/
 - last_seen: '2026-07-20'
-  page_hash: 8ee608fc2ec17f6e59b194c90fd415b8c582436494b1aad6e775df32e5c5c1d2
-  status: not_a_product
-  url: https://www.readyafter.sk/vietnam-lang-biang-black-honey/
-- last_seen: '2026-07-20'
   page_hash: 3464fe3a3bbef9b93329b92b4781dea97fea035b6ef2e96dd27fe16b1e7ccf6b
   status: not_a_product
   url: https://www.readyafter.sk/kombucha/
@@ -7095,10 +6918,6 @@ ready-after:
   status: not_a_product
   url: https://www.readyafter.sk/nase-ocenenia/
 - last_seen: '2026-07-20'
-  page_hash: 05f3248db5f96fdca6cc2369c247076a7063edcacd6117445ab7bd4e828c99f9
-  status: not_a_product
-  url: https://www.readyafter.sk/ethiopia-yirgacheffe-gr-2-ycfcu/
-- last_seen: '2026-07-20'
   page_hash: 0329a56d125bca84fedb973bbf38717349bc67ba0670f9055d4b01cce0c6f0a8
   status: not_a_product
   url: https://www.readyafter.sk/ostatne/
@@ -7110,10 +6929,6 @@ ready-after:
   page_hash: d900fb58ea47293c5981048a6e513fd2d99a4f45a45b97f42e72d3bd658915bd
   status: not_a_product
   url: https://www.readyafter.sk/keepcup/
-- last_seen: '2026-07-20'
-  page_hash: 295122975fd0c107a225dbd900384c0e47e51927dbbe16dcef848b494ca22c76
-  status: not_a_product
-  url: https://www.readyafter.sk/bellissimo-blend-vyberova-kavova-zmes/
 - last_seen: '2026-07-20'
   page_hash: 08ed62b411b6899ccac1554cd8c7ba0e0fae115dfdf83d7ab1b3f5cb0db3c4e9
   status: not_a_product
@@ -7180,10 +6995,6 @@ ready-after:
   page_hash: ec7361f5a8ca2062dee0511e2d6eb502ac52acfec82280c4d874a82cb32d5d5d
   status: not_a_product
   url: https://www.readyafter.sk/kava-podla-kyslosti/
-- last_seen: '2026-07-20'
-  page_hash: 86ab8eeaad640cf7e7de2e235e2ea83219215129bbe45e6e006deea5315dd733
-  status: not_a_product
-  url: https://www.readyafter.sk/sunrise-vyberova-kavova-zmes/
 - last_seen: '2026-07-10'
   missing_fields:
   - weight_g
@@ -7218,10 +7029,6 @@ ready-after:
   page_hash: 71e411c6226935914b5e5a5d0e6614dbdca3098de7fa926316189aa56c057723
   status: not_a_product
   url: https://www.readyafter.sk/moja-objednavka/
-- last_seen: '2026-07-20'
-  page_hash: 09e3f23305650a776287bde4a98752cad6f9c49087629c52c463c60934862723
-  status: not_a_product
-  url: https://www.readyafter.sk/ethiopia-sookoo-coffee-guji-okoluu-g1-organic/
 - last_seen: '2026-07-10'
   name: Vietnam Lang Biang Anaerobic - káva 100% Arabica
   origin: Vietnam
@@ -7346,10 +7153,6 @@ ready-after:
   page_hash: f7284f74139c914efae192223491c5e7c7ebdd5aa8dfa8d52cba479fd3966a64
   status: not_a_product
   url: https://www.readyafter.sk/faq-o-kave/
-- last_seen: '2026-07-20'
-  page_hash: af3ee9ef6ef9dd9d3f4954b19a15833c19f2b8088a32425cc2c5c6a044945293
-  status: not_a_product
-  url: https://www.readyafter.sk/guatemala-huehuetenango-shb-ep/
 - last_seen: '2026-07-20'
   page_hash: 9e85dbd81c87c1048bc4e283a8e6960c0ea2a9d740149e70d0035e05538cf72b
   status: not_a_product

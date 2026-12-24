@@ -24,13 +24,23 @@ roasters:
 - metadata:
     city: Vranov nad Topľou
   name: Kaffa Roastery
-  scrape_url: https://kaffaroastery.sk/shop/
+  # /shop/ shows only 12 products and links to no further page
+  scrape_url: https://kaffaroastery.sk/moderne-espresso/
+  extra_scrape_urls:
+  - https://kaffaroastery.sk/kava-na-filter/
+  - https://kaffaroastery.sk/tradicne-espresso/
   slug: kaffa-roastery
   url: https://kaffaroastery.sk/
 - metadata:
     city: Dolná Súča
   name: Suca Roastery
-  scrape_url: https://www.sucaroastery.sk/kava
+  # /kava only links to these categories, not to any product
+  scrape_url: https://www.sucaroastery.sk/zrnkova-kava-na-espresso
+  extra_scrape_urls:
+  - https://www.sucaroastery.sk/zrnkova-kava-na-filter
+  - https://www.sucaroastery.sk/vyberova-kava
+  - https://www.sucaroastery.sk/co-fermented
+  - https://www.sucaroastery.sk/bezkofeinova-kava
   slug: suca-roastery
   url: https://www.sucaroastery.sk/
 - metadata:
@@ -66,12 +76,6 @@ roasters:
   url: https://diroastery.sk/
 - metadata:
     city: Bratislava
-  name: Good Times Coffee Roasters
-  scrape_url: https://goodtimes.coffee/obchod/
-  slug: good-times-coffee-roasters
-  url: https://goodtimes.coffee/
-- metadata:
-    city: Bratislava
   name: Goriffee
   scrape_url: https://www.goriffee.com/produkty/
   slug: goriffee
@@ -85,9 +89,9 @@ roasters:
 - metadata:
     city: Bratislava
   name: Sweet Beans Coffee
-  scrape_url: https://www.sweetbeans.coffee/kategoria-produktu/coffee-beans/
+  scrape_url: https://sweetbeans.sk/sk/coffee
   slug: sweet-beans-coffee
-  url: https://sweetbeans.coffee/
+  url: https://sweetbeans.sk/
 - metadata:
     city: Bratislava
   name: Triple Five Coffee
@@ -124,7 +128,9 @@ roasters:
     espresso: https://www.conceptcoffee.sk/espresso/
     filter: https://www.conceptcoffee.sk/filter/
   name: Concept Coffee Roasters
-  scrape_url: https://www.conceptcoffee.sk/
+  scrape_url: https://www.conceptcoffee.sk/espresso/
+  extra_scrape_urls:
+  - https://www.conceptcoffee.sk/filter/
   slug: concept-coffee-roasters
   url: https://www.conceptcoffee.sk/
 - metadata:
@@ -173,7 +179,15 @@ roasters:
 - metadata:
     city: Košice
   name: Doraz
-  scrape_url: https://doraz.sk/obchod/
+  roast_type_urls:
+    espresso: https://www.doraz.sk/vhodne-na-espresso/
+    filter: https://www.doraz.sk/vhodne-na-filter/
+  scrape_url: https://www.doraz.sk/arabiky/
+  extra_scrape_urls:
+  - https://www.doraz.sk/blendy/
+  - https://www.doraz.sk/limitky/
+  - https://www.doraz.sk/edicia-takoj/
+  - https://www.doraz.sk/vhodne-na-filter/
   slug: doraz
   url: https://doraz.sk/
 - metadata:
@@ -198,3 +212,12 @@ roasters:
   scrape_url: https://www.trinitybeans.sk/obchod/
   slug: trinity-beans
   url: https://www.trinitybeans.sk/
+- metadata:
+    city: Trnava
+  name: Red Fawn Coffee Roasters
+  roast_type_urls:
+    espresso: https://www.redfawn.sk/espresso/
+    filter: https://www.redfawn.sk/filter/
+  scrape_url: https://www.redfawn.sk/kava/
+  slug: red-fawn-coffee-roasters
+  url: https://www.redfawn.sk/

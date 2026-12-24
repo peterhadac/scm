@@ -14,11 +14,11 @@ inspired. Session is short: filter/sort, click through to the roaster's own shop
 
 ## Product Purpose
 
-A weekly-refreshed, single-table catalogue of every coffee currently sold by tracked
+A daily-scraped, single-table catalogue of every coffee currently sold by tracked
 Slovak roasters — scraped, normalized, and published automatically. Success is the table
 being accurate and current enough that the "data updated" timestamp is trustworthy, and
 that filtering by roaster/origin/process/roast gets someone to the right product page in
-a few clicks. The site is a lookup tool wrapped in light docs chrome (Starlight), not a
+a few clicks. The site is a lookup tool wrapped in a light custom layout, not a
 retailer — it never sells directly; every row links out to the roaster's own site.
 
 ## Brand Personality

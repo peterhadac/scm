@@ -40,9 +40,11 @@ There is deliberately **no separate `data/index.yaml`**. An earlier design persi
 | `data/products.schema.yaml` | Human-edited (JSON Schema, validated on every scrape) | yes |
 | `data/products.yaml` | Generated, sole scraped artifact | yes — must be committed so the *next* run can diff/hash-gate against it, and so the Astro build can read it directly |
 
-`roasters.yaml` is the sole authority for roaster identity: `name` (display), `slug` (stable key `data/products.yaml` is keyed on), `url` (crawl entry point), `scrape_url` (discovery entry point), `metadata.city` (required — the roaster map's only way to place a roaster), optional `scraper: playwright` override, optional `roast_type_urls`. `load_roasters()` validates every entry against `roasters.schema.yaml` via `jsonschema.validate`, the same pattern `data/products.schema.yaml` uses for scraped entries. `data/products.yaml` never defines roaster identity itself.
+`roasters.yaml` is the sole authority for roaster identity: `name` (display), `slug` (stable key `data/products.yaml` is keyed on), `url` (crawl entry point), `scrape_url` (discovery entry point), `metadata.city` (required — the roaster map's only way to place a roaster), optional `scraper: playwright` override, optional `roast_type_urls`, optional `extra_scrape_urls` (more listing pages, unioned with `scrape_url`), optional `accept_delist_before` (see the mass-delisting guard below). `load_roasters()` validates every entry against `roasters.schema.yaml` via `jsonschema.validate`, the same pattern `data/products.schema.yaml` uses for scraped entries. `data/products.yaml` never defines roaster identity itself.
 
 ## Discovery (`discover_product_urls`)
+
+A listing fetch that times out or can't connect is retried once after 10 s. HTTP status errors and anti-bot blocks are never retried.
 
 For each roaster, fetch the listing page(s) with `CrawlerRunConfig(prefetch=True, cache_mode=CacheMode.BYPASS)` — crawl4ai skips markdown generation/extraction entirely in this mode, so it's one plain HTTP(S) fetch per page, no LLM call. Pagination is still followed by hand (`find_next_page_url()` — crawl4ai has no built-in Slovak-aware "next page" primitive). Candidate product links come from `result.links["internal"]`, filtered by:
 - same-domain (post-redirect) check,
@@ -81,7 +83,8 @@ Per product:
 - **A previously-`ok` product that declines** (page hash changed, but the model no longer sees a product there) keeps its last known-good entry untouched rather than being downgraded — more likely a transient hiccup than genuine in-place delisting.
 - **Fetch failure / JS-shell page** (text under 200 chars) → keep the existing entry untouched, don't advance `last_seen`. A transient blip must never wipe a product.
 - **Removed products** are detected by diffing: any URL present in the *previous* `data/products.yaml` for a roaster but absent from *this run's* successful discovery is genuinely delisted and dropped. (Guarded against a failed/suspicious-empty discovery — see above — **and** against a `"partial"` discovery pass, where "absent from this run" may just mean "on a listing page this run never reached.")
-- **Mass-delisting guard** (issue #39): even a clean-looking discovery is treated as suspect when it would drop more than `MASS_DELIST_GUARD_FRACTION` (50%) of the roaster's `ok`/`incomplete` entries at once (with a `MASS_DELIST_GUARD_MIN_DROPPED` floor of 3, so tiny catalogues' ordinary churn passes). Roasters delist coffees a handful at a time — a site redesign that still parses as a listing but exposes only a few product links is the likelier explanation, so prior entries are preserved exactly like a `"partial"` run and the roaster reports status `"suspect"` (which warns, streaks in `data/scrape_status.yaml`, and escalates like any other non-ok status). Only `ok`/`incomplete` priors count: `not_a_product` noise vanishing en masse after a discovery-filter tightening (issue #37) must not trip this.
+- **Mass-delisting guard** (issue #39): even a clean-looking discovery is treated as suspect when it would drop more than `MASS_DELIST_GUARD_FRACTION` (50%) of the roaster's `ok`/`incomplete` entries at once (with a `MASS_DELIST_GUARD_MIN_DROPPED` floor of 3, so tiny catalogues' ordinary churn passes). Roasters delist coffees a handful at a time — a site redesign that still parses as a listing but exposes only a few product links is the likelier explanation, so prior entries are preserved exactly like a `"partial"` run and the roaster reports status `"suspect"` (which warns, streaks in `data/scrape_status.yaml`, and escalates like any other non-ok status). Only `ok`/`incomplete` priors count: `not_a_product` noise vanishing en masse after a discovery-filter tightening (issue #37) must not trip this. A human who has verified the change sets `accept_delist_before: "<date>"` on that roaster: entries last seen before the date stop counting, everything seen since stays guarded.
+- **PrestaShop variant URLs**: listing links carry the default variant's id (`/kava/17231-19852-<slug>.html`), which moves with stock. `collapse_prestashop_variants()` maps such links back to the URL already stored for that product, so a moved id is neither a delisting nor a new product.
 
 ## Normalization & Validation
 
@@ -112,7 +115,7 @@ An `incomplete` entry additionally bypasses the gate on up to
 `MAX_INCOMPLETE_REEXTRACTIONS` (3) later runs even when its page hash is
 unchanged (issue #36): a flaky extraction — the model missing a field the
 page does state — self-heals on a retry, while a page that genuinely omits
-the field stops burning a weekly LLM call once its per-entry
+the field stops burning a daily LLM call once its per-entry
 `reextract_attempts` counter (carried across runs only while the hash stays
 identical, so any page change resets the budget) reaches the limit.
 

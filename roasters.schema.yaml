@@ -8,6 +8,16 @@ properties:
   url: {type: string, minLength: 1}
   scrape_url: {type: string, minLength: 1}
   scraper: {enum: [playwright]}
+  # Further listing pages to union with scrape_url, for a site with no single
+  # page linking to every coffee.
+  extra_scrape_urls:
+    type: array
+    minItems: 1
+    items: {type: string, minLength: 1}
+  # One-off acceptance of a verified catalogue change that the mass-delist
+  # guard reports as "suspect": entries last seen before this date may be
+  # dropped. Must be quoted, or YAML reads it as a date rather than a string.
+  accept_delist_before: {type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
   roast_type_urls:
     type: object
     minProperties: 1

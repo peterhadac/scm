@@ -35,8 +35,8 @@ const title = summary.origin === 'Blend' ? 'Kávové zmesi' : `Káva z krajiny $
 const packNote = summary.tierCount !== summary.coffeeCount ? ` (${summary.tierCount} veľkostí balenia)` : '';
 const intro =
   summary.origin === 'Blend'
-    ? `Všetky zmesi z viacerých krajín aktuálne dostupné u slovenských výberových pražiarní — ${T.coffeeCount(summary.coffeeCount)}${packNote}, ${T.roasterCount(summary.roasterCount)}, obnovované každý týždeň.`
-    : `Všetky kávy z krajiny ${label} aktuálne dostupné u slovenských výberových pražiarní — ${T.coffeeCount(summary.coffeeCount)}${packNote}, ${T.roasterCount(summary.roasterCount)}, obnovované každý týždeň.`;
+    ? `Všetky zmesi z viacerých krajín aktuálne dostupné u slovenských výberových pražiarní — ${T.coffeeCount(summary.coffeeCount)}${packNote}, ${T.roasterCount(summary.roasterCount)}. Dáta sa snažíme obnovovať každý deň.`
+    : `Všetky kávy z krajiny ${label} aktuálne dostupné u slovenských výberových pražiarní — ${T.coffeeCount(summary.coffeeCount)}${packNote}, ${T.roasterCount(summary.roasterCount)}. Dáta sa snažíme obnovovať každý deň.`;
 ---
 
 <Layout title={title} description={intro}>

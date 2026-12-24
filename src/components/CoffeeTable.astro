@@ -43,8 +43,8 @@ if (blend !== undefined) coffees = coffees.filter((c) => (c.origin === 'Blend') 
 // case every row simply renders without a sparkline.
 const priceHistory = loadPriceHistory();
 
-// Scrapes run weekly (see CLAUDE.md's scrape.yml cron) — a product whose
-// last_seen hasn't advanced in ~3 cycles means the roaster's own scrape has
+// Scrapes run daily (see CLAUDE.md's scrape.yml cron) — a product whose
+// last_seen hasn't advanced in 21 days means the roaster's own scrape has
 // been failed/needs_js/partial (see data/scrape_status.yaml) for a while,
 // so this row's price is stale, not necessarily still accurate. Computed
 // once at build time against "now", not per-request — a static site build
@@ -1025,7 +1025,7 @@ const fmtEur = (n: number) => `€${n.toFixed(2)}`;
   }
 
   /* ── Stale-price indicator ────────────────────────────────────
-     A row whose last_seen hasn't advanced in ~3 weekly scrape cycles (see
+     A row whose last_seen hasn't advanced in 21 days (see
      isStale() above) — the roaster's own scrape has likely been
      failed/needs_js/partial for a while, so this price may no longer be
      accurate. Deliberately just a small muted icon, not a filled pill like

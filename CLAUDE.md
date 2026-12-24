@@ -1,6 +1,6 @@
 # Slovak Coffee Map
 
-Weekly-updated catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (plain Astro, custom layout — see [issue #82](https://github.com/peterhadac/scm/issues/82)/[#121](https://github.com/peterhadac/scm/issues/121)).
+Daily-scraped catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (plain Astro, custom layout — see [issue #82](https://github.com/peterhadac/scm/issues/82)/[#121](https://github.com/peterhadac/scm/issues/121)).
 
 > See [`Architecture.md`](./Architecture.md) for the full scraping pipeline: crawl4ai-based per-product discovery, hash-gated extraction, and normalization into the `data/products.yaml` artifact below.
 
@@ -15,7 +15,7 @@ scraper/
 data/
   products.yaml        ← per-product intermediate: fields, page_hash, status, packaging (see Architecture.md)
   scrape_status.yaml    ← per-roaster health: status + consecutive_non_ok streak, committed alongside products.yaml (see "Observability" below)
-  price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant, roast_type), `roast_type` set only for a URL split into several roast types, appended only when that tier's price is new or changed; a no-change week appends nothing
+  price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant, roast_type), `roast_type` set only for a URL split into several roast types, appended only when that tier's price is new or changed; a no-change run appends nothing
 src/
   layouts/Layout.astro   ← page shell: header/nav/lang-switcher/theme-toggle/footer (issue #121, no Starlight)
   pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below
@@ -28,7 +28,7 @@ src/
 astro.config.mjs       ← Astro config (site + base for project Pages; @astrojs/mdx + @astrojs/sitemap integrations)
 package.json           ← astro, @astrojs/mdx, @astrojs/sitemap (pnpm)
 .github/workflows/
-  scrape.yml           ← weekly cron, commits products.yaml (its push does NOT trigger pages.yml — see below)
+  scrape.yml           ← daily cron, commits products.yaml (its push does NOT trigger pages.yml — see below)
   pages.yml            ← build Astro + deploy to Pages on push to main / scrape.yml completion / manual
 .gitignore             ← dist/, node_modules/, .astro/, __pycache__/, .venv/
 ```
@@ -123,6 +123,11 @@ roasters:
 
 Every entry is validated against [`roasters.schema.yaml`](./roasters.schema.yaml) (via `jsonschema.validate` in `load_roasters()`, `scraper/scrape.py`) — a malformed entry raises immediately rather than being scraped with bad config. `slug` is the stable key `data/products.yaml` is keyed on (lowercase-kebab of the name). `url` is the roaster's canonical site link; `scrape_url` is the discovery entry point the scraper crawls for product links — usually the same page, but point it at the actual shop/listing page when the homepage doesn't link to every product. `metadata.city` (the roaster's Slovak town/city) is **required** — it's not read by the scraper itself, but the roaster map (`src/components/RoasterMap.astro` / `src/lib/mapData.ts`) needs it to place every roaster; a roaster missing it used to silently fall into the map's "not on the map yet" list instead of failing the scrape run (issue: `roasters.yaml` accumulated 16 such roasters before the schema made it required). If the city isn't already in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there too. Add `scraper: playwright` to any roaster that requires JavaScript rendering (selects crawl4ai's browser-backed crawler instead of the HTTP one). `roast_type_urls` (optional, mapping of `roast_type` value → category URL, e.g. `{espresso: <url>, filter: <url>}` — `nespresso`/`drip-bag` keys work too) is for sites (Shopify collections, Shoptet category pages) that only reveal a product's roast type through which category page links to it, never on the product page itself — the scraper crawls each configured category and uses it as a last-resort `roast_type` fallback (see `discover_roast_type_hints()` in `scraper/scrape.py`).
 
+Two more optional keys:
+
+- `extra_scrape_urls` (list): further listing pages whose product links are unioned with `scrape_url`'s, for a site with no single page that lists every coffee. If any of them can't be read, the run is `partial`.
+- `accept_delist_before` (quoted `"YYYY-MM-DD"`): one-off acceptance of a real catalogue change that the mass-delist guard keeps reporting as `suspect`. Entries last seen before that date no longer count towards the guard, so they are dropped. First check that the old URLs are really gone and that discovery finds the current catalogue (Kaffa's `suspect` turned out to be a listing that showed only 12 products). Remove the key after one good run.
+
 ## Scraper (`scraper/scrape.py`)
 
 Full design in [`Architecture.md`](./Architecture.md). Summary:
@@ -144,7 +149,7 @@ Distinct from the per-product statuses above — one of these is reported per ro
 - `failed` — the listing page itself couldn't be fetched; existing entries untouched.
 - `needs_js` — the listing page looks JS-rendered (or a successful crawl found zero product links despite prior data existing); existing entries untouched.
 - `partial` — listing discovery started but didn't finish: either a fetch on page 2+ of pagination failed (`failed_midway`), or pagination hit the `MAX_PAGES` cap (currently 30) while a further page was still linked (`capped`) — both logged as a warning by `discover_product_urls()`. Products freshly (re)discovered this run are still processed normally; any prior entry whose URL wasn't rediscovered is **preserved as-is** (no `last_seen`/`page_hash` change) rather than dropped, since it may simply live on a listing page this run never reached (issue #22).
-- `suspect` — discovery looked clean but would have dropped most of the roaster's known-good products in one run (more than `MASS_DELIST_GUARD_FRACTION` (50%) of `ok`/`incomplete` priors, and at least `MASS_DELIST_GUARD_MIN_DROPPED` (3) of them) — far more likely a site redesign that still parses as a listing than a real catalogue wipeout (issue #39). Prior entries are preserved exactly like a `partial` run; only `ok`/`incomplete` priors count, so a mass drop of `not_a_product` noise (e.g. after a discovery-filter tightening) doesn't trip it.
+- `suspect` — discovery looked clean but would have dropped most of the roaster's known-good products in one run (more than `MASS_DELIST_GUARD_FRACTION` (50%) of `ok`/`incomplete` priors, and at least `MASS_DELIST_GUARD_MIN_DROPPED` (3) of them) — far more likely a site redesign that still parses as a listing than a real catalogue wipeout (issue #39). Prior entries are preserved exactly like a `partial` run; only `ok`/`incomplete` priors count, so a mass drop of `not_a_product` noise (e.g. after a discovery-filter tightening) doesn't trip it. A verified real change is accepted per roaster with `accept_delist_before` (see Roaster Config).
 
 ### Observability (`data/scrape_status.yaml`)
 
@@ -190,12 +195,12 @@ Failures are handled at three levels:
 
 ## GitHub Actions
 
-### `scrape.yml` — weekly data refresh
+### `scrape.yml` — daily data refresh
 
 ```yaml
 on:
   schedule:
-    - cron: '0 6 * * 1'   # 6am UTC, every Monday
+    - cron: '0 8 * * *'   # daily, 8am UTC
   workflow_dispatch:        # manual trigger for testing
 
 permissions:
@@ -212,7 +217,7 @@ Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-s
   `ubuntu-latest`, authenticated via `${{ github.token }}`) to search for an
   open issue titled `Roaster health: <name>` — commenting on it if found,
   creating it otherwise, so a persistently-broken roaster doesn't spam a new
-  issue every week.
+  issue every run.
 - Guard the commit so a no-change run doesn't fail the job — all scraped
   artifacts are staged **first** and then diffed staged (a plain `git diff`
   never sees a brand-new untracked artifact, e.g. the first-ever
@@ -300,7 +305,7 @@ footer — no framework beyond plain Astro.
   - Implementation: vanilla JS in a `<script>` inside the `.astro` component, no framework island.
   - **Stale indicator** (issue #28): each row's `last_seen` is compared at
     build time (`new Date()` in the frontmatter) against a 21-day
-    (~3 weekly scrape cycles) threshold; a row older than that gets a small
+    threshold; a row older than that gets a small
     muted warning icon next to its price (`.ct-stale`, reusing the tertiary
     / Garnet role already used for the "natural" process badge — no new
     color) with a title/aria-label explaining the price may be outdated.

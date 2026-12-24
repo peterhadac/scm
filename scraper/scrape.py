@@ -193,6 +193,13 @@ POLITENESS_DELAY_SECONDS = 1.0
 # polite. 0.3s cuts Kavoholik's 30-page listing from ~46s to ~10s.
 DISCOVERY_POLITENESS_DELAY = 0.3
 
+# A listing fetch that timed out or couldn't connect is retried once after
+# this pause: several small shops drop a single connection every few runs,
+# and one lost request used to cost the roaster its whole run. An HTTP status
+# error is an answer, not a glitch — 403/404/503 are never retried.
+LISTING_RETRY_DELAY_SECONDS = 10.0
+TRANSIENT_FETCH_ERRORS = ("request timed out", "connection failed")
+
 # A roaster whose scrape_status has been non-"ok" for this many consecutive
 # runs (see data/scrape_status.yaml, issue #28) is past "one flaky week" and
 # into "a human needs to look at this" territory — scrape.yml's escalation
@@ -412,8 +419,24 @@ NON_PRODUCT_PATH_SEGMENTS = frozenset(
         "velkoobchod",
         "prislusenstvo",
         "doplnky",
+        # platform plumbing: Shoptet's /action/ and /klient/ (which Shoptet's
+        # robots.txt disallows, so these must never be fetched as "products"),
+        # Upgates' /customer/ + /oauth/, WooCommerce's /page/<n>/, Shopify's
+        # /pages/<slug> and /search
+        "action",
+        "klient",
+        "moja-objednavka",
+        "customer",
+        "oauth",
+        "compare",
+        "page",
+        "pages",
+        "search",
     }
 )
+
+# Linked documents (a returns-form PDF, an RSS feed) are never product pages.
+NON_PAGE_EXTENSIONS = (".pdf", ".xml", ".jpg", ".jpeg", ".png", ".webp")
 
 DISCOVERY_CONFIG = CrawlerRunConfig(prefetch=True, cache_mode=CacheMode.BYPASS)
 # No content_filter: PruningContentFilter's density-based pruning discards
@@ -1005,7 +1028,7 @@ def looks_like_product_link(href):
     """
     path = urlparse(href).path.lower()
     segments = [s for s in path.split("/") if s]
-    if not segments:
+    if not segments or path.endswith(NON_PAGE_EXTENSIONS):
         return False
     blocked = set(segments) & NON_PRODUCT_PATH_SEGMENTS
     if blocked == {"collections"} and "products" in segments:
@@ -1253,6 +1276,24 @@ def _extract_markdown(result) -> str:
     return result.markdown.fit_markdown or result.markdown.raw_markdown or ""
 
 
+async def _fetch_listing_page(crawler, url):
+    """Fetch one listing page, retrying once on a timeout/connection error.
+
+    Returns the crawl result, or None when the fetch raised.
+    """
+    for attempt in range(2):
+        try:
+            result = await crawler.arun(url, config=DISCOVERY_CONFIG)
+            error = "" if result and result.success else getattr(result, "error_message", "")
+        except Exception as exc:
+            result, error = None, str(exc)
+        error = str(error or "").lower()
+        if attempt or not any(marker in error for marker in TRANSIENT_FETCH_ERRORS):
+            break
+        await asyncio.sleep(LISTING_RETRY_DELAY_SECONDS)
+    return result
+
+
 async def _crawl_listing_links(crawler, start_url, max_pages=MAX_PAGES, throttle=None):
     """Follow pagination from `start_url`, collecting same-domain product-ish links.
 
@@ -1295,10 +1336,7 @@ async def _crawl_listing_links(crawler, start_url, max_pages=MAX_PAGES, throttle
             break
         seen_pages.add(url)
         await _politeness_wait(throttle, delay=DISCOVERY_POLITENESS_DELAY)
-        try:
-            result = await crawler.arun(url, config=DISCOVERY_CONFIG)
-        except Exception:
-            result = None
+        result = await _fetch_listing_page(crawler, url)
         if first_result is None:
             first_result = result
         if not result or not result.success:
@@ -1364,6 +1402,11 @@ async def discover_product_urls(crawler, roaster, max_pages=MAX_PAGES, throttle=
     `throttle` (issue #27), when passed, is shared with every other fetch
     made for this roaster (see `_politeness_wait`) so pagination pages
     aren't fetched back-to-back with no delay.
+
+    A roaster whose catalogue is split over category pages with no page
+    listing everything can add `extra_scrape_urls`; their links are unioned
+    with `scrape_url`'s. An unreadable extra listing makes the result
+    "partial", since the products only it links to are merely unseen.
     """
     discovered, first_result, pagination_status = await _crawl_listing_links(
         crawler, roaster["scrape_url"], max_pages, throttle
@@ -1387,7 +1430,69 @@ async def discover_product_urls(crawler, roaster, max_pages=MAX_PAGES, throttle=
             "reporting 'partial'"
         )
         return discovered, "partial"
-    return discovered, "ok"
+    status = "ok"
+    for extra_url in roaster.get("extra_scrape_urls") or []:
+        urls, result, pagination = await _crawl_listing_links(
+            crawler, extra_url, max_pages, throttle
+        )
+        discovered |= urls
+        readable = (
+            result is not None
+            and result.success
+            and visible_html_text_length(result.html) >= MIN_TEXT_LENGTH
+        )
+        if not readable or pagination != "complete":
+            print(
+                f"  WARNING: {name}: extra listing {extra_url} could not be read "
+                "completely — discovery this run is incomplete, reporting 'partial'"
+            )
+            status = "partial"
+    return discovered, status
+
+
+# PrestaShop product path: /<category>/<id>[-<variant id>]-<slug>.html
+PRESTASHOP_PRODUCT_RE = re.compile(r"/(\d+)(?:-\d+)?-([^/]*[a-z][^/]*)\.html$")
+
+
+def _prestashop_product_key(url):
+    """(host, product id, slug) for a PrestaShop product URL, else None."""
+    parsed = urlparse(url)
+    match = PRESTASHOP_PRODUCT_RE.search(parsed.path.lower())
+    return (parsed.netloc, *match.groups()) if match else None
+
+
+def collapse_prestashop_variants(discovered, existing_entries):
+    """Map each PrestaShop product to one URL, preferring the one already stored.
+
+    PrestaShop puts the default variant's id in listing links
+    (`17231-19852-<slug>.html`), and that id moves when e.g. the 250 g bag
+    sells out. Taken literally, the same coffee under `17231-19853-…` reads as
+    one delisting plus one new product: enough of them trip the mass-delist
+    guard, and each restarts its price history. Non-PrestaShop URLs pass
+    through unchanged.
+    """
+    known = {}
+    for entry in existing_entries:
+        key = _prestashop_product_key(entry["url"])
+        if key:
+            good = entry.get("status") in ("ok", "incomplete")
+            known.setdefault(key, {})[entry["url"]] = good
+
+    collapsed = set()
+    groups = {}
+    for url in discovered:
+        key = _prestashop_product_key(url)
+        if key:
+            groups.setdefault(key, set()).add(url)
+        else:
+            collapsed.add(url)
+    for key, urls in groups.items():
+        stored = known.get(key, {})
+        good = {url for url, is_good in stored.items() if is_good}
+        # Several good entries for one product (stored before this existed):
+        # keep whichever are still linked rather than picking a loser here.
+        collapsed |= (good & urls) or set(sorted(good or stored or urls)[:1])
+    return collapsed
 
 
 async def discover_roast_type_hints(crawler, roaster, max_pages=MAX_PAGES, throttle=None):
@@ -2297,6 +2402,8 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
         # likely a broken link filter / page restructure than a real wipeout —
         # treat it like needs_js (keep old data) rather than removing everything.
         return existing_entries, "needs_js"
+    if discovered:
+        discovered = collapse_prestashop_variants(discovered, existing_entries)
     # status is "ok" or "partial" (issue #22) here — a "partial" discovery
     # (MAX_PAGES cap hit, or a mid-pagination fetch failure) still processes
     # whatever it DID find below; it's only the drop-unrediscovered-entries
@@ -2472,6 +2579,13 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
         discovered_urls = set(discovered)
         prior_good = [e for e in existing_entries if e.get("status") in ("ok", "incomplete")]
         dropped_good = [e for e in prior_good if e["url"] not in discovered_urls]
+        # A human who has checked that the catalogue really changed can accept
+        # it with `accept_delist_before: "<date>"` in roasters.yaml. Only
+        # entries last seen before that date stop counting here, so anything
+        # scraped since stays guarded even if the key is never removed.
+        accept_before = roaster.get("accept_delist_before")
+        if accept_before:
+            dropped_good = [e for e in dropped_good if e["last_seen"] >= accept_before]
         if (
             len(dropped_good) >= MASS_DELIST_GUARD_MIN_DROPPED
             and len(dropped_good) > MASS_DELIST_GUARD_FRACTION * len(prior_good)

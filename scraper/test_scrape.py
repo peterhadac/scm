@@ -4868,3 +4868,169 @@ def test_normalize_product_optional_fields_absent():
     product = scrape.normalize_product(raw, "https://x.sk/test/", "2026-07-04")
     assert product.get("is_decaffeinated") is None
     assert product.get("tasting_notes") is None
+
+
+# --- extra listings, variant URLs, listing retry, accepted delistings ---------
+
+
+def _listing_roaster(**overrides):
+    return dict(
+        {"name": "X", "url": "https://x.sk/", "scrape_url": "https://x.sk/espresso/"}, **overrides
+    )
+
+
+@pytest.mark.asyncio
+async def test_discover_product_urls_unions_extra_scrape_urls():
+    crawler = FakeCrawler(
+        {
+            "https://x.sk/espresso/": listing_result(["https://x.sk/a/", "https://x.sk/b/"]),
+            "https://x.sk/filter/": listing_result(["https://x.sk/b/", "https://x.sk/c/"]),
+        }
+    )
+    roaster = _listing_roaster(extra_scrape_urls=["https://x.sk/filter/"])
+    discovered, status = await scrape.discover_product_urls(crawler, roaster)
+    assert status == "ok"
+    assert discovered == {"https://x.sk/a/", "https://x.sk/b/", "https://x.sk/c/"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("extra", [None, fake_result(html="<html><body>x</body></html>")])
+async def test_discover_product_urls_partial_when_extra_listing_unreadable(extra, capsys):
+    # Products only the broken listing links to are unseen, not delisted.
+    responses = {"https://x.sk/espresso/": listing_result(["https://x.sk/a/"])}
+    if extra is not None:
+        responses["https://x.sk/filter/"] = extra
+    roaster = _listing_roaster(extra_scrape_urls=["https://x.sk/filter/"])
+    discovered, status = await scrape.discover_product_urls(FakeCrawler(responses), roaster)
+    assert status == "partial"
+    assert discovered == {"https://x.sk/a/"}
+    assert "https://x.sk/filter/" in capsys.readouterr().out
+
+
+class _FlakyCrawler:
+    """Fails the first `failures` fetches with `error`, then serves a listing."""
+
+    def __init__(self, error, failures=1, raises=False):
+        self.error, self.failures, self.raises, self.calls = error, failures, raises, 0
+
+    async def arun(self, url, config=None):
+        self.calls += 1
+        if self.calls > self.failures:
+            return listing_result(["https://x.sk/a/"])
+        if self.raises:
+            raise RuntimeError(self.error)
+        result = fake_result(success=False)
+        result.error_message = self.error
+        return result
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("raises", [False, True])
+async def test_listing_fetch_retries_once_on_timeout(raises):
+    crawler = _FlakyCrawler("Error: Request timed out: ", raises=raises)
+    discovered, status = await scrape.discover_product_urls(crawler, _listing_roaster())
+    assert (discovered, status, crawler.calls) == ({"https://x.sk/a/"}, "ok", 2)
+
+
+@pytest.mark.asyncio
+async def test_listing_fetch_gives_up_after_one_retry():
+    crawler = _FlakyCrawler("Connection failed: refused", failures=5)
+    assert await scrape.discover_product_urls(crawler, _listing_roaster()) == (None, "failed")
+    assert crawler.calls == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "error",
+    [
+        "HTTP request failed: HTTP 404: Unexpected status code",
+        "HTTP request failed: HTTP 503: Unexpected status code",
+        "Blocked by anti-bot protection: HTTP 403 with HTML content",
+        "Blocked by anti-bot protection: Cloudflare JS challenge",
+    ],
+)
+async def test_listing_fetch_never_retries_a_refusal(error):
+    crawler = _FlakyCrawler(error)
+    assert await scrape.discover_product_urls(crawler, _listing_roaster()) == (None, "failed")
+    assert crawler.calls == 1
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://x.sk/action/Language/changeLanguage/",
+        "https://x.sk/klient/zabudnute-heslo/",
+        "https://x.sk/eshop/page/2/",
+        "https://x.sk/en/pages/kontakty",
+        "https://x.sk/wp-content/uploads/Reklamacia25.pdf",
+    ],
+)
+def test_looks_like_product_link_rejects_platform_plumbing(url):
+    assert not scrape.looks_like_product_link(url)
+
+
+def test_collapse_prestashop_variants_keeps_stored_url():
+    old = "https://x.sk/kava/17231-19852-flowertron.html"
+    new = "https://x.sk/kava/17231-19853-flowertron.html"
+    assert scrape.collapse_prestashop_variants({new}, [_ok_prior_entry(old)]) == {old}
+
+
+def test_collapse_prestashop_variants_prefers_good_entry_over_not_a_product():
+    good = "https://x.sk/kava/5-20-kena.html"
+    junk = "https://x.sk/kava/5-10-kena.html"
+    entries = [{"url": junk, "status": "not_a_product"}, _ok_prior_entry(good)]
+    assert scrape.collapse_prestashop_variants({junk}, entries) == {good}
+
+
+def test_collapse_prestashop_variants_dedupes_new_products_only_by_id_and_slug():
+    urls = {
+        "https://x.sk/kava/482-91-decaf.html",
+        "https://x.sk/kava/482-decaf.html",
+        "https://x.sk/kava/483-decaf.html",
+        "https://x.sk/15-kava",
+        "https://x.sk/produkt/kena/",
+    }
+    collapsed = scrape.collapse_prestashop_variants(urls, [])
+    assert collapsed == urls - {"https://x.sk/kava/482-decaf.html"}
+
+
+@pytest.mark.asyncio
+async def test_process_roaster_variant_id_change_is_not_a_delisting():
+    prior = [_ok_prior_entry(f"https://x.sk/kava/{i}-1-c{i}.html") for i in range(4)]
+    urls = [f"https://x.sk/kava/{i}-2-c{i}.html" for i in range(4)]
+    crawler = FakeCrawler({"https://x.sk/": listing_result(urls)})
+    kept, status = await scrape.process_roaster(crawler, None, ROASTER, prior, "2026-07-04")
+    assert status == "ok"
+    assert {e["url"] for e in kept} == {e["url"] for e in prior}
+
+
+@pytest.mark.asyncio
+async def test_accept_delist_before_drops_only_entries_last_seen_before_it():
+    prior = [_ok_prior_entry(f"https://x.sk/old-{i}/") for i in range(4)]
+    roaster = dict(ROASTER, accept_delist_before="2026-07-02")
+    kept, status = await scrape.process_roaster(
+        _single_product_crawler(), _ok_extraction_client(), roaster, prior, "2026-07-04"
+    )
+    assert status == "ok"
+    assert [e["url"] for e in kept] == ["https://x.sk/new-one/"]
+
+    # Seen on or after the date: the guard still protects them.
+    roaster = dict(ROASTER, accept_delist_before="2026-07-01")
+    kept, status = await scrape.process_roaster(
+        _single_product_crawler(), _ok_extraction_client(), roaster, prior, "2026-07-04"
+    )
+    assert status == "suspect"
+    assert len(kept) == 5
+
+
+def test_roaster_schema_accepts_new_keys_and_rejects_bad_ones():
+    roaster = _listing_roaster(
+        slug="x",
+        metadata={"city": "Trnava"},
+        extra_scrape_urls=["https://x.sk/filter/"],
+        accept_delist_before="2026-12-24",
+    )
+    scrape.jsonschema.validate(roaster, scrape.ROASTERS_SCHEMA)
+    for bad in ({"extra_scrape_urls": []}, {"accept_delist_before": "yesterday"}):
+        with pytest.raises(scrape.jsonschema.ValidationError):
+            scrape.jsonschema.validate(dict(roaster, **bad), scrape.ROASTERS_SCHEMA)

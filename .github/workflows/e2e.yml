@@ -4,16 +4,23 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Issue #228: scrape.yml's data commits don't trigger on:push (GITHUB_TOKEN),
+  # so test the site against each new scrape's data here.
+  workflow_run:
+    workflows: ["Scrape coffee data"]
+    types: [completed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  # event_name: a failed scrape's skipped run must not cancel a push's run.
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   e2e:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -35,6 +42,7 @@ jobs:
   # scores fluctuate several points between runs on shared CI runners, and
   # a flaky red X teaches people to ignore the check.
   lighthouse:
+    if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -49,3 +57,28 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: npx --yes @lhci/cli@0.15.x autorun
+
+  # Nobody watches a run that no push or PR started, so report it as an issue.
+  # Same dedup pattern as pages.yml's alert-on-failure.
+  alert-on-failure:
+    needs: e2e
+    if: failure() && github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="E2E tests failing after scrape"
+          body="The Playwright tests failed on the site built from the latest scrape. See the failed run: $RUN_URL"
+          existing=$(gh issue list --state open --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

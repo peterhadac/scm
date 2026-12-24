@@ -478,7 +478,9 @@ the stable English keys. Run it with `pnpm build && pnpm test:e2e` (the
 config's `webServer` starts `astro preview` on `dist/` itself; in an
 automated agent session `astro preview` detaches into the background, so
 start it yourself first and Playwright reuses it); CI runs it in
-`.github/workflows/e2e.yml`. Playwright artifacts (`test-results/`,
+`.github/workflows/e2e.yml` on every PR, push to `main` and successful scrape
+(a failure after a scrape opens or comments on an "E2E tests failing after
+scrape" issue). Playwright artifacts (`test-results/`,
 `playwright-report/`) are gitignored.
 
 Any change to `scraper/scrape.py`'s extraction/normalization logic should come with

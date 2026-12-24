@@ -9,8 +9,8 @@ import { test, expect, type Page } from '@playwright/test';
 const visibleRows = (page: Page) =>
   page.locator('#coffee-table tbody tr:not([hidden])');
 
+// Phones keep the filters in a sheet; on desktop they are in the toolbar.
 async function openFilters(page: Page) {
-  // The filter selects live inside a shadcn Popover, mounted on open.
   await page.locator('#filters-toggle').click();
   await expect(page.locator('#filter-origin')).toBeVisible();
 }
@@ -31,8 +31,6 @@ test('table renders rows from products.yaml', async ({ page }) => {
 test('origin filter narrows rows to the selected origin only', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
   const total = await visibleRows(page).count();
-  await openFilters(page);
-
   const originSelect = page.locator('#filter-origin');
   // Option values are the rows' canonical data-origin keys.
   const firstOrigin = await originSelect
@@ -84,7 +82,6 @@ test('Slovak locale renders the table and filters still match on English keys', 
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
 
-  await openFilters(page);
   const originSelect = page.locator('#filter-origin');
   const firstOrigin = await originSelect
     .locator('option:not([value=""])')
@@ -102,7 +99,41 @@ test('Slovak locale renders the table and filters still match on English keys', 
   }
 });
 
+test('each filter button shows its choice, and Clear resets them all', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/');
+  const total = await visibleRows(page).count();
+  const roast = page.getByRole('combobox', { name: 'Roast', exact: true });
+  await roast.selectOption('filter');
+  await page.getByRole('combobox', { name: 'Origin' }).selectOption('Colombia');
+  await expect(roast.locator('option:checked')).toHaveText('Filter');
+  expect(await visibleRows(page).count()).toBeLessThan(total);
+  await page.locator('#clear-filters').click();
+  await expect(roast.locator('option:checked')).toHaveText('Roast');
+  await expect(visibleRows(page)).toHaveCount(total);
+});
+
+// All the buttons, Clear and the count stay on one line.
+for (const [width, path] of [
+  [1024, '/scm/sk/coffees/'],
+  [1280, '/scm/coffees/'],
+] as const) {
+  test(`the filter row stays on one line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await gotoTable(page, path);
+    await page.locator('#filter-origin').selectOption('Dominican Republic');
+    const middle = async (id: string) => {
+      const box = (await page.locator(id).boundingBox())!;
+      return box.y + box.height / 2;
+    };
+    const search = await middle('#filter-search');
+    for (const id of ['#filter-roast', '#clear-filters', '#result-count']) {
+      expect(Math.abs((await middle(id)) - search), id).toBeLessThan(4);
+    }
+  });
+}
+
 test('applied filters show as chips that remove their filter', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await gotoTable(page, '/scm/coffees/');
   const total = await visibleRows(page).count();
   await openFilters(page);

@@ -23,7 +23,7 @@ src/
   components/ui/*.tsx    ← shadcn/ui components (installed by the shadcn CLI; ours to edit)
   components/SiteHeader.tsx ← header island: NavigationMenu (desktop), Sheet (mobile), theme toggle
   components/CoffeeTable.astro  ← build-time half of the table: selects rows, computes summary/best value, localizes labels
-  components/CoffeeTableIsland.tsx ← hydrated table UI: search, filter Popover, sorting, shadcn Table
+  components/CoffeeTableIsland.tsx ← hydrated table UI: search, filters, sorting, shadcn Table
   lib/coffees.ts       ← build-time data layer: reads data/products.yaml + roasters.yaml, flattens to table rows
   lib/i18n.ts           ← EN/SK UI string table + origin/process/roast_type display-label maps
   lib/lang.ts           ← lang-from-URL-path helper (issue #121, replaces Starlight's locale routing)
@@ -360,7 +360,7 @@ footer. React is available only as the runtime for shadcn/ui components
   automatically by Starlight before; now explicit), and `@astrojs/react`
   (shadcn/ui components).
 - **UI**: filterable/sortable table (`CoffeeTableIsland.tsx`)
-  - Search (diacritics-folded) + filter Popover with NativeSelects: roaster,
+  - Search (diacritics-folded) + one NativeSelect per filter in the toolbar: roaster,
     origin, process, and roast (hidden on the roast-type pages; the decaf
     page, `decaf` prop (#306), keeps it since decafs come in every roast)
   - The "Decaf" badge (`.ct-decaf-tag`, the e2e hook) shows whether or not
@@ -386,7 +386,7 @@ footer. React is available only as the runtime for shadcn/ui components
     switches between it and the compact layout (meta line under the name,
     stacked €/100g · price · weight cell). Below `lg` the price column's
     header sorts by €/100g (its own column is hidden there), filters open
-    in a bottom Sheet with a "Show N coffees" button instead of a Popover,
+    in a bottom Sheet with a "Show N coffees" button instead of the toolbar,
     the per-row report flag is hidden, and form controls use 16px text so
     iOS doesn't zoom on focus. Short viewports (`short:` variant, max-height
     500px, e.g. phones in landscape) drop `position: sticky` from the
@@ -408,7 +408,8 @@ footer. React is available only as the runtime for shadcn/ui components
       its €/100g, with the date in a title and sr-only text; a line below the
       table explains it. While the whole table is overdue, only rows older than the
       last update get the clock.
-  - Applied filters show as removable chips under the toolbar; the empty
+  - Applied filters show as removable chips under the toolbar (on desktop
+    only the price limit does: the filter buttons show their own value); the empty
     state names its cause (search, filters, or both) and offers Clear.
   - Accessibility: the table has an sr-only caption naming the sort;
     coffee links announce "(opens in a new tab)"; the per-row report flag

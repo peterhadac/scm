@@ -400,6 +400,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
     ) : null;
 
   const trimmedQuery = query.trim();
+  // On desktop the filter buttons show their own value, so only the price
+  // limit, set further up, needs a chip.
   const chips = [
     {
       key: 'limit',
@@ -407,7 +409,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
       label: t.upTo(eur(limit ?? lastLimit)),
       remove: () => setLimit(null),
     },
-    ...filterFields.map((f) => {
+    ...(isDesktop ? [] : filterFields).map((f) => {
       const value = filters[f.key] || lastFilters[f.key];
       return {
         key: f.key,
@@ -480,16 +482,16 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
         className="sticky top-[var(--site-header-h,5rem)] z-10 border-b bg-background py-2 short:static"
       >
         <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-          {/* Phones: search and Filters share one row (the visible label
-              becomes screen-reader-only) to keep the sticky toolbar short. */}
+          {/* One row, to keep the sticky toolbar short: the placeholder names
+              the field, the label is for screen readers. */}
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
             <Label
               htmlFor="filter-search"
-              className="text-sm font-medium text-muted-foreground max-sm:sr-only"
+              className="sr-only"
             >
               {t.search}
             </Label>
-            <div className="relative w-full sm:w-64">
+            <div className="relative w-full sm:w-64 lg:w-56">
               <SearchIcon
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -508,16 +510,35 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
             </div>
           </div>
 
+          {/* One button per filter, naming what it filters until something is
+              chosen. The CSS hides them on phones before hydration does. */}
           {isDesktop ? (
-            <Popover>
-              <PopoverTrigger asChild>{filtersTrigger}</PopoverTrigger>
-              <PopoverContent align="start" className="grid w-[min(28rem,calc(100vw-2rem))] gap-4 sm:grid-cols-2">
-                {filterControls}
-              </PopoverContent>
-            </Popover>
+            <div role="group" aria-label={t.filters} className="flex min-w-0 flex-1 gap-2 max-lg:hidden">
+              {filterFields.map((f) => (
+                <NativeSelect
+                  key={f.key}
+                  id={`filter-${f.key}`}
+                  aria-label={f.label}
+                  value={filters[f.key]}
+                  onChange={(e) => setFilter(f.key, e.target.value)}
+                  containerClassName="min-w-0 max-w-40 flex-1"
+                  className={cn(
+                    'h-10 cursor-pointer truncate bg-card pr-8 font-medium hover:bg-accent',
+                    filters[f.key] && 'border-foreground bg-secondary',
+                  )}
+                >
+                  <NativeSelectOption value="">{f.label}</NativeSelectOption>
+                  {f.opts.map((o) => (
+                    <NativeSelectOption key={o.value} value={o.value}>
+                      {o.label}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              ))}
+            </div>
           ) : (
-            // Phones: a bottom sheet in thumb reach, with an explicit way
-            // back to the results, instead of a popover over the table.
+            // Phones: one button and a bottom sheet in thumb reach, with an
+            // explicit way back to the results.
             <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
               <SheetTrigger asChild>{filtersTrigger}</SheetTrigger>
               <SheetContent side="bottom" className="max-h-[85svh] gap-0 overflow-y-auto rounded-t-2xl">

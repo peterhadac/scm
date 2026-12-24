@@ -70,9 +70,10 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
   shadcn CLI into `src/components/ui/`), and no bespoke one-off widgets are added
   alongside them. shadcn sets the component set and structure; `Design.md` still sets
   every visual value. React (`@astrojs/react`) is the runtime for those components;
-  pages stay static, and only the site header and the coffee table hydrate in the
+  pages stay static, and only the site header, the coffee table and the homepage ridge hydrate in the
   browser. Custom-drawn exceptions, which have no shadcn equivalent: the Leaflet roaster
-  map, the origins choropleth, the recipe grind scale, and the logo and wordmark.
+  map, the origins choropleth, the homepage map of
+  Slovakia, the price ridge, the signpost plates, the recipe grind scale, and the logo and wordmark.
 
 ## Brand Commitments
 
@@ -93,7 +94,7 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
 - Per-roaster scrape health: `data/scrape_status.yaml`.
 - Public outputs: `coffees.json`, `digest.xml`, `api/stats.json`, and the agent skill.
 - Brand assets: `public/logo-mark.svg`, `public/favicon.svg`, `logo-mark-512/1024.png`,
-  `src/components/LogoIcon.astro`, and roaster logos used by the landing-page slider.
+  `src/components/LogoIcon.astro`.
 - Absent; do not fabricate: user testimonials, roaster endorsements or partnerships,
   press coverage, traffic figures, and tasting notes or reviews written by the site.
 

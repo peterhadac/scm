@@ -12,7 +12,7 @@ import {
   XIcon,
 } from 'lucide-react';
 import { cn } from 'cn';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,6 +37,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PriceRuler, type RulerData } from './PriceRuler';
 import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
 
 export interface TableRowData {
@@ -67,15 +68,18 @@ export interface TableRowData {
 
 interface Props {
   lang: Lang;
+  title: string;
+  // The country's shape on origin pages, as a path in a 120 x 120 box.
+  outline: string | null;
+  ruler: RulerData;
   rows: TableRowData[];
   // Set on the roast-type pages: the Roast filter is hidden, since every
   // row already shares one roast type.
   roastLocked: boolean;
   roastOptions: { value: string; label: string }[];
   summary: {
-    total: number;
+    coffees: number;
     roasters: number;
-    lowestPer100g: number | null;
     lastUpdated: string;
     builtAt: number;
   };
@@ -184,7 +188,7 @@ function uniqueOptions(rows: TableRowData[], key: 'roaster' | 'origin' | 'proces
   return [...seen].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, lang));
 }
 
-export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOptions, summary }: Props) {
+export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, roastLocked, roastOptions, summary }: Props) {
   const t = UI[lang];
   const eur = (n: number) => formatEur(n, lang);
   // Interactive only after hydration: #result-count stays empty in the
@@ -207,6 +211,9 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
   const toolbarRef = React.useRef<HTMLDivElement>(null);
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const deferredQuery = React.useDeferredValue(query);
+  // The most to pay per 100 g, set on the price ruler; null = no limit.
+  const [limit, setLimit] = React.useState<number | null>(null);
+  const deferredLimit = React.useDeferredValue(limit);
   // Matches Tailwind's lg breakpoint, where the table gains its Roaster,
   // Process, Weight and Per 100 g columns. Content-driven: all seven
   // columns only fit from ~1024px; below that the wrapper would clip the
@@ -249,7 +256,9 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
         (!filters.roaster || r.roaster === filters.roaster) &&
         (!filters.origin || r.origin === filters.origin) &&
         (!filters.process || r.process === filters.process) &&
-        (!filters.roast || r.roast === filters.roast),
+        (!filters.roast || r.roast === filters.roast) &&
+        // An unclear price can't be shown to be within the limit.
+        (deferredLimit === null || (!r.priceUnclear && r.per100g !== null && r.per100g <= deferredLimit)),
     );
     const factor = sort.dir === 'asc' ? 1 : -1;
     return matched.sort((a, b) => {
@@ -264,10 +273,10 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
           : va - vb;
       return diff * factor;
     });
-  }, [rows, deferredQuery, filters, sort, lang]);
+  }, [rows, deferredQuery, deferredLimit, filters, sort, lang]);
 
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
-  const anyActive = activeFilterCount > 0 || query.trim() !== '';
+  const anyActive = activeFilterCount > 0 || limit !== null || query.trim() !== '';
 
   function setFilter(key: FilterKey, value: string) {
     setFilters((f) => ({ ...f, [key]: value }));
@@ -275,6 +284,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
 
   function clearAll() {
     setQuery('');
+    setLimit(null);
     setFilters({ roaster: '', origin: '', process: '', roast: '' });
     searchRef.current?.focus();
   }
@@ -308,7 +318,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
     <Button id="filters-toggle" type="button" variant="outline" className="h-10 bg-card">
       <SlidersHorizontalIcon aria-hidden="true" />
       {t.filters}
-      {activeFilterCount > 0 && <Badge className="h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
+      {activeFilterCount > 0 && <Badge variant="secondary" className="h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
     </Button>
   );
 
@@ -316,7 +326,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
     <div key={f.key} className="flex flex-col gap-2">
       <Label
         htmlFor={`filter-${f.key}`}
-        className="text-xs font-light tracking-[0.08em] text-muted-foreground uppercase"
+        className="text-sm font-medium text-muted-foreground"
       >
         {f.label}
       </Label>
@@ -338,22 +348,31 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
   ));
   const dataAgeDays = summary.lastUpdated ? daysSince(summary.lastUpdated, now) : 0;
   const dataStale = dataAgeDays > DATA_STALE_AFTER_DAYS;
-  const isRowStale = (r: TableRowData) => Boolean(r.lastSeen) && daysSince(r.lastSeen, now) > ROW_STALE_AFTER_DAYS;
+  // When the whole table is overdue the alert above it says so once; the
+  // clock then only marks rows that are older than the last update.
+  const isRowStale = (r: TableRowData) =>
+    Boolean(r.lastSeen) &&
+    daysSince(r.lastSeen, now) > ROW_STALE_AFTER_DAYS &&
+    (!dataStale || r.lastSeen < summary.lastUpdated);
   const staleMarker = (r: TableRowData) =>
     isRowStale(r) ? (
       <StaleMarker title={t.staleTitle(formatDate(r.lastSeen, lang))} label={t.staleAriaLabel(formatDate(r.lastSeen, lang))} />
     ) : null;
 
   const trimmedQuery = query.trim();
-  const activeChips = filterFields
+  const activeChips = [
+    ...(limit !== null ? [{ key: 'limit', label: t.upTo(eur(limit)), remove: () => setLimit(null) }] : []),
+    ...filterFields
     .filter((f) => filters[f.key])
     .map((f) => ({
       key: f.key,
       label: `${f.label}: ${f.opts.find((o) => o.value === filters[f.key])?.label ?? filters[f.key]}`,
-    }));
+      remove: () => setFilter(f.key, ''),
+    })),
+  ];
   const emptyTitle = noData
     ? t.emptyNoData
-    : trimmedQuery && activeFilterCount > 0
+    : trimmedQuery && (activeFilterCount > 0 || limit !== null)
       ? t.emptySearchAndFilters
       : trimmedQuery
         ? t.emptySearch(trimmedQuery)
@@ -361,32 +380,38 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
   const sortColumnLabel = columns.find((c) => c.key === sort.key)?.label ?? '';
 
   return (
-    <div ref={wrapRef} className="mt-6 flex flex-col gap-4">
+    <div ref={wrapRef} className="flex flex-col gap-3">
+      {/* One short band: the table below is what people came for. */}
+      <div className="mb-1 grid items-end gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        <div className="flex items-end justify-between gap-4">
+          <h1 className="m-0 text-5xl leading-[0.95]">{title}</h1>
+          {outline && (
+            <svg viewBox="0 0 120 120" aria-hidden="true" className="size-16 shrink-0 lg:size-24">
+              <path d={outline} className="fill-foreground" />
+            </svg>
+          )}
+        </div>
+        <PriceRuler lang={lang} {...ruler} limit={limit} onLimitChange={setLimit} />
+      </div>
+
       {/* Each "·" belongs to the item after it, so a wrapped line never
           ends on a dangling separator. */}
       <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-        <strong className="font-medium text-foreground">{t.coffeeCount(summary.total)}</strong>
+        {/* A row is one pack size, so say how many coffees that makes. */}
+        <strong className="font-medium text-foreground">{t.coffeeCount(summary.coffees)}</strong>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true">·</span>
+          <strong className="font-medium text-foreground">{t.packCount(rows.length)}</strong>
+        </span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true">·</span>
           <strong className="font-medium text-foreground">{t.roasterCount(summary.roasters)}</strong>
         </span>
-        {summary.lowestPer100g !== null && (
+        {/* Overdue data gets the alert below instead, once. */}
+        {summary.lastUpdated && !dataStale && (
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true">·</span>
-            {t.fromPer100g(eur(summary.lowestPer100g))}
-          </span>
-        )}
-        {summary.lastUpdated && (
-          <span className={cn('inline-flex items-center gap-1.5 max-sm:basis-full', dataStale && 'font-medium text-destructive')}>
-            <span aria-hidden="true" className="font-normal text-muted-foreground max-sm:hidden">
-              ·
-            </span>
-            {/* Pulses only while the data is fresh; an overdue update
-                gets a still dot in the warning colour. */}
-            <span
-              aria-hidden="true"
-              className={cn('size-2 rounded-full', dataStale ? 'bg-destructive' : 'bg-aqua-mist motion-safe:animate-pulse')}
-            />
+            <span aria-hidden="true" className="size-2 rounded-full bg-trail-green motion-safe:animate-pulse" />
             <time dateTime={summary.lastUpdated} title={formatDate(summary.lastUpdated, lang)}>
               {t.updatedAgo(formatDaysAgo(dataAgeDays, lang))}
             </time>
@@ -395,19 +420,17 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
       </p>
 
       {dataStale && (
-        <Alert className="border-destructive/30 [&>svg]:text-destructive">
+        <Alert className="border-0 border-l-4 border-destructive py-2 [&>svg]:text-destructive">
           <ClockAlertIcon aria-hidden="true" />
-          <AlertTitle>{t.staleAlertTitle}</AlertTitle>
-          <AlertDescription>
+          <AlertDescription className="text-foreground">
             <p className="m-0">{t.staleAlertBody(formatDaysAgo(dataAgeDays, lang))}</p>
-            <p className="m-0">{t.staleAlertLegend}</p>
           </AlertDescription>
         </Alert>
       )}
 
       <div
         ref={toolbarRef}
-        className="sticky top-[var(--site-header-h,5rem)] z-10 -mx-1 border-b bg-background px-1 py-2 short:static"
+        className="sticky top-[var(--site-header-h,5rem)] z-10 border-b bg-background py-2 short:static"
       >
         <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           {/* Phones: search and Filters share one row (the visible label
@@ -415,7 +438,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
             <Label
               htmlFor="filter-search"
-              className="text-xs font-light tracking-[0.08em] text-muted-foreground uppercase max-sm:sr-only"
+              className="text-sm font-medium text-muted-foreground max-sm:sr-only"
             >
               {t.search}
             </Label>
@@ -477,7 +500,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
               aria-live="polite"
               className="min-w-24 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
             >
-              {ready ? t.coffeeCount(visible.length) : ''}
+              {ready ? t.packCount(visible.length) : ''}
             </span>
           </div>
         </div>
@@ -491,9 +514,9 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
                   type="button"
                   variant="secondary"
                   size="sm"
-                  className="h-9 rounded-full pr-2 font-normal lg:h-7"
+                  className="h-9 pr-2 font-normal lg:h-7"
                   aria-label={t.removeFilter(chip.label)}
-                  onClick={() => setFilter(chip.key, '')}
+                  onClick={chip.remove}
                 >
                   {chip.label}
                   <XIcon aria-hidden="true" />
@@ -527,7 +550,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
         <Table
           id="coffee-table"
           containerId="table-wrap"
-          containerClassName="rounded-xl border bg-card lg:overflow-x-clip"
+          containerClassName="border bg-card lg:overflow-x-clip"
           className="lg:min-w-[320px] lg:table-fixed"
         >
           <TableCaption className="sr-only">{t.tableCaption(sortColumnLabel, sort.dir === 'asc')}</TableCaption>
@@ -557,9 +580,9 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
                       data-sort={key}
                       onClick={() => toggleSort(key)}
                       className={cn(
-                        'inline-flex min-h-11 items-center gap-1 rounded-sm text-left text-xs font-light tracking-[0.08em] uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                        'inline-flex min-h-11 items-center gap-1 rounded-sm text-left text-sm font-medium transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50',
                         col.numeric && 'flex-row-reverse',
-                        active ? 'font-medium text-link' : 'text-muted-foreground',
+                        active ? 'font-bold text-foreground' : 'text-muted-foreground',
                       )}
                     >
                       {label}
@@ -584,14 +607,14 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
                 data-per100g={r.per100g !== null && !r.priceUnclear ? r.per100g.toFixed(4) : ''}
                 data-price-unclear={r.priceUnclear || undefined}
                 data-best={r.best || undefined}
-                className="data-[best]:bg-aqua-mist/20 data-[best]:hover:bg-aqua-mist/30"
+                className="data-[best]:bg-muted/60 data-[best]:hover:bg-muted"
               >
                 <TableCell className="relative px-3 py-3 whitespace-normal lg:pr-10 lg:pl-4">
                   <a
                     href={r.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/link rounded-sm font-medium text-foreground decoration-primary/60 underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    className="group/link rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     {nameHead(r.name)}
                     {/* The arrow stays glued to the last word, never alone
@@ -680,7 +703,7 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
                         screens (<360px), instead of widening the table. */}
                     <span
                       className={cn(
-                        'flex items-center justify-end gap-x-1 text-sm font-medium max-[359px]:flex-wrap',
+                        'flex items-center justify-end gap-x-1 text-base font-bold max-[359px]:flex-wrap',
                         r.priceUnclear ? 'text-muted-foreground' : 'text-foreground',
                       )}
                     >
@@ -696,31 +719,42 @@ export default function CoffeeTableIsland({ lang, rows, roastLocked, roastOption
                       </span>
                     )}
                     {r.best && (
-                      <Badge variant="outline" className="bg-card" title={t.bestValueTitle}>
+                      <Badge className="bg-foreground text-background" title={t.bestValueTitle}>
                         {t.bestValue}
                       </Badge>
                     )}
                     {r.priceUnclear && <PriceUnclearBadge label={t.priceUnclear} explanation={t.priceUnclearTitle} />}
                   </span>
                 </TableCell>
-                <TableCell className="px-4 py-3 text-right text-sm font-medium text-foreground tabular-nums max-lg:hidden">
-                  <span className="inline-flex items-center justify-end gap-2">
+                <TableCell className="px-4 py-3 text-right text-lg font-bold text-foreground tabular-nums max-lg:hidden">
+                  {/* Badges go under the price: beside it, the Slovak labels
+                      push the price out of the column. */}
+                  <span className="flex flex-col items-end gap-1">
+                    <span className="inline-flex items-center gap-2">
+                      {staleMarker(r)}
+                      <span className={cn(r.priceUnclear && 'text-muted-foreground line-through decoration-muted-foreground/60')}>
+                        {r.per100g !== null ? eur(r.per100g) : '—'}
+                      </span>
+                    </span>
                     {r.best && (
-                      <Badge variant="outline" className="bg-card font-normal" title={t.bestValueTitle}>
+                      <Badge className="bg-foreground text-background" title={t.bestValueTitle}>
                         {t.bestValue}
                       </Badge>
                     )}
                     {r.priceUnclear && <PriceUnclearBadge label={t.priceUnclear} explanation={t.priceUnclearTitle} />}
-                    {staleMarker(r)}
-                    <span className={cn(r.priceUnclear && 'text-muted-foreground line-through decoration-muted-foreground/60')}>
-                      {r.per100g !== null ? eur(r.per100g) : '—'}
-                    </span>
                   </span>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+      )}
+
+      {dataStale && rows.some(isRowStale) && (
+        <p className="m-0 text-xs text-muted-foreground">
+          <ClockAlertIcon aria-hidden="true" className="mr-1 inline size-3.5 align-text-bottom" />
+          {t.staleAlertLegend}
+        </p>
       )}
 
       <p className="m-0 text-xs text-muted-foreground">

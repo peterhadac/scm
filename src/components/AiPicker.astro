@@ -1,0 +1,139 @@
+---
+// The AI picker page. People come here to copy one command, so the command
+// is the headline, set as large as the screen allows.
+import Layout from '../layouts/Layout.astro';
+import { flattenProducts } from '../lib/coffees';
+import { UI, type Lang } from '../lib/i18n';
+import { Button } from './ui/button';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const root = `${base}${lang === 'sk' ? '/sk' : ''}`;
+
+const COMMAND = 'npx skills add peterhadac/scm';
+const rows = flattenProducts();
+const coffees = t.coffeeCount(new Set(rows.map((r) => r.url)).size);
+const roasters = t.roasterCount(new Set(rows.map((r) => r.roaster)).size);
+const link = 'text-link underline underline-offset-4';
+
+const T = {
+  en: {
+    title: 'AI Coffee Picker',
+    description:
+      'Let your AI assistant pick your next coffee from live Slovak Coffee Map data — installable as an agent skill in one command.',
+    lead: 'Run this once, and your AI assistant can recommend coffees that Slovak roasters have in stock.',
+    copy: 'Copy command',
+    copied: 'Copied',
+    works: 'Works in Claude Code and any other agent that supports',
+    ask: 'Then ask it',
+    questions: [
+      'I need beans for my moka pot, chocolatey, under €10.',
+      'Something fruity for my V60. What’s the best value right now?',
+      'Any Ethiopian filter coffees on sale this week?',
+    ],
+    how: 'How it answers',
+    howBody:
+      'It matches your brew method to the right roast, compares price per 100 g instead of the price of the bag, and suggests two or three coffees with links to the roaster’s own shop. It also tells you when the data was last refreshed.',
+    neutral: 'It has no ties to any roaster. When several coffees fit equally well, the one with the lower price per 100 g wins.',
+    knows: 'What it knows',
+    knowsBody: `${coffees} from ${roasters}: origin, process, roast, pack sizes, prices and what’s in each blend. It reads them from`,
+    knowsAfter: 'and never from the model’s memory.',
+    table: 'See the same coffees in the table',
+    about: 'How the data is collected',
+  },
+  sk: {
+    title: 'AI výber kávy',
+    description:
+      'Nechajte AI asistenta vybrať vašu ďalšiu kávu zo živých dát Slovak Coffee Map — inštalovateľné ako agent skill jedným príkazom.',
+    lead: 'Spustite to raz a váš AI asistent vám odporučí kávy, ktoré majú slovenské pražiarne skladom.',
+    copy: 'Kopírovať príkaz',
+    copied: 'Skopírované',
+    works: 'Funguje v Claude Code a v každom agentovi, ktorý podporuje',
+    ask: 'Potom sa ho opýtajte',
+    questions: [
+      'Potrebujem zrná do moka kanvičky, čokoládové, do 10 €.',
+      'Niečo ovocné do V60. Čo je teraz najvýhodnejšie?',
+      'Sú tento týždeň v zľave nejaké etiópske filter kávy?',
+    ],
+    how: 'Ako odpovedá',
+    howBody:
+      'K vášmu spôsobu prípravy vyberie správne praženie, porovná cenu za 100 g namiesto ceny balenia a navrhne dve-tri kávy s odkazmi priamo do e-shopu pražiarne. Povie vám aj to, kedy boli dáta naposledy obnovené.',
+    neutral: 'Nemá väzbu na žiadnu pražiareň. Ak sedí viacero káv rovnako, vyhráva nižšia cena za 100 g.',
+    knows: 'Čo vie',
+    knowsBody: `V ponuke je ${coffees}, ${roasters}: pôvod, spracovanie, praženie, veľkosti balení, ceny aj zloženie zmesí. Číta ich zo súboru`,
+    knowsAfter: 'a nikdy nie z pamäte modelu.',
+    table: 'Tie isté kávy v tabuľke',
+    about: 'Ako zbierame dáta',
+  },
+}[lang];
+---
+
+<Layout title={T.title} description={T.description}>
+  <section class="relative left-1/2 -mt-8 w-screen -translate-x-1/2 bg-spruce text-white dark:bg-muted">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-20">
+      <h1 class="m-0 text-3xl leading-tight">{T.title}</h1>
+      <p class="mt-2 mb-0 max-w-[52ch] text-lg text-white/85">{T.lead}</p>
+      <p class="mt-10 mb-0">
+        <code
+          id="skill-command"
+          class="block font-display text-[clamp(2.75rem,7.6vw,7.4rem)] leading-[0.95] font-extrabold lg:whitespace-nowrap"
+          >{COMMAND}</code
+        >
+      </p>
+      <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <Button id="copy-command" type="button" size="lg" className="h-12 text-base" data-copied={T.copied}>{T.copy}</Button>
+        <p class="m-0 text-white/85">
+          {T.works}{' '}
+          <a href="https://github.com/vercel-labs/skills" target="_blank" rel="noopener noreferrer" class="text-white underline underline-offset-4">skills</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-16 lg:mt-24" aria-labelledby="ask">
+    <h2 id="ask" class="m-0 text-2xl">{T.ask}</h2>
+    <ul class="m-0 mt-6 list-none p-0">
+      {
+        T.questions.map((q) => (
+          <li class="border-t py-6 font-display text-[clamp(2rem,4.6vw,3.75rem)] leading-[1.02] font-bold text-balance">{q}</li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="mt-12 grid gap-12 md:grid-cols-2">
+    <section aria-labelledby="how">
+      <h2 id="how" class="m-0">{T.how}</h2>
+      <p class="mt-4 mb-4 max-w-[52ch]">{T.howBody}</p>
+      <p class="m-0 max-w-[52ch]">{T.neutral}</p>
+    </section>
+    <section aria-labelledby="knows">
+      <h2 id="knows" class="m-0">{T.knows}</h2>
+      <p class="mt-4 mb-4 max-w-[52ch]">
+        {T.knowsBody} <a href={`${base}/coffees.json`} class={link}>coffees.json</a> {T.knowsAfter}
+      </p>
+      <p class="m-0 flex flex-wrap gap-x-6 gap-y-2">
+        <a href={`${root}/coffees/`} class={link}>{T.table}</a>
+        <a href={`${root}/about-data/`} class={link}>{T.about}</a>
+      </p>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  const button = document.getElementById('copy-command');
+  const command = document.getElementById('skill-command');
+  button?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(command!.textContent!.trim());
+      button.textContent = button.dataset.copied!;
+    } catch {
+      // Clipboard blocked: select the command, so Ctrl/Cmd+C still works.
+      getSelection()?.selectAllChildren(command!);
+    }
+  });
+</script>

@@ -1,10 +1,10 @@
 ---
 // Catalogue statistics, rendered at build time from the same numbers as
-// /api/stats.json (lib/stats.ts). Plain tables: these are reference
-// figures, not a dashboard.
+// /api/stats.json (lib/stats.ts). Each breakdown is the whole
+// catalogue as one band, cut in proportion.
 import { buildStats } from '../lib/stats';
-import { formatEur, localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { flattenProducts } from '../lib/coffees';
+import { formatDate, formatEur, localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
@@ -15,79 +15,137 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const T = {
   en: {
-    overview: 'Overview',
-    listed: 'Coffees listed on the site',
-    incomplete: 'Coffees held back (missing price, weight, origin or roast)',
-    roasters: 'Tracked roasters',
-    priceRange: 'Price range',
+    intro: (coffees: number, roasters: number) =>
+      `We follow ${roasters} roasters and found ${coffees} coffees in their shops. Each band below is the whole catalogue, cut a different way.`,
+    published: 'Listed or held back',
+    listed: 'Listed',
+    held: 'Held back',
+    heldNote: 'Held back: the shop’s page doesn’t state the price, weight, origin or roast.',
+    twice: (n: number) => `Coffees sold both as filter and as espresso count once for each roast (${n} extra).`,
+    price: (min: string, max: string) => `A pack costs from ${min} to ${max}.`,
     byRoast: 'By roast',
     byProcess: 'By process',
     byOrigin: 'By origin',
-    count: 'Coffees',
+    unstated: 'Not stated',
+    also: 'Too thin to label:',
     generated: 'Generated',
     json: 'Raw data as JSON',
   },
   sk: {
-    overview: 'Prehľad',
-    listed: 'Kávy zobrazené na webe',
-    incomplete: 'Zadržané kávy (chýba cena, hmotnosť, pôvod alebo praženie)',
-    roasters: 'Sledované pražiarne',
-    priceRange: 'Cenové rozpätie',
+    intro: (coffees: number, roasters: number) =>
+      `Sledujeme ${roasters} pražiarní a v ich e-shopoch sme našli ${coffees} káv. Každý pás nižšie je celý katalóg, zakaždým rozdelený inak.`,
+    published: 'Zobrazené a zadržané',
+    listed: 'Zobrazené',
+    held: 'Zadržané',
+    heldNote: 'Zadržané: stránka e-shopu neuvádza cenu, hmotnosť, pôvod alebo praženie.',
+    twice: (n: number) => `Kávy predávané ako filter aj ako espresso rátame za každé praženie zvlášť (navyše ${n}).`,
+    price: (min: string, max: string) => `Balenie stojí od ${min} do ${max}.`,
     byRoast: 'Podľa praženia',
     byProcess: 'Podľa spracovania',
     byOrigin: 'Podľa pôvodu',
-    count: 'Kávy',
+    unstated: 'Neuvedené',
+    also: 'Príliš tenké na popis:',
     generated: 'Vygenerované',
     json: 'Surové dáta ako JSON',
   },
 }[lang];
 
-const fmtEur = (n: number) => formatEur(n, lang);
+// Entries are per roast, so a coffee sold in two roasts is two of them.
+const twice = stats.totalOk - new Set(flattenProducts().map((r) => r.url)).size;
+const eur = (n: number) => formatEur(n, lang);
 const sortDesc = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]);
+const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
-const groups = [
-  { title: T.byRoast, rows: sortDesc(stats.roastTypeCounts).map(([k, v]) => [localizedRoastType(k, lang) ?? k, v] as const) },
-  { title: T.byProcess, rows: sortDesc(stats.processCounts).map(([k, v]) => [localizedProcess(k, lang) ?? k, v] as const) },
-  { title: T.byOrigin, rows: sortDesc(stats.originCounts).map(([k, v]) => [localizedOrigin(k, lang) ?? k, v] as const) },
+interface Part {
+  label: string;
+  count: number;
+  color: string;
+  dark: boolean;
+}
+// Greens from spruce to pale, biggest first.
+const shade = (i: number, n: number) => {
+  const p = 100 - (i / Math.max(n - 1, 1)) * 80;
+  return { color: `color-mix(in oklab, #11633f ${p.toFixed(0)}%, #f4f7f2)`, dark: p >= 72 };
+};
+const shaded = (o: Record<string, number>, name: (k: string) => string): Part[] =>
+  sortDesc(o).map(([k, count], i, all) => ({ label: name(k), count, ...shade(i, all.length) }));
+// Process keeps its trail-mark colours.
+const TRAIL: Record<string, Pick<Part, 'color' | 'dark'>> = {
+  washed: { color: 'var(--color-trail-blue)', dark: true },
+  natural: { color: 'var(--color-trail-red)', dark: true },
+  honey: { color: 'var(--color-trail-yellow)', dark: false },
+};
+
+const bands: { title: string; parts: Part[]; note?: string }[] = [
+  {
+    title: T.published,
+    note: `${T.heldNote} ${twice > 0 ? `${T.twice(twice)} ` : ''}${T.price(eur(stats.priceRange.min), eur(stats.priceRange.max))}`,
+    parts: [
+      { label: T.listed, count: stats.totalOk, color: 'var(--color-spruce)', dark: true },
+      { label: T.held, count: stats.totalIncomplete, color: '#cdd9cb', dark: false },
+    ],
+  },
+  { title: T.byRoast, parts: shaded(stats.roastTypeCounts, (k) => localizedRoastType(k, lang) ?? k) },
+  {
+    title: T.byProcess,
+    parts: [
+      ...sortDesc(stats.processCounts).map(([k, count]) => ({
+        label: localizedProcess(k, lang) ?? k,
+        count,
+        ...(TRAIL[k] ?? { color: '#1a7541', dark: true }),
+      })),
+      { label: T.unstated, count: stats.totalOk - sum(stats.processCounts), color: '#cdd9cb', dark: false },
+    ].filter((p) => p.count > 0),
+  },
+  { title: T.byOrigin, parts: shaded(stats.originCounts, (k) => localizedOrigin(k, lang) ?? k) },
 ];
-const tableBox = 'rounded-xl border bg-card';
+// Below this share of the band a label no longer fits inside its part.
+const LABEL_FROM = 0.055;
+const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + q.count, 0) >= LABEL_FROM;
 ---
 
-<h2 class="mt-8 mb-4">{T.overview}</h2>
-<Table containerClassName={tableBox}>
-  <TableBody>
-    <TableRow><TableCell className="px-4 py-3 whitespace-normal">{T.listed}</TableCell><TableCell className="px-4 py-3 text-right font-medium tabular-nums">{stats.totalOk}</TableCell></TableRow>
-    <TableRow><TableCell className="px-4 py-3 whitespace-normal">{T.incomplete}</TableCell><TableCell className="px-4 py-3 text-right font-medium tabular-nums">{stats.totalIncomplete}</TableCell></TableRow>
-    <TableRow><TableCell className="px-4 py-3 whitespace-normal">{T.roasters}</TableCell><TableCell className="px-4 py-3 text-right font-medium tabular-nums">{stats.totalRoasters}</TableCell></TableRow>
-    <TableRow><TableCell className="px-4 py-3 whitespace-normal">{T.priceRange}</TableCell><TableCell className="px-4 py-3 text-right font-medium tabular-nums">{fmtEur(stats.priceRange.min)} – {fmtEur(stats.priceRange.max)}</TableCell></TableRow>
-  </TableBody>
-</Table>
+<p class="text-lg">{T.intro(stats.totalOk + stats.totalIncomplete, stats.totalRoasters)}</p>
 
-<div class="mt-12 grid items-start gap-8 md:grid-cols-3">
-  {groups.map((g) => (
-    <section>
-      <h2 class="mt-0 mb-4 text-2xl">{g.title}</h2>
-      <Table containerClassName={tableBox}>
-        <TableHeader className="bg-muted">
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="px-4"><span class="sr-only">{g.title}</span></TableHead>
-            <TableHead className="px-4 text-right">{T.count}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {g.rows.map(([label, value]) => (
-            <TableRow>
-              <TableCell className="px-4 py-2 whitespace-normal">{label}</TableCell>
-              <TableCell className="px-4 py-2 text-right tabular-nums">{value}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+{
+  bands.map((band) => (
+    <section class="mt-12">
+      <h2 class="m-0 mb-3 text-2xl">{band.title}</h2>
+      {/* Phones stack the parts, where their share becomes their height. */}
+      <div class="relative left-1/2 flex w-screen -translate-x-1/2 max-md:flex-col md:h-44">
+        {band.parts.map((p) => (
+          <div
+            class:list={[
+              'min-w-0 overflow-hidden border-spruce/40 md:border-r md:last:border-r-0 max-md:min-h-14 max-md:border-b',
+              isWide(p, band.parts) ? 'px-4 py-3' : 'max-md:hidden',
+              p.dark ? 'text-white' : 'text-spruce',
+            ]}
+            style={{ flexGrow: p.count, flexBasis: 0, background: p.color }}
+            title={`${p.label}: ${p.count}`}
+          >
+            {isWide(p, band.parts) && (
+              <p class="m-0 max-md:flex max-md:items-baseline max-md:justify-between">
+                <span class="block font-display text-4xl leading-none font-extrabold lg:text-6xl">{p.count}</span>
+                <span class="block leading-tight font-medium">{p.label}</span>
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+      {band.parts.some((p) => !isWide(p, band.parts)) && (
+        <p class="mt-3 mb-0 max-w-[90ch] text-muted-foreground">
+          {T.also}{' '}
+          {band.parts
+            .filter((p) => !isWide(p, band.parts))
+            .map((p) => `${p.label} ${p.count}`)
+            .join(', ')}
+        </p>
+      )}
+      {band.note && <p class="mt-3 mb-0 max-w-[90ch] text-muted-foreground">{band.note}</p>}
     </section>
-  ))}
-</div>
+  ))
+}
 
-<p class="mt-8 text-xs text-muted-foreground">
-  {T.generated} <time datetime={stats.generatedAt}>{stats.generatedAt.slice(0, 10)}</time> ·{' '}
-  <a href={`${base}/api/stats.json`} class="underline underline-offset-2 hover:text-foreground">{T.json}</a>
+<p class="mt-12 text-sm text-muted-foreground">
+  {T.generated} <time datetime={stats.generatedAt}>{formatDate(stats.generatedAt.slice(0, 10), lang)}</time> ·{' '}
+  <a href={`${base}/api/stats.json`} class="underline underline-offset-4 hover:text-foreground">{T.json}</a>
 </p>

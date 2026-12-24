@@ -57,6 +57,10 @@ export interface MapData {
   unmapped: MapRoaster[];
 }
 
+// Anchor of a town's entry in the list on the map page.
+export const townSlug = (city: string) =>
+  city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 export function buildMapData(): MapData {
   const roasters = (
     load(fs.readFileSync(path.join(process.cwd(), 'roasters.yaml'), 'utf8')) as {

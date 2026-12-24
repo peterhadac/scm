@@ -44,3 +44,25 @@ test('Slovak coffees page has no serious/critical a11y violations', async ({ pag
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });
+
+for (const path of [
+  '/scm/',
+  '/scm/sk/',
+  '/scm/map/',
+  '/scm/origins/',
+  '/scm/origins/colombia/',
+  '/scm/this-week/',
+  '/scm/stats/',
+  '/scm/ai-coffee/',
+  '/scm/about-data/',
+  '/scm/drinks/filterccino/',
+  '/scm/drinks/espresso-cube-tonic/',
+  '/scm/brew-methods/v60/',
+  '/scm/404.html',
+]) {
+  test(`${path} has no serious/critical a11y violations`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('main h1')).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}

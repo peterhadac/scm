@@ -1,0 +1,49 @@
+---
+// Links between the coffee pages (all, filter, espresso, ...), above every
+// coffee table.
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+const T = { en: { nav: 'Coffee types' }, sk: { nav: 'Druhy kávy' } }[lang];
+
+const kinds = [
+  { en: 'All', sk: 'Všetky', href: '/coffees/' },
+  { en: 'Filter', sk: 'Filter', href: '/coffees/filter/' },
+  { en: 'Espresso', sk: 'Espresso', href: '/coffees/espresso/' },
+  { en: 'Blends', sk: 'Zmesi', href: '/coffees/blends/' },
+  { en: 'Decaf', sk: 'Bez kofeínu', href: '/coffees/decaf/' },
+  { en: 'Capsules', sk: 'Kapsuly', href: '/coffees/nespresso/' },
+  { en: 'Drip bags', sk: 'Drip bagy', href: '/coffees/drip-bags/' },
+  { en: 'By origin', sk: 'Podľa pôvodu', href: '/origins/' },
+];
+---
+
+{/* One row; on phones it scrolls sideways and starts at the current page. */}
+<nav
+  aria-label={T.nav}
+  data-kinds
+  class="-mx-4 -mt-4 mb-4 flex gap-x-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
+>
+  {
+    kinds.map((k) => (
+      <a
+        href={`${root}${k.href}`}
+        aria-current={Astro.url.pathname.replace(/\/?$/, '/') === `${root}${k.href}` ? 'page' : undefined}
+        class="shrink-0 border-b-4 border-transparent py-2 font-medium whitespace-nowrap no-underline hover:border-input aria-[current=page]:border-foreground"
+      >
+        {k[lang]}
+      </a>
+    ))
+  }
+</nav>
+<script is:inline>
+  (function () {
+    var nav = document.querySelector('[data-kinds]');
+    var here = nav && nav.querySelector('[aria-current]');
+    if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 16;
+  })();
+</script>

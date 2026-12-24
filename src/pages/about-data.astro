@@ -10,7 +10,7 @@ const { Content } = await render(entry);
 
 <Layout title={entry.data.title} description={entry.data.description}>
   <h1>{entry.data.title}</h1>
-  <div class="prose-scm">
+  <div class="prose-scm prose-ledger">
     <Content components={mdxComponents} />
   </div>
 </Layout>

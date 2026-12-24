@@ -1,0 +1,101 @@
+---
+// The homepage, both languages (src/pages/index.astro, src/pages/sk/index.astro).
+import Layout from '../layouts/Layout.astro';
+import HomeHero from './HomeHero.astro';
+import PriceSigns from './PriceSigns.astro';
+import RidgeWalk from './RidgeWalk';
+import { coffeesByPrice, per100g, safeUrl } from '../lib/coffees';
+import OriginList from './OriginList.astro';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const T = {
+  en: {
+    title: 'Compare Slovak specialty coffee',
+    description:
+      'Compare specialty coffee from Slovak roasters by price per 100 g, origin and process, then buy straight from the roaster.',
+    origins: 'Where it grows',
+    originsNote: 'Coffees in stock, by country of origin.',
+    guides: 'New to specialty coffee?',
+    guidesBody: 'Start with how you brew. Each guide gives you the dose, grind and time.',
+    ai: 'Or let the AI picker suggest one',
+    how: 'Nobody pays to be listed',
+    howBody:
+      'A script reads each roaster’s shop, aiming for once a day. When a price can’t be confirmed, the table says so. You always buy from the roaster, never from us.',
+    about: 'How the data is collected',
+    week: 'What changed this week',
+  },
+  sk: {
+    title: 'Porovnanie slovenskej výberovej kávy',
+    description:
+      'Porovnajte výberovú kávu slovenských pražiarní podľa ceny za 100 g, pôvodu a spracovania a kúpte ju priamo u pražiarne.',
+    origins: 'Kde rastie',
+    originsNote: 'Kávy v ponuke podľa krajiny pôvodu.',
+    guides: 'Začínate s výberovou kávou?',
+    guidesBody: 'Začnite tým, ako si kávu pripravujete. Každý návod uvádza dávku, mletie aj čas.',
+    ai: 'Alebo si nechajte poradiť od AI',
+    how: 'Za zaradenie nikto neplatí',
+    howBody:
+      'Skript číta e-shopy pražiarní, spravidla raz denne. Keď sa cena nedá overiť, tabuľka to uvedie. Kupujete vždy od pražiarne, nikdy nie od nás.',
+    about: 'Ako zbierame dáta',
+    week: 'Čo sa zmenilo tento týždeň',
+  },
+}[lang];
+
+const brews = [
+  { label: 'V60', href: 'v60' },
+  { label: 'Aeropress', href: 'aeropress' },
+  { label: 'French Press', href: 'french-press' },
+  { label: lang === 'sk' ? 'Studená káva' : 'Cold brew', href: 'cold-brew' },
+];
+// Bags of beans only: a capsule's price per 100 g isn't comparable.
+const ridge = coffeesByPrice()
+  .filter((r) => r.roast_type === 'filter' || r.roast_type === 'espresso')
+  // One step per coffee, even when it is sold in both roasts.
+  .filter((r, i, all) => all.findIndex((o) => o.url === r.url) === i)
+  .map((r) => ({
+    name: r.name,
+    url: safeUrl(r.url),
+    roaster: r.roaster,
+    price: r.price,
+    weight: r.weight_g,
+    per100g: per100g(r),
+  }));
+const link = 'font-medium text-link underline underline-offset-4';
+---
+
+<Layout title={T.title} description={T.description}>
+  <HomeHero lang={lang} />
+  <RidgeWalk client:visible lang={lang} coffees={ridge} />
+  <PriceSigns lang={lang} />
+
+  <section class="mt-16 lg:mt-24" aria-labelledby="origins-heading">
+    <h2 id="origins-heading" class="m-0">{T.origins}</h2>
+    <p class="mt-2 mb-6 text-muted-foreground">{T.originsNote}</p>
+    <OriginList lang={lang} />
+  </section>
+
+  <div class="mt-16 grid gap-12 md:grid-cols-2 lg:mt-24">
+    <section aria-labelledby="guides-heading">
+      <h2 id="guides-heading" class="m-0">{T.guides}</h2>
+      <p class="mt-4 mb-4 max-w-[48ch]">{T.guidesBody}</p>
+      <ul class="m-0 mb-4 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
+        {brews.map((b) => <li><a href={`${root}/brew-methods/${b.href}/`} class={link}>{b.label}</a></li>)}
+      </ul>
+      <a href={`${root}/ai-coffee/`} class={link}>{T.ai}</a>
+    </section>
+    <section aria-labelledby="how-heading">
+      <h2 id="how-heading" class="m-0">{T.how}</h2>
+      <p class="mt-4 mb-4 max-w-[48ch]">{T.howBody}</p>
+      <p class="m-0 flex flex-wrap gap-x-6 gap-y-2">
+        <a href={`${root}/about-data/`} class={link}>{T.about}</a>
+        <a href={`${root}/this-week/`} class={link}>{T.week}</a>
+      </p>
+    </section>
+  </div>
+</Layout>

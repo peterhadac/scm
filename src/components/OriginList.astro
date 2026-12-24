@@ -1,0 +1,32 @@
+---
+// Every origin country with its coffee count, most coffees first. Used on
+// the homepage and under the origins map.
+import { listOrigins } from '../lib/origins';
+import { localizedOrigin, UI, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+const blends = { en: 'Blends', sk: 'Zmesi' }[lang];
+---
+
+<ul class="m-0 list-none gap-x-8 p-0 sm:columns-2 lg:columns-4">
+  {
+    listOrigins().map((o) => (
+      <li class="break-inside-avoid">
+        <a
+          href={`${root}/origins/${o.slug}/`}
+          class="flex items-baseline justify-between gap-4 border-b py-2 no-underline hover:bg-muted"
+        >
+          <span class="font-medium">{o.origin === 'Blend' ? blends : (localizedOrigin(o.origin, lang) ?? o.origin)}</span>
+          <span class="font-display text-2xl leading-none font-bold tabular-nums" aria-hidden="true">
+            {o.coffeeCount}
+          </span>
+          <span class="sr-only">{UI[lang].coffeeCount(o.coffeeCount)}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -19,7 +19,7 @@ data/
 src/
   layouts/Layout.astro   ← page shell: header island + main + footer, plus the non-UI inline scripts (theme pre-paint, lang persistence, analytics)
   pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below
-  content/docs/          ← MDX for the remaining thin-wrapper pages only (drinks, brew-methods, ai-coffee, about-data)
+  content/docs/          ← MDX for about-data only
   components/ui/*.tsx    ← shadcn/ui components (installed by the shadcn CLI; ours to edit)
   components/SiteHeader.tsx ← header island: NavigationMenu (desktop), Sheet (mobile), theme toggle
   components/CoffeeTable.astro  ← build-time half of the table: selects rows, computes summary/best value, localizes labels
@@ -272,15 +272,15 @@ footer. React is available only as the runtime for shadcn/ui components
   `new-york`, React via `@astrojs/react`), which writes
   `src/components/ui/<name>.tsx`. Those files are ours to edit (shadcn's
   model): local changes so far are the Badge process variants
-  (`washed`/`honey`/`natural`/`process`), serif CardTitle/SheetTitle (DM Sans
-  600 isn't loaded), `text-link` on the `link` variants, and
+  (`washed`/`honey`/`natural`/`process`, drawn as trail marks), display-face CardTitle/SheetTitle, `text-link` on the `link` variants, and
   `containerClassName` props on Table and NativeSelect. Upstream components
   import `cn` from the `cn` npm package (shadcn's clsx + tailwind-merge
   replacement); `src/lib/utils.ts` re-exports it. Icons are `lucide-react`.
   - **Static by default**: a shadcn component used in an `.astro` file
     without a `client:*` directive renders to plain HTML and ships no JS.
-    Only two islands hydrate (`client:load`): `SiteHeader` (every page) and
-    `CoffeeTableIsland` (the table pages).
+    Three islands hydrate: `SiteHeader` (every page),
+    `CoffeeTableIsland` (the table pages) and `RidgeWalk` (homepage,
+    `client:visible`).
   - **`asChild` doesn't cross the Astro→React boundary**: Astro wraps
     slotted children in its own element, so Radix `Slot` never reaches the
     `<a>`. In `.astro` files style links with
@@ -289,38 +289,46 @@ footer. React is available only as the runtime for shadcn/ui components
   - **Composite components that need JSX logic** (e.g. a mapped table) go
     in their own `.tsx` file (`DigestTable.tsx`, `mdxComponents.tsx`):
     `.astro` frontmatter can't contain JSX.
-  - **MDX**: the thin wrapper pages pass `components={mdxComponents}` to
+  - **MDX**: about-data passes `components={mdxComponents}` to
     `<Content />`, so Markdown tables render as shadcn Table, and wrap it in
     `.prose-scm` for long-form typography.
   - Never accept shadcn CLI edits that add its default neutral palette to
     `tailwind.css`; every colour role there maps to `Design.md`.
 
-- **Pages**: two kinds, both under `src/pages/` (+ `src/pages/sk/` mirrors):
-  - **Hand-written `.astro` pages** for anything with bespoke UI: landing
-    (`index.astro`), the coffee-table variants (`coffees/*.astro`), origins
-    (`origins/index.astro` + dynamic `origins/[slug].astro`), the roaster
-    map (`map.astro`), and the weekly digest (`this-week.astro`).
-  - **Thin wrapper pages** for plain prose content (`drinks/*.astro`,
-    `brew-methods/*.astro`, `ai-coffee.astro`, `about-data.astro`): each
-    reads its MDX source from the `docs` content collection
-    (`src/content/docs/**/*.mdx`, schema in `src/content.config.ts` — a
-    plain `glob()` loader + Zod schema, not Starlight's `docsLoader`/
-    `docsSchema`) via `getEntry()`/`render()` and drops the result into
-    `Layout.astro`. Kept this pages' Markdown/table content out of hand-JSX
-    conversion; the `@astrojs/mdx` integration handles the compile step.
+- **Pages** (`src/pages/` + `src/pages/sk/` mirrors; routes are thin, the
+  layout lives in a component that takes `lang`):
+  - `coffees/*.astro` and `origins/[slug].astro`: `CoffeeTable.astro` with a `title`. It
+    renders `CoffeeKinds.astro` (category links) and the island, which draws
+    the h1, the country outline and `PriceRuler.tsx` (a shadcn Slider that
+    filters by price per 100 g) above the table. Rows come from
+    `selectCoffees()` (`src/lib/coffees.ts`).
+  - `drinks/[slug].astro`: `DrinkPage.astro`, data in `src/lib/drinks.ts`.
+  - `brew-methods/[method].astro`: `BrewPage.astro`, data in
+    `src/lib/recipes.ts`.
+  - `this-week.astro` (`WeeklyDigest.astro`): when no shop was read inside the
+    window it says so and shows the last week that was checked.
+  - `stats.astro` (`StatsView.astro`), `ai-coffee.astro` (`AiPicker.astro`),
+    `map.astro`, `origins/index.astro`.
+  - `about-data.astro` is the only page still written in MDX
+    (`src/content/docs/**/about-data.mdx`, schema in `src/content.config.ts`),
+    with `FieldSpecimen.astro` showing one real record.
 - **Theme**: `src/styles/tailwind.css` is the single source of design
   tokens: shadcn's semantic roles (`--background`, `--primary`, `--muted`,
-  `--border`, …) with explicit light and dark values drawn from the
-  `Design.md` palette, plus `--link` (a darker Toxic Orange for text links,
-  since `#FF6037` is ~2.7:1 on Morning Snow) and the wordmark colours.
-  `primary-foreground` is Black Kite, not white (white on Toxic Orange fails
-  AA). Radii sit on the 8px grid. The old Material Design 3 token snapshot
-  (`--md-sys-*`) is gone; `custom.css` now only self-hosts the two font
-  families. Preflight is on; `.prose-scm` (components layer, zero-specificity
-  `:where()`) styles long-form content and is opt-in by class so it can't
-  leak into components. Brand palette: Morning Snow `#F5F4ED`, Amazon Mist
-  `#ECECDC`, Black Kite `#351E1C`, Aqua Mist `#A0C9CB`, Toxic Orange
-  `#FF6037`, Garnet `#733635`.
+  `--border`, …) with explicit light and dark values from `Design.md`'s
+  signpost palette, plus `--link`/`--ring` (trail blue, since yellow is
+  unreadable on white) and `--shade` (the origins map's scale). It also holds
+  the two brand shapes, `.signpost` (link plates) and `.trail-mark` (process
+  marks). `custom.css` only self-hosts Sofia Sans and Sofia Sans Extra
+  Condensed. Preflight is on; `.prose-scm` (components layer,
+  zero-specificity `:where()`) styles long-form content and is opt-in by
+  class so it can't leak into components.
+- **Homepage**: `HomePage.astro` renders both languages: `HomeHero.astro`
+  (Slovakia drawn at build time by `src/lib/slovakia.ts`; each town dot links
+  to `/map/#<town>`), `RidgeWalk.tsx` (hydrated on scroll: every bag
+  as one step of a price-per-100 g ridge, walked with a shadcn Slider),
+  `PriceSigns.astro` (a signpost with the lowest price per category; both
+  skip probable scrape errors via `coffeesByPrice()`), and
+  `OriginList.astro` (shared with the origins page).
 - **Data source**: `src/lib/coffees.ts` reads `data/products.yaml` +
   `roasters.yaml` directly at build time (via `js-yaml`) and flattens them
   into table rows consumed by `CoffeeTable.astro`, which hands them to the
@@ -342,13 +350,13 @@ footer. React is available only as the runtime for shadcn/ui components
     product's core comparison); rows with no value for the sort column stay
     at the bottom either way
   - The row with the lowest €/100g carries a "Best value" badge and a light
-    Aqua Mist tint (only with 3+ rows on the page); the summary line's
-    "from € … per 100 g" uses the same figure
+    muted tint (only with 3+ rows on the page); the price ruler above
+    the table uses the same figures
   - Probable scrape errors (one product listing the same price for
     several different weights) still show, but with a "Price unclear"
     badge, a struck-through €/100g, an empty `data-per100g`, and sorting
     with the no-value rows; they never become "Best value" or the summary
-    figure (`isSuspect()` in `CoffeeTable.astro`)
+    figure (`priceSuspects()` in `src/lib/coffees.ts`)
   - Rows show weight with units, the packaging variant's value (the
     "Option: value" prefix stripped; bare weights like "500g" dropped),
     and the roast type under the coffee name; on mobile the roaster,
@@ -374,13 +382,13 @@ footer. React is available only as the runtime for shadcn/ui components
     would freeze at "fresh"). The island starts from the build timestamp
     (so server and client HTML match) and switches to `Date.now()` on
     hydration; `FreshnessBadge.astro` re-checks with a tiny inline script.
-    - Data older than 8 days: the summary reads "updated N days ago" in the
-      warning colour with a still dot (it pulses only while fresh), and a
-      shadcn Alert above the toolbar says prices may be out of date.
+    - Data older than 8 days: the summary drops its pulsing "updated N days
+      ago" and a one-line shadcn Alert above the toolbar says it instead.
     - **Stale rows** (issue #28, restored after #151 removed it): a row
       whose `last_seen` is over 21 days old gets a quiet clock icon beside
-      its €/100g, with the date in a title and sr-only text; the Alert is
-      its legend.
+      its €/100g, with the date in a title and sr-only text; a line below the
+      table explains it. While the whole table is overdue, only rows older than the
+      last update get the clock.
   - Applied filters show as removable chips under the toolbar; the empty
     state names its cause (search, filters, or both) and offers Clear.
   - Accessibility: the table has an sr-only caption naming the sort;
@@ -395,7 +403,7 @@ footer. React is available only as the runtime for shadcn/ui components
   (EN/SK label pairs + hrefs) `Layout.astro` renders as the header nav.
   - **Content pages**: every page has a 1:1 mirror under `/sk/` (both the
     hand-written `.astro` pages and the `src/content/docs/sk/` MDX mirrors
-    for the thin-wrapper pages), with hand-written Slovak prose/labels.
+    for about-data), with hand-written Slovak prose/labels.
   - **Table UI strings and data-field display translation**:
     `src/lib/i18n.ts` holds the EN/SK string table (`UI`) plus display-label
     maps for the controlled-vocabulary fields (`ORIGIN_LABELS`,

@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
@@ -17,13 +17,13 @@ const badgeVariants = cva(
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-link underline-offset-4 [a&]:hover:underline",
-        // Coffee process colours (Design.md palette): washed = Aqua Mist
-        // (clean water), honey = Toxic Orange (warm), natural = Garnet
-        // (earthy). Text stays the foreground colour for AA contrast.
-        washed: "border-aqua-mist/60 bg-aqua-mist/25 text-foreground",
-        honey: "border-toxic-orange/45 bg-toxic-orange/15 text-foreground",
-        natural: "border-garnet/40 bg-garnet/15 text-foreground dark:border-garnet dark:bg-garnet/45",
-        process: "border-border bg-muted text-muted-foreground",
+        // Coffee process as a hiking trail mark (Design.md): washed = blue
+        // (water), natural = red (dried in the cherry), honey = yellow,
+        // anything else = green. The label always sits beside the mark.
+        washed: "trail-mark gap-2 px-0 text-foreground [--trail:var(--color-trail-blue)]",
+        honey: "trail-mark gap-2 px-0 text-foreground [--trail:var(--color-trail-yellow)]",
+        natural: "trail-mark gap-2 px-0 text-foreground [--trail:var(--color-trail-red)]",
+        process: "trail-mark gap-2 px-0 text-foreground [--trail:var(--color-trail-green)]",
       },
     },
     defaultVariants: {

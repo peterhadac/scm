@@ -1,0 +1,152 @@
+---
+// Homepage hero: Slovakia drawn as a hiking map on signpost yellow, one dot
+// per roastery town, sized by how many coffees are in stock there. Each dot
+// links to that town's entry on the roaster map page. The colours are fixed
+// (a real signpost doesn't change at night), so it ignores the theme.
+import { buildMapData, townSlug } from '../lib/mapData';
+import { projectSlovakia } from '../lib/slovakia';
+import { flattenProducts } from '../lib/coffees';
+import { UI, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const W = 1000;
+const H = 500;
+const { outline, project } = projectSlovakia(W, H, 16);
+
+const coffees = flattenProducts();
+const coffeeCount = new Set(coffees.map((c) => c.url)).size;
+const roasterCount = new Set(coffees.map((c) => c.roaster)).size;
+
+// Biggest first, so a small dot is never buried under a large one.
+const towns = buildMapData()
+  .markers.map((m) => {
+    const [x, y] = project(m.lng, m.lat);
+    const count = m.roasters.reduce((n, r) => n + r.coffeeCount, 0);
+    return { city: m.city, x, y, count, roasters: m.roasters.length, r: 6 + Math.sqrt(count) * 2.6 };
+  })
+  .sort((a, b) => b.count - a.count);
+
+// Only towns with room around them are labelled; the rest name themselves
+// on hover and in the list on the map page.
+const LABELS: Record<string, { dx: number; dy: number; anchor: 'start' | 'middle' | 'end'; small?: true }> = {
+  Bratislava: { dx: 30, dy: 2, anchor: 'start' },
+  Žilina: { dx: 0, dy: -22, anchor: 'middle' },
+  Košice: { dx: 18, dy: 12, anchor: 'start' },
+  Prešov: { dx: -24, dy: 6, anchor: 'end', small: true },
+  Trnava: { dx: -20, dy: 6, anchor: 'end', small: true },
+  'Liptovský Mikuláš': { dx: 20, dy: 6, anchor: 'start', small: true },
+};
+
+const T = {
+  en: {
+    heading: ['Slovak coffee,', 'priced per 100 g'],
+    body: `${t.coffeeCount(coffeeCount)} from ${t.roasterCount(roasterCount)}, compared in one table. Pick one and buy it straight from the roaster.`,
+    cta: 'Compare coffees',
+    map: 'Map of Slovakia with roastery towns',
+    openMap: 'Open the roaster map',
+    legend: 'Each dot is a town. Bigger dots have more coffees.',
+  },
+  sk: {
+    heading: ['Slovenská káva', 'v cenách za 100 g'],
+    body: `V jednej tabuľke porovnáte ponuku slovenských pražiarní: ${t.coffeeCount(coffeeCount)}, ${t.roasterCount(roasterCount)}. Vyberte si a kúpte priamo u pražiarne.`,
+    cta: 'Porovnať kávy',
+    map: 'Mapa Slovenska s mestami pražiarní',
+    openMap: 'Otvoriť mapu pražiarní',
+    legend: 'Každý bod je mesto. Väčší bod znamená viac káv.',
+  },
+}[lang];
+---
+
+{/* From xl the country fills the screen and the page is laid out on it: the
+    headline sits in central Slovakia, where hardly anyone roasts, and the
+    rest uses the empty corners. Sizes are in cqw so it scales as one drawing. */}
+<section class="relative left-1/2 -mt-8 w-screen -translate-x-1/2 overflow-hidden bg-signpost text-spruce">
+  <div class="@container relative mx-auto flex max-w-[110rem] flex-col gap-8 px-4 py-12 sm:px-6 xl:block xl:p-0">
+    <h1
+      class="m-0 text-[clamp(3.5rem,13vw,7rem)] leading-[0.86] xl:pointer-events-none xl:absolute xl:top-[33%] xl:left-[31%] xl:z-10 xl:text-[6.4cqw] xl:text-white"
+    >
+      {T.heading.map((line) => <span class="block">{line} </span>)}
+    </h1>
+    <div class="xl:absolute xl:top-[73%] xl:left-[66%] xl:z-10 xl:w-[31%]">
+      <p class="m-0 max-w-[46ch] text-lg leading-snug xl:text-base">{T.body}</p>
+      <a
+        href={`${root}/coffees/`}
+        class="signpost mt-6 inline-flex h-14 items-center bg-spruce pl-6 text-lg font-bold text-signpost no-underline transition-[padding] hover:pr-14 xl:mt-4"
+      >
+        {T.cta}
+      </a>
+    </div>
+    {/* On phones the towns are closer together than a fingertip, so the whole
+        drawing is one link to the roaster map instead. */}
+    <div class="relative flex flex-col gap-8 xl:static xl:block">
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={T.map} class="block h-auto w-full overflow-visible">
+          <path d={outline} class="fill-spruce"></path>
+        {
+          towns.map((town) => (
+            <a href={`${root}/map/#${townSlug(town.city)}`} class="town" aria-label={`${town.city}: ${t.roasterCount(town.roasters)}, ${t.coffeeCount(town.count)}`}>
+              <title>{`${town.city}: ${t.roasterCount(town.roasters)}, ${t.coffeeCount(town.count)}`}</title>
+              <circle cx={town.x} cy={town.y} r={Math.max(town.r, 16)} fill="transparent" />
+              <circle class="dot" cx={town.x} cy={town.y} r={town.r} />
+              {LABELS[town.city] && (
+                <text
+                  x={town.x + LABELS[town.city].dx}
+                  y={town.y + LABELS[town.city].dy}
+                  text-anchor={LABELS[town.city].anchor}
+                  class:list={['font-display font-bold', LABELS[town.city].small ? 'text-[18px] max-md:hidden' : 'text-[44px] md:text-[24px]']}
+                >
+                  {town.city}
+                </text>
+              )}
+            </a>
+          ))
+        }
+      </svg>
+      <p class="m-0 text-sm xl:absolute xl:top-8 xl:left-8 xl:max-w-[24ch] xl:text-base">{T.legend}</p>
+      <a
+        href={`${root}/map/`}
+        class="font-medium underline underline-offset-4 after:absolute after:inset-0 md:hidden"
+      >
+        {T.openMap}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .town {
+    outline: none;
+  }
+  @media (max-width: 47.99rem) {
+    .town {
+      visibility: hidden;
+    }
+    .town .dot,
+    .town text {
+      visibility: visible;
+      pointer-events: none;
+    }
+  }
+  .town text {
+    fill: #fff;
+  }
+  .dot {
+    fill: var(--color-signpost);
+    stroke: var(--color-spruce);
+    stroke-width: 2;
+    transition: fill 150ms;
+  }
+  .town:hover .dot,
+  .town:focus-visible .dot {
+    fill: #fff;
+  }
+  .town:focus-visible .dot {
+    stroke: #fff;
+    stroke-width: 8;
+  }
+</style>

@@ -4,6 +4,8 @@ description: Where the Slovak Coffee Map data comes from, how often it updates, 
 tableOfContents: true
 ---
 
+import FieldSpecimen from '../../components/FieldSpecimen.astro';
+
 Slovak Coffee Map is an independent, automated catalogue of specialty coffee
 currently sold by Slovak roasters. Nobody pays to be listed, and no roaster
 can edit their own data.
@@ -43,19 +45,7 @@ The complete current dataset is available as JSON:
 
 One object per (coffee, package size) with these fields:
 
-| Field | Meaning |
-| --- | --- |
-| `name` | Coffee name as published by the roaster |
-| `roaster` | Roaster display name |
-| `origin` | English country name, or `"Blend"` for multi-origin blends |
-| `process` | `washed` / `natural` / `honey` / `wet-hulled` / `anaerobic` / `carbonic-maceration` / `other`, or `null` when unstated |
-| `roast_type` | `filter` / `espresso` / `nespresso` / `drip-bag` |
-| `weight_g` | Package size in grams |
-| `price` | Price in EUR for that package |
-| `url` | The roaster's own product page |
-| `last_seen` | Date this entry was last confirmed |
-| `blend` | `true` on multi-origin blends; absent on single-origin coffees |
-| `blend_origins` | For blends: the component countries when the roaster lists them (English names); absent otherwise |
+<FieldSpecimen lang="en" />
 
 Feel free to use it for research, apps, or price comparisons — a link back
 to Slovak Coffee Map is appreciated. If you build something on top of it or

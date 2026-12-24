@@ -4,8 +4,6 @@
 // shade deepens with the number of coffees currently listed.
 import { buildChoropleth } from '../lib/originsMap';
 import { localizedOrigin, UI, type Lang } from '../lib/i18n';
-import { Badge } from './ui/badge';
-import { Card, CardContent, CardFooter } from './ui/card';
 
 interface Props {
   lang: Lang;
@@ -13,20 +11,35 @@ interface Props {
 const { lang } = Astro.props;
 const t = UI[lang];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const { shapes, unmatched, width, height } = buildChoropleth();
+const { shapes, unmatched, tropics, width, height } = buildChoropleth();
+
+// The belt is three equal strips: the Americas, Africa, Asia. Side by side
+// they are one map; on phones they stack, so nothing hides off-screen.
+const STRIP = width / 3;
+const strips = (['americas', 'africa', 'asia'] as const).map((key, i) => ({
+  key,
+  x: i * STRIP,
+  shapes: shapes.filter((s) => s.span[0] < (i + 1) * STRIP && s.span[1] > i * STRIP),
+}));
 
 const T = {
   en: {
     label: 'World map of coffee origins, shaded by how many coffees are listed',
     legend: 'Coffees per country:',
-    none: 'none',
+    americas: 'Americas',
+    africa: 'Africa',
+    asia: 'Asia and Oceania',
     unmatchedNote: 'Not shown on the map:',
+    belt: 'Most coffee grows between the dashed lines, the tropics.',
   },
   sk: {
     label: 'Mapa sveta s krajinami pôvodu, tieňovaná podľa počtu káv',
     legend: 'Počet káv na krajinu:',
-    none: 'žiadne',
+    americas: 'Amerika',
+    africa: 'Afrika',
+    asia: 'Ázia a Oceánia',
     unmatchedNote: 'Mimo mapy:',
+    belt: 'Väčšina kávy rastie medzi prerušovanými čiarami, obratníkmi.',
   },
 }[lang];
 
@@ -34,79 +47,102 @@ const displayName = (originKey: string | null, atlasName: string) =>
   originKey ? localizedOrigin(originKey, lang) ?? originKey : atlasName;
 ---
 
-<Card className="my-8 gap-4 py-4 shadow-none">
-<figure class="m-0">
-  <CardContent className="px-2 sm:px-4">
-  <svg
-    viewBox={`0 0 ${width} ${height}`}
-    role="img"
-    aria-label={T.label}
-    class="block h-auto w-full"
-  >
-    {shapes.map((s) =>
-      s.slug ? (
-        <a href={`${base}${lang === 'sk' ? '/sk' : ''}/origins/${s.slug}/`}>
-          <path class={`oc-shape ${s.bucket}`} d={s.d}>
-            <title>{`${displayName(s.originKey, s.name)}: ${t.coffeeCount(s.count)}`}</title>
-          </path>
-        </a>
-      ) : (
-        <path class={`oc-shape ${s.bucket}`} d={s.d} />
-      ),
-    )}
-  </svg>
-  </CardContent>
-  <CardFooter className="flex-col items-start gap-3">
-    <figcaption class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      <span>{T.legend}</span>
-      {[
-        ['oc-none', T.none],
-        ['oc-b1', '1–2'],
-        ['oc-b2', '3–9'],
-        ['oc-b3', '10–24'],
-        ['oc-b4', '25+'],
-      ].map(([bucket, label]) => (
-        <Badge variant="outline" className="gap-1.5 font-normal">
-          <svg aria-hidden="true" viewBox="0 0 10 10" class="size-2.5"><rect width="10" height="10" rx="2" class={`oc-shape ${bucket}`}></rect></svg>
-          {label}
-        </Badge>
+<figure class="relative left-1/2 mx-0 mt-10 mb-12 w-screen -translate-x-1/2">
+  <div role="group" aria-label={T.label} class="grid gap-1 bg-background md:grid-cols-3 md:gap-0">
+    {strips.map((strip) => (
+      <div class="relative overflow-hidden bg-spruce md:-mr-px">
+        <p aria-hidden="true" class="absolute top-[62%] left-4 z-10 m-0 font-display text-xl leading-none font-bold text-white md:hidden">
+          {T[strip.key]}
+        </p>
+        <svg
+          viewBox={`${strip.x} 0 ${STRIP} ${height}`}
+          preserveAspectRatio="xMidYMid slice"
+          role="group"
+          aria-label={T[strip.key]}
+          class="block aspect-[8/5] w-full md:aspect-[4/3]"
+        >
+          {strip.shapes.map((s) =>
+            s.slug ? (
+              <a
+                href={`${base}${lang === 'sk' ? '/sk' : ''}/origins/${s.slug}/`}
+                aria-label={`${displayName(s.originKey, s.name)}: ${t.coffeeCount(s.count)}`}
+              >
+                <path class={`oc-shape ${s.bucket}`} d={s.d}>
+                  <title>{`${displayName(s.originKey, s.name)}: ${t.coffeeCount(s.count)}`}</title>
+                </path>
+                {s.count >= 10 && (
+                  <text x={s.center[0]} y={s.center[1]} class="oc-count" text-anchor="middle" dominant-baseline="central">
+                    {s.count}
+                  </text>
+                )}
+              </a>
+            ) : (
+              <path class={`oc-shape ${s.bucket}`} d={s.d} />
+            ),
+          )}
+          {tropics.map((y) => (
+            <line x1={strip.x} x2={strip.x + STRIP} y1={y} y2={y} class="oc-tropic" />
+          ))}
+        </svg>
+      </div>
+    ))}
+  </div>
+  <figcaption class="mx-auto mt-6 flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 text-sm sm:px-6">
+    <span class="mr-auto">{T.belt}</span>
+    <span>{T.legend}</span>
+    {[
+      ['oc-b1', '1–2'],
+      ['oc-b2', '3–9'],
+      ['oc-b3', '10–24'],
+      ['oc-b4', '25+'],
+    ].map(([bucket, label]) => (
+      <span class="inline-flex items-center gap-2">
+        <svg aria-hidden="true" viewBox="0 0 10 10" class="size-4"><rect width="10" height="10" class={`oc-shape ${bucket}`}></rect></svg>
+        {label}
+      </span>
+    ))}
+  </figcaption>
+  {unmatched.length > 0 && (
+    <p class="mx-auto mt-3 mb-0 max-w-6xl px-4 text-sm sm:px-6">
+      {T.unmatchedNote}{' '}
+      {unmatched.map((o, i) => (
+        <>
+          {i > 0 && ', '}
+          <a href={`${base}${lang === 'sk' ? '/sk' : ''}/origins/${o.slug}/`} class="text-link underline underline-offset-4">
+            {localizedOrigin(o.origin, lang) ?? o.origin}
+          </a>
+        </>
       ))}
-    </figcaption>
-    {unmatched.length > 0 && (
-      <p class="m-0 text-xs text-muted-foreground">
-        {T.unmatchedNote}{' '}
-        {unmatched.map((o, i) => (
-          <>
-            {i > 0 && ', '}
-            <a href={`${base}${lang === 'sk' ? '/sk' : ''}/origins/${o.slug}/`} class="underline underline-offset-2 hover:text-foreground">
-              {localizedOrigin(o.origin, lang) ?? o.origin}
-            </a>
-          </>
-        ))}
-      </p>
-    )}
-  </CardFooter>
+    </p>
+  )}
 </figure>
-</Card>
 
 <style>
-  /* Sequential scale: the brand primary mixed over the card surface, so
-     both ends follow the light/dark theme tokens. */
+  /* Signpost yellow mixed over spruce; the panel is spruce in both themes. */
   .oc-shape {
-    stroke: var(--border);
-    stroke-width: 0.5;
+    stroke: var(--color-spruce);
+    stroke-width: 0.75;
   }
-  a .oc-shape:hover {
-    stroke: var(--foreground);
-    stroke-width: 1;
+  a {
+    outline: none;
   }
+  a:hover .oc-shape,
   a:focus-visible .oc-shape {
-    stroke: var(--ring);
-    stroke-width: 1.5;
+    fill: #fff;
   }
-  .oc-none { fill: var(--muted); }
-  .oc-b1 { fill: color-mix(in oklab, var(--primary) 25%, var(--card)); }
-  .oc-b2 { fill: color-mix(in oklab, var(--primary) 45%, var(--card)); }
-  .oc-b3 { fill: color-mix(in oklab, var(--primary) 70%, var(--card)); }
-  .oc-b4 { fill: var(--primary); }
+  .oc-count {
+    fill: var(--color-spruce);
+    font: 800 26px var(--font-display);
+    pointer-events: none;
+  }
+  .oc-tropic {
+    stroke: rgb(255 255 255 / 0.5);
+    stroke-dasharray: 2 7;
+    pointer-events: none;
+  }
+  .oc-none { fill: #24443a; }
+  .oc-b1 { fill: color-mix(in oklab, var(--color-signpost) 45%, var(--color-spruce)); }
+  .oc-b2 { fill: color-mix(in oklab, var(--color-signpost) 65%, var(--color-spruce)); }
+  .oc-b3 { fill: color-mix(in oklab, var(--color-signpost) 84%, var(--color-spruce)); }
+  .oc-b4 { fill: var(--color-signpost); }
 </style>

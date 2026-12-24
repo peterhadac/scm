@@ -3,8 +3,19 @@
 // computes the summary and the "Best value" rows, localizes labels, and hands
 // plain data to the hydrated shadcn island (CoffeeTableIsland.tsx), which
 // owns search, filters, sorting and rendering.
-import { flattenProducts, safeUrl, type RoastType } from '../lib/coffees';
+import {
+  coffeesByPrice,
+  flattenProducts,
+  per100g as pricePer100g,
+  priceSuspects,
+  safeUrl,
+  selectCoffees,
+  type CoffeeRow,
+  type RoastType,
+} from '../lib/coffees';
+import { countryOutline } from '../lib/originsMap';
 import { localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
+import CoffeeKinds from './CoffeeKinds.astro';
 import CoffeeTableIsland, { type TableRowData } from './CoffeeTableIsland';
 
 interface Props {
@@ -22,29 +33,18 @@ interface Props {
   // roast type, so the Roast filter stays available.
   decaf?: boolean;
   lang: Lang;
+  // The page's h1. The island draws it, beside the price ruler.
+  title: string;
 }
 
-const { roastType, origin, blend, decaf, lang } = Astro.props;
+const { title, roastType, origin, blend, decaf, lang } = Astro.props;
 
-let coffees = flattenProducts();
-if (roastType) coffees = coffees.filter((c) => c.roast_type === roastType);
-if (origin) coffees = coffees.filter((c) => c.origin === origin);
-if (decaf) coffees = coffees.filter((c) => c.is_decaffeinated);
-if (blend !== undefined) coffees = coffees.filter((c) => (c.origin === 'Blend') === blend);
+const coffees = selectCoffees(flattenProducts(), { roastType, origin, blend, decaf });
 
 const lastUpdated = coffees.reduce((max, c) => (c.last_seen && c.last_seen > max ? c.last_seen : max), '');
 
-// A product that lists one price for several different weights is almost
-// certainly a scrape error (e.g. €34.00 for 1000 g, 2200 g and 3000 g alike).
-// Such tiers still show, but they never count as "best value" or "from"
-// price: a wrong number shouldn't become the page's headline claim.
-const priceWeights = new Map<string, Set<number>>();
-for (const c of flattenProducts()) {
-  const key = `${c.url}|${c.price}`;
-  if (!priceWeights.has(key)) priceWeights.set(key, new Set());
-  priceWeights.get(key)!.add(c.weight_g);
-}
-const isSuspect = (c: { url: string; price: number }) => (priceWeights.get(`${c.url}|${c.price}`)?.size ?? 0) > 1;
+// Such tiers still show, but never count as "best value".
+const isSuspect = priceSuspects(flattenProducts());
 
 // Lowest €/100g gets the "Best value" label. Suppressed below 3 rows: best
 // out of one or two isn't a comparison.
@@ -94,15 +94,25 @@ const rows: TableRowData[] = coffees.map((c, i) => {
   };
 });
 
+// The price ruler. Capsules and drip bags cost several times more per 100 g
+// than bags of beans, so they only appear on their own pages, where they
+// stretch the ruler.
+const isBag = (r: CoffeeRow) => r.roast_type === 'filter' || r.roast_type === 'espresso';
+const byPrice = coffeesByPrice();
+const selected = selectCoffees(byPrice, { roastType, origin, blend, decaf });
+const prices = (roastType ? selected : selected.filter(isBag)).map(pricePer100g);
+const others = byPrice.filter(isBag).map(pricePer100g);
+const ruler = { prices, others, max: Math.ceil(Math.max(...others, ...prices)) + 1 };
+const outline = origin ? countryOutline(origin, 120, 120) : null;
+
 const roastOptions = (['filter', 'espresso', 'nespresso', 'drip-bag'] as const).map((value) => ({
   value,
   label: localizedRoastType(value, lang) ?? value,
 }));
 
 const summary = {
-  total: coffees.length,
+  coffees: new Set(coffees.map((c) => c.url)).size,
   roasters: new Set(coffees.map((c) => c.roaster)).size,
-  lowestPer100g,
   lastUpdated,
   // The island's initial "now", so server and client render identically
   // before it switches to the visitor's real clock.
@@ -110,8 +120,12 @@ const summary = {
 };
 ---
 
+<CoffeeKinds lang={lang} />
 <CoffeeTableIsland
   client:load
+  title={title}
+  outline={outline}
+  ruler={ruler}
   lang={lang}
   rows={rows}
   roastLocked={Boolean(roastType)}

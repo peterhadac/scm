@@ -2,11 +2,12 @@
 // country outlines from world-atlas (110m resolution), projected with
 // d3-geo in the frontmatter — the browser receives plain colored SVG
 // paths, no client-side map library.
-import { geoNaturalEarth1, geoPath } from 'd3-geo';
+import { geoArea, geoEquirectangular, geoMercator, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
-import type { FeatureCollection, Geometry } from 'geojson';
+import type { FeatureCollection, Geometry, Position } from 'geojson';
 import type { Topology } from 'topojson-specification';
 import worldData from 'world-atlas/countries-110m.json';
+import detailedWorld from 'world-atlas/countries-50m.json';
 import { listOrigins, originSlug, type OriginSummary } from './origins';
 
 // Origin keys that aren't a single geographic country — shown as a text
@@ -47,6 +48,9 @@ export interface CountryShape {
   originKey: string | null;
   slug: string | null;
   bucket: string;
+  center: [number, number];
+  // Left and right edge, to tell which strips of the map it falls in.
+  span: [number, number];
 }
 
 export interface ChoroplethData {
@@ -55,19 +59,31 @@ export interface ChoroplethData {
   // rather than silently dropped.
   unmatched: OriginSummary[];
   nonGeographic: OriginSummary[];
+  // y of the Tropics of Cancer and Capricorn.
+  tropics: number[];
   width: number;
   height: number;
 }
 
-export function buildChoropleth(width = 960, height = 480): ChoroplethData {
+const BELT = { west: -118, east: 156 };
+const TROPIC = 23.44;
+
+export function buildChoropleth(width = 1440, height = 360): ChoroplethData {
   const world = worldData as unknown as Topology;
   const countries = feature(
     world,
     world.objects.countries,
   ) as unknown as FeatureCollection<Geometry, { name: string }>;
 
-  const projection = geoNaturalEarth1().fitSize([width, height], countries);
+  // Only the coffee belt: the crop runs a little past the tropics, and the
+  // Pacific, where nobody grows any, is left out.
+  const { west, east } = BELT;
+  const scale = width / (((east - west) * Math.PI) / 180);
+  const projection = geoEquirectangular()
+    .scale(scale)
+    .translate([-((west * Math.PI) / 180) * scale, height / 2]);
   const path = geoPath(projection);
+  const tropics = [TROPIC, -TROPIC].map((lat) => projection([0, lat])![1]);
 
   // Aggregate origin counts by atlas country name; the origin with the
   // highest count "owns" the link target (Colombia over Huila/Tolima).
@@ -107,11 +123,29 @@ export function buildChoropleth(width = 960, height = 480): ChoroplethData {
       originKey: entry?.origin.origin ?? null,
       slug: entry ? originSlug(entry.origin.origin) : null,
       bucket: bucketFor(entry?.count ?? 0),
+      center: path.centroid(f),
+      span: [path.bounds(f)[0][0], path.bounds(f)[1][0]],
     });
   }
   // Colored countries last → painted on top, so their strokes aren't
   // overdrawn by empty neighbours.
   shapes.sort((a, b) => a.count - b.count);
 
-  return { shapes, unmatched, nonGeographic, width, height };
+  return { shapes, unmatched, nonGeographic, tropics, width, height };
+}
+
+// One origin country's outline as an SVG path fitted to width x height, or
+// null for origins that aren't a country.
+export function countryOutline(origin: string, width: number, height: number): string | null {
+  const world = detailedWorld as unknown as Topology;
+  const countries = feature(world, world.objects.countries) as unknown as FeatureCollection<Geometry, { name: string }>;
+  const country = countries.features.find((f) => f.properties.name === (ORIGIN_TO_COUNTRY[origin] ?? origin));
+  if (!country) return null;
+  // Far-off specks (Cocos Island, say) would shrink the country to a corner.
+  if (country.geometry.type === 'MultiPolygon') {
+    const area = (coordinates: Position[][]) => geoArea({ type: 'Polygon', coordinates });
+    const largest = Math.max(...country.geometry.coordinates.map(area));
+    country.geometry.coordinates = country.geometry.coordinates.filter((c) => area(c) > largest / 100);
+  }
+  return geoPath(geoMercator().fitSize([width, height], country))(country);
 }

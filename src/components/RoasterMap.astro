@@ -3,9 +3,10 @@
 // lists that city's roasters with product counts. Data is computed at
 // build time and handed to the client script via a JSON script tag —
 // define:vars scripts are unprocessed and couldn't `import 'leaflet'`.
-import { buildMapData } from '../lib/mapData';
+import { buildMapData, townSlug } from '../lib/mapData';
+import { slovakiaFeature } from '../lib/slovakia';
 import { safeUrl } from '../lib/coffees';
-import type { Lang } from '../lib/i18n';
+import { UI, type Lang } from '../lib/i18n';
 import { Spinner } from './ui/spinner';
 
 interface Props {
@@ -16,13 +17,11 @@ const { markers, unmapped } = buildMapData();
 
 const T = {
   en: {
-    coffees: (n: number) => `${n} coffee${n !== 1 ? 's' : ''}`,
     unmappedIntro:
       'Not on the map yet (roastery town unknown):',
     loading: 'Loading map…',
   },
   sk: {
-    coffees: (n: number) => `${n} ${n === 1 ? 'káva' : n < 5 ? 'kávy' : 'káv'}`,
     unmappedIntro: 'Zatiaľ nie sú na mape (nepoznáme mesto pražiarne):',
     loading: 'Načítava sa mapa…',
   },
@@ -31,6 +30,7 @@ const T = {
 // Popup HTML is assembled server-side from trusted-ish fields; urls still
 // go through safeUrl and names through text nodes on the client.
 const payload = {
+  country: slovakiaFeature().geometry,
   markers: markers.map((m) => ({
     city: m.city,
     lat: m.lat,
@@ -38,7 +38,7 @@ const payload = {
     roasters: m.roasters.map((r) => ({
       name: r.name,
       url: safeUrl(r.url),
-      count: T.coffees(r.coffeeCount),
+      count: UI[lang].coffeeCount(r.coffeeCount),
     })),
   })),
 };
@@ -46,7 +46,7 @@ const payload = {
 
 <div
   id="roaster-map"
-  class="roaster-map relative z-0 mt-6 h-[480px] overflow-hidden rounded-xl border bg-muted"
+  class="roaster-map relative left-1/2 z-0 mt-8 h-72 md:h-[max(26rem,70svh)] w-screen -translate-x-1/2 overflow-hidden border-y bg-muted"
 >
   <div role="status" aria-live="polite" class="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground">
     <Spinner />
@@ -54,6 +54,30 @@ const payload = {
   </div>
 </div>
 <script id="roaster-map-data" type="application/json" set:html={JSON.stringify(payload)} />
+
+{/* West to east, so the list reads across the map. */}
+{/* The same towns as a list: readable without the map or JavaScript, and
+    the target of the homepage map's links. */}
+<ul class="m-0 mt-12 list-none gap-x-8 p-0 sm:columns-2 lg:columns-3">
+  {[...markers].sort((a, b) => a.lng - b.lng).map((m) => (
+    <li
+      id={townSlug(m.city)}
+      class="mb-8 -ml-1 break-inside-avoid border-l-4 border-transparent target:border-foreground target:pl-4"
+    >
+      <h2 class="m-0 text-2xl">{m.city}</h2>
+      <ul class="m-0 mt-1 list-none p-0">
+        {m.roasters.map((r) => (
+          <li class="flex items-baseline justify-between gap-4 border-b py-2">
+            <a href={safeUrl(r.url)} target="_blank" rel="noopener noreferrer" class="font-medium underline-offset-4 hover:underline">
+              {r.name}
+            </a>
+            <span class="shrink-0 text-sm text-muted-foreground tabular-nums">{UI[lang].coffeeCount(r.coffeeCount)}</span>
+          </li>
+        ))}
+      </ul>
+    </li>
+  ))}
+</ul>
 
 {unmapped.length > 0 && (
   <p class="mt-4 text-xs text-muted-foreground">
@@ -76,22 +100,28 @@ const payload = {
   const el = document.getElementById('roaster-map');
   const dataEl = document.getElementById('roaster-map-data');
   if (el && dataEl) {
-    const { markers } = JSON.parse(dataEl.textContent || '{"markers":[]}');
+    const { markers, country } = JSON.parse(dataEl.textContent || '{"markers":[]}');
     el.querySelector('[role="status"]')?.remove();
-    const map = L.map(el, { scrollWheelZoom: false }).setView([48.7, 19.1], 8);
+    const map = L.map(el, { scrollWheelZoom: false });
+    // The whole country on any screen, phones included.
+    map.fitBounds(L.geoJSON(country).getBounds());
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ff6037';
+    // Same drawing as the homepage hero: spruce country, yellow towns.
+    L.geoJSON(country, {
+      interactive: false,
+      style: { color: '#10291f', weight: 2, fillColor: '#10291f', fillOpacity: 0.12 },
+    }).addTo(map);
 
     for (const m of markers) {
       const marker = L.circleMarker([m.lat, m.lng], {
         radius: 7 + Math.min(m.roasters.length, 4),
-        color: accent,
-        fillColor: accent,
-        fillOpacity: 0.7,
+        color: '#10291f',
+        fillColor: '#ffcd1c',
+        fillOpacity: 1,
         weight: 2,
       }).addTo(map);
 
@@ -124,11 +154,14 @@ const payload = {
   /* Leaflet's own stylesheet is unlayered, so these overrides are too.
      They theme the popup and attribution with the site tokens (dark mode
      included) instead of Leaflet's fixed white. */
+  .roaster-map .leaflet-tile-pane {
+    filter: grayscale(1) contrast(0.8) brightness(1.12);
+  }
   .roaster-map .leaflet-popup-content-wrapper,
   .roaster-map .leaflet-popup-tip {
     background: var(--popover);
     color: var(--popover-foreground);
-    box-shadow: 0 8px 24px rgb(53 30 28 / 0.18);
+    box-shadow: 0 8px 24px rgb(16 41 31 / 0.18);
   }
   .roaster-map .leaflet-popup-content-wrapper {
     border: 1px solid var(--border);

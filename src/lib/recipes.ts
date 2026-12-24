@@ -9,6 +9,13 @@
 import type { Lang } from './i18n';
 
 export interface Recipe {
+  title: Record<Lang, string>;
+  description: Record<Lang, string>;
+  // The everyday ratio behind the servings table (the recipe itself can
+  // differ slightly).
+  note: Record<Lang, string>;
+  // [servings or batch size, coffee in g, water in ml]
+  servings: { label: Record<Lang, string>; rows: [number | string, number, number][] };
   dose: string;
   water: string;
   ratio: string;
@@ -25,6 +32,30 @@ export interface Recipe {
 
 export const RECIPES: Record<string, Recipe> = {
   v60: {
+    title: { en: 'V60', sk: 'V60' },
+    description: {
+      en: 'Coffee-to-water ratios for brewing with a Hario V60 pour-over.',
+      sk: 'Pomery kávy a vody pri príprave cez Hario V60.',
+    },
+    note: {
+      en: 'A 1:16.67 coffee-to-water ratio (6 g coffee per 100 ml water), scaled by servings.',
+      sk: 'Pomer kávy k vode 1:16,67 (6 g kávy na 100 ml vody), prispôsobený počtu porcií.',
+    },
+    servings: {
+      label: { en: 'Cups', sk: 'Šálky' },
+      rows: [
+        [1, 9, 150],
+        [2, 18, 300],
+        [3, 27, 450],
+        [4, 36, 600],
+        [5, 45, 750],
+        [6, 54, 900],
+        [7, 63, 1050],
+        [8, 72, 1200],
+        [9, 81, 1350],
+        [10, 90, 1500],
+      ],
+    },
     dose: '15 g',
     water: '250 g (~95 °C)',
     ratio: '1:16.7 (60 g/L)',
@@ -56,6 +87,24 @@ export const RECIPES: Record<string, Recipe> = {
     },
   },
   aeropress: {
+    title: { en: 'Aeropress', sk: 'Aeropress' },
+    description: {
+      en: 'Coffee-to-water ratios for brewing with an Aeropress.',
+      sk: 'Pomery kávy a vody pri príprave v Aeropresse.',
+    },
+    note: {
+      en: 'A 1:15 coffee-to-water ratio (15 g coffee per 225 ml water) for a standard single serving. Use a medium-fine grind and steep for about 1–2 minutes before pressing.',
+      sk: 'Pomer kávy k vode 1:15 (15 g kávy na 225 ml vody) pre štandardnú jednu porciu. Použite stredne jemné mletie a lúhujte približne 1–2 minúty pred pretlačením.',
+    },
+    servings: {
+      label: { en: 'Cups', sk: 'Šálky' },
+      rows: [
+        [1, 15, 225],
+        [2, 30, 450],
+        [3, 45, 675],
+        [4, 60, 900],
+      ],
+    },
     dose: '14 g',
     water: '200 g',
     ratio: '1:14',
@@ -85,6 +134,30 @@ export const RECIPES: Record<string, Recipe> = {
     },
   },
   'french-press': {
+    title: { en: 'French Press', sk: 'French Press' },
+    description: {
+      en: 'Coffee-to-water ratios for brewing with a French press.',
+      sk: 'Pomery kávy a vody pri príprave vo french presse.',
+    },
+    note: {
+      en: 'A 1:15 coffee-to-water ratio (10 g coffee per 150 ml water), scaled by servings. Use a coarse grind and steep for about 4 minutes.',
+      sk: 'Pomer kávy k vode 1:15 (10 g kávy na 150 ml vody), prispôsobený počtu porcií. Použite hrubé mletie a lúhujte približne 4 minúty.',
+    },
+    servings: {
+      label: { en: 'Cups', sk: 'Šálky' },
+      rows: [
+        [1, 10, 150],
+        [2, 20, 300],
+        [3, 30, 450],
+        [4, 40, 600],
+        [5, 50, 750],
+        [6, 60, 900],
+        [7, 70, 1050],
+        [8, 80, 1200],
+        [9, 90, 1350],
+        [10, 100, 1500],
+      ],
+    },
     dose: '30 g',
     water: '500 g',
     ratio: '1:16.7 (60 g/L)',
@@ -114,6 +187,22 @@ export const RECIPES: Record<string, Recipe> = {
     },
   },
   'cold-brew': {
+    title: { en: 'Cold Brew', sk: 'Studená káva' },
+    description: {
+      en: 'Coffee-to-water ratios for brewing cold brew.',
+      sk: 'Pomery kávy a vody pri príprave studenej kávy (cold brew).',
+    },
+    note: {
+      en: 'A roughly 1:14 coffee-to-water ratio, scaled by batch size. Use a coarse grind and steep in the refrigerator for 12–24 hours, then strain.',
+      sk: 'Pomer kávy k vode približne 1:14, prispôsobený veľkosti dávky. Použite hrubé mletie a lúhujte v chladničke 12–24 hodín, potom sceďte.',
+    },
+    servings: {
+      label: { en: 'Batch', sk: 'Dávka' },
+      rows: [
+        ['700 ml', 50, 700],
+        ['1 l', 70, 1000],
+      ],
+    },
     dose: '70 g',
     water: '1000 g (cold)',
     ratio: '1:14',

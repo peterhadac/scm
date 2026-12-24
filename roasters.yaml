@@ -76,12 +76,6 @@ roasters:
   url: https://diroastery.sk/
 - metadata:
     city: Bratislava
-  name: Good Times Coffee Roasters
-  scrape_url: https://goodtimes.coffee/obchod/
-  slug: good-times-coffee-roasters
-  url: https://goodtimes.coffee/
-- metadata:
-    city: Bratislava
   name: Goriffee
   scrape_url: https://www.goriffee.com/produkty/
   slug: goriffee

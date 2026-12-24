@@ -138,7 +138,7 @@ anymore. `incomplete`/`not_a_product` entries never reach the site.
 
 Model: `google/gemini-2.5-flash-lite`, falling back to `google/gemini-3.1-flash-lite` on model-level errors (ordered `MODELS` list, `OPENROUTER_MODELS` env override — issue #42), via [OpenRouter](https://openrouter.ai/) ($0.10/$0.40 per 1M input/output tokens; originally `claude-haiku-4-5-20251001` direct via Anthropic at $1/$5 — switched for lower per-call cost, same tool-call-optional extraction behavior). The old pipeline made ~1 LLM call per roaster (~23/day, whole-listing extraction). Per-product detail fetching means one call per *product*, but the hash gate keeps steady-state cost low — verified live: a second run over unchanged pages made **zero** LLM calls. The one-time cost is the first run over all products per roaster (dozens), plus one wasted call per nav/category link that slips past discovery's filter (also a one-time cost — subsequently cached as `not_a_product`).
 
-No per-domain rate limiting/delay exists yet — roasters are still processed sequentially (one at a time, no concurrency), which limits worst-case request rate against any single domain, but there's no explicit inter-request delay within a roaster's product loop.
+Up to `CROSS_ROASTER_CONCURRENCY` (6) roasters run at once, but each roaster's own pages are fetched one at a time with a delay between them (`POLITENESS_DELAY_SECONDS`, 1 s; 0.3 s for listing pages). A roaster that takes longer than `ROASTER_TIMEOUT_SECONDS` (25 min) is reported `failed` and keeps its prior entries, so one stuck shop can't cost the whole run.
 
 ## CI / Publishing
 
@@ -153,6 +153,6 @@ No per-domain rate limiting/delay exists yet — roasters are still processed se
 
 ## Open follow-up work
 
-- **No per-domain rate limiting/jitter** for the product-detail loop within a roaster.
+- **No `Retry-After` handling or jitter** on top of the fixed per-roaster delay.
 - **Only Jungle Roastery has been run against the new pipeline** so far (verified: discovery, hash-gate skip, removal-via-diff, listing-failure preservation, and the mixed HTTP/Playwright crawler path all confirmed live). The other 22 roasters' `data/products.yaml` entries still come from the old single-phase pipeline until a full production run happens — `git diff` per-roaster counts before/after that run to confirm no unexpected drops.
 - `looks_like_product_link()`'s path-segment blocklist is necessarily incomplete per-site (verified: Jungle's own `/kava/` category page slipped through and had to be caught by the extraction-decline mechanism instead) — this is fine (the decline gets cached), but a roaster with an unusually link-heavy homepage will eat a few extra one-time model calls the first run.

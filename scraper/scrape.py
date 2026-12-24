@@ -23,7 +23,6 @@ from crawl4ai import (
     AsyncWebCrawler,
     BrowserConfig,
     CacheMode,
-    CrawlResult,
     CrawlerRunConfig,
     DefaultMarkdownGenerator,
 )
@@ -204,7 +203,7 @@ POLITENESS_DELAY_SECONDS = 1.0
 
 # Listing discovery uses prefetch=True (no markdown, no LLM) — cheaper on
 # the target site, so a shorter delay is acceptable while still being
-# polite. 0.3s cuts Kavoholik's 30-page listing from ~46s to ~10s.
+# polite. 0.3s cuts a 30-page listing from ~46s to ~10s.
 DISCOVERY_POLITENESS_DELAY = 0.3
 
 # A listing fetch that timed out or couldn't connect is retried once after
@@ -225,7 +224,7 @@ CONSECUTIVE_NON_OK_ALERT_THRESHOLD = 3
 # (issue #28) — kept next to the status values themselves (see
 # discover_product_urls / process_roaster) so the two don't drift apart.
 ROASTER_STATUS_NOTES = {
-    "failed": "listing page unreachable — existing data kept, last_seen frozen",
+    "failed": "listing page unreachable, or the roaster timed out or crashed — existing data kept, last_seen frozen",
     "needs_js": "looks JS-rendered (or crawl found 0 products) — existing data kept",
     "partial": "pagination didn't finish this run — some entries may be stale",
     "suspect": "clean-looking discovery would drop most known products — kept prior entries, verify manually",
@@ -253,6 +252,15 @@ MASS_DELIST_GUARD_MIN_DROPPED = 3
 # modest by default: crawl4ai's browser-backed strategy (roasters with
 # `scraper: playwright`) is comparatively heavy per concurrent instance.
 CROSS_ROASTER_CONCURRENCY = 6
+
+# A roaster still running after this long is reported "failed" and keeps its
+# prior entries, so one stuck shop can't use up the job and lose every other
+# roaster's data. Even if all ~31 roasters hit it (6 at a time, 150 min), the
+# run still ends inside scrape.yml's 180-minute timeout.
+ROASTER_TIMEOUT_SECONDS = 25 * 60
+
+# Per LLM request. The openai client's default is 10 minutes.
+LLM_TIMEOUT_SECONDS = 60
 
 # Max concurrent LLM extract_product calls within one roaster's extraction.
 # OpenRouter handles rate-limited concurrent calls fine at this level.
@@ -1298,25 +1306,20 @@ async def _politeness_wait(throttle, delay=None):
     await asyncio.sleep(delay)
 
 
-async def _batch_fetch(
-    crawler, urls: list[str], config: CrawlerRunConfig
-) -> dict[str, "CrawlResult | None"]:
-    """Fetch product URLs concurrently via arun_many.
-    Returns {url: CrawlResult} mapping. Errors → None.
-    Wraps URL in indexed tuples to guarantee ordering on return."""
-    if not urls:
-        return {}
-    indexed_urls = [(i, url) for i, url in enumerate(urls)]
-    try:
-        results = await crawler.arun_many([u for _, u in indexed_urls], config=config)
-        if isinstance(results, list):
-            return {u: r for (_, u), r in zip(indexed_urls, results)}
-        collected = []
-        async for r in results:
-            collected.append(r)
-        return {u: r for (_, u), r in zip(indexed_urls, collected)}
-    except Exception:
-        return {u: None for (_, u) in indexed_urls}
+async def _fetch_product_pages(crawler, urls, throttle):
+    """Fetch product pages one at a time. Returns {url: result, or None on error}.
+
+    Not crawl4ai's arun_many(): it returns results in completion order, which
+    attached one product's page to another's URL, and it skips `throttle`.
+    """
+    results = {}
+    for url in urls:
+        await _politeness_wait(throttle)
+        try:
+            results[url] = await crawler.arun(url, config=DETAIL_CONFIG)
+        except Exception:
+            results[url] = None
+    return results
 
 
 def _extract_markdown(result) -> str:
@@ -2683,10 +2686,8 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
 
     kept = []
 
-    # ── Phase A: batch-fetch all discovered product pages concurrently ──
-    results_map: dict[str, CrawlResult | None] = {}
-    if discovered:
-        results_map = await _batch_fetch(crawler, list(discovered), DETAIL_CONFIG)
+    # ── Phase A: fetch all discovered product pages ──
+    results_map = await _fetch_product_pages(crawler, discovered, throttle)
 
     # ── Phase B: decide which need extraction, prepare data ──
     # Tasks needing LLM extraction: list of (url, markdown, priors, hash,
@@ -2732,10 +2733,9 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
             continue
 
         # Need LLM extraction — get Shopify variations first (single req)
-        await _politeness_wait(throttle)
         if not variation_tiers:
             try:
-                variation_tiers = await extract_shopify_variations(crawler, result.html, url)
+                variation_tiers = await extract_shopify_variations(crawler, result.html, url, throttle)
             except Exception:
                 variation_tiers = []
 
@@ -3078,7 +3078,11 @@ async def run(
     history_path=HISTORY_PATH,
 ):
     print(f"LLM: {OPENROUTER_BASE_URL} | {', '.join(MODELS)}")
-    client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=_require_openrouter_api_key())
+    client = OpenAI(
+        base_url=OPENROUTER_BASE_URL,
+        api_key=_require_openrouter_api_key(),
+        timeout=LLM_TIMEOUT_SECONDS,
+    )
     all_roasters = load_roasters(roasters_path)
     roasters = all_roasters
     if only:
@@ -3144,9 +3148,10 @@ async def run(
             async with run_semaphore:
                 started = time.monotonic()
                 try:
-                    entries, status = await process_roaster(
-                        crawler, client, roaster, products.get(slug, []), today
-                    )
+                    async with asyncio.timeout(ROASTER_TIMEOUT_SECONDS):
+                        entries, status = await process_roaster(
+                            crawler, client, roaster, products.get(slug, []), today
+                        )
                 except ScrapeAborted:
                     # Not this roaster's problem: the whole run is broken.
                     raise
@@ -3292,7 +3297,11 @@ def main():
     )
     args = parser.parse_args()
     if args.canary:
-        client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=_require_openrouter_api_key())
+        client = OpenAI(
+            base_url=OPENROUTER_BASE_URL,
+            api_key=_require_openrouter_api_key(),
+            timeout=LLM_TIMEOUT_SECONDS,
+        )
         passed = run_canary(client)
         report_llm_usage()
         raise SystemExit(0 if passed else 1)

@@ -179,8 +179,14 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
             )}
           </ul>
         </nav>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label={T.theme}>
-          <span data-theme-label aria-live="polite">Auto</span>
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-labelledby="theme-toggle-name theme-toggle-state"
+        >
+          <span id="theme-toggle-name" hidden>{T.theme}</span>
+          <span id="theme-toggle-state" data-theme-label aria-live="polite">Auto</span>
         </button>
         <a class="lang-switch" href={otherLangHref} hreflang={otherLang}>{T.switchTo}</a>
       </div>

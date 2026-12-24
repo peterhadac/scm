@@ -1,0 +1,94 @@
+---
+// One real record from coffees.json, field by field: what the field is
+// called, what it holds for this coffee, and what that means.
+import { flattenProducts, priceSuspects, type CoffeeRow } from '../lib/coffees';
+import type { Lang } from '../lib/i18n';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const rows = flattenProducts();
+const isSuspect = priceSuspects(rows);
+// Newest confirmed record with a stated process, then by name: a rule, so
+// no roaster is picked by hand.
+const pick = (match: (r: CoffeeRow) => boolean) =>
+  rows
+    .filter((r) => match(r) && !isSuspect(r))
+    .sort((a, b) => b.last_seen.localeCompare(a.last_seen) || a.name.localeCompare(b.name))[0];
+const single = pick((r) => Boolean(r.process) && !r.blend);
+const blend = pick((r) => Boolean(r.blend_origins?.length)) ?? pick((r) => Boolean(r.blend));
+
+const T = {
+  en: {
+    field: 'Field',
+    example: 'A real value',
+    meaning: 'Meaning',
+    absent: 'absent',
+    fields: {
+      name: 'Coffee name as published by the roaster',
+      roaster: 'Roaster display name',
+      origin: 'English country name, or "Blend" for multi-origin blends',
+      process: 'washed, natural, honey, wet-hulled, anaerobic, carbonic-maceration or other; null when unstated',
+      roast_type: 'filter, espresso, nespresso or drip-bag',
+      weight_g: 'Package size in grams',
+      price: 'Price in EUR for that package',
+      url: 'The roaster’s own product page',
+      last_seen: 'Date this entry was last confirmed',
+      blend: 'true on multi-origin blends; absent on single-origin coffees',
+      blend_origins: 'For blends: the component countries when the roaster lists them (English names); absent otherwise',
+    },
+  },
+  sk: {
+    field: 'Pole',
+    example: 'Skutočná hodnota',
+    meaning: 'Význam',
+    absent: 'chýba',
+    fields: {
+      name: 'Názov kávy tak, ako ho uvádza pražiareň',
+      roaster: 'Zobrazované meno pražiarne',
+      origin: 'Anglický názov krajiny, alebo "Blend" pre zmesi z viacerých krajín',
+      process: 'washed, natural, honey, wet-hulled, anaerobic, carbonic-maceration alebo other; null, ak nie je uvedený',
+      roast_type: 'filter, espresso, nespresso alebo drip-bag',
+      weight_g: 'Veľkosť balenia v gramoch',
+      price: 'Cena v EUR za dané balenie',
+      url: 'Produktová stránka priamo u pražiarne',
+      last_seen: 'Dátum posledného potvrdenia záznamu',
+      blend: 'true pri zmesiach z viacerých krajín; pri single-origin kávach chýba',
+      blend_origins: 'Pri zmesiach: krajiny zloženia, ak ich pražiareň uvádza (anglické názvy); inak chýba',
+    },
+  },
+}[lang];
+
+type Field = keyof typeof T.fields;
+const value = (field: Field) => {
+  const source = field.startsWith('blend') ? blend : single;
+  const v = source?.[field as keyof CoffeeRow];
+  return v === undefined ? T.absent : Array.isArray(v) ? v.join(', ') : String(v);
+};
+---
+
+<Table containerClassName="my-8 border-t" className="max-sm:block">
+  <TableHeader className="max-sm:sr-only">
+    <TableRow className="hover:bg-transparent">
+      <TableHead className="pl-0">{T.field}</TableHead>
+      <TableHead>{T.example}</TableHead>
+      <TableHead>{T.meaning}</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody className="max-sm:block">
+    {(Object.keys(T.fields) as Field[]).map((field) => (
+      <TableRow className="max-sm:block max-sm:py-3">
+        <TableCell className="py-4 pl-0 align-baseline max-sm:block max-sm:py-0"><code>{field}</code></TableCell>
+        <TableCell className="max-w-md py-4 align-baseline font-display text-2xl leading-tight font-bold break-words whitespace-normal max-sm:block max-sm:px-0 max-sm:py-1">
+          {value(field)}
+        </TableCell>
+        <TableCell className="max-w-xs py-4 align-baseline whitespace-normal text-muted-foreground max-sm:block max-sm:px-0 max-sm:py-0">
+          {T.fields[field]}
+        </TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>

@@ -1,9 +1,5 @@
 /* Self-hosted fonts (issue #26: no hotlinking fonts.googleapis.com, for GDPR
-   reasons). Design.md allows exactly two families: DM Serif Display (regular,
-   normal + italic) and DM Sans (300 / 400 / 500). Design tokens live in
-   tailwind.css. */
-@import '@fontsource/dm-serif-display/400.css';
-@import '@fontsource/dm-serif-display/400-italic.css';
-@import '@fontsource/dm-sans/300.css';
-@import '@fontsource/dm-sans/400.css';
-@import '@fontsource/dm-sans/500.css';
+   reasons). Design.md allows one superfamily: Sofia Sans Extra Condensed for
+   display, Sofia Sans for everything else. Design tokens live in tailwind.css. */
+@import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
+@import '@fontsource-variable/sofia-sans/wght.css';

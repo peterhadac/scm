@@ -1,72 +1,79 @@
 # Slovak Coffee Map — Brand & Design System
 
-> These rules are binding. When writing or editing any UI code for this project, follow them exactly. Do not substitute generic defaults, introduce new colors, or add icon marks beyond the one defined below.
+> These rules are binding. When writing or editing any UI code for this project, follow them exactly.
 
-## Logo — Icon + Wordmark lockup
+## Idea
 
-The logo is an icon mark paired with the typographic wordmark, in that left-to-right order. The wordmark has exactly two lines:
+The site borrows Slovakia's own map language: hiking signposts and trail marks. A signpost pairs a destination with a number; this site pairs a coffee with a price per 100 g. Yellow plates point somewhere (they are always links), trail marks encode data, and everything around them stays quiet.
 
-```
-Slovak           ← DM Serif Display, letter-spacing −0.02 em
-COFFEE MAP       ← DM Sans Light 300, ALL CAPS, letter-spacing +0.28 em
-```
+## Logo
 
-The second line is shifted ~5% of the display text size to the right for optical alignment (not mechanical).
+The coffee-cherry map pin on a square chip, followed by "Slovak Coffee Map" on one line in the display face (weight 800).
 
-**Icon mark:** a coffee-cherry silhouette — an outer droplet shape with a bean-split ellipse cut out of the center and a curved seam through it — on a rounded-square chip (corner radius ≈22% of the chip's side). Defined once in `src/components/LogoIcon.astro` (inline, for the site header) and as standalone assets in `public/favicon.svg` / `public/logo-mark.svg` (browser favicon and larger exports). The icon always renders in fixed **Full colour · Dark** styling — chip `#351E1C`, cherry shell `#FF6037`, bean cutout `#351E1C` — regardless of the surrounding page theme or background; it does not invert for light mode.
+- Chip `#10291F`, pin `#FFCD1C`, bean cutout `#10291F`, chip corner radius about 9% of its side. These never change with the theme.
+- The wordmark uses the current foreground colour.
+- Source: `src/components/LogoIcon.tsx`, `src/components/Wordmark.tsx`, `public/favicon.svg`, `public/logo-mark.svg` and the PNG exports.
+- Icon never below 16 px. No shadows, outlines or distortion, and no second symbol mark.
 
-**Four approved wordmark colour variants — pick by background:**
+## Colour
 
-| Variant | Background | "Slovak" colour | "COFFEE MAP" colour |
-|---|---|---|---|
-| Full colour · Dark | `#351E1C` or darker | `#F5F4ED` | `#FF6037` |
-| Full colour · Light | `#F5F4ED` or white | `#351E1C` | `#733635` |
-| Mono · White | Any dark surface | `#ffffff` | `#ffffff` |
-| Mono · Dark | Any light surface | `#351E1C` | `#351E1C` |
+| Name | Hex | Use |
+|---|---|---|
+| Signpost Yellow | `#FFCD1C` | Anything you can press or drag (see below) |
+| Spruce | `#10291F` | Text, the drawn map of Slovakia, text on yellow |
+| Map Paper | `#F4F7F2` | Page background |
+| Clearing | `#E4ECE1` | Table headers, secondary surfaces |
 
-No other colour combinations are permitted.
+**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. Never use it to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Two exceptions carry the brand, not an action: the logo and the homepage hero's ground. The honey trail mark is its own, darker yellow.
 
-**Minimum size:** 120 px wide (digital, icon + wordmark together) / 30 mm wide (print). Icon alone (favicon/app-icon use): never below 16 px.
-**Clear space:** 1× the wordmark's total height on all four sides — no text, logos, or imagery inside this zone.
+Never set yellow text on a light background: it is unreadable. Text links and focus rings are trail blue (`--link`, `--ring`).
 
-**Never:**
-- Render the logo in a typeface other than DM Serif Display + DM Sans
-- Remove letter-spacing from "COFFEE MAP"
-- Stretch, distort, or scale the two lines unevenly
-- Add shadows, glows, outlines, or emboss effects
-- Place the logo on a busy patterned background without a solid clear zone
-- Recolour the wordmark outside the four variants above, or recolour the icon mark at all
-- Introduce a second icon/symbol mark alongside or instead of the coffee-cherry mark
+**Trail marks** (white, colour, white) encode a coffee's process and nothing else, always beside its label:
 
-## Colour Palette
+| Colour | Hex | Process |
+|---|---|---|
+| Blue | `#1F5FAE` | Washed |
+| Red | `#CE1F26` | Natural |
+| Yellow | `#F5C400` | Honey |
+| Green | `#1D8348` | Any other |
 
-```css
-:root {
-  --color-toxic-orange:  #FF6037;  /* primary action, "COFFEE MAP" text, buttons */
-  --color-black-kite:    #351E1C;  /* dark background, ink, body text on light */
-  --color-garnet:        #733635;  /* tertiary accent, "COFFEE MAP" on light bg */
-  --color-morning-snow:  #F5F4ED;  /* light canvas, page background */
-  --color-amazon-mist:   #ECECDC;  /* secondary background, callout blocks */
-  --color-aqua-mist:     #A0C9CB;  /* accent, secondary surfaces */
-}
-```
+All values, including the dark theme, live in `src/styles/tailwind.css` as shadcn/ui's semantic roles.
 
-No other brand colours. Do not introduce greys, blues, greens, or off-palette neutrals.
+**Drinks** (the liquids' own colours, only on drink and brew pages): coffee `#2A1710`, milk `#FFFDF8`, tonic `#CFE3F1`. Water on brew pages is trail blue.
 
-In code these six colours live in `src/styles/tailwind.css`, mapped onto shadcn/ui's semantic roles (`--background`, `--primary`, `--muted`, …) with explicit light and dark values. Text on Toxic Orange uses Black Kite (white fails AA contrast there), and text-size links use a darker shade of Toxic Orange (`--link`), since `#FF6037` itself is too light to read as small text on Morning Snow.
+## Page shapes
+
+Every page takes its shape from the question it answers. Don't fall back to a title, a paragraph and a boxed table.
+
+| Page | Shape |
+|---|---|
+| Coffee tables, single origins | One short band with a price ruler from €0, whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
+| Origins | The coffee belt, cropped just past the tropics; on phones it folds into three strips |
+| Drinks | The page is the glass: ingredients as full-width layers in pouring order |
+| Brew methods | Coffee and water drawn to true scale |
+| This week | The answer as one sentence; never claim "nothing changed" when no shop was read |
+| Catalogue stats | Full-width bands cut in proportion |
+| AI picker | The command is the headline |
+| About the data | One real record, field by field |
 
 ## Typography
 
-Two families. Never introduce a third.
+One superfamily, self-hosted: Sofia Sans.
 
-| Role | Family | Weight | Tracking |
-|---|---|---|---|
-| Display / headings / wordmark "Slovak" | DM Serif Display | Regular (400) | −0.02 em |
-| ALL CAPS labels / wordmark "COFFEE MAP" | DM Sans | Light (300) | +0.08–0.12 em |
-| Body text (14–18 px) | DM Sans | Regular (400) | 0 |
-| UI elements, buttons | DM Sans | Medium (500) | 0 |
+| Role | Face | Weight |
+|---|---|---|
+| Headings, wordmark, large numbers | Sofia Sans Extra Condensed (`font-display`) | 700-800 |
+| Everything else | Sofia Sans (`font-sans`) | 400-700 |
 
-Google Fonts import: `family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500`.
+Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tabular-nums`.
+
+## Shape
+
+- Corners are nearly square (2-12 px). No pills.
+- The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere.
+- The ridge (`RidgeWalk.tsx`) is the catalogue's own height profile: one step per coffee, sorted by price per 100 g. Never smooth it or draw a decorative one.
+- On wide screens the homepage hero is laid out on the map: the headline sits in central Slovakia, where there are hardly any roasteries. Check that gap when adding a town.
+- Prefer rules between rows to boxes around them. The coffee table is the exception.
 
 ## Motion
 
@@ -86,20 +93,12 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Filter chips | Chip add and remove | `t-chip-wrap` + `t-chip` |
 | Sorting | Table sort reorder | `CoffeeTableIsland.tsx`; a cross-fade above 50 rows |
 | Outbound arrow | Learn more hover | `t-learn-arrow` |
+| Signpost plates, origin countries, town dots | Hover: 120 ms in, 200 ms out | `t-hover` |
+| Homepage call to action | Button press and hover | `t-press` |
 | Map loading | Skeleton reveal | `RoasterMap.astro` |
 
-Never animated: focus rings, table rows while filtering, content on first load (the hero excepted), and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
+Never animated: focus rings, table rows while filtering, content on first load (the hero excepted), the ridge and price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
 
 ## Spacing Grid
 
-All spacing is a multiple of **8 px**. Use only: `4 8 16 24 32 48 64 96 px`. Do not introduce arbitrary values like `10px`, `15px`, `20px`, or `36px`.
-
-```
-4   → micro gap (icon-to-label, badge padding)
-8   → inline padding
-16  → card inner padding
-24  → component gap
-32  → section gutter
-48  → section vertical padding
-64  → page margin / hero padding
-```
+All spacing is a multiple of **8 px**, with 4 px for micro gaps: `4 8 16 24 32 48 64 96 px`.

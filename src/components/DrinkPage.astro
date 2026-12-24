@@ -1,0 +1,165 @@
+---
+// A drink page is the glass itself: each ingredient is a layer the width of
+// the page. The markup is in pouring order (bottom of the glass first), and
+// column-reverse stacks it the way it sits in the glass.
+import Layout from '../layouts/Layout.astro';
+import { DRINKS } from '../lib/drinks';
+import { coffeesByPrice, per100g } from '../lib/coffees';
+import { formatEur, type Lang } from '../lib/i18n';
+
+interface Props {
+  slug: string;
+  lang: Lang;
+}
+const { slug, lang } = Astro.props;
+const drink = DRINKS[slug];
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+// Steps are numbered through the whole recipe, not per layer.
+let step = 0;
+const layers = drink.layers.map((layer) => ({ ...layer, steps: layer.steps.map((s) => ({ n: ++step, text: s[lang] })) }));
+
+const cheapest = coffeesByPrice().find((r) => r.roast_type === drink.beans && r.origin !== 'Blend');
+
+const T = {
+  en: {
+    beans: { filter: 'Filter coffees', espresso: 'Espresso coffees' },
+    from: 'from',
+    per: 'per 100 g',
+    guide: 'How to brew the coffee',
+    others: 'Other drinks',
+  },
+  sk: {
+    beans: { filter: 'Filter kávy', espresso: 'Espresso kávy' },
+    from: 'od',
+    per: 'za 100 g',
+    guide: 'Ako pripraviť kávu',
+    others: 'Ďalšie nápoje',
+  },
+}[lang];
+
+// Hand-placed, so the cubes look dropped in rather than set out.
+const CUBES = [
+  'left-[4%] bottom-6 rotate-[-9deg]',
+  'left-[42%] bottom-3 rotate-[14deg]',
+  'left-[70%] bottom-10 rotate-[-22deg]',
+];
+---
+
+<Layout title={drink.title} description={drink.description[lang]}>
+  <h1>{drink.title}</h1>
+  <p class="text-lg text-muted-foreground">{drink.description[lang]}</p>
+
+  <ol class="glass relative left-1/2 m-0 mt-12 flex w-screen -translate-x-1/2 list-none flex-col-reverse p-0">
+    {
+      layers.map((layer, i) => (
+        <li
+          class:list={[
+            `fill-${layer.fill}`,
+            'relative overflow-hidden',
+            i > 0 && layer.fill === 'milk' && layers[i - 1].fill === 'coffee' && 'mixes',
+          ]}
+        >
+          <div class="mx-auto grid min-h-72 max-w-6xl items-center gap-x-12 gap-y-6 px-4 py-12 sm:px-6 md:grid-cols-2 lg:min-h-80">
+            <div>
+              <h2 class="m-0 text-[clamp(2.75rem,6vw,5rem)] leading-[0.9]">{layer.name[lang]}</h2>
+              {layer.note && <p class="mt-3 mb-0 text-lg">{layer.note[lang]}</p>}
+            </div>
+            <div class="relative z-10 flex flex-col gap-4">
+              {layer.steps.map((s) => (
+                <p class="m-0 flex items-baseline gap-4 text-xl leading-snug">
+                  <span class="w-6 shrink-0 font-display text-4xl leading-none font-bold">{s.n}</span>
+                  {s.text}
+                </p>
+              ))}
+            </div>
+          </div>
+          {layer.cubes && (
+            <div aria-hidden="true" class="relative mx-auto h-44 max-w-6xl lg:h-56">
+              {CUBES.map((place) => (
+                <span class:list={['absolute size-24 rounded-xl md:size-36 lg:size-44', place, layer.cubes === 'ice' ? 'cube-ice' : 'cube-espresso']} />
+              ))}
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="mt-16 grid gap-12 md:grid-cols-2">
+    <a
+      href={`${root}/coffees/${drink.beans}/`}
+      class="signpost flex h-24 items-center justify-between gap-4 bg-signpost pl-6 text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce"
+    >
+      <span class="font-display text-3xl leading-none font-extrabold sm:text-4xl">{T.beans[drink.beans]}</span>
+      {
+        cheapest && (
+          <span class="shrink-0 text-right text-sm">
+            {T.from} <span class="font-display text-3xl leading-none font-bold">{formatEur(per100g(cheapest), lang)}</span>
+            <span class="block">{T.per}</span>
+          </span>
+        )
+      }
+    </a>
+    <nav aria-label={T.others}>
+      {
+        drink.guide && (
+          <a href={`${root}/brew-methods/${drink.guide}/`} class="font-medium text-link underline underline-offset-4">
+            {T.guide}
+          </a>
+        )
+      }
+      <ul class="m-0 mt-3 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
+        {
+          Object.entries(DRINKS)
+            .filter(([s]) => s !== slug)
+            .map(([s, d]) => (
+              <li>
+                <a href={`${root}/drinks/${s}/`} class="underline-offset-4 hover:underline">
+                  {d.title}
+                </a>
+              </li>
+            ))
+        }
+      </ul>
+    </nav>
+  </div>
+</Layout>
+
+<style>
+  /* The liquids' own colours (Design.md), the same in light and dark. */
+  .fill-coffee {
+    background: #2a1710;
+    color: #fff;
+  }
+  .fill-milk {
+    background: #fffdf8;
+    color: var(--color-spruce);
+  }
+  .fill-foam {
+    /* Bubbles, tighter towards the coffee. */
+    background:
+      radial-gradient(circle at 50% 50%, transparent 5px, #d5dcd8 5px 6px, transparent 6px) 0 100% / 15px 13px repeat-x,
+      radial-gradient(circle at 50% 50%, transparent 8px, #dde3df 8px 9px, transparent 9px) 7px calc(100% - 12px) / 23px 21px repeat-x,
+      radial-gradient(circle at 50% 50%, transparent 12px, #e4e9e6 12px 13px, transparent 13px) 3px calc(100% - 32px) / 37px 31px repeat-x,
+      #fffdf8;
+    color: var(--color-spruce);
+  }
+  .fill-tonic {
+    background: #cfe3f1;
+    color: var(--color-spruce);
+  }
+  /* Hot milk poured on coffee doesn't sit in a clean line. */
+  .mixes {
+    padding-bottom: 7rem;
+    background: linear-gradient(to top, #2a1710, #7c5a45 2.5rem, #d9c3ae 5rem, #fffdf8 8rem);
+  }
+  .cube-espresso {
+    background: #2a1710;
+    box-shadow: inset 0.5rem 0.5rem 0 #4a2f22;
+  }
+  .cube-ice {
+    border: 2px solid rgb(255 255 255 / 0.7);
+    background: rgb(255 255 255 / 0.16);
+  }
+</style>

@@ -10,7 +10,25 @@ export interface DigestTableRow {
 interface Props {
   rows: DigestTableRow[];
   lang: Lang;
-  labels: { coffee: string; roaster: string; weight: string; price: string; before: string };
+  labels: { coffee: string; roaster: string; weight: string; price: string; before: string; change: string };
+}
+
+// The change as a step, like one on the homepage ridge: it starts at the old
+// price and its height is the size of the change, capped at 30%.
+function PriceStep({ from, to }: { from: number; to: number }) {
+  const change = (to - from) / from;
+  const y = 20 - (Math.max(-0.3, Math.min(0.3, change)) / 0.3) * 17;
+  return (
+    <span className="inline-flex items-center gap-3">
+      <svg viewBox="0 0 80 40" aria-hidden="true" className="h-10 w-20">
+        <path d={`M0 20H40V${y}H80`} fill="none" strokeWidth="4" className={change < 0 ? 'stroke-trail-green' : 'stroke-trail-red'} />
+      </svg>
+      <span className="w-14 text-right">
+        {change > 0 ? '+' : '−'}
+        {Math.max(1, Math.round(Math.abs(change) * 100))} %
+      </span>
+    </span>
+  );
 }
 
 // One table shape for the digest's price drops, price rises and new
@@ -19,14 +37,15 @@ export default function DigestTable({ rows, lang, labels }: Props) {
   const fmtEur = (n: number) => formatEur(n, lang);
   const hasPrev = rows.some((r) => r.prevPrice !== null);
   return (
-    <Table containerClassName="mb-4 rounded-xl border bg-card">
-      <TableHeader className="bg-muted">
+    <Table containerClassName="border-t">
+      <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead className="px-4">{labels.coffee}</TableHead>
           <TableHead className="px-4 max-sm:hidden">{labels.roaster}</TableHead>
           <TableHead className="px-4 text-right">{labels.weight}</TableHead>
           <TableHead className="px-4 text-right">{labels.price}</TableHead>
           {hasPrev && <TableHead className="px-4 text-right">{labels.before}</TableHead>}
+          {hasPrev && <TableHead className="px-4 text-right max-sm:hidden">{labels.change}</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -47,10 +66,15 @@ export default function DigestTable({ rows, lang, labels }: Props) {
             <TableCell className="px-4 py-3 text-right tabular-nums">
               {row.weight_g} g{row.variant ? `, ${row.variant}` : ''}
             </TableCell>
-            <TableCell className="px-4 py-3 text-right font-medium tabular-nums">{fmtEur(row.price)}</TableCell>
+            <TableCell className="px-4 py-3 text-right text-lg font-bold tabular-nums">{fmtEur(row.price)}</TableCell>
             {hasPrev && (
               <TableCell className="px-4 py-3 text-right text-muted-foreground tabular-nums">
                 {prevPrice !== null && <s>{fmtEur(prevPrice)}</s>}
+              </TableCell>
+            )}
+            {hasPrev && (
+              <TableCell className="px-4 py-1 text-right tabular-nums max-sm:hidden">
+                {prevPrice !== null && <PriceStep from={prevPrice} to={row.price} />}
               </TableCell>
             )}
           </TableRow>

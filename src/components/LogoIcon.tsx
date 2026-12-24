@@ -12,16 +12,16 @@ export function LogoIcon({ size = 32, className }: { size?: number; className?: 
       aria-hidden="true"
       className={className}
     >
-      <rect width="64" height="64" rx="14" fill="#351E1C" />
+      <rect width="64" height="64" rx="6" fill="#10291F" />
       <g transform="translate(7, 2.625) scale(0.25)">
         <path
           d="M100 20 C63 20 34 49 34 86 C34 133 100 215 100 215 C100 215 166 133 166 86 C166 49 137 20 100 20Z"
-          fill="#FF6037"
+          fill="#FFCD1C"
         />
-        <ellipse cx="100" cy="86" rx="30" ry="37" fill="#351E1C" />
+        <ellipse cx="100" cy="86" rx="30" ry="37" fill="#10291F" />
         <path
           d="M100 49 C88 61 88 73 100 86 C112 99 112 111 100 123"
-          stroke="#FF6037"
+          stroke="#FFCD1C"
           strokeWidth="10"
           strokeLinecap="round"
           fill="none"

@@ -1,0 +1,10 @@
+---
+import DrinkPage from '../../components/DrinkPage.astro';
+import { DRINKS } from '../../lib/drinks';
+
+export function getStaticPaths() {
+  return Object.keys(DRINKS).map((slug) => ({ params: { slug } }));
+}
+---
+
+<DrinkPage slug={Astro.params.slug!} lang="en" />

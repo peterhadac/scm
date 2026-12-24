@@ -1,0 +1,10 @@
+---
+import BrewPage from '../../components/BrewPage.astro';
+import { RECIPES } from '../../lib/recipes';
+
+export function getStaticPaths() {
+  return Object.keys(RECIPES).map((method) => ({ params: { method } }));
+}
+---
+
+<BrewPage method={Astro.params.method!} lang="en" />

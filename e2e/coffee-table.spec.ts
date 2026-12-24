@@ -137,6 +137,83 @@ test('decaf page lists decaffeinated coffees of any roast type', async ({ page }
   await expect(page.locator('#coffee-table .ct-decaf-tag')).toHaveCount(rows);
 });
 
+// Slovak labels are longer, so a column that fits in English can clip there.
+for (const width of [1024, 1280]) {
+  test(`no table cell spills out of its column in Slovak at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await gotoTable(page, '/scm/sk/coffees/');
+    const spilling = await page
+      .locator('#coffee-table th, #coffee-table td')
+      .evaluateAll((cells) => cells.filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent));
+    expect(spilling).toEqual([]);
+  });
+}
+
+// PRODUCT.md: nothing buries the table for someone who came to buy.
+for (const [name, width, height, limit] of [
+  ['desktop', 1440, 900, 480],
+  ['phone', 390, 844, 740],
+] as const) {
+  for (const path of ['/scm/sk/coffees/', '/scm/sk/origins/colombia/']) {
+    test(`the first coffee is on the first screen: ${name} ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await gotoTable(page, path);
+      const box = await visibleRows(page).first().boundingBox();
+      expect(box!.y).toBeLessThan(limit);
+    });
+  }
+}
+
+test('homepage and table agree on how many coffees there are', async ({ page }) => {
+  await page.goto('/scm/');
+  const count = (await page.locator('main').innerText()).match(/(\d+) coffees from/)![1];
+  await gotoTable(page, '/scm/coffees/');
+  await expect(page.locator('main')).toContainText(`${count} coffees`);
+  // The ruler leaves out capsules and drip bags, but never counts one twice.
+  await page.getByRole('slider').press('PageDown');
+  const onRuler = (await page.locator('main').innerText()).match(/ of (\d+) coffees/)![1];
+  expect(Number(onRuler)).toBeLessThanOrEqual(Number(count));
+});
+
+const shownPrices = (page: Page) =>
+  visibleRows(page).evaluateAll((trs) => trs.map((tr) => Number((tr as HTMLElement).dataset.per100g)));
+
+test('dragging the price ruler limits the table, and its chip lifts the limit', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/');
+  const total = await visibleRows(page).count();
+  const handle = page.getByRole('slider');
+  await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
+
+  const box = (await handle.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 300, y, { steps: 5 });
+  await page.mouse.up();
+
+  const limit = Number(await handle.getAttribute('aria-valuenow'));
+  await expect.poll(async () => Math.max(...(await shownPrices(page)))).toBeLessThanOrEqual(limit);
+  const prices = await shownPrices(page);
+  expect(prices.length).toBeGreaterThan(0);
+  expect(prices.length).toBeLessThan(total);
+  // Rows with an unclear price can't be shown to be within the limit.
+  expect(prices.every((p) => p > 0)).toBe(true);
+
+  await page.getByRole('list', { name: 'Active filters' }).getByRole('button').click();
+  await expect(visibleRows(page)).toHaveCount(total);
+  await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
+});
+
+test('the price limit works from the keyboard and with Clear', async ({ page }) => {
+  await gotoTable(page, '/scm/sk/coffees/');
+  const total = await visibleRows(page).count();
+  const handle = page.getByRole('slider');
+  await handle.press('Home');
+  await expect(page.locator('#empty-state')).toBeVisible();
+  await page.locator('#clear-filters').click();
+  await expect(visibleRows(page)).toHaveCount(total);
+});
+
 test('sorting glides the rows, but not under reduced motion', async ({ page }) => {
   const runningAfterSort = () =>
     page.evaluate(() => {

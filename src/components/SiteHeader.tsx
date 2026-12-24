@@ -77,7 +77,7 @@ function ThemeToggle({ label }: { label: string }) {
       size="sm"
       onClick={cycle}
       aria-label={`${label}: ${THEME_LABELS[theme]}`}
-      className="rounded-full max-md:h-10"
+      className="max-md:h-10"
     >
       <span aria-hidden="true" className={swap}>
         {themes.map((key) => {
@@ -105,18 +105,8 @@ function isCurrent(href: string, currentPath: string) {
 
 export default function SiteHeader({ entries, homeHref, currentPath, otherLangHref, otherLang, labels }: Props) {
   const [open, setOpen] = React.useState(false);
-  // Once the page scrolls, the strip around the floating pill gets the page
-  // background, so content no longer shows through above and beside it.
-  const [scrolled, setScrolled] = React.useState(false);
-  React.useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
-
   const langSwitch = (
-    <Button asChild variant="outline" size="sm" className="rounded-full">
+    <Button asChild variant="outline" size="sm">
       <a className="lang-switch" href={otherLangHref} hrefLang={otherLang}>
         {labels.switchTo}
       </a>
@@ -125,10 +115,9 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
 
   return (
     <header
-      data-scrolled={scrolled || undefined}
-      className="site-header t-hover sticky top-0 z-40 px-4 pt-4 data-[scrolled]:bg-background sm:px-6 short:static"
+      className="site-header sticky top-0 z-40 border-b bg-card px-4 sm:px-6 short:static"
     >
-      <div className="mx-auto flex max-w-6xl items-center gap-2 rounded-full border bg-card py-2 pr-2 pl-4 shadow-md shadow-black-kite/5">
+      <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-2">
         <Wordmark href={homeHref} />
 
         <NavigationMenu viewport={false} className="hidden flex-1 justify-start xl:flex">
@@ -178,7 +167,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                className="rounded-full max-md:size-10 xl:hidden"
+                className="max-md:size-10 xl:hidden"
                 aria-label={labels.menu}
               >
                 <MenuIcon aria-hidden="true" />
@@ -195,7 +184,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                   entry.kind === 'group' ? (
                     <div key={entry.label} className="my-2 flex flex-col gap-1">
                       <Separator className="mb-2" />
-                      <p className="px-3 text-xs font-light tracking-[0.12em] text-muted-foreground uppercase">
+                      <p className="px-3 text-sm font-medium text-muted-foreground">
                         {entry.label}
                       </p>
                       {entry.items.map((item) => (

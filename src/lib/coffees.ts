@@ -156,29 +156,51 @@ export function flattenProducts(): CoffeeRow[] {
   return rows;
 }
 
-export interface RoasterCoffeeCount {
-  name: string;
-  slug: string;
-  url: string;
-  count: number;
+export const per100g = (row: CoffeeRow) => (row.price / row.weight_g) * 100;
+
+// Which coffees a page shows; every field left out means "any".
+export interface CoffeeSelection {
+  roastType?: RoastType;
+  origin?: string;
+  // true: only multi-origin blends; false: single-origin only.
+  blend?: boolean;
+  decaf?: boolean;
 }
 
-// Counts ok-status products (not packaging tiers, so a coffee sold in
-// several weights only counts once) per roaster — used by the homepage
-// logo slider to feature the roasters with the deepest current catalogue.
-export function topRoastersByCoffeeCount(limit = 12): RoasterCoffeeCount[] {
-  const roasterList = loadYaml<{ roasters: Roaster[] }>('roasters.yaml').roasters;
-  const products = loadYaml<Record<string, ProductEntry[]>>('data/products.yaml');
+export function selectCoffees(rows: CoffeeRow[], { roastType, origin, blend, decaf }: CoffeeSelection): CoffeeRow[] {
+  return rows.filter(
+    (c) =>
+      (!roastType || c.roast_type === roastType) &&
+      (!origin || c.origin === origin) &&
+      (!decaf || c.is_decaffeinated) &&
+      (blend === undefined || (c.origin === 'Blend') === blend),
+  );
+}
 
-  return roasterList
-    .map((r) => ({
-      name: r.name,
-      slug: r.slug,
-      url: r.url,
-      // By URL: a coffee sold as filter and espresso has two entries.
-      count: new Set((products[r.slug] ?? []).filter((p) => p.status === 'ok').map((p) => p.url)).size,
-    }))
-    .filter((r) => r.count > 0)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, limit);
+// Each coffee once, at its cheapest weight, cheapest first. Probable scrape
+// errors are left out.
+export function coffeesByPrice(): CoffeeRow[] {
+  const rows = flattenProducts();
+  const isSuspect = priceSuspects(rows);
+  const seen = new Set<string>();
+  return rows
+    .filter((r) => r.weight_g && !isSuspect(r))
+    .sort((a, b) => per100g(a) - per100g(b))
+    .filter((r) => {
+      const key = `${r.url}|${r.roast_type}`;
+      return !seen.has(key) && seen.add(key);
+    });
+}
+
+// A product that lists one price for several different weights is almost
+// certainly a scrape error (e.g. €34.00 for 1000 g, 2200 g and 3000 g alike).
+// Returns a check for such rows.
+export function priceSuspects(rows: CoffeeRow[]): (row: Pick<CoffeeRow, 'url' | 'price'>) => boolean {
+  const weights = new Map<string, Set<number>>();
+  for (const r of rows) {
+    const key = `${r.url}|${r.price}`;
+    if (!weights.has(key)) weights.set(key, new Set());
+    weights.get(key)!.add(r.weight_g);
+  }
+  return (r) => (weights.get(`${r.url}|${r.price}`)?.size ?? 0) > 1;
 }

@@ -31,7 +31,5 @@ const intro =
 
 <Layout title={title} description={intro}>
   <script type="application/ld+json" set:html={jsonLd} />
-  <h1>{title}</h1>
-  <p>{intro}</p>
-  <CoffeeTable lang="en" origin={summary.origin} />
+  <CoffeeTable lang="en" title={title} origin={summary.origin} />
 </Layout>

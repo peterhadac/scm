@@ -1,0 +1,71 @@
+---
+// Homepage signpost: one pole, one plate per category, each showing the
+// lowest price per 100 g that way. One rule for every roaster (lowest price),
+// so it never reads as an editorial pick.
+import { coffeesByPrice, flattenProducts, per100g, type CoffeeRow } from '../lib/coffees';
+import { formatDate, formatEur, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const coffees = coffeesByPrice();
+const updated = flattenProducts().reduce((max, r) => (r.last_seen > max ? r.last_seen : max), '');
+
+// Same split as the category pages each plate links to.
+const single = (r: CoffeeRow) => r.origin !== 'Blend';
+const plates = [
+  { en: 'Filter', sk: 'Filter', href: 'filter', coffee: coffees.find((r) => r.roast_type === 'filter' && single(r)) },
+  { en: 'Espresso', sk: 'Espresso', href: 'espresso', coffee: coffees.find((r) => r.roast_type === 'espresso' && single(r)) },
+  { en: 'Blends', sk: 'Zmesi', href: 'blends', coffee: coffees.find((r) => !single(r)) },
+  { en: 'Decaf', sk: 'Bez kofeínu', href: 'decaf', coffee: coffees.find((r) => r.is_decaffeinated) },
+].filter((p) => p.coffee !== undefined);
+
+const T = {
+  en: {
+    heading: 'Which way?',
+    note: `Each sign shows the lowest price per 100 g in that direction. Prices last checked ${formatDate(updated, 'en')}.`,
+    from: 'from',
+  },
+  sk: {
+    heading: 'Ktorým smerom?',
+    note: `Každá tabuľa ukazuje najnižšiu cenu za 100 g v danom smere. Ceny naposledy overené ${formatDate(updated, 'sk')}.`,
+    from: 'od',
+  },
+}[lang];
+---
+
+<section class="mt-16 grid grid-cols-1 gap-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" aria-labelledby="signs-heading">
+  <div>
+    <h2 id="signs-heading" class="m-0">{T.heading}</h2>
+    <p class="mt-4 mb-0 max-w-[36ch] text-muted-foreground">{T.note}</p>
+  </div>
+  {/* Plates alternate sides of the pole, as on a real crossroads. */}
+  <ul class="relative m-0 flex list-none flex-col gap-3 p-0 pt-6 pb-16">
+    <li aria-hidden="true" class="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 bg-foreground"></li>
+    {
+      plates.map((p, i) => (
+        <li class:list={['relative w-[88%]', i % 2 ? 'self-start' : 'self-end']}>
+          <a
+            href={`${root}/coffees/${p.href}/`}
+            class:list={[
+              'flex h-24 items-center justify-between gap-4 bg-signpost text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce',
+              i % 2 ? 'signpost-left pr-6' : 'signpost pl-6',
+            ]}
+          >
+            <span class="min-w-0">
+              <span class="block font-display text-4xl leading-none font-extrabold sm:text-5xl">{p[lang]}</span>
+              <span class="block truncate text-sm">{p.coffee!.name}</span>
+            </span>
+            <span class="shrink-0 font-display text-4xl leading-none font-bold tabular-nums sm:text-5xl">
+              <span class="sr-only">{T.from} </span>
+              {formatEur(per100g(p.coffee!), lang)}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

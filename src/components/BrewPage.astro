@@ -1,0 +1,193 @@
+---
+// A brew guide, drawn to scale. The top band is one brew: the brown strip is
+// the coffee's true share of the weight, the rest is water. The servings
+// table below uses the same two colours on one shared scale.
+import Layout from '../layouts/Layout.astro';
+import { RECIPES } from '../lib/recipes';
+import type { Lang } from '../lib/i18n';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+
+interface Props {
+  method: string;
+  lang: Lang;
+}
+const { method, lang } = Astro.props;
+const recipe = RECIPES[method];
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const T = {
+  en: {
+    water: 'water',
+    coffee: 'coffee',
+    ratio: 'Ratio',
+    temp: 'Temperature',
+    time: 'Time',
+    scale: 'The brown strip is the coffee’s real share of the weight.',
+    steps: 'Method',
+    grind: 'Grind',
+    fine: 'fine',
+    coarse: 'coarse',
+    clicks: 'Grinder clicks, counted from fully closed',
+    clicksNote: 'Starting ranges. Burr zero points vary between units, so adjust to taste.',
+    basedOn: 'Based on',
+    amounts: 'How much for how many',
+    buy: 'Filter coffees',
+    others: 'Other brew methods',
+  },
+  sk: {
+    water: 'vody',
+    coffee: 'kávy',
+    ratio: 'Pomer',
+    temp: 'Teplota',
+    time: 'Čas',
+    scale: 'Hnedý pás je skutočný podiel kávy na hmotnosti.',
+    steps: 'Postup',
+    grind: 'Mletie',
+    fine: 'jemné',
+    coarse: 'hrubé',
+    clicks: 'Kliky na mlynčeku, od úplne zatvoreného',
+    clicksNote: 'Orientačné rozsahy. Nulové body sa medzi kusmi líšia, dolaďte podľa chuti.',
+    basedOn: 'Podľa',
+    amounts: 'Koľko pre koľkých',
+    buy: 'Filter kávy',
+    others: 'Ďalšie spôsoby prípravy',
+  },
+}[lang];
+
+const dose = parseInt(recipe.dose, 10);
+const water = parseInt(recipe.water, 10);
+const share = (dose / (dose + water)) * 100;
+const time = lang === 'sk' ? recipe.time.replace('min rest', 'min odstátie') : recipe.time;
+
+const most = Math.max(...recipe.servings.rows.map(([, c, w]) => c + w));
+
+const DOTS = 32;
+const [bandStart, bandEnd] = recipe.grindBand;
+const dots = Array.from({ length: DOTS }, (_, i) => {
+  const p = i / (DOTS - 1);
+  return { cx: 14 + p * 1172, r: 1.5 + p * 15, active: p >= bandStart && p <= bandEnd };
+});
+---
+
+<Layout title={recipe.title[lang]} description={recipe.description[lang]}>
+  <section class="relative left-1/2 -mt-8 flex w-screen -translate-x-1/2 bg-trail-blue text-white">
+    <div aria-hidden="true" class="shrink-0 bg-[#2a1710]" style={{ width: `${share}%` }}></div>
+    <div class="min-w-0 flex-1 px-4 py-10 sm:px-10 lg:py-16">
+      <h1 class="m-0">{recipe.title[lang]}</h1>
+      <p class="mt-8 mb-0 font-display text-[clamp(3.5rem,13vw,11rem)] leading-[0.95] font-extrabold">
+        <span class="block">{dose} g {T.coffee}</span>
+        <span class="block">{water} g {T.water}</span>
+      </p>
+      <p class="mt-6 mb-0">{T.scale}</p>
+      <dl class="m-0 mt-8 flex flex-wrap gap-x-12 gap-y-4">
+        {
+          [
+            [T.ratio, recipe.ratio],
+            [T.temp, recipe.temp],
+            [T.time, time],
+          ].map(([term, value]) => (
+            <div>
+              <dt>{term}</dt>
+              <dd class="m-0 font-display text-3xl leading-tight font-bold">{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="mt-16" aria-labelledby="steps">
+    <h2 id="steps" class="sr-only">{T.steps}</h2>
+    <ol class="m-0 list-none p-0">
+      {
+        recipe.steps[lang].map((step, i) => (
+          <li class="grid grid-cols-[3rem_1fr] items-baseline gap-4 border-b py-5 sm:grid-cols-[6rem_1fr]">
+            <span aria-hidden="true" class="font-display text-5xl leading-none font-extrabold sm:text-6xl">
+              {i + 1}
+            </span>
+            <span class="max-w-[44ch] text-xl leading-snug sm:text-2xl">{step}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-4 mb-0 text-sm text-muted-foreground">
+      {T.basedOn}{' '}
+      <a href={recipe.basedOn.href} target="_blank" rel="noopener noreferrer" class="text-link underline underline-offset-4">
+        {recipe.basedOn.label[lang]}
+      </a>
+    </p>
+  </section>
+
+  <section class="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-spruce py-12 text-white dark:bg-muted" aria-labelledby="grind">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-4 px-4 sm:px-6">
+      <h2 id="grind" class="m-0">{T.grind}: {recipe.grindLabel[lang]}</h2>
+      <dl class="m-0 flex flex-wrap gap-x-10 gap-y-2">
+        <div>
+          <dt class="text-sm">Comandante C40</dt>
+          <dd class="m-0 font-display text-4xl leading-none font-bold">{recipe.c40}</dd>
+        </div>
+        <div>
+          <dt class="text-sm">Timemore C2</dt>
+          <dd class="m-0 font-display text-4xl leading-none font-bold">{recipe.c2}</dd>
+        </div>
+      </dl>
+    </div>
+    <svg aria-hidden="true" viewBox="0 0 1200 40" class="my-6 block h-auto w-full">
+      {dots.map((d) => <circle cx={d.cx} cy="20" r={d.r} class={d.active ? 'fill-white' : 'fill-white/25'}></circle>)}
+    </svg>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <p class="m-0 flex justify-between text-sm font-medium"><span>{T.fine}</span><span>{T.coarse}</span></p>
+      <p class="mt-4 mb-0 text-sm">{T.clicks}. {T.clicksNote}</p>
+    </div>
+  </section>
+
+  <section class="mt-16" aria-labelledby="amounts">
+    <h2 id="amounts" class="m-0">{T.amounts}</h2>
+    <p class="mt-3 mb-6 max-w-[60ch] text-muted-foreground">{recipe.note[lang]}</p>
+    <Table>
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead className="w-20 pl-0 whitespace-normal">{recipe.servings.label[lang]}</TableHead>
+          <TableHead className="w-24 text-right">{lang === 'sk' ? 'Káva' : 'Coffee'}</TableHead>
+          <TableHead className="w-24 text-right">{lang === 'sk' ? 'Voda' : 'Water'}</TableHead>
+          <TableHead aria-hidden="true" className="max-sm:hidden" />
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {
+          recipe.servings.rows.map(([size, c, w]) => (
+            <TableRow>
+              <TableCell className="py-3 pl-0 font-display text-2xl leading-none font-bold">{size}</TableCell>
+              <TableCell className="py-3 text-right font-display text-2xl leading-none font-bold tabular-nums">{c} g</TableCell>
+              <TableCell className="py-3 text-right font-display text-2xl leading-none font-bold tabular-nums">{w} ml</TableCell>
+              <TableCell aria-hidden="true" className="py-3 pr-0 pl-6 max-sm:hidden">
+                <span class="flex h-6" style={{ width: `${((c + w) / most) * 100}%` }}>
+                  <span class="bg-[#2a1710] dark:bg-[#a87b5f]" style={{ width: `${(c / (c + w)) * 100}%` }}></span>
+                  <span class="flex-1 bg-trail-blue"></span>
+                </span>
+              </TableCell>
+            </TableRow>
+          ))
+        }
+      </TableBody>
+    </Table>
+  </section>
+
+  <nav class="mt-16 flex flex-wrap items-center gap-x-8 gap-y-4" aria-label={T.others}>
+    <a
+      href={`${root}/coffees/filter/`}
+      class="signpost inline-flex h-14 items-center bg-signpost pl-6 font-display text-2xl font-bold text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce"
+    >
+      {T.buy}
+    </a>
+    {
+      Object.entries(RECIPES)
+        .filter(([m]) => m !== method)
+        .map(([m, r]) => (
+          <a href={`${root}/brew-methods/${m}/`} class="underline-offset-4 hover:underline">
+            {r.title[lang]}
+          </a>
+        ))
+    }
+  </nav>
+</Layout>

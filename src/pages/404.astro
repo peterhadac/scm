@@ -6,9 +6,6 @@
 // single 404.html, so the body carries EN + SK together and a tiny inline
 // script flips which one leads when the missed path was under /sk/.
 import Layout from '../layouts/Layout.astro';
-import { cn } from 'cn';
-import { buttonVariants } from '../components/ui/button';
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -17,33 +14,36 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   title="Page not found"
   description="This page doesn't exist — but the coffee does. Browse every coffee in stock at Slovak roasters."
 >
-  <Empty className="py-16">
-    <EmptyHeader className="max-w-lg">
-      <p aria-hidden="true" class="m-0 font-serif text-[clamp(5rem,16vw,9rem)] leading-none text-primary/30">404</p>
-      <EmptyTitle className="font-serif text-4xl font-normal tracking-[-0.02em]">
-        <h1 data-lang-en class="text-inherit">Page not found</h1>
-        <h1 data-lang-sk hidden class="text-inherit">Stránka neexistuje</h1>
-      </EmptyTitle>
-      <EmptyDescription className="text-base">
-        <span data-lang-en>
-          This page doesn't exist — maybe it was delisted, like a sold-out microlot. The coffee itself is still here:
-        </span>
-        <span data-lang-sk hidden>
-          Táto stránka neexistuje — možno bola vyradená ako vypredaný mikrolot. Káva samotná tu ale stále je:
-        </span>
-      </EmptyDescription>
-    </EmptyHeader>
-    <EmptyContent className="nf-actions flex-row flex-wrap justify-center">
-      <a href={`${base}/coffees/`} class={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}>
-        <span data-lang-en>Browse coffees →</span>
-        <span data-lang-sk hidden>Prezrieť kávy →</span>
+  {/* A crossroads: the plates are the ways out. */}
+  <div class="grid gap-12 py-8 lg:grid-cols-2 lg:py-16">
+    <div>
+      <h1 class="m-0 text-[clamp(4rem,11vw,9rem)] leading-[0.86]">
+        <span data-lang-en>Page not found</span>
+        <span data-lang-sk hidden>Stránka neexistuje</span>
+      </h1>
+      <p class="mt-6 mb-0 max-w-[36ch] text-lg">
+        <span data-lang-en>Nothing lives at this address. It may have moved, or the coffee it was about was delisted.</span>
+        <span data-lang-sk hidden>Na tejto adrese nič nie je. Stránka sa mohla presunúť alebo jej káva zmizla z ponuky.</span>
+      </p>
+    </div>
+    <div class="nf-actions relative flex flex-col gap-3 pt-6 pb-24">
+      <span aria-hidden="true" class="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 bg-foreground"></span>
+      <a
+        href={`${base}/coffees/`}
+        class="signpost relative flex h-24 w-[88%] items-center self-end bg-signpost pl-6 font-display text-4xl font-extrabold text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost sm:text-5xl dark:hover:bg-white dark:hover:text-spruce"
+      >
+        <span data-lang-en>All coffees</span>
+        <span data-lang-sk hidden>Všetky kávy</span>
       </a>
-      <a href={`${base}/`} class={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'rounded-full')}>
-        <span data-lang-en>Back to the homepage</span>
-        <span data-lang-sk hidden>Späť na úvod</span>
+      <a
+        href={`${base}/`}
+        class="signpost-left relative flex h-24 w-[88%] items-center self-start bg-signpost pr-6 font-display text-4xl font-extrabold text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost sm:text-5xl dark:hover:bg-white dark:hover:text-spruce"
+      >
+        <span data-lang-en>Homepage</span>
+        <span data-lang-sk hidden>Úvod</span>
       </a>
-    </EmptyContent>
-  </Empty>
+    </div>
+  </div>
 
   <script is:inline>
     // If the missed URL was under the Slovak locale, lead with Slovak and

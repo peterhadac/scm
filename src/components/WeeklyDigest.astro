@@ -9,13 +9,20 @@ import { cn } from 'cn';
 import { buttonVariants } from './ui/button';
 import DigestTable from './DigestTable';
 import { UI, formatDate, type Lang } from '../lib/i18n';
+import { flattenProducts } from '../lib/coffees';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const ui = UI[lang];
-const digest = buildDigest();
+// No shop read inside the window means nobody knows whether prices moved.
+// Saying "no changes" would be a claim the data can't back, so the page says
+// that instead and shows the last week that was actually checked.
+const lastChecked = flattenProducts().reduce((max, r) => (r.last_seen > max ? r.last_seen : max), '');
+const current = buildDigest();
+const unchecked = Boolean(lastChecked) && lastChecked < current.from;
+const digest = unchecked ? buildDigest(new Date(`${lastChecked}T00:00:00Z`)) : current;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const T = {
@@ -25,12 +32,17 @@ const T = {
     baseline:
       'A large part of the catalogue was added this week, so new coffees aren’t listed one by one. Individual arrivals return once a normal week has passed.',
     period: (from: string, to: string) => `Changes from ${from} to ${to}`,
-    newHeading: 'New this week',
+    title: 'This week',
+    unchecked: (date: string) => `No shop has been read since ${date}`,
+    uncheckedBody: 'So we can’t tell whether prices moved this week. Below is the last week we did check.',
+    still: 'Nothing moved',
+    moved: (down: number, up: number, fresh: number) =>
+      [down && `${down} cheaper`, up && `${up} dearer`, fresh && `${fresh} new`].filter(Boolean).join(', '),
+    change: 'Change',
+    table: 'All coffees',
+    newHeading: 'New coffees',
     dropsHeading: 'Price drops',
     risesHeading: 'Price rises',
-    nothingNew: 'No new coffees this week.',
-    noDrops: 'No price drops this week.',
-    noRises: 'No price rises this week.',
     before: 'Before',
     rss: 'Subscribe via RSS',
     tip: 'Did a price drop save you money this week? Consider tipping the difference to keep the map running →',
@@ -42,12 +54,17 @@ const T = {
     baseline:
       'Tento týždeň pribudla veľká časť katalógu, preto nové kávy nevypisujeme jednotlivo. Jednotlivé novinky sa vrátia po bežnom týždni.',
     period: (from: string, to: string) => `Zmeny od ${from} do ${to}`,
-    newHeading: 'Novinky tohto týždňa',
+    title: 'Tento týždeň',
+    unchecked: (date: string) => `Od ${date} sme neprečítali žiadny e-shop`,
+    uncheckedBody: 'Nevieme teda, či sa ceny tento týždeň pohli. Nižšie je posledný týždeň, ktorý sme overili.',
+    still: 'Nič sa nepohlo',
+    moved: (down: number, up: number, fresh: number) =>
+      [down && `Zlacnené: ${down}`, up && `zdražené: ${up}`, fresh && `nové: ${fresh}`].filter(Boolean).join(', '),
+    change: 'Zmena',
+    table: 'Všetky kávy',
+    newHeading: 'Nové kávy',
     dropsHeading: 'Zlacnené kávy',
     risesHeading: 'Zdražené kávy',
-    nothingNew: 'Tento týždeň nepribudli žiadne nové kávy.',
-    noDrops: 'Tento týždeň nič nezlacnelo.',
-    noRises: 'Tento týždeň nič nezdraželo.',
     before: 'Predtým',
     rss: 'Odoberať cez RSS',
     tip: 'Ušetrili ste tento týždeň vďaka zľave? Zvážte, či rozdiel nepošlete ako tip na chod mapy →',
@@ -55,45 +72,65 @@ const T = {
   },
 }[lang];
 
-const labels = { coffee: ui.coffee, roaster: ui.roaster, weight: ui.weight, price: ui.price, before: T.before };
+const labels = { coffee: ui.coffee, roaster: ui.roaster, weight: ui.weight, price: ui.price, before: T.before, change: T.change };
+const moved = T.moved(digest.drops.length, digest.rises.length, digest.newCoffees.length);
+const root = `${base}${lang === 'sk' ? '/sk' : ''}`;
+const headline = !digest.hasHistory ? T.title : unchecked ? T.unchecked(formatDate(lastChecked, lang)) : moved || T.still;
 
 ---
 
-{!digest.hasHistory && <p>{T.noData}</p>}
+<p class="m-0 text-lg font-medium text-muted-foreground">{T.title}</p>
+<h1 class="mt-2 max-w-[16ch] text-[clamp(3.5rem,11vw,9rem)] leading-[0.86]">{headline}</h1>
+<p class="max-w-[52ch] text-lg">
+  {!digest.hasHistory ? T.noData : unchecked ? T.uncheckedBody : T.period(formatDate(digest.from, lang), formatDate(digest.to, lang))}
+</p>
+{digest.isBaseline && <p class="max-w-[60ch]">{T.baseline}</p>}
+
 {
-  digest.hasHistory && (
-    <>
-      <p class="text-sm text-muted-foreground">{T.period(formatDate(digest.from, lang), formatDate(digest.to, lang))}</p>
-      {digest.isBaseline && <p>{T.baseline}</p>}
-
-      <h2>{T.dropsHeading}</h2>
-      {digest.drops.length === 0 ? <p>{T.noDrops}</p> : <DigestTable rows={digest.drops} lang={lang} labels={labels} />}
-      {digest.drops.length > 0 && (
-        <p class="text-sm text-muted-foreground">
-          {T.tip}{' '}
-          <a href="https://ko-fi.com/slovakcoffeemap" target="_blank" rel="noopener noreferrer">
-            {T.tipLink}
-          </a>
-        </p>
-      )}
-
-      <h2>{T.newHeading}</h2>
-      {digest.newCoffees.length === 0 ? (
-        !digest.isBaseline && <p>{T.nothingNew}</p>
-      ) : (
-        <DigestTable rows={digest.newCoffees.map(({ row }) => ({ row, prevPrice: null }))} lang={lang} labels={labels} />
-      )}
-
-      <h2>{T.risesHeading}</h2>
-      {digest.rises.length === 0 ? <p>{T.noRises}</p> : <DigestTable rows={digest.rises} lang={lang} labels={labels} />}
-    </>
+  unchecked && (
+    <p class="mt-16 mb-0 font-display text-3xl leading-tight font-bold">
+      {T.period(formatDate(digest.from, lang), formatDate(digest.to, lang))}: {moved || T.still}
+    </p>
   )
 }
 
-<a href={`${base}/digest.xml`} class={cn(buttonVariants({ variant: 'outline' }), 'mt-8 text-foreground no-underline')}>
-  <RssIcon aria-hidden="true" />
-  {T.rss}
-</a>
+{
+  [
+    { heading: T.dropsHeading, rows: digest.drops },
+    { heading: T.risesHeading, rows: digest.rises },
+    { heading: T.newHeading, rows: digest.newCoffees.map(({ row }) => ({ row, prevPrice: null })) },
+  ]
+    .filter((section) => section.rows.length > 0)
+    .map((section) => (
+      <section class="mt-12">
+        <h2 class="m-0 mb-4">{section.heading}</h2>
+        <DigestTable rows={section.rows} lang={lang} labels={labels} />
+      </section>
+    ))
+}
+{
+  !unchecked && digest.drops.length > 0 && (
+    <p class="mt-6 text-sm text-muted-foreground">
+      {T.tip}{' '}
+      <a href="https://ko-fi.com/slovakcoffeemap" target="_blank" rel="noopener noreferrer" class="text-link underline underline-offset-4">
+        {T.tipLink}
+      </a>
+    </p>
+  )
+}
+
+<p class="mt-12 mb-0 flex flex-wrap items-center gap-4">
+  <a
+    href={`${root}/coffees/`}
+    class="signpost inline-flex h-14 items-center bg-signpost pl-6 font-display text-2xl font-bold text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce"
+  >
+    {T.table}
+  </a>
+  <a href={`${base}/digest.xml`} class={cn(buttonVariants({ variant: 'outline' }), 'h-14 px-6 text-base')}>
+    <RssIcon aria-hidden="true" />
+    {T.rss}
+  </a>
+</p>
 
 {/* giscus comments (issue #86): digest page only, and only once the
     GISCUS_* repository variables are set (see Comments.astro). */}

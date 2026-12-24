@@ -1,13 +1,8 @@
 ---
 // SK mirror of src/pages/origins/index.astro (issue #121).
 import Layout from '../../../layouts/Layout.astro';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../components/ui/table';
 import OriginsChoropleth from '../../../components/OriginsChoropleth.astro';
-import { listOrigins } from '../../../lib/origins';
-import { localizedOrigin } from '../../../lib/i18n';
-
-const origins = listOrigins();
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import OriginList from '../../../components/OriginList.astro';
 ---
 
 <Layout title="Káva podľa pôvodu" description="Prehliadajte kávy dostupné na Slovensku podľa krajiny pôvodu.">
@@ -18,24 +13,5 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     krajiny s cenami, ktoré sa snažíme obnovovať každý deň.
   </p>
   <OriginsChoropleth lang="sk" />
-  <Table containerClassName="mt-8 max-w-xl rounded-xl border bg-card">
-    <TableHeader className="bg-muted">
-      <TableRow className="hover:bg-transparent">
-        <TableHead className="px-4">Pôvod</TableHead>
-        <TableHead className="px-4 text-right">Kávy</TableHead>
-      </TableRow>
-    </TableHeader>
-    <TableBody>
-      {origins.map((o) => (
-        <TableRow>
-          <TableCell className="px-4 py-2">
-            <a href={`${base}/sk/origins/${o.slug}/`} className="font-medium underline-offset-4 hover:underline">
-              {o.origin === 'Blend' ? 'Zmesi' : localizedOrigin(o.origin, 'sk') ?? o.origin}
-            </a>
-          </TableCell>
-          <TableCell className="px-4 py-2 text-right tabular-nums">{o.coffeeCount}</TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  </Table>
+  <OriginList lang="sk" />
 </Layout>

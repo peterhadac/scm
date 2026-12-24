@@ -17,7 +17,7 @@ flowchart TD
         R[("roasters.yaml<br/>seed list + per-site overrides")] --> D["Discover product URLs<br/>(crawl4ai, no LLM)"]
         D --> H{"Page hash changed<br/>since last run?"}
         H -- "no" --> S["Skip — keep existing entry"]
-        H -- "yes" --> L["LLM extraction<br/>(OpenRouter · gemini-2.5-flash-lite)"]
+        H -- "yes" --> L["LLM extraction<br/>(OpenRouter · gemini-3.1-flash-lite)"]
         L --> N["Normalize + validate<br/>origin, process, roast_type, packaging"]
         N --> P[("data/products.yaml<br/>ok / incomplete / not_a_product")]
         S --> P

@@ -75,7 +75,9 @@ WEIGHT_ATTRIBUTE_KEYWORDS = ("hmotnost", "vaha", "weight", "balenie", "velkost-b
 # weight_g (e.g. whole bean vs ground) instead of colliding into one.
 # v23: non-coffee rules, stated roast type over model, roast-split tiers,
 #   multipack weights, multi-country blends.
-SCHEMA_VERSION = 23
+# v24: gemini-3.1-flash-lite first; 2.5 called real coffee pages listings and
+#   repeated one price across weights. Rejections are versioned from here on.
+SCHEMA_VERSION = 24
 
 # Default processing methods per origin (issue #145):
 # When model extraction returns null/missing process, use the country's
@@ -131,7 +133,7 @@ _PROCESS_NAME_PATTERNS: list[tuple[str, str]] = [
 # OpenRouter model ids) — read once at import, like every other constant
 # here. Every model listed must support OpenAI-style function calling.
 # Keep in sync with OPENROUTER_MODELS in .github/workflows/scrape.yml.
-DEFAULT_MODELS = "google/gemini-2.5-flash-lite,google/gemini-3.1-flash-lite"
+DEFAULT_MODELS = "google/gemini-3.1-flash-lite,google/gemini-2.5-flash-lite"
 
 
 def _parse_models(value):
@@ -2253,6 +2255,7 @@ def extract_product(client, url, markdown):
     # reading it as a decline would cache a real coffee as not_a_product.
     if content.lstrip().startswith(("{", "[", "```")):
         raise ExtractionFailed(f"JSON text instead of a tool call for {url}")
+    print(f"  declined: {url} — {content.strip()[:200]!r}")
     return None
 
 
@@ -2767,7 +2770,7 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
         hash_gate_ok = bool(group_priors) and all(
             p.get("page_hash") == page_hash
             and p.get("status") in ("ok", "incomplete", "not_a_product")
-            and (p.get("status") == "not_a_product" or p.get("schema_version") == SCHEMA_VERSION)
+            and p.get("schema_version") == SCHEMA_VERSION
             and (
                 p.get("status") != "incomplete"
                 or p.get("reextract_attempts", 0) >= MAX_INCOMPLETE_REEXTRACTIONS
@@ -2837,6 +2840,7 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
                 "status": "not_a_product",
                 "last_seen": today,
                 "page_hash": page_hash,
+                "schema_version": SCHEMA_VERSION,
             }
             validate_entry(not_a_product_entry)
             kept.append(not_a_product_entry)
@@ -2882,6 +2886,7 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
                 "status": "not_a_product",
                 "last_seen": today,
                 "page_hash": page_hash,
+                "schema_version": SCHEMA_VERSION,
             }
             validate_entry(not_a_product_entry)
             kept.append(not_a_product_entry)

@@ -22,6 +22,10 @@ jobs:
     # 45 (issue #38) — headroom, not a target; the per-roaster durations in
     # the scrape_status stdout summary show where the time actually goes.
     timeout-minutes: 180
+    env:
+      # Job-level so the canary always tests the models the scrape uses.
+      # Keep in sync with DEFAULT_MODELS in scraper/scrape.py.
+      OPENROUTER_MODELS: 'google/gemini-2.5-flash-lite,google/gemini-3.1-flash-lite'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@v7
@@ -36,21 +40,21 @@ jobs:
       # commit instead of a clear error here).
       - run: uv sync --directory scraper --locked
       - run: uv run --directory scraper crawl4ai-setup
-      - run: uv run --directory scraper python scrape.py
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-          OPENROUTER_MODELS: 'meta-llama/llama-4-scout-17b-16e-instruct'
       # Issue #62: run one known-good fixture page through the real
-      # extraction pipeline and ::warning:: on drift — the model fallback
-      # (issue #42) catches errors, this catches silently wrong answers.
-      # One cheap API call, no crawling; never fails the workflow.
+      # extraction pipeline BEFORE the scrape, with the same key, endpoint and
+      # models. If it fails, the job stops here: no scrape, no commit.
+      # One cheap API call, no crawling.
       - name: LLM extraction canary
         run: uv run --directory scraper python scrape.py --canary
         env:
-          OPENROUTER_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-          OPENROUTER_BASE_URL: ${{ secrets.LLM_BASE_URL }}
-          DEFAULT_MODELS: 'openai/gpt-oss-120b,openai/gpt-oss-20b'
-          OPENROUTER_MODELS: 'meta-llama/llama-4-scout-17b-16e-instruct'
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      # Exits non-zero when the LLM provider refuses access or most
+      # extractions fail. The escalation and commit steps below then don't
+      # run (default `if: success()`), so a broken run publishes nothing.
+      - name: Scrape
+        run: uv run --directory scraper python scrape.py
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       # Issue #28, suggested fix 3: data/scrape_status.yaml (just written by
       # the scraper run above) tracks each roaster's consecutive_non_ok
       # streak. A roaster stuck non-ok for 3+ runs in a row is past "one

@@ -154,7 +154,7 @@ Full design in [`Architecture.md`](./Architecture.md). Summary:
 ### Scrape status values (per product, in `data/products.yaml`)
 - `ok` — extracted a name and ≥1 valid price/weight tier
 - `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model every run)
-- A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
+- A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, unroasted beans, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
 - A fetch failure or JS-rendered-looking page leaves the existing entry untouched (no status overwrite, `last_seen` doesn't advance)
 
 ### Roaster-level scrape statuses (`scrape_status` summary)
@@ -201,6 +201,8 @@ happened.
 
 ### LLM extraction (OpenRouter)
 One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-2.5-flash-lite` with fallback to `google/gemini-3.1-flash-lite` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page. The request and the response parser must use the same format: a JSON object written as reply text is an `ExtractionFailed`, never a decline.
+
+**Second ask:** the model declines many real coffees, so a decline is only final when the page isn't a product page. If the shop's own markup says it is one (`is_product_page()`), the model is asked once more with the tool forced and must fill in `is_roasted_coffee`; only `false` counts as a decline. Every decline and its reason is logged. A `not_a_product` entry stores `schema_version`; one without it predates the second ask and is re-extracted once if its page is a product page. Shops without such markup (Black, Sweet Beans) get only the first ask.
 
 Failures are handled at three levels:
 - **One page** (`ExtractionFailed`): empty, truncated, malformed or nameless reply, the provider refusing that page (an HTTP 403 that doesn't name a spent budget), or the API call failing after retries. Prior entries are kept and nothing is cached.

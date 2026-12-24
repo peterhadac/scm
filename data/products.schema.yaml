@@ -163,3 +163,4 @@ definitions:
       url: {type: string}
       last_seen: {type: string}
       page_hash: {type: string}
+      schema_version: {type: integer}  # absent: declined before the second ask existed

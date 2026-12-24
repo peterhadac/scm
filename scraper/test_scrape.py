@@ -5713,3 +5713,150 @@ async def test_process_roaster_purges_non_coffee_priors(listing_ok):
     )
     assert [e["status"] for e in entries] == ["not_a_product"]
     assert entries[0]["url"] == url
+
+
+# --- second ask for declined product pages -----------------------------------
+
+PRODUCT_HTML = '<html><head><meta property="og:type" content="product"></head><body></body></html>'
+DECLINE = fake_completion(content="This is a\n::error::category page.")
+
+
+def _recheck_reply(**fields):
+    return fake_completion([fake_tool_call("extract_product", fields)])
+
+
+def test_declined_product_page_is_asked_again_with_the_tool_forced(capsys):
+    client = MagicMock()
+    client.chat.completions.create.side_effect = [
+        DECLINE,
+        _recheck_reply(name="Feeling good", packaging=[], is_roasted_coffee=True),
+    ]
+    raw = scrape.extract_product(client, "https://x.sk/fg/", "markdown", product_page=True)
+    assert raw == {"name": "Feeling good", "packaging": []}
+    first, second = [c.kwargs for c in client.chat.completions.create.call_args_list]
+    assert "tool_choice" not in first
+    assert second["tool_choice"]["function"]["name"] == "extract_product"
+    assert "is_roasted_coffee" in second["tools"][0]["function"]["parameters"]["required"]
+    assert "is_roasted_coffee" not in json.dumps(first["tools"])
+    assert "declined: This is a ::error::category page." in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("answer", [{"is_roasted_coffee": False}, {"is_roasted_coffee": None}, {}])
+def test_second_ask_can_still_decline(answer):
+    client = MagicMock()
+    client.chat.completions.create.side_effect = [DECLINE, _recheck_reply(name="Tea", packaging=[], **answer)]
+    assert scrape.extract_product(client, "https://x.sk/tea/", "markdown", product_page=True) is None
+
+
+def test_second_ask_without_a_tool_call_is_a_failure_not_a_decline():
+    client = MagicMock()
+    client.chat.completions.create.return_value = DECLINE
+    with pytest.raises(scrape.ExtractionFailed):
+        scrape.extract_product(client, "https://x.sk/fg/", "markdown", product_page=True)
+    assert client.chat.completions.create.call_count == 2
+
+
+def test_other_pages_are_asked_once():
+    client = MagicMock()
+    client.chat.completions.create.return_value = DECLINE
+    assert scrape.extract_product(client, "https://x.sk/kava/", "markdown") is None
+    assert client.chat.completions.create.call_count == 1
+
+
+@pytest.mark.parametrize(
+    "html,expected",
+    [
+        (PRODUCT_HTML, True),
+        ('<body class="wp single-product">', True),
+        ('<body class="page-product">', True),
+        ('<body class="type-product type-detail">', True),
+        ('<body><div itemscope itemtype="https://schema.org/Product"></div>', True),
+        ('<body><div itemtype="https://schema.org/Product"></div><p itemtype="https://schema.org/Product">', False),
+        ('<body class="post-type-archive post-type-archive-product">', False),
+        ('<body class="type-category"><script type="application/ld+json">{"@type": "Product"}</script>', False),
+        ('<meta property="og:type" content="website"><body>', False),
+        ("", False),
+    ],
+)
+def test_is_product_page(html, expected):
+    assert scrape.is_product_page(_soup(html)) is expected
+
+
+@pytest.mark.asyncio
+async def test_cached_decline_is_rechecked_once_only_on_product_pages():
+    pages = {
+        "https://x.sk/fg/": fake_result(html=PRODUCT_HTML, markdown=fake_markdown(LONG_TEXT)),
+        "https://x.sk/ponuka/": fake_result(html="<body></body>", markdown=fake_markdown(LONG_TEXT)),
+    }
+    crawler = FakeCrawler({"https://x.sk/": listing_result(list(pages)), **pages})
+    page_hash = scrape.compute_page_hash(LONG_TEXT)
+    existing = [
+        {"url": u, "status": "not_a_product", "last_seen": "2026-12-24", "page_hash": page_hash} for u in pages
+    ]
+    client = MagicMock()
+    client.chat.completions.create.side_effect = [
+        DECLINE, _recheck_reply(name="Tea", packaging=[], is_roasted_coffee=False)
+    ]
+    entries, _ = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-12-25")
+    assert client.chat.completions.create.call_count == 2  # only the product page
+    assert [e["status"] for e in entries] == ["not_a_product"] * 2
+
+    entries, _ = await scrape.process_roaster(crawler, client, ROASTER, entries, "2026-12-26")
+    assert client.chat.completions.create.call_count == 2  # the answer is cached
+    assert {e["last_seen"] for e in entries} == {"2026-12-26"}
+
+
+@pytest.mark.parametrize(
+    "name", ["Kostarika Bach – nepražená", "Zelená káva čistá", "Green Coffee Brazil", "Limitovaná edícia tričiek"]
+)
+def test_unroasted_beans_and_shirts_are_not_coffee(name):
+    assert not scrape.is_coffee(name)
+
+
+# --- extract_upgates_variations ----------------------------------------------
+
+
+def _upgates_html(labels, prices, currency="EUR", selects=1):
+    options = [{"id": str(i), "price": {"withVat": p, "withoutVat": 1}} for i, p in enumerate(prices)]
+    blob = json.dumps({"currency": currency, "product": {"options": options}})
+    select = "".join(f'<option value="{i}">{label}</option>' for i, label in enumerate(labels))
+    select = f'<select class="variantsObject"><option value="--">Vyberte ...</option>{select}</select>'
+    return f"<html><script>var upgates = {blob};upgates.callEvents=[];</script><body>{select * selects}</body></html>"
+
+
+def test_extract_upgates_variations_pairs_labels_with_prices_in_page_order():
+    raw, tiers = scrape.extract_upgates_variations(
+        _soup(_upgates_html(["omni 250g", "omni 1kg", "omni 100g"], [16.9, 59, 9]))
+    )
+    assert tiers == [
+        {"weight_g": 250, "price": 16.9, "variant": "omni"},
+        {"weight_g": 1000, "price": 59.0, "variant": "omni"},
+        {"weight_g": 100, "price": 9.0, "variant": "omni"},
+    ]
+    assert "16.9" in raw  # a price-only change must bust the page hash
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        "<html><body>plain</body></html>",
+        _upgates_html(["espresso 250g", "espresso 500g"], [8.9]),
+        _upgates_html(["250g"], [8.9], currency="CZK"),
+        _upgates_html(["250g"], [8.9], selects=2),
+        '<script>var upgates = {"product": null};</script><select class="variantsObject"></select>',
+        '<script>var upgates = {broken</script><select class="variantsObject"></select>',
+    ],
+)
+def test_extract_upgates_variations_gives_up_when_it_cannot_pair(html):
+    assert scrape.extract_upgates_variations(_soup(html)) == ("", [])
+
+
+def test_upgates_tiers_split_into_one_entry_per_roast():
+    _, tiers = scrape.extract_upgates_variations(
+        _soup(_upgates_html(["espresso 250g", "filter 250g", "espresso 500g", "filter 500g"], [11.5, 11.5, 18.6, 20.7]))
+    )
+    raw = {"name": "Sumatra Gayo", "origin": "Indonesia", "packaging": [{"price": "11,50 €", "weight": "250 g"}]}
+    entries = scrape.normalize_products(raw, "https://x.sk/s/", "2026-12-25", scrape.Hints(variation_tiers=tiers))
+    got = {e["roast_type"]: [(p["weight_g"], p["price"]) for p in e["packaging"]] for e in entries}
+    assert got == {"espresso": [(250, 11.5), (500, 18.6)], "filter": [(250, 11.5), (500, 20.7)]}
+    assert {e["status"] for e in entries} == {"ok"}

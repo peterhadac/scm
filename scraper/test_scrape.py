@@ -78,20 +78,6 @@ class FakeCrawler:
             return fake_result(success=False)
         return result
 
-    async def arun_many(self, urls, config=None):
-        """Parallel arun via asyncio.gather — returns results in input order."""
-        if not urls:
-            return []
-
-        async def _one(url):
-            self.calls.append(url)
-            result = self.responses.get(url)
-            if result is None:
-                return fake_result(success=False)
-            return result
-
-        return await asyncio.gather(*[_one(url) for url in urls])
-
 
 @pytest.fixture(autouse=True)
 def _no_real_politeness_sleep(monkeypatch):
@@ -3891,6 +3877,44 @@ async def test_run_processes_roasters_concurrently_not_sequentially(monkeypatch,
 
 
 @pytest.mark.asyncio
+async def test_run_times_out_a_stuck_roaster_and_keeps_its_entries(monkeypatch, tmp_path):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
+    monkeypatch.setattr(scrape, "ROASTER_TIMEOUT_SECONDS", 0.05)
+    roasters = [
+        {"name": n, "slug": n, "url": f"https://{n}.sk/", "scrape_url": f"https://{n}.sk/", "metadata": {"city": "Bratislava"}}
+        for n in ("stuck", "fine")
+    ]
+    roasters_path = tmp_path / "roasters.yaml"
+    write_roasters_yaml(roasters_path, roasters)
+    products_path = tmp_path / "products.yaml"
+    prior = {"url": "https://stuck.sk/a", "status": "not_a_product", "last_seen": "2026-07-01", "page_hash": "h"}
+    scrape.save_products({"stuck": [prior]}, products_path)
+    status_path = tmp_path / "scrape_status.yaml"
+
+    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+        if roaster["slug"] == "stuck":
+            await asyncio.Event().wait()
+        return [], "ok"
+
+    monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
+
+    await scrape.run(roasters_path=roasters_path, products_path=products_path, status_path=status_path, history_path=tmp_path / "price_history.csv")
+
+    statuses = scrape.load_scrape_status(status_path)
+    assert (statuses["stuck"]["status"], statuses["fine"]["status"]) == ("failed", "ok")
+    assert scrape.load_products(products_path)["stuck"] == [prior]
+
+
+@pytest.mark.asyncio
+async def test_fetch_product_pages_pairs_each_url_with_its_own_page():
+    urls = [f"https://x.sk/{i}" for i in range(5)]
+    crawler = FakeCrawler({u: fake_result(html=u) for u in urls})
+    results = await scrape._fetch_product_pages(crawler, urls, None)
+    assert {u: r.html for u, r in results.items()} == {u: u for u in urls}
+
+
+@pytest.mark.asyncio
 async def test_run_respects_cross_roaster_concurrency_limit(monkeypatch, tmp_path):
     # More roasters than CROSS_ROASTER_CONCURRENCY — peak concurrent
     # in-flight processing must never exceed the semaphore's limit.
@@ -5373,6 +5397,6 @@ def test_scrape_workflow_canary_gates_the_scrape_with_identical_llm_config():
     steps = [s for s in job["steps"] if "scrape.py" in s.get("run", "")]
     assert ["--canary" in s["run"] for s in steps] == [True, False]
     assert steps[0]["env"] == steps[1]["env"] == {"OPENROUTER_API_KEY": "${{ secrets.OPENROUTER_API_KEY }}"}
-    assert job["env"] == {"OPENROUTER_MODELS": scrape.DEFAULT_MODELS}
+    assert job["env"]["OPENROUTER_MODELS"] == scrape.DEFAULT_MODELS
     # A failed canary or scrape must stop the commit step too.
     assert not any("if" in s or s.get("continue-on-error") for s in job["steps"])

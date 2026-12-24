@@ -154,7 +154,7 @@ Full design in [`Architecture.md`](./Architecture.md). Summary:
 ### Scrape status values (per product, in `data/products.yaml`)
 - `ok` — extracted a name and ≥1 valid price/weight tier
 - `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model every run)
-- A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, unroasted beans, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
+- A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
 - A fetch failure or JS-rendered-looking page leaves the existing entry untouched (no status overwrite, `last_seen` doesn't advance)
 
 ### Roaster-level scrape statuses (`scrape_status` summary)

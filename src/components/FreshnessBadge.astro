@@ -1,8 +1,8 @@
 ---
 // Freshness badge (issue #61): "data updated <date>" — computed at build
 // time from the newest last_seen across all ok products. Turns into the
-// tertiary (warning) role once the newest data is older than 8 days (one
-// missed weekly cycle). Extracted from Footer.astro (issue #121) so both
+// tertiary (warning) role once the newest data is older than 8 days
+// (over a week of missed daily scrapes). Extracted from Footer.astro (issue #121) so both
 // the Starlight footer and the new Layout.astro footer render it identically.
 import { flattenProducts } from '../lib/coffees';
 import type { Lang } from '../lib/i18n';

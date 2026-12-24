@@ -1,6 +1,6 @@
 # Slovak Coffee Map
 
-Weekly-updated catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (plain Astro, custom layout — see [issue #82](https://github.com/peterhadac/scm/issues/82)/[#121](https://github.com/peterhadac/scm/issues/121)).
+Daily-scraped catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (plain Astro, custom layout — see [issue #82](https://github.com/peterhadac/scm/issues/82)/[#121](https://github.com/peterhadac/scm/issues/121)).
 
 > See [`Architecture.md`](./Architecture.md) for the full scraping pipeline: crawl4ai-based per-product discovery, hash-gated extraction, and normalization into the `data/products.yaml` artifact below.
 
@@ -15,7 +15,7 @@ scraper/
 data/
   products.yaml        ← per-product intermediate: fields, page_hash, status, packaging (see Architecture.md)
   scrape_status.yaml    ← per-roaster health: status + consecutive_non_ok streak, committed alongside products.yaml (see "Observability" below)
-  price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant), appended only when that tier's price is new or changed; a no-change week appends nothing
+  price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant), appended only when that tier's price is new or changed; a no-change run appends nothing
 src/
   layouts/Layout.astro   ← page shell: header/nav/lang-switcher/theme-toggle/footer (issue #121, no Starlight)
   pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below
@@ -28,7 +28,7 @@ src/
 astro.config.mjs       ← Astro config (site + base for project Pages; @astrojs/mdx + @astrojs/sitemap integrations)
 package.json           ← astro, @astrojs/mdx, @astrojs/sitemap (pnpm)
 .github/workflows/
-  scrape.yml           ← weekly cron, commits products.yaml (its push does NOT trigger pages.yml — see below)
+  scrape.yml           ← daily cron, commits products.yaml (its push does NOT trigger pages.yml — see below)
   pages.yml            ← build Astro + deploy to Pages on push to main / scrape.yml completion / manual
 .gitignore             ← dist/, node_modules/, .astro/, __pycache__/, .venv/
 ```
@@ -185,12 +185,12 @@ One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s 
 
 ## GitHub Actions
 
-### `scrape.yml` — weekly data refresh
+### `scrape.yml` — daily data refresh
 
 ```yaml
 on:
   schedule:
-    - cron: '0 6 * * 1'   # 6am UTC, every Monday
+    - cron: '0 8 * * *'   # daily, 8am UTC
   workflow_dispatch:        # manual trigger for testing
 
 permissions:
@@ -206,7 +206,7 @@ Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-s
   `ubuntu-latest`, authenticated via `${{ github.token }}`) to search for an
   open issue titled `Roaster health: <name>` — commenting on it if found,
   creating it otherwise, so a persistently-broken roaster doesn't spam a new
-  issue every week.
+  issue every run.
 - Guard the commit so a no-change run doesn't fail the job — all scraped
   artifacts are staged **first** and then diffed staged (a plain `git diff`
   never sees a brand-new untracked artifact, e.g. the first-ever
@@ -294,7 +294,7 @@ footer — no framework beyond plain Astro.
   - Implementation: vanilla JS in a `<script>` inside the `.astro` component, no framework island.
   - **Stale indicator** (issue #28): each row's `last_seen` is compared at
     build time (`new Date()` in the frontmatter) against a 21-day
-    (~3 weekly scrape cycles) threshold; a row older than that gets a small
+    threshold; a row older than that gets a small
     muted warning icon next to its price (`.ct-stale`, reusing the tertiary
     / Garnet role already used for the "natural" process badge — no new
     color) with a title/aria-label explaining the price may be outdated.

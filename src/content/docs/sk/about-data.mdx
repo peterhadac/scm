@@ -10,8 +10,8 @@ zoznamu a žiadna pražiareň si nemôže upravovať vlastné údaje.
 
 ## Odkiaľ pochádzajú dáta
 
-Každý pondelok ráno scraper navštívi verejný e-shop každej pražiarne, nájde
-produktové stránky a extrahuje názov kávy, krajinu pôvodu, spôsob
+Raz denne sa scraper pokúsi navštíviť verejný e-shop každej pražiarne, nájsť
+produktové stránky a extrahovať názov kávy, krajinu pôvodu, spôsob
 spracovania, typ praženia a každú veľkosť balenia s cenou. Celý pipeline je
 open source — presný postup si môžete prečítať v [GitHub
 repozitári](https://github.com/peterhadac/scm).
@@ -28,13 +28,14 @@ Niekoľko zásad poctivosti, ktorými sa pipeline riadi:
   niekoľko týždňov prečítať, jej riadky zobrazujú malú výstražnú ikonu —
   cena môže byť neaktuálna.
 - **Vyradenie z ponuky sa rešpektuje.** Káva, ktorá zmizne z e-shopu
-  pražiarne, zmizne z mapy pri najbližšom týždennom behu.
+  pražiarne, zmizne z mapy po najbližšom úspešnom behu.
 
 ## Ako čerstvé sú dáta?
 
-Dataset sa obnovuje **týždenne** (pondelok, ~6:00 UTC) a stránka sa po
-každom úspešnom behu okamžite prebuduje. Každý riadok nesie dátum, kedy bol
-naposledy potvrdený na stránke pražiarne.
+Scraper je nastavený tak, aby bežal **raz denne**, a stránka sa po každom
+úspešnom behu prebuduje. Je to pokus, nie záruka: beh môže zlyhať alebo
+e-shop pražiarne nemusí byť dostupný, takže niektoré dáta môžu byť staršie.
+Každý riadok nesie dátum, kedy bol naposledy potvrdený na stránke pražiarne.
 
 ## Verejný JSON endpoint
 

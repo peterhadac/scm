@@ -25,8 +25,8 @@ const title = summary.origin === 'Blend' ? 'Coffee blends' : `Coffee from ${labe
 const packNote = summary.tierCount !== summary.coffeeCount ? ` (${summary.tierCount} pack sizes)` : '';
 const intro =
   summary.origin === 'Blend'
-    ? `All multi-origin blends currently available from Slovak specialty roasters — ${T.coffeeCount(summary.coffeeCount)}${packNote} from ${T.roasterCount(summary.roasterCount)}, refreshed weekly.`
-    : `Every coffee from ${label} currently available from Slovak specialty roasters — ${T.coffeeCount(summary.coffeeCount)}${packNote} from ${T.roasterCount(summary.roasterCount)}, refreshed weekly.`;
+    ? `All multi-origin blends currently available from Slovak specialty roasters — ${T.coffeeCount(summary.coffeeCount)}${packNote} from ${T.roasterCount(summary.roasterCount)}. We aim to refresh the data daily.`
+    : `Every coffee from ${label} currently available from Slovak specialty roasters — ${T.coffeeCount(summary.coffeeCount)}${packNote} from ${T.roasterCount(summary.roasterCount)}. We aim to refresh the data daily.`;
 ---
 
 <Layout title={title} description={intro}>

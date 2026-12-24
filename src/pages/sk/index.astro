@@ -15,12 +15,12 @@ const topRoasters = topRoastersByCoffeeCount();
 
 <Layout
   title="Slovak Coffee Map"
-  description="Heureka pre výberovú kávu — všetky kávy skladom u slovenských pražiarní, porovnané na jednom mieste a obnovované každý týždeň."
+  description="Heureka pre výberovú kávu — všetky kávy skladom u slovenských pražiarní, porovnané na jednom mieste, ktoré sa snažíme obnovovať každý deň."
 >
   <HeroVideoDark
     headingMuted="Slovak"
     headingBright="Coffee Map"
-    body="Heureka pre výberovú kávu — všetky kávy aktuálne skladom u slovenských pražiarní, porovnané v jednej filtrovateľnej tabuľke a obnovované každý pondelok."
+    body="Heureka pre výberovú kávu — všetky kávy aktuálne skladom u slovenských pražiarní, porovnané v jednej filtrovateľnej tabuľke, ktorú sa snažíme obnovovať každý deň."
     buttons={[
       { label: 'Prehliadať kávy →', href: `${base}/sk/coffees/`, variant: 'primary' },
       { label: 'Čo sa zmenilo tento týždeň', href: `${base}/sk/this-week/`, variant: 'secondary' },
@@ -35,8 +35,9 @@ const topRoasters = topRoastersByCoffeeCount();
       pôvodu, spracovania a praženia, zoraďte podľa ceny za 100 g a nakúpte
       priamo u pražiarne. Nikto neplatí za zaradenie.
     </Card>
-    <Card title="Čerstvé každý pondelok">
-      Automatický scraper týždenne overí každú cenu aj vyradenie z ponuky.
+    <Card title="Ceny kontrolujeme denne">
+      Automatický scraper sa raz denne pokúsi overiť každú cenu aj vyradenie
+      z ponuky.
       Zastarané dáta označíme, neskrývame.
     </Card>
     <Card title="Chyťte zľavy včas">

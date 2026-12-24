@@ -2,7 +2,7 @@
 
 # Slovak Coffee Map
 
-Weekly-updated catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (Astro + Starlight).
+Daily-scraped catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (plain Astro, custom layout).
 
 **Live site:** https://peterhadac.github.io/scm/
 
@@ -13,7 +13,7 @@ flowchart TD
     W["Roaster websites"] --> D
     W --> L
 
-    subgraph scrape["scrape.yml — weekly cron (Mon 6:00 UTC)"]
+    subgraph scrape["scrape.yml — daily cron (8:00 UTC)"]
         R[("roasters.yaml<br/>seed list + per-site overrides")] --> D["Discover product URLs<br/>(crawl4ai, no LLM)"]
         D --> H{"Page hash changed<br/>since last run?"}
         H -- "no" --> S["Skip — keep existing entry"]
@@ -41,7 +41,7 @@ See [`Architecture.md`](./Architecture.md) for the full scraping pipeline and [`
 2. Run the scraper locally to verify extraction works (see below).
 3. If extraction comes back empty, the site likely needs JS rendering —
    add `scraper: playwright` to the roaster entry and re-test.
-4. Commit `roasters.yaml`; the next weekly cron run picks it up.
+4. Commit `roasters.yaml`; the next daily cron run picks it up.
 
 Full details, including `roast_type_urls` for sites that only reveal roast
 type via category pages, are in [`CLAUDE.md`](./CLAUDE.md#adding-a-new-roaster).
@@ -49,13 +49,14 @@ type via category pages, are in [`CLAUDE.md`](./CLAUDE.md#adding-a-new-roaster).
 ## Development
 
 ```bash
-# Scraper
-pip install -r scraper/requirements.txt
-OPENROUTER_API_KEY=... python scraper/scrape.py
+# Scraper (uv)
+uv sync --directory scraper
+uv run --directory scraper crawl4ai-setup   # installs the browsers crawl4ai needs
+OPENROUTER_API_KEY=... uv run --directory scraper python scrape.py
 
-# Site
-npm install
-npm run dev   # astro dev server with live reload
+# Site (pnpm)
+pnpm install
+pnpm dev      # astro dev server with live reload
 ```
 
 ## License

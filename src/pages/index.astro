@@ -16,12 +16,12 @@ const topRoasters = topRoastersByCoffeeCount();
 
 <Layout
   title="Slovak Coffee Map"
-  description="Heureka for specialty coffee — every coffee in stock at Slovak roasters, compared in one place and refreshed weekly."
+  description="Heureka for specialty coffee — every coffee in stock at Slovak roasters, compared in one place that we aim to refresh daily."
 >
   <HeroVideoDark
     headingMuted="Slovak"
     headingBright="Coffee Map"
-    body="Heureka for specialty coffee — every coffee currently in stock at Slovak roasters, compared in one filterable table and refreshed every Monday."
+    body="Heureka for specialty coffee — every coffee currently in stock at Slovak roasters, compared in one filterable table that we aim to refresh daily."
     buttons={[
       { label: 'Browse coffees', href: `${base}/coffees/`, variant: 'primary' },
     ]}
@@ -35,9 +35,9 @@ const topRoasters = topRoastersByCoffeeCount();
       process, and roast, sort by price per 100 g, and buy directly from the
       roaster. Nobody pays to be listed.
     </Card>
-    <Card title="Fresh every Monday">
-      An automated scrape confirms every price and delisting weekly. Stale
-      data gets flagged, not hidden.
+    <Card title="Daily price checks">
+      Once a day an automated scrape tries to re-check every price and
+      delisting. Stale data gets flagged, not hidden.
     </Card>
     <Card title="Catch the price drops">
       Price history per coffee, drop badges in the table, and a weekly

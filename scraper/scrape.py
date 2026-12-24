@@ -2004,20 +2004,24 @@ def _describe_llm_error(exc):
     parts.append(str(message or exc))
     metadata = _llm_error_metadata(exc)
     parts += [f"{k}={metadata[k]}" for k in LLM_ERROR_METADATA_KEYS if metadata.get(k) is not None]
+    unlisted = sorted(str(k) for k in metadata if k not in LLM_ERROR_METADATA_KEYS)
+    if unlisted:
+        parts.append(f"other metadata fields: {' '.join(unlisted)}")
     # Provider text is untrusted: keep it on one line so it can't start a
     # GitHub Actions `::command::`, and never echo a key.
     line = re.sub(r"\bsk-[\w*.-]+", "[key]", " ".join(", ".join(parts).split()))
     return line[:500]
 
 
-def _is_content_block(exc):
-    """Whether a 403 is about this page's text, not our key or budget."""
-    metadata = _llm_error_metadata(exc)
-    if getattr(exc, "status_code", None) != 403 or metadata.get("limit_source"):
-        return False
-    return metadata.get("error_type") == "content_policy_violation" or any(
-        metadata.get(k) for k in ("reasons", "flagged_input", "patterns")
-    )
+def _refuses_only_this_page(exc):
+    """Whether a refusal is about this page's text, not our key or budget.
+
+    OpenRouter names the limit when a budget is spent. Any other 403 is
+    treated as page-specific: one page it always blocked used to end every
+    run. A key that really is forbidden fails the canary, or most pages and
+    so the failure-rate check.
+    """
+    return getattr(exc, "status_code", None) == 403 and not _llm_error_metadata(exc).get("limit_source")
 
 
 EXTRACT_SYSTEM_PROMPT = (
@@ -2143,7 +2147,7 @@ def extract_product(client, url, markdown):
         decline: no choices, no tool call AND no textual reason, JSON written
         as text instead of a tool call, a response that didn't finish
         normally (truncated, filtered), malformed or nameless tool-call
-        arguments, the provider blocking this page's content, or the API
+        arguments, the provider refusing this page (HTTP 403), or the API
         call itself failing after retries.
       - raises LLMAccessError, without retrying, when the provider rejects
         our credentials, permissions or credit.
@@ -2187,9 +2191,9 @@ def extract_product(client, url, markdown):
                 )
                 break
             except openai.APIError as exc:
-                if _is_content_block(exc):
+                if _refuses_only_this_page(exc):
                     raise ExtractionFailed(
-                        f"content blocked by the LLM provider for {url} ({_describe_llm_error(exc)})"
+                        f"page refused by the LLM provider: {url} ({_describe_llm_error(exc)})"
                     ) from exc
                 # 402 (out of credit) has no dedicated openai exception class.
                 if getattr(exc, "status_code", None) in (401, 402, 403):

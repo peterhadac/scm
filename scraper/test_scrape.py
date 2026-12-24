@@ -5268,7 +5268,7 @@ def test_extract_product_raises_on_ambiguous_response(response):
 
 @pytest.mark.parametrize(
     "cls,status",
-    [(openai.AuthenticationError, 401), (openai.APIStatusError, 402), (openai.PermissionDeniedError, 403)],
+    [(openai.AuthenticationError, 401), (openai.APIStatusError, 402)],
 )
 def test_extract_product_does_not_retry_refused_access(monkeypatch, cls, status):
     monkeypatch.setattr(scrape.time, "sleep", lambda *_: pytest.fail("must not back off"))
@@ -5296,7 +5296,7 @@ def test_refused_access_logs_the_providers_reason_without_identifiers():
     client = _refusing_client(403, {
         "code": 403,
         "message": "Key limit exceeded\n::error::x sk-or-v1-abc123",
-        "metadata": {"limit_source": "openrouter_key_limit", "limit_usd": 5, "secret": "hidden"},
+        "metadata": {"limit_source": "openrouter_key_limit", "limit_usd": 5, "scope": "hidden"},
     })
     with pytest.raises(scrape.LLMAccessError) as info:
         scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
@@ -5304,6 +5304,7 @@ def test_refused_access_logs_the_providers_reason_without_identifiers():
     assert "HTTP 403" in text and "Key limit exceeded" in text
     assert "limit_source=openrouter_key_limit" in text and "limit_usd=5" in text
     assert "https://x.sk/rwanda/" in text
+    assert "other metadata fields: scope" in text
     assert "\n" not in text
     for leaked in ("abc123", "hidden", "user_secret"):
         assert leaked not in text
@@ -5315,24 +5316,25 @@ def test_refused_access_logs_the_providers_reason_without_identifiers():
         {"reasons": ["violence"], "flagged_input": "..."},
         {"patterns": ["ignore previous instructions"]},
         {"error_type": "content_policy_violation"},
+        {"undocumented": "shape"},
+        None,
     ],
 )
-def test_content_block_fails_only_that_page(metadata):
+def test_forbidden_page_fails_only_that_page(metadata):
     client = _refusing_client(403, {"code": 403, "message": "blocked", "metadata": metadata})
-    with pytest.raises(scrape.ExtractionFailed, match="content blocked"):
+    with pytest.raises(scrape.ExtractionFailed, match="page refused"):
         scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
 
 
 @pytest.mark.parametrize(
     "status,metadata",
     [
-        (403, None),
-        (403, {"error_type": "permission_denied"}),
+        (401, None),
         (403, {"limit_source": "openrouter_key_limit", "reasons": ["budget"]}),
         (402, {"reasons": ["credit"]}),
     ],
 )
-def test_other_refusals_still_abort_the_run(status, metadata):
+def test_key_and_budget_refusals_abort_the_run(status, metadata):
     client = _refusing_client(status, {"code": status, "message": "no", "metadata": metadata})
     with pytest.raises(scrape.LLMAccessError):
         scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")

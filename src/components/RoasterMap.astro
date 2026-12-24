@@ -77,7 +77,9 @@ const payload = {
   const dataEl = document.getElementById('roaster-map-data');
   if (el && dataEl) {
     const { markers } = JSON.parse(dataEl.textContent || '{"markers":[]}');
-    el.querySelector('[role="status"]')?.remove();
+    // Skeleton reveal: the loading note fades as the tiles come in over it.
+    const status = el.querySelector('[role="status"]');
+    status?.animate({ opacity: [1, 0] }, { duration: 400, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => status.remove());
     const map = L.map(el, { scrollWheelZoom: false }).setView([48.7, 19.1], 8);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
@@ -133,6 +135,15 @@ const payload = {
   .roaster-map .leaflet-popup-content-wrapper {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
+    transform-origin: bottom center;
+    animation: t-overlay-in 250ms var(--motion-ease);
+  }
+  .roaster-map .leaflet-interactive {
+    transition: fill-opacity 200ms ease;
+  }
+  .roaster-map .leaflet-interactive:hover {
+    fill-opacity: 1;
+    transition-duration: 120ms;
   }
   .roaster-map .leaflet-popup-content {
     margin: 12px 16px;

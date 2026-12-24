@@ -53,14 +53,14 @@ const { headingMuted, headingBright, body, buttons = [] } = Astro.props;
             stroke-linecap="round"
           ></path>
         </svg>
-        <h1 class="m-0 text-[clamp(2.5rem,7vw,4.5rem)] leading-[1.02]">
+        <h1 class="t-reveal m-0 text-[clamp(2.5rem,7vw,4.5rem)] leading-[1.02]">
           {headingMuted && <span class="text-morning-snow/50">{headingMuted} </span>}
           <span class="text-morning-snow">{headingBright}</span>
         </h1>
-        {body && <p class="mt-6 max-w-[40ch] text-base leading-relaxed text-morning-snow/75 md:text-lg">{body}</p>}
+        {body && <p style="--i: 1" class="t-reveal mt-6 max-w-[40ch] text-base leading-relaxed text-morning-snow/75 md:text-lg">{body}</p>}
         {
           buttons.length > 0 && (
-            <div class="mt-8 flex flex-wrap items-center gap-4">
+            <div style="--i: 2" class="t-reveal mt-8 flex flex-wrap items-center gap-4">
               {buttons.map((b) => (
                 <a
                   href={b.href}

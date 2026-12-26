@@ -8,9 +8,12 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 
 | Module | Does |
 |---|---|
-| `scraper/scrape.py` | Discovery, what to keep or drop, roaster health, price history, the flagged report |
+| `scraper/scrape.py` | The run: takes each roaster through the modules below and decides what to keep or drop |
+| `scraper/discovery.py` | Finds product URLs and fetches pages, politely |
 | `scraper/rules.py` | Finds the facts on one product page (`read_page()`) |
 | `scraper/normalize.py` | Shop-platform data (WooCommerce, Shoptet, Upgates, Shopify) and our controlled vocabularies |
+| `scraper/storage.py` | Loads, validates and saves `roasters.yaml`, the scraped data and the price history |
+| `scraper/reporting.py` | Health records, GitHub annotations and summary, the flagged report |
 | `scraper/compare_rules.py` | Reports how the rules read pages against the stored data, for work on the rules |
 | `scraper/data_quality.py` | Counts what was read at each roaster after a scrape, and finds drops |
 

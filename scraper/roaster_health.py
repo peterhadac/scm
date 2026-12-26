@@ -18,14 +18,13 @@ from typing import NamedTuple
 import yaml
 
 from data_quality import DROP_WINDOW_DAYS, FACTS, find_drop, load_history
+from reporting import CONSECUTIVE_NON_OK_ALERT_THRESHOLD
 
 ROOT = Path(__file__).resolve().parent.parent
 TITLE_PREFIX = "Roaster health: "
 LABELS = ("bug", "scraper")
 # How `gh ... --json author` names github-actions[bot].
 BOT_LOGIN = "app/github-actions"
-# Same as scrape.CONSECUTIVE_NON_OK_ALERT_THRESHOLD; importing scrape would load the whole crawler.
-NON_OK_THRESHOLD = 3
 
 
 class Action(NamedTuple):
@@ -41,7 +40,7 @@ def describe_problem(name, record, entries, history):
     counts = Counter(entry.get("status") for entry in entries)
     drop = find_drop(history, entries, record["last_run"]) if status == "ok" and history else None
     closes = "when the roaster reads `ok` and has published coffees"
-    if streak >= NON_OK_THRESHOLD:
+    if streak >= CONSECUTIVE_NON_OK_ALERT_THRESHOLD:
         problem = (
             f"Roaster **{name}** has been non-ok for {streak} scrape runs in a row (last status: `{status}`). "
             "Check whether it needs `scraper: playwright`, has a dead `scrape_url`, "

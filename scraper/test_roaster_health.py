@@ -6,8 +6,8 @@ import sys
 
 import pytest
 
+import reporting
 import roaster_health
-import scrape
 from roaster_health import Action, apply, gh_args, plan
 
 NAME = "Pražiareň O'Žltý"
@@ -29,7 +29,7 @@ def incomplete(*fields):
 
 
 def test_threshold_matches_the_scraper():
-    assert roaster_health.NON_OK_THRESHOLD == scrape.CONSECUTIVE_NON_OK_ALERT_THRESHOLD
+    assert roaster_health.CONSECUTIVE_NON_OK_ALERT_THRESHOLD == reporting.CONSECUTIVE_NON_OK_ALERT_THRESHOLD
 
 
 def test_opens_an_issue_at_three_non_ok_runs():

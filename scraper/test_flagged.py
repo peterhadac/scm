@@ -5,8 +5,10 @@ from pathlib import Path
 
 import pytest
 
+import reporting
 import rules
 import scrape
+import storage
 from rules import COFFEE, NOT_COFFEE, UNCLEAR, PageReading
 
 URL = "https://x.sk/a/"
@@ -53,7 +55,7 @@ def test_a_known_coffee_that_stops_looking_like_a_product_stays_flagged():
     assert (expired["status"], expired["missing_fields"]) == ("unclear", ["product_page"])
     [still] = scrape.merge_reading(URL, [expired], gone, TODAY)
     assert still["status"] == "unclear"
-    scrape.validate_entry(still)
+    storage.validate_entry(still)
 
 
 def test_a_page_renamed_to_something_else_is_dropped_at_once():
@@ -63,8 +65,8 @@ def test_a_page_renamed_to_something_else_is_dropped_at_once():
 
 def test_an_unclear_new_page_is_stored_and_flagged():
     [stored] = scrape.merge_reading(URL, [], PageReading(UNCLEAR, gaps=["is_coffee"], name="2hands cap"), TODAY)
-    scrape.validate_entry(stored)
-    assert (stored["status"], scrape.flagged_gaps(stored)) == ("unclear", ["is_coffee"])
+    storage.validate_entry(stored)
+    assert (stored["status"], reporting.flagged_gaps(stored)) == ("unclear", ["is_coffee"])
 
 
 async def test_a_page_that_crashes_the_rules_costs_only_that_coffee(monkeypatch):
@@ -96,7 +98,7 @@ def test_report_lists_new_pages_first_and_folds_the_known_ones():
         ],
         "untracked": [INCOMPLETE],
     }
-    report = scrape.build_flagged_report(products, [ROASTER], {"https://x.sk/2"})
+    report = reporting.build_flagged_report(products, [ROASTER], {"https://x.sk/2"})
     assert report.startswith("2 pages")
     new, known = report.split("## Flagged before")
     assert "- [`@octocat 'kava'`](https://x.sk/1): price (still on the site until 2027-01-10)" in new
@@ -105,12 +107,12 @@ def test_report_lists_new_pages_first_and_folds_the_known_ones():
 
 
 def test_report_is_empty_when_nothing_is_flagged():
-    assert scrape.build_flagged_report({"shop": [entry()]}, [ROASTER]) == ""
+    assert reporting.build_flagged_report({"shop": [entry()]}, [ROASTER]) == ""
 
 
 def test_report_fits_in_a_github_issue():
     products = {"shop": [dict(INCOMPLETE, url=f"https://x.sk/{i}-{'x' * 80}") for i in range(2000)]}
-    assert len(scrape.build_flagged_report(products, [ROASTER])) < 65_536
+    assert len(reporting.build_flagged_report(products, [ROASTER])) < 65_536
 
 
 async def test_an_unreachable_roaster_gets_a_second_try(monkeypatch, tmp_path):
@@ -130,23 +132,26 @@ async def test_an_unreachable_roaster_gets_a_second_try(monkeypatch, tmp_path):
     paths = {f"{k}_path": tmp_path / k for k in ("products", "status", "history")}
     await scrape.run(roasters_path=config, **paths)
     assert sorted(tries) == ["fine", "throttled", "throttled"]
-    assert {r["status"] for r in scrape.load_scrape_status(paths["status_path"]).values()} == {"ok"}
+    assert {r["status"] for r in storage.load_scrape_status(paths["status_path"]).values()} == {"ok"}
 
 
 def test_price_the_ai_misread_is_recorded_as_a_correction(tmp_path):
     products = {"shop": [entry(), entry(url="https://x.sk/b/")]}
     known = {("shop", URL, 250, "", ""): 7.5, ("shop", "https://x.sk/b/", 250, "", ""): 7.5}
-    rows = scrape.build_price_history_rows(products, TODAY, known, {URL})
+    rows = storage.build_price_history_rows(products, TODAY, known, {URL})
     assert {r["url"]: r["correction"] for r in rows} == {URL: "1", "https://x.sk/b/": ""}
 
 
 def test_stored_price_history_has_the_header_we_append_to():
-    with open(scrape.HISTORY_PATH, newline="", encoding="utf-8") as f:
-        assert tuple(next(csv.reader(f))) == scrape.PRICE_HISTORY_COLUMNS
+    with open(storage.HISTORY_PATH, newline="", encoding="utf-8") as f:
+        assert tuple(next(csv.reader(f))) == storage.PRICE_HISTORY_COLUMNS
 
 
 def test_the_scraper_uses_no_ai():
     folder = Path(rules.__file__).parent
-    for name in ("scrape.py", "rules.py", "normalize.py", "compare_rules.py", "pyproject.toml"):
+    for name in (
+        "scrape.py", "discovery.py", "storage.py", "reporting.py",
+        "rules.py", "normalize.py", "compare_rules.py", "pyproject.toml",
+    ):
         assert "openai" not in (folder / name).read_text().lower(), name
     assert "OPENROUTER" not in (folder.parent / ".github/workflows/scrape.yml").read_text()

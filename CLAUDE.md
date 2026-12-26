@@ -11,10 +11,14 @@ roasters.yaml          ← seed list of roasters + per-site scraper overrides + 
 other-roasters.yaml    ← Slovak roasteries we don't scrape (name, city, optional url), only for the map page; the scraper never reads it
 scraper/
   scrape.py            ← main entrypoint: discover → fetch → rules.py → keep or flag → products.yaml
+  discovery.py         ← finds product URLs (pagination, link filters, roast type hints) and fetches pages
+  storage.py           ← loads, validates and saves roasters.yaml and the data/ files below
+  reporting.py         ← health records, GitHub annotations and step summary, flagged report
   rules.py             ← reads one product page with fixed rules, no AI
-  normalize.py         ← shop-platform data + controlled vocabularies, shared by scrape.py and rules.py
+  normalize.py         ← shop-platform data + controlled vocabularies, shared by rules.py, discovery.py and scrape.py
   compare_rules.py     ← report: what rules.py reads vs what data/products.yaml stores
   data_quality.py      ← counts per roaster after each scrape → quality_history.csv (issue #341)
+  test_*.py            ← named after the module they test, plus test_flagged.py; shared fakes in conftest.py
   fixtures/            ← trimmed real shop pages for test_rules.py
   pyproject.toml       ← uv project: runtime deps + pytest dev dep
   uv.lock              ← pinned lockfile
@@ -124,7 +128,7 @@ roasters:
 
 (See the real [`roasters.yaml`](./roasters.yaml) ~30 lines below this file for the full, current list — this snippet only illustrates the optional keys.)
 
-Every entry is validated against [`roasters.schema.yaml`](./roasters.schema.yaml) (via `jsonschema.validate` in `load_roasters()`, `scraper/scrape.py`) — a malformed entry raises immediately rather than being scraped with bad config. `slug` is the stable key `data/products.yaml` is keyed on (lowercase-kebab of the name). `url` is the roaster's canonical site link; `scrape_url` is the discovery entry point the scraper crawls for product links — usually the same page, but point it at the actual shop/listing page when the homepage doesn't link to every product. `metadata.city` (the roaster's Slovak town/city) is **required** — it's not read by the scraper itself, but the roaster map (`src/components/RoasterMap.astro` / `src/lib/mapData.ts`) needs it to place every roaster; a roaster missing it used to silently fall into the map's "not on the map yet" list instead of failing the scrape run (issue: `roasters.yaml` accumulated 16 such roasters before the schema made it required). If the city isn't already in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there too. Add `scraper: playwright` to any roaster that requires JavaScript rendering (selects crawl4ai's browser-backed crawler instead of the HTTP one). `roast_type_urls` (optional, mapping of `roast_type` value → category URL, e.g. `{espresso: <url>, filter: <url>}` — `nespresso`/`drip-bag` keys work too) is for sites (Shopify collections, Shoptet category pages) that only reveal a product's roast type through which category page links to it, never on the product page itself — the scraper crawls each configured category and uses it as a last-resort `roast_type` fallback (see `discover_roast_type_hints()` in `scraper/scrape.py`).
+Every entry is validated against [`roasters.schema.yaml`](./roasters.schema.yaml) (via `jsonschema.validate` in `load_roasters()`, `scraper/storage.py`) — a malformed entry raises immediately rather than being scraped with bad config. `slug` is the stable key `data/products.yaml` is keyed on (lowercase-kebab of the name). `url` is the roaster's canonical site link; `scrape_url` is the discovery entry point the scraper crawls for product links — usually the same page, but point it at the actual shop/listing page when the homepage doesn't link to every product. `metadata.city` (the roaster's Slovak town/city) is **required** — it's not read by the scraper itself, but the roaster map (`src/components/RoasterMap.astro` / `src/lib/mapData.ts`) needs it to place every roaster; a roaster missing it used to silently fall into the map's "not on the map yet" list instead of failing the scrape run (issue: `roasters.yaml` accumulated 16 such roasters before the schema made it required). If the city isn't already in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there too. Add `scraper: playwright` to any roaster that requires JavaScript rendering (selects crawl4ai's browser-backed crawler instead of the HTTP one). `roast_type_urls` (optional, mapping of `roast_type` value → category URL, e.g. `{espresso: <url>, filter: <url>}` — `nespresso`/`drip-bag` keys work too) is for sites (Shopify collections, Shoptet category pages) that only reveal a product's roast type through which category page links to it, never on the product page itself — the scraper crawls each configured category and uses it as a last-resort `roast_type` fallback (see `discover_roast_type_hints()` in `scraper/discovery.py`).
 
 More optional keys:
 
@@ -291,9 +295,8 @@ Run `pnpm check` before opening a PR: it type-checks the site (`astro check`), r
 unit tests and the whole scraper test suite, and builds the site, stopping at the first failure. It doesn't run the
 Playwright e2e tests below.
 
-`scraper/test_scrape.py` is a pytest suite covering the pure-function/parsing logic
-(`normalize_product`, weight/price
-parsing, WooCommerce/Shopify variation extraction, pagination, etc.) — no network
+The scraper's pytest suite has one file per module: `test_scrape.py`, `test_discovery.py`,
+`test_storage.py`, `test_reporting.py` and `test_normalize.py` in `scraper/` — no network
 access needed. Run it with:
 
 ```bash

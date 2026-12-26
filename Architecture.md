@@ -12,6 +12,7 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 | `scraper/rules.py` | Finds the facts on one product page (`read_page()`) |
 | `scraper/normalize.py` | Shop-platform data (WooCommerce, Shoptet, Upgates, Shopify) and our controlled vocabularies |
 | `scraper/compare_rules.py` | Reports how the rules read pages against the stored data, for work on the rules |
+| `scraper/data_quality.py` | Counts what was read at each roaster after a scrape, and finds drops |
 
 ## Discovery
 
@@ -54,6 +55,8 @@ Every page is read on every run, so a better rule takes effect on the next one.
 **Mass-delist guard** (issue #39): a clean-looking discovery that would drop more than half of a roaster's coffees (and at least 3) is more likely a redesign. The data is kept and the roaster reports `suspect`. `accept_delist_before` accepts a real change.
 
 **Price history:** `data/price_history.csv` gets a row when a price is new or changed. `correction` is `1` where the old AI extraction had recorded another price, so the site doesn't report it as a price change.
+
+**Quality history:** `data/quality_history.csv` gets a row when a roaster's counts change: coffees read in that run, flagged, incomplete, unclear, and each missing fact. The site never reads it.
 
 ## Flagged coffees
 

@@ -4,9 +4,10 @@
 // table below uses the same two colours on one shared scale.
 import Layout from '../layouts/Layout.astro';
 import BrewTimer from './BrewTimer';
+import RecipeBuild from './RecipeBuild.astro';
 import Signpost from './Signpost.astro';
 import { TextLink } from './TextLink';
-import { RECIPES } from '../lib/recipes';
+import { RECIPES, scaleText } from '../lib/recipes';
 import type { Lang } from '../lib/i18n';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 
@@ -59,6 +60,10 @@ const T = {
 
 const dose = parseInt(recipe.dose, 10);
 const water = parseInt(recipe.water, 10);
+const steps = [...(recipe.prep?.[lang] ?? []), ...recipe.steps[lang].slice(recipe.prep ? 1 : 0)].map((text, i) => ({
+  text: scaleText(text, dose, 1),
+  label: recipe.labels[i],
+}));
 const share = (dose / (dose + water)) * 100;
 const time = lang === 'sk' ? recipe.time.replace('min rest', 'min odstátie') : recipe.time;
 
@@ -114,8 +119,18 @@ const beanScales = [
     </div>
   </section>
 
+  <section class="mt-8" aria-labelledby="steps">
+    <RecipeBuild kind="brew" slug={method} steps={steps}>
+      <h2 slot="intro" id="steps" class="m-0 text-[clamp(2.75rem,6vw,5rem)] leading-[0.9]">{T.steps}</h2>
+      <p class="m-0 text-sm text-muted-foreground">
+        {T.basedOn}{' '}
+        <TextLink href={recipe.basedOn.href}>{recipe.basedOn.label[lang]}</TextLink>
+      </p>
+    </RecipeBuild>
+  </section>
+
   {
-    recipe.times ? (
+    recipe.times && (
       <BrewTimer
         client:visible
         lang={lang}
@@ -123,28 +138,8 @@ const beanScales = [
         method={recipe.steps[lang]}
         servings={recipe.servings.rows.slice(0, recipe.times.maxCups)}
       />
-    ) : (
-      <section class="mt-16" aria-labelledby="steps">
-        <h2 id="steps" class="sr-only">{T.steps}</h2>
-        <ol class="m-0 list-none p-0">
-          {
-            recipe.steps[lang].map((step, i) => (
-              <li class="grid grid-cols-[3rem_1fr] items-baseline gap-4 border-b py-5 sm:grid-cols-[6rem_1fr]">
-                <span aria-hidden="true" class="font-display text-5xl leading-none font-extrabold sm:text-6xl">
-                  {i + 1}
-                </span>
-                <span class="max-w-[44ch] text-xl leading-snug sm:text-2xl">{step}</span>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
     )
   }
-  <p class="mt-4 mb-0 text-sm text-muted-foreground">
-    {T.basedOn}{' '}
-    <TextLink href={recipe.basedOn.href}>{recipe.basedOn.label[lang]}</TextLink>
-  </p>
 
   <section class="full-bleed mt-16 bg-spruce py-12 text-white dark:bg-muted" aria-labelledby="grind">
     <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-4 px-4 sm:px-6">

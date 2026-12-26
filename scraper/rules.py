@@ -1,6 +1,6 @@
 """Read one coffee from a product page with fixed rules, no AI.
 
-`read_page()` finds the facts a page states and hands them to scrape.py's
+`read_page()` finds the facts a page states and hands them to normalize.py's
 `normalize_products()`, so vocabularies, roast splitting and validation stay in
 one place. A fact the page doesn't state is reported as a gap, never guessed.
 See docs/adr/0001-no-ai-in-extraction.md and GLOSSARY.md.
@@ -13,13 +13,14 @@ from itertools import takewhile
 
 from bs4 import BeautifulSoup
 
-from scrape import (
+from normalize import (
     BLEND_KEYWORDS,
     COFFEE_WORD_RE,
     HTML_PARSER,
     Hints,
     _countries_in,
     _name_roast_type,
+    extract_shopify_variations,
     extract_shoptet_variations,
     extract_stated_roast_type,
     extract_upgates_variations,
@@ -328,8 +329,10 @@ def find_category_roast(soup):
 
 
 def find_tiers(soup, product):
-    for extract in (extract_woocommerce_variations, extract_shoptet_variations, extract_upgates_variations):
-        tiers = extract(soup)[1]
+    for extract in (
+        extract_woocommerce_variations, extract_shoptet_variations, extract_upgates_variations, extract_shopify_variations,
+    ):
+        tiers = extract(soup)
         if tiers:
             return tiers
     return json_ld_tiers(product)
@@ -369,8 +372,11 @@ def find_price(soup, product, selectors=None):
     return None
 
 
-def find_weight(soup, own, lines, name, selectors=None):
-    """Weight of the bag the stated price buys, or None when that isn't certain."""
+def find_weight(soup, product, own, lines, name, selectors=None):
+    """Weight of the bag the stated price buys, or None when that isn't certain.
+
+    A weight printed without a label doesn't count: it can be a delivery limit or a brewing dose.
+    """
     chosen = parse_weight(_selected(soup, selectors, "weight") or "")
     if chosen:
         return chosen
@@ -380,6 +386,11 @@ def find_weight(soup, own, lines, name, selectors=None):
         return parse_weight(name) if parse_multipack(name) else in_name[0]
     if SET_RE.search(_fold(name)):
         return None
+    in_data = [parse_weight(str(product.get(key) or "")) for key in ("size", "name")] if product else []
+    # A ProductGroup with one size: its only variant names it ("Colombia · 200 g").
+    in_data += [parse_weight(str(v.get("size") or "")) for v in (product or {}).get("hasVariant") or [] if isinstance(v, dict)]
+    if len(sizes := set(in_data) - {None}) == 1:
+        return sizes.pop()
     for attribute in (_prestashop_product(soup).get("attributes") or {}).values():
         if isinstance(attribute, dict) and parse_weight(attribute.get("name")):
             return parse_weight(attribute["name"])
@@ -387,8 +398,6 @@ def find_weight(soup, own, lines, name, selectors=None):
     stated -= {None}
     if not stated:
         stated = {extract_woocommerce_weight(own)} - {None}
-    if not stated:
-        stated = {w for line in lines for t in WEIGHT_TOKEN_RE.findall(line) if (w := parse_weight(t)) and w >= MIN_BAG_G}
     return stated.pop() if len(stated) == 1 else None
 
 
@@ -409,8 +418,8 @@ def is_product_page(soup, product, selectors=None):
     )
 
 
-def read_page(html, url, today, category_roast_type=None, selectors=None, shop_tiers=None):
-    """Read one page. `shop_tiers` are tiers fetched separately (Shopify's .js endpoint)."""
+def read_page(html, url, today, category_roast_type=None, selectors=None):
+    """Read one product page's HTML."""
     soup = BeautifulSoup(html or "", HTML_PARSER)
     product = json_ld_product(soup)
     name = find_name(soup, product, selectors)
@@ -424,7 +433,7 @@ def read_page(html, url, today, category_roast_type=None, selectors=None, shop_t
     origin, blend_origins = find_origin(soup, own, lines, name)
     process = find_process(lines, name)
     roast_type = find_roast(soup, own, name)
-    tiers = shop_tiers or find_tiers(soup, product)
+    tiers = find_tiers(soup, product)
 
     # A cap or a cup has a name and a price too: something must say coffee.
     says_coffee = bool(
@@ -435,7 +444,7 @@ def read_page(html, url, today, category_roast_type=None, selectors=None, shop_t
     if not tiers:
         price = find_price(soup, product, selectors)
         if price:
-            weight_g = find_weight(soup, own, lines, name, selectors)
+            weight_g = find_weight(soup, product, own, lines, name, selectors)
             packaging = [{"weight": f"{weight_g} g" if weight_g else "", "price": price}]
     if not says_coffee:
         return PageReading(UNCLEAR, gaps=["is_coffee"], name=name)

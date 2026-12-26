@@ -1,6 +1,6 @@
 # Improving extraction rules
 
-For a page the rules flag or read wrong. Terms are in [`GLOSSARY.md`](../GLOSSARY.md); why there is no AI in the scrape is in [ADR 0001](./adr/0001-no-ai-in-extraction.md).
+For a page in the latest "Flagged coffees" issue, or one the rules read wrong. Terms are in [`GLOSSARY.md`](../GLOSSARY.md); why there is no AI in the scrape is in [ADR 0001](./adr/0001-no-ai-in-extraction.md).
 
 Run from the repo root. Keep `--pages` pointed at one directory outside the repo: pages are fetched once and reused, so shops aren't hit again.
 
@@ -20,7 +20,7 @@ Run from the repo root. Keep `--pages` pointed at one directory outside the repo
 
 ## Gotchas
 
-- **The stored data is not the truth.** The model invented prices (Alternativ's 1 kg tiers) and rejected real coffees, so a "differs" line can mean the rule is right. The page decides.
+- **The stored data is not the truth.** Entries with a `page_hash` were read by the old AI extraction, which invented prices and rejected real coffees. A "differs" line can mean the rule is right. The page decides.
 - **A coffee's name can be a place it isn't from**, and a shop can contradict itself. Conflicting origins stay flagged.
 - **Grind options look like roast types.** "Mletá na filter" says how it is ground.
 - **403 only on GitHub.** Shoptet shops sometimes refuse GitHub's servers and answer elsewhere. The rules are not the cause.

@@ -48,6 +48,7 @@ const T = {
     start: 'start at',
     amounts: 'Coffee and water',
     pours: 'Pours',
+    prepare: `Rinse the paper filter, add ${COFFEE_G} g of coffee and level it.`,
     poursNote: { bright: 'A bigger first pour keeps it bright.', sweet: 'A smaller first pour makes it sweeter.', full: 'More pours at the end make it stronger.' },
   },
   sk: {
@@ -75,6 +76,7 @@ const T = {
     start: 'základ',
     amounts: 'Káva a voda',
     pours: 'Zalievanie',
+    prepare: `Prepláchnite papierový filter, nasypte ${COFFEE_G} g kávy a zarovnajte ju.`,
     poursNote: { bright: 'Väčšie prvé zaliatie zachová sviežosť.', sweet: 'Menšie prvé zaliatie pridá sladkosť.', full: 'Viac zaliatí na konci pridá silu.' },
   },
 };
@@ -177,6 +179,7 @@ export default function FilterRecipe({ lang, coffees }: { lang: Lang; coffees: R
   const [choice, setChoice] = React.useState<Choice>({ taste: 'sweet', roast: 'light', process: 'washed' });
   const { taste, roast, process } = choice;
   const recipe = filterRecipe(choice);
+  const times = brewTimes(recipe);
   const run = `${taste}${roast}${process}`;
   const matching = coffees[process];
   const ratio = (recipe.water / COFFEE_G).toLocaleString(lang, { maximumFractionDigits: 1 });
@@ -290,7 +293,13 @@ export default function FilterRecipe({ lang, coffees }: { lang: Lang; coffees: R
         </section>
       </div>
       {/* A different recipe is a different brew, so the clock starts over. */}
-      <BrewTimer key={`${taste}${roast}`} lang={lang} times={brewTimes(recipe)} />
+      <BrewTimer
+        key={`${taste}${roast}`}
+        lang={lang}
+        times={times}
+        method={[t.prepare, ...times.steps.map((s) => s.text[lang])]}
+        servings={[[1, COFFEE_G, recipe.water]]}
+      />
       {matching.count > 0 && (
         <section aria-labelledby="coffees" className="mt-16">
           <h2 id="coffees" className="m-0">{t.coffees[process]}</h2>

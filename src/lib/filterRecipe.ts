@@ -60,6 +60,7 @@ export function filterRecipe({ taste, roast, process }: Choice) {
 export function brewTimes({ pours }: ReturnType<typeof filterRecipe>): BrewTimes {
   return {
     total: pours.length * POUR_EVERY_S + POUR_EVERY_S / 3,
+    maxCups: 1,
     steps: pours.map(({ at, to }, i) => ({
       at,
       text: {

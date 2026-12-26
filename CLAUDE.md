@@ -339,6 +339,9 @@ footer. React is available only as the runtime for shadcn/ui components
   - `brew-methods/[method].astro`: `BrewPage.astro`, data in
     `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
     cold brew), and its `pours` set how high the water stands.
+    The timer asks for the number of cups first (`servings` rows up to
+    `times.maxCups`), scales every amount to it, and shows the method's steps
+    beside the clock with the current one marked.
   - `filter-recipe.astro`: `FilterRecipePage.astro` with the hydrated
     `FilterRecipe.tsx`; every number and its source is in
     `src/lib/filterRecipe.ts`, and it feeds `BrewTimer.tsx`.

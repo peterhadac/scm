@@ -41,10 +41,18 @@ jobs:
       - run: uv run --directory scraper crawl4ai-setup
       - name: Scrape
         run: uv run --directory scraper python scrape.py --flagged-report "$RUNNER_TEMP/flagged.md"
-      # Issues #28, #338: keeps one open "Roaster health: <name>" issue for
-      # each roaster that is non-ok for 3+ runs in a row, or reads ok with no
-      # published coffees. Updates its text instead of commenting, and closes
-      # it when the roaster reads ok with published coffees.
+      # Issue #341: adds this run's counts per roaster to quality_history.csv,
+      # and the totals to the run summary. Before the health step, which looks
+      # for drops in that history.
+      - name: Record data quality
+        # Must never stop the commit step below from saving the day's data.
+        continue-on-error: true
+        run: uv run --directory scraper python data_quality.py
+      # Issues #28, #338, #341: keeps one open "Roaster health: <name>" issue
+      # for each roaster that is non-ok for 3+ runs in a row, reads ok with no
+      # published coffees, or reads ok with far fewer coffees than lately.
+      # Updates its text instead of commenting, and closes it when the roaster
+      # reads ok and none of these hold.
       - name: Escalate roasters non-ok for 3+ consecutive runs
         # A failed gh call must not stop the commit step below from saving the day's data.
         continue-on-error: true
@@ -63,7 +71,9 @@ jobs:
           # created on the first run with >=1 ok product; git add errors on
           # a pathspec that matches nothing, hence the existence guard
           [ -f data/price_history.csv ] && git add data/price_history.csv
-          if git diff --quiet --staged -- data/products.yaml data/scrape_status.yaml data/price_history.csv; then
+          # created by the "Record data quality" step, which may have failed
+          [ -f data/quality_history.csv ] && git add data/quality_history.csv
+          if git diff --quiet --staged -- data/products.yaml data/scrape_status.yaml data/price_history.csv data/quality_history.csv; then
             echo "No changes to commit"
             exit 0
           fi

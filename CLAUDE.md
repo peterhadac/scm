@@ -14,6 +14,7 @@ scraper/
   rules.py             ← reads one product page with fixed rules, no AI
   normalize.py         ← shop-platform data + controlled vocabularies, shared by scrape.py and rules.py
   compare_rules.py     ← report: what rules.py reads vs what data/products.yaml stores
+  data_quality.py      ← counts per roaster after each scrape → quality_history.csv (issue #341)
   fixtures/            ← trimmed real shop pages for test_rules.py
   pyproject.toml       ← uv project: runtime deps + pytest dev dep
   uv.lock              ← pinned lockfile
@@ -21,6 +22,7 @@ data/
   products.yaml        ← per-product intermediate: fields, status, packaging (see Architecture.md)
   scrape_status.yaml    ← per-roaster health: status + consecutive_non_ok streak, committed alongside products.yaml (see "Observability" below)
   price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant, roast_type), `roast_type` set only for a URL split into several roast types, appended only when that tier's price is new or changed; a no-change run appends nothing
+  quality_history.csv   ← coffees read, flagged, incomplete, unclear and missing facts per roaster (issue #341); a row only when a roaster's numbers changed, never read by the site
 src/
   layouts/Layout.astro   ← page shell: header island + main + footer, plus the non-UI inline scripts (theme pre-paint, lang persistence, analytics)
   pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below
@@ -183,8 +185,25 @@ happened.
    annotates — it has no `GITHUB_TOKEN`; `scrape.yml`'s "Escalate roasters
    non-ok for 3+ consecutive runs" step runs `scraper/roaster_health.py`
    after the scraper, which keeps one open issue titled
-   `Roaster health: <name>` for each of them, and for each roaster that
-   reads `ok` but has no published coffees.
+   `Roaster health: <name>` for each of them, for each roaster that
+   reads `ok` but has no published coffees, and for each whose coffees read
+   dropped (see "Data quality").
+
+### Data quality (`data/quality_history.csv`)
+
+A roaster can read `ok` while fewer of its coffees can be read (issue #341).
+`scraper/data_quality.py` counts each roaster's product URLs after every scrape:
+
+- **`read`**: `ok`, not flagged, and `last_seen` is the date of the roaster's
+  last run. Counting every `ok` entry would hide a problem for up to 21 days.
+- **`flagged`, `incomplete`, `unclear`, `missing_*`**: everything stored,
+  whichever run it is from.
+
+A row holds until the roaster's next one, and a second run on the same day
+replaces that day's rows. A failed run is recorded with its low `read`, but
+raises nothing. `roaster_health.py` raises a drop when the last run was `ok`
+and `read` is less than half of the highest number in the last 14 days, and at
+least 3 fewer. The run's summary page shows the totals and their change.
 
 ### Flagged coffees
 
@@ -207,15 +226,18 @@ permissions:
   issues: write              # for the escalation step below (issue #28)
 ```
 
-Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-setup` (installs Playwright/Patchright browsers) → run scraper → **escalate roasters non-ok for 3+ consecutive runs** → commit `data/products.yaml` + `data/scrape_status.yaml` + `data/price_history.csv` → push → **open the "Flagged coffees" issue** and close the previous one.
+Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-setup` (installs Playwright/Patchright browsers) → run scraper → **record data quality** → **escalate roasters non-ok for 3+ consecutive runs** → commit `data/products.yaml` + `data/scrape_status.yaml` + `data/price_history.csv` + `data/quality_history.csv` → push → **open the "Flagged coffees" issue** and close the previous one.
 
-- The escalation step (issues #28, #338) runs `scraper/roaster_health.py`,
+- The data quality step (issue #341) runs `scraper/data_quality.py` (see "Data
+  quality" above). `continue-on-error` lets the data commit go ahead if it fails.
+- The escalation step (issues #28, #338, #341) runs `scraper/roaster_health.py`,
   which compares the fresh data with the open `Roaster health: <name>` issues
   that `github-actions[bot]` opened. A roaster needs attention at
   `consecutive_non_ok >= 3`, or when its status is `ok` but it has no
-  `status: ok` product. The script opens an issue, or updates the open one's
-  text without commenting, and closes it with a comment once the roaster
-  reads `ok` with published coffees or has left `roasters.yaml`. One or two
+  `status: ok` product or its coffees read dropped. The script opens an issue,
+  or updates the open one's text without commenting, and closes it with a
+  comment once the roaster reads `ok` and none of these hold, or has left
+  `roasters.yaml`. One or two
   non-ok runs leave an open issue as it is, and a roaster missing from
   `data/scrape_status.yaml` changes nothing. If a `gh` call fails, the other
   roasters are still handled and the run shows an error, but
@@ -227,7 +249,7 @@ Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-s
   `scrape_status.yaml`/`price_history.csv`), so any one of them changing
   triggers a commit; `price_history.csv` is `git add`ed behind an existence
   guard since it only appears once the first run with an `ok` product has
-  happened.
+  happened, and so is `quality_history.csv`, whose step may fail.
 - **The push to `main` does NOT trigger `pages.yml`** — a push made with the default `GITHUB_TOKEN` (which `actions/checkout` uses here) doesn't fire other workflows' `on: push`, to prevent recursive runs. `pages.yml` instead listens for `scrape.yml`'s completion via `workflow_run` (see below). Ordinary human pushes to `main` are unaffected and still trigger `pages.yml` normally.
 
 ### `pages.yml` — build & deploy (Astro is **not** auto-built by Pages)

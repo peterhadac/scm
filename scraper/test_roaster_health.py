@@ -16,8 +16,8 @@ ROASTERS = [{"name": NAME, "slug": "zlty"}]
 OK_ENTRY = {"status": "ok"}
 
 
-def record(status="ok", streak=0):
-    return {"zlty": {"name": NAME, "status": status, "consecutive_non_ok": streak}}
+def record(status="ok", streak=0, last_run="2026-12-26"):
+    return {"zlty": {"name": NAME, "status": status, "consecutive_non_ok": streak, "last_run": last_run}}
 
 
 def issue(number=7, title=TITLE, body="old text", login="app/github-actions"):
@@ -72,6 +72,65 @@ def test_unknown_status_is_not_published_and_does_not_fail():
     products = {"zlty": [{"status": "something-new"}, {}]}
     assert [a.kind for a in plan(ROASTERS, record(), products, [])] == ["create"]
     assert plan(ROASTERS, record(), {"zlty": [*products["zlty"], OK_ENTRY]}, []) == []
+
+
+def coffees(read, flagged=(), last_seen="2026-12-26"):
+    """`read` coffees read in the last run, plus one flagged coffee for each list of missing facts."""
+    entries = [{"status": "ok", "url": f"r{i}", "last_seen": last_seen} for i in range(read)]
+    return {"zlty": entries + [{"status": "ok", "url": f"f{i}", "last_seen": "2026-12-20", "flagged": list(f)} for i, f in enumerate(flagged)]}
+
+
+def history(*reads):
+    return [{"date": day, "roaster": "zlty", "read": read} for day, read in reads]
+
+
+def test_opens_an_issue_when_far_fewer_coffees_are_read():
+    products = coffees(4, [["price"], ["price", "roast_type"], ["price"]])
+    [action] = plan(ROASTERS, record(), products, [], history(("2026-12-01", 10), ("2026-12-26", 4)))
+    assert (action.kind, action.title) == ("create", TITLE)
+    assert "only 4 of its coffees could be read in full. It was 10 until 2026-12-25." in action.text
+    assert "Most often missing: `price` 3×, `roast_type` 1×." in action.text
+    assert "closed when the number recovers, or the higher one is more than 14 days old." in action.text
+
+
+def test_a_drop_without_missing_facts_says_so():
+    [action] = plan(ROASTERS, record(), coffees(4), [], history(("2026-12-01", 10)))
+    assert "No page is missing a fact" in action.text
+
+
+def test_half_of_the_coffees_or_no_history_raises_nothing():
+    assert plan(ROASTERS, record(), coffees(5), [], history(("2026-12-01", 10))) == []
+    assert plan(ROASTERS, record(), coffees(4), [], []) == []
+    other = [dict(row, roaster="iny") for row in history(("2026-12-01", 10))]
+    assert plan(ROASTERS, record(), coffees(4), [], other) == []
+
+
+def test_a_failed_run_is_not_a_drop():
+    failed = history(("2026-12-01", 10), ("2026-12-26", 0))
+    unread = coffees(10, last_seen="2026-12-25")
+    assert plan(ROASTERS, record("failed", 1), unread, [], failed) == []
+    [action] = plan(ROASTERS, record("failed", 3), unread, [], failed)
+    assert "non-ok for 3 scrape runs" in action.text
+
+    good_again = [*failed, *history(("2026-12-27", 10))]
+    products = coffees(10, last_seen="2026-12-27")
+    assert plan(ROASTERS, record(last_run="2026-12-27"), products, [], good_again) == []
+
+
+@pytest.mark.parametrize(
+    ("read", "last_run", "kinds"),
+    [(4, "2027-01-08", ["update"]), (4, "2027-01-09", ["close"]), (5, "2026-12-27", ["close"])],
+)
+def test_drop_issue_closes_when_the_number_recovers_or_the_higher_one_is_old(read, last_run, kinds):
+    rows = history(("2026-12-01", 10), ("2026-12-26", 4))
+    products = coffees(read, last_seen=last_run)
+    assert [a.kind for a in plan(ROASTERS, record(last_run=last_run), products, [issue()], rows)] == kinds
+
+
+def test_drop_of_a_removed_roaster_only_closes_its_issue():
+    [action] = plan([], record(), coffees(4), [issue()], history(("2026-12-01", 10)))
+    assert action.kind == "close"
+    assert "no longer in `roasters.yaml`" in action.text
 
 
 def test_updates_the_open_issue_only_when_the_text_changed():

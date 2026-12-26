@@ -92,7 +92,7 @@ def test_shoptet_category_page_is_not_a_coffee():
 
 
 def test_product_without_any_sign_of_coffee_is_unclear():
-    reading = read(page("<p>Čierna čiapka</p>", name="Zimná čiapka"))
+    reading = read(page("<p>Čierna bunda</p>", name="Zimná bunda"))
     assert (reading.outcome, reading.gaps) == (rules.UNCLEAR, ["is_coffee"])
 
 
@@ -114,6 +114,22 @@ def test_several_sizes_with_one_price_flag_the_weight():
 def test_a_weight_without_a_label_is_not_the_bag():
     reading = read(page("<p>Praženie: espresso</p><p>Doručenie do</p><p>15 kg</p>"))
     assert reading.gaps == ["weight_g"]
+
+
+@pytest.mark.parametrize("price, weight", [("13.90", "15 kg"), ("90.00", "100 g")])
+def test_an_impossible_price_per_100g_is_flagged_not_published(price, weight):
+    reading = read(page(f"<p>Praženie: espresso</p><p>Hmotnosť: {weight}</p>", price=price))
+    assert (reading.outcome, reading.gaps, reading.entries) == (rules.UNCLEAR, ["implausible_price"], [])
+
+
+@pytest.mark.parametrize("name", ["origami filtre M 100ks", "2hands cap", "Čiapka čierna", "Tote bag"])
+def test_merchandise_is_not_coffee(name):
+    assert read(page("<p>x</p>", name=name)).outcome == rules.NOT_COFFEE
+
+
+@pytest.mark.parametrize("name", ["Capucas Honduras", "Káva na filter", "Cape Town blend", "Fellowship blend"])
+def test_coffees_with_similar_words_stay(name):
+    assert normalize.is_coffee(name)
 
 
 def test_a_set_never_takes_one_bags_weight():

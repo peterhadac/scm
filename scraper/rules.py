@@ -77,6 +77,9 @@ SET_RE = re.compile(r"(?<![a-z])(?:set|sada|balik|balicek|trio|duo|kalendar|tast
 VARIANT_SUFFIX_RE = re.compile(r"\s+-\s+[^:-]{3,40}:\s.*$")
 # Smaller amounts on a page are brewing doses, not bags.
 MIN_BAG_G = 40
+# Euros per 100 g. Real coffees run from about 1.90 to 33; outside this range the
+# weight or the price was misread.
+PLAUSIBLE_PER_100G = (1, 60)
 
 
 @dataclass
@@ -469,4 +472,8 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
     )
     entries = normalize_products(raw, url, today, hints)
     gaps = sorted({gap for e in entries for gap in e.get("missing_fields", [])})
+    low, high = PLAUSIBLE_PER_100G
+    per_100g = [t["price"] / t["weight_g"] * 100 for e in entries for t in e["packaging"] if t["weight_g"]]
+    if any(not low <= p <= high for p in per_100g):
+        return PageReading(UNCLEAR, gaps=["implausible_price"], name=name)
     return PageReading(COFFEE, entries, gaps, name)

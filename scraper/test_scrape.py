@@ -86,6 +86,7 @@ def _no_real_politeness_sleep(monkeypatch):
         return None
 
     monkeypatch.setattr(scrape.asyncio, "sleep", instant_sleep)
+    monkeypatch.setattr(scrape, "SECOND_TRY_DELAY_SECONDS", 0)  # some tests put the real sleep back
 
 
 # --- load_products (YAML date round-trip) ------------------------------------
@@ -596,6 +597,8 @@ def test_is_coffee_drops_non_coffee(name):
 @pytest.mark.parametrize(
     "href",
     [
+        "https://x.sk/ro",
+        "https://x.sk/it/",
         "https://x.sk/kosik/",
         "https://x.sk/prihlasenie/",
         "https://x.sk/kontakt/",
@@ -2729,7 +2732,7 @@ async def test_run_resets_consecutive_non_ok_when_roaster_recovers(monkeypatch, 
 
     async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         call_count["n"] += 1
-        if call_count["n"] == 1:
+        if call_count["n"] <= 2:  # both tries of the first run
             return existing_entries, "failed"
         return [{"name": roaster["name"], "url": roaster["url"] + "p"}], "ok"
 

@@ -4,10 +4,19 @@ import { test, expect, type Page } from '@playwright/test';
 // they must all be there, and none may remain on the single-origin
 // filter/espresso pages. "All" deliberately keeps them (it stays literal).
 
-const rowOrigins = (page: Page) =>
-  page
-    .locator('#coffee-table tbody tr:not([hidden])')
-    .evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.origin));
+// Of every coffee: the table draws the first 60 and adds the rest on demand.
+async function rowOrigins(page: Page) {
+  const count = page.locator('#result-count');
+  await expect(count).not.toHaveText('', { timeout: 15_000 });
+  const total = parseInt(await count.innerText(), 10);
+  const rows = page.locator('#coffee-table tbody tr');
+  await expect(async () => {
+    const more = page.locator('#show-more');
+    if (await more.count()) await more.evaluate((button: HTMLElement) => button.click());
+    expect(await rows.count()).toBe(total);
+  }).toPass({ intervals: [50] });
+  return rows.evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.origin));
+}
 
 test('blends page shows only Blend rows', async ({ page }) => {
   await page.goto('/scm/coffees/blends/');

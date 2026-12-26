@@ -144,7 +144,8 @@ interface Props {
 }
 
 // One coffee: all seven columns on desktop, folded into two or three below lg.
-export function CoffeeTableRow({ coffee: r, lang, roastLocked, stale, ticked, tickDisabled, onToggle }: Props) {
+// Memoized, so showing more rows doesn't redraw the ones already there.
+export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, lang, roastLocked, stale, ticked, tickDisabled, onToggle }: Props) {
   const t = UI[lang];
   const eur = (n: number) => formatEur(n, lang);
   const staleMarker = stale ? (
@@ -180,7 +181,7 @@ export function CoffeeTableRow({ coffee: r, lang, roastLocked, stale, ticked, ti
           className="absolute top-2.5 right-2 text-muted-foreground opacity-40 hover:opacity-100 focus-visible:opacity-100 max-lg:hidden"
         >
           <a
-            href={r.reportHref}
+            href={`https://github.com/peterhadac/scm/issues/new?template=wrong-data.yml&title=${encodeURIComponent(`Wrong data: ${r.name}`)}&product-url=${encodeURIComponent(r.url)}`}
             target="_blank"
             rel="noopener noreferrer"
             title={t.reportRowTitle(r.name)}
@@ -324,4 +325,4 @@ export function CoffeeTableRow({ coffee: r, lang, roastLocked, stale, ticked, ti
       </TableCell>
     </TableRow>
   );
-}
+});

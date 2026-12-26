@@ -9,7 +9,6 @@ export interface TableRowData {
   id: string;
   name: string;
   url: string;
-  reportHref: string;
   roaster: string;
   origin: string;
   originLabel: string | null;
@@ -31,6 +30,16 @@ export interface TableRowData {
   // row still shows, flagged, and sorts with the rows lacking a value.
   priceUnclear: boolean;
   best: boolean;
+}
+
+// The packs as sent to the browser: field names once, then only values. Astro
+// would repeat all 21 names for each of 1500 packs, over half of the page.
+export const packRows = (rows: TableRowData[]) =>
+  JSON.stringify([Object.keys(rows[0] ?? {}), ...rows.map((r) => Object.values(r))]);
+
+export function unpackRows(packed: string): TableRowData[] {
+  const [keys, ...rows] = JSON.parse(packed) as [string[], ...unknown[][]];
+  return rows.map((values) => Object.fromEntries(keys.map((key, i) => [key, values[i]])) as unknown as TableRowData);
 }
 
 // One table row: a coffee, shown at its cheapest pack per 100 g.

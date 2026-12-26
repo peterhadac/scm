@@ -5,7 +5,9 @@ import {
   groupByCoffee,
   isDataStale,
   isRowStale,
+  packRows,
   uniqueOptions,
+  unpackRows,
   visibleCoffees,
   type TableRowData,
 } from '@/lib/coffeeTable';
@@ -15,7 +17,6 @@ const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
   id: `${url}-${over.weight}`,
   name: url,
   url,
-  reportHref: '',
   roaster: 'Goriffee',
   origin: 'Kenya',
   originLabel: 'Kenya',
@@ -41,6 +42,12 @@ type View = Parameters<typeof visibleCoffees>[1];
 const show = (rows: TableRowData[], view: Partial<View> = {}, lang: Lang = 'en') =>
   visibleCoffees(rows, { query: '', filters: NO_FILTERS, limit: null, sort: { key: 'per100g', dir: 'asc' }, ...view }, lang);
 const urls = (rows: TableRowData[], view?: Partial<View>, lang?: Lang) => show(rows, view, lang).map((c) => c.url);
+
+test('packs arrive in the browser unchanged', () => {
+  const rows = [pack('a', { name: 'Quote " & <b>', history: { first: 9, since: '2026-01-01', points: null } }), pack('b', { originLabel: null, weight: null })];
+  expect(unpackRows(packRows(rows))).toEqual(rows);
+  expect(unpackRows(packRows([]))).toEqual([]);
+});
 
 test('a coffee is one row at its cheapest pack, with every pack as an option', () => {
   const small = pack('kenya', { weight: 250, price: 10, per100g: 4 });

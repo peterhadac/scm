@@ -13,7 +13,7 @@ import {
   type CoffeeRow,
   type RoastType,
 } from '../lib/coffees';
-import type { TableRowData } from '../lib/coffeeTable';
+import { packRows, type TableRowData } from '../lib/coffeeTable';
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
 import { localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
@@ -80,10 +80,9 @@ const historyOf = (c: CoffeeRow): TableRowData['history'] => {
 const rows: TableRowData[] = coffees.map((c, i) => {
   const per100g = c.weight_g ? (c.price / c.weight_g) * 100 : null;
   return {
-    id: `${i}-${c.url}-${c.weight_g}-${c.variant ?? ''}`,
+    id: String(i),
     name: c.name,
     url: safeUrl(c.url),
-    reportHref: `https://github.com/peterhadac/scm/issues/new?template=wrong-data.yml&title=${encodeURIComponent(`Wrong data: ${c.name}`)}&product-url=${encodeURIComponent(c.url)}`,
     roaster: c.roaster,
     origin: c.origin ?? '',
     originLabel: localizedOrigin(c.origin, lang),
@@ -142,7 +141,7 @@ const summary = {
   outline={outline}
   ruler={ruler}
   lang={lang}
-  rows={rows}
+  packedRows={packRows(rows)}
   roastLocked={Boolean(roastType)}
   roastOptions={roastOptions}
   summary={summary}

@@ -24,7 +24,7 @@ The coffee-cherry map pin on a square chip, followed by "Slovak Coffee Map" on o
 | Map Paper | `#F4F7F2` | Page background |
 | Clearing | `#E4ECE1` | Table headers, secondary surfaces |
 
-**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Two exceptions carry the brand, not an action: the logo and the homepage hero's ground. The honey trail mark is its own, darker yellow.
+**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Three exceptions carry the brand, not an action: the logo, the homepage hero's ground and the site's name in the footer, where the cursor lights it. The honey trail mark is its own, darker yellow.
 
 Never set yellow text on a light background: it is unreadable. Text links and focus rings are trail blue (`--link`, `--ring`).
 
@@ -50,7 +50,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | Coffee tables, single origins | One short band with a price ruler from €0, drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
 | Origins | The coffee belt, cropped just past the tropics; on phones it folds into three strips |
 | Drinks | The page is the glass: ingredients as full-width layers in pouring order |
-| Brew methods | Coffee and water drawn to true scale; a timer that counts up along the recipe's own steps |
+| Brew methods | Coffee and water drawn to true scale; a timer that counts up along the recipe's own steps while the poured water rises through it |
 | This week | The answer as one sentence, then a signpost: cheaper coffees point right, dearer ones left, the biggest move on top; never claim "nothing changed" when no shop was read |
 | Catalogue stats | Full-width bands cut in proportion |
 | AI picker | The command is the headline |
@@ -85,8 +85,9 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 |---|---|---|
 | Moving between pages | Page side-by-side | automatic (cross-document view transition) |
 | Buttons | Button press and hover | automatic (`buttonVariants`) |
-| Popover (map towns too), header menu, search dialog | Menu dropdown | automatic (`data-slot`) |
-| Mobile menu, mobile filters | Drawer / sheet | automatic (`data-slot`) |
+| Popover (map towns too), search dialog | Menu dropdown | automatic (`data-slot`) |
+| Main menu, mobile filters | Drawer / sheet | automatic (`data-slot`) |
+| Main menu's leading bands and links | Drawer / sheet, Texts reveal | `menu-gate`, `t-reveal` |
 | Rows, badges, menu links, other hover colour | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Theme toggle, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |
 | Hero, empty state | Texts reveal | `t-reveal`, `--i` for the stagger |
@@ -97,6 +98,9 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Outbound arrow | Learn more hover | `t-learn-arrow` |
 | Signpost plates, origin countries, town dots | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Homepage call to action | Button press and hover | `t-press` |
+| Footer name lit around the cursor | Hover: 120 ms in, 200 ms out | `t-spotlight` |
+
+One exception, chosen by the owner from 21st.dev: the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
 
 Never animated: focus rings, table rows while filtering, content on first load (the hero excepted), the ridge and price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
 

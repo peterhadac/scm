@@ -22,7 +22,7 @@ src/
   pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below
   content/docs/          ← MDX for about-data only
   components/ui/*.tsx    ← shadcn/ui components (installed by the shadcn CLI; ours to edit)
-  components/SiteHeader.tsx ← header island: NavigationMenu (desktop), Sheet (mobile), theme toggle
+  components/SiteHeader.tsx ← header island: search, theme toggle, main menu (a Sheet at every width)
   components/CoffeeTable.astro  ← build-time half of the table: selects rows, computes summary/best value, localizes labels
   components/CoffeeTableIsland.tsx ← hydrated table UI: search, filters, sorting, shadcn Table
   lib/coffees.ts       ← build-time data layer: reads data/products.yaml + roasters.yaml, flattens to table rows
@@ -304,8 +304,12 @@ footer. React is available only as the runtime for shadcn/ui components
     `SignpostPole.astro` (the pole plates hang on), `TextLink.tsx` (every
     link in running text; adds the new-tab attributes for other sites) and
     the `full-bleed` utility in `tailwind.css` (a band as wide as the screen).
+  - **Page shell** (`Layout.astro`, all from `NAV` in `src/lib/nav.ts`):
+    `Breadcrumbs.tsx` on every page but the homepage and 404 (trail from
+    `breadcrumbs()`; pass `crumb` to Layout when the title is too long for it)
+    and `SiteFooter.astro`, dark in both themes through `.spruce-ground`.
   - **From 21st.dev**, adapted: `ui/map.tsx` (mapcn, on MapLibre), `ui/comparison-table.tsx` and the histogram in
-    `PriceRuler.tsx`. The filters, search, timer and sparkline follow 21st
+    `PriceRuler.tsx`. The filters, search, timer, sparkline, menu, breadcrumb and footer follow 21st
     designs but are built from shadcn parts.
   - **Composite components that need JSX logic** (e.g. a mapped table) go
     in their own `.tsx` file (`DigestTable.tsx`, `mdxComponents.tsx`):
@@ -333,7 +337,7 @@ footer. React is available only as the runtime for shadcn/ui components
   - `drinks/[slug].astro`: `DrinkPage.astro`, data in `src/lib/drinks.ts`.
   - `brew-methods/[method].astro`: `BrewPage.astro`, data in
     `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
-    cold brew).
+    cold brew), and its `pours` set how high the water stands.
   - `this-week.astro` (`WeeklyDigest.astro`): price changes on one signpost,
     one plate per coffee (`changesByCoffee()` in `src/lib/digest.ts` joins its
     bag sizes; a coffee sold in both roasts counts once). When no shop was read inside the

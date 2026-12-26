@@ -3,6 +3,7 @@
 import { load } from 'js-yaml';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+import { isListed } from './coffees';
 
 export interface CatalogueStats {
   totalOk: number;
@@ -52,7 +53,7 @@ export function buildStats(): CatalogueStats {
   for (const [slug, entries] of Object.entries(products)) {
     if (!listed.has(slug)) continue;
     for (const entry of entries) {
-      if (entry.status === 'ok') {
+      if (isListed(entry)) {
         totalOk++;
         const rtt = entry.roast_type;
         if (rtt) roastTypeCounts[rtt] = (roastTypeCounts[rtt] || 0) + 1;

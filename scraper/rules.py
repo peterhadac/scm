@@ -414,6 +414,16 @@ def find_weight(soup, product, own, lines, name, selectors=None):
     return stated.pop() if len(stated) == 1 else None
 
 
+def find_stock(soup, product):
+    """Stock status, or None when unstated. One option in stock means the coffee is in stock."""
+    # PrestaShop's offer covers only the option the page opens on.
+    if (_prestashop_product(soup).get("quantity_all_versions") or 0) > 0:
+        return "in-stock"
+    stated = [STOCK_BY_SCHEMA.get(str(o.get("availability") or "").rsplit("/", 1)[-1]) for o in _offers(product)]
+    # An offer that states nothing could be on sale, so it rules out "sold out".
+    return next((s for s in ("in-stock", "pre-order", None, "out-of-stock") if s in stated), None)
+
+
 def is_product_page(soup, product, selectors=None):
     """True when the page's markup says it sells one product."""
     if soup.body and "type-category" in soup.body.get("class", []):
@@ -464,7 +474,6 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
     if not tiers and not packaging:
         return PageReading(UNCLEAR, gaps=["price"], name=name)
 
-    availability = next((str(o.get("availability") or "").rsplit("/", 1)[-1] for o in _offers(product)), "")
     raw = {
         "name": name,
         "origin": origin,
@@ -473,7 +482,7 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
         "roast_type": "omni" if roast_type == "omni" else None,
         "packaging": packaging,
         "is_decaffeinated": True if DECAF_RE.search(_fold(name)) else None,
-        "stock_status": STOCK_BY_SCHEMA.get(availability),
+        "stock_status": find_stock(soup, product),
     }
     hints = Hints(
         variation_tiers=tiers or None,

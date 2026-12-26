@@ -79,6 +79,19 @@ test('flattenProducts reads decaf from the flag or the name, and keeps what a bl
   expect(rows.map((r) => r.blend_origins)).toEqual([undefined, undefined, undefined, ['Brazil', 'India']]);
 });
 
+test('flattenProducts leaves out sold-out coffees and marks pre-orders', () => {
+  const rows = withFiles(
+    catalogue([
+      product({ url: '1', stock_status: 'out-of-stock' }),
+      product({ url: '2', stock_status: 'pre-order' }),
+      product({ url: '3', stock_status: 'in-stock' }),
+      product({ url: '4', stock_status: null }),
+    ]),
+    flattenProducts,
+  );
+  expect(rows.map((r) => [r.url, r.stock_status])).toEqual([['2', 'pre-order'], ['3', undefined], ['4', undefined]]);
+});
+
 test('selectCoffees narrows by roast, origin, blend and decaf together', () => {
   const kenya = row();
   const brazil = row({ origin: 'Brazil', roast_type: 'espresso', is_decaffeinated: true });

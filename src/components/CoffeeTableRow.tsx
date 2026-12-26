@@ -232,6 +232,11 @@ export function CoffeeTableRow({ coffee: r, lang, roastLocked, stale, ticked, ti
                 .filter(Boolean)
                 .join(' · ')}
             </span>
+            {r.stockLabel && (
+              <Badge variant="outline" className="mt-1.5 flex">
+                {r.stockLabel}
+              </Badge>
+            )}
             {r.options.length > 1 && <PackOptions coffee={r} lang={lang} />}
           </div>
         </div>

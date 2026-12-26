@@ -78,8 +78,14 @@ export interface CoffeeRow {
   blend?: true;
   blend_origins?: string[];
   is_decaffeinated?: boolean;
-  stock_status?: string;
+  // Only set on coffees that can be ordered but aren't in stock yet.
+  stock_status?: 'pre-order';
 }
+
+// Sold-out coffees aren't listed anywhere on the site (#142). The next scrape
+// after a restock brings them back.
+export const isListed = (product: { status: string; stock_status?: string | null }) =>
+  product.status === 'ok' && product.stock_status !== 'out-of-stock';
 
 function loadYaml<T>(relativePath: string): T {
   const file = path.join(process.cwd(), relativePath);
@@ -93,7 +99,7 @@ function isDecaf(product: ProductEntry): boolean {
   return product.is_decaffeinated === true || /decaf|bezkofe/i.test(product.name);
 }
 
-// Explodes each ok-status product's packaging tiers into flat rows, joined
+// Explodes each listed product's packaging tiers into flat rows, joined
 // with the roaster's display name from roasters.yaml by slug — mirrors
 // scraper/scrape.py's old flatten_to_coffees(), now run at site-build time
 // instead of by the Python scraper.
@@ -110,7 +116,7 @@ export function flattenProducts(): CoffeeRow[] {
     const roasterName = roasterBySlug.get(slug)?.name;
     if (roasterName === undefined) continue;
     for (const product of entries) {
-      if (product.status !== 'ok') continue;
+      if (!isListed(product)) continue;
       for (const tier of product.packaging ?? []) {
         const key = `${product.url}|${tier.weight_g}|${product.roast_type}|${tier.variant ?? ''}`;
         if (seen.has(key)) continue;
@@ -131,6 +137,7 @@ export function flattenProducts(): CoffeeRow[] {
             ...(product.blend_origins?.length && { blend_origins: product.blend_origins }),
           }),
           ...(isDecaf(product) && { is_decaffeinated: true }),
+          ...(product.stock_status === 'pre-order' && { stock_status: 'pre-order' as const }),
         });
       }
     }

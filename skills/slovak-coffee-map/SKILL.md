@@ -31,6 +31,7 @@ Shape: `{ generated, source, license, count, coffees: [...] }`. Each row in
 | `weight_g`, `price` | Package size (g) and price (EUR) |
 | `url` | The roaster's own product page — this is the buy link |
 | `last_seen` | Date the entry was last confirmed on the roaster's site |
+| `stock_status` | `pre-order` when the coffee can't ship yet; absent otherwise. Coffees marked sold out are not in the file |
 | `blend`, `blend_origins` | Present on blends only; `blend_origins` lists component countries when known |
 
 Weekly-updated price-change feed (optional, for "anything on sale?"):

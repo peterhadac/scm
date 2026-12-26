@@ -24,6 +24,7 @@ const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
   processLabel: 'Washed',
   processVariant: 'washed',
   decaf: false,
+  stockLabel: null,
   roast: 'filter',
   roastLabel: 'Filter',
   variant: '',

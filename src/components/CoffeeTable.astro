@@ -16,7 +16,7 @@ import {
 import type { TableRowData } from '../lib/coffeeTable';
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
-import { localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
+import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, type Lang } from '../lib/i18n';
 import CoffeeKinds from './CoffeeKinds.astro';
 import CoffeeTableIsland from './CoffeeTableIsland';
 
@@ -94,6 +94,7 @@ const rows: TableRowData[] = coffees.map((c, i) => {
     processLabel: localizedProcess(c.process, lang),
     processVariant: (c.process && PROCESS_VARIANTS.has(c.process) ? c.process : 'process') as TableRowData['processVariant'],
     decaf: Boolean(c.is_decaffeinated),
+    stockLabel: localizedStockStatus(c.stock_status, lang),
     roast: c.roast_type ?? '',
     roastLabel: localizedRoastType(c.roast_type, lang) ?? '',
     variant: variantLabel(c.variant),

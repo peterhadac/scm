@@ -111,6 +111,8 @@ tested by `pnpm test:unit`.
   like "500g" is dropped.
 - The roast type sits under the name, except on the roast-type pages, so capsules and drip bags
   never pass for bags of beans.
+- Coffees the shop marks as sold out are left out of the whole site (`isListed()` in
+  `lib/coffees.ts`); a pre-order has a "Pre-order" badge under its name.
 - "Decaf" shows whether or not the process is known.
 - "Best value" marks the lowest €/100 g, only on pages with 3 or more coffees.
 - Prices go through `formatEur(amount, lang)`: "€3.00" in English, "3,00 €" in Slovak.

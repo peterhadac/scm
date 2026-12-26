@@ -181,10 +181,10 @@ happened.
    `::error::` annotation for any roaster whose `consecutive_non_ok` has
    reached `CONSECUTIVE_NON_OK_ALERT_THRESHOLD` (3). The scraper itself only
    annotates — it has no `GITHUB_TOKEN`; `scrape.yml`'s "Escalate roasters
-   non-ok for 3+ consecutive runs" step reads the freshly-written
-   `data/scrape_status.yaml` after the scraper runs and opens (or comments
-   on, to avoid duplicate spam) a `gh issue` titled `Roaster health: <name>`
-   for each one.
+   non-ok for 3+ consecutive runs" step runs `scraper/roaster_health.py`
+   after the scraper, which keeps one open issue titled
+   `Roaster health: <name>` for each of them, and for each roaster that
+   reads `ok` but has no published coffees.
 
 ### Flagged coffees
 
@@ -209,13 +209,18 @@ permissions:
 
 Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-setup` (installs Playwright/Patchright browsers) → run scraper → **escalate roasters non-ok for 3+ consecutive runs** → commit `data/products.yaml` + `data/scrape_status.yaml` + `data/price_history.csv` → push → **open the "Flagged coffees" issue** and close the previous one.
 
-- The escalation step (issue #28) reads `data/scrape_status.yaml` (just
-  written by the scraper) with a small inline Python snippet, and for every
-  roaster whose `consecutive_non_ok >= 3` uses the `gh` CLI (preinstalled on
-  `ubuntu-latest`, authenticated via `${{ github.token }}`) to search for an
-  open issue titled `Roaster health: <name>` — commenting on it if found,
-  creating it otherwise, so a persistently-broken roaster doesn't spam a new
-  issue every run.
+- The escalation step (issues #28, #338) runs `scraper/roaster_health.py`,
+  which compares the fresh data with the open `Roaster health: <name>` issues
+  that `github-actions[bot]` opened. A roaster needs attention at
+  `consecutive_non_ok >= 3`, or when its status is `ok` but it has no
+  `status: ok` product. The script opens an issue, or updates the open one's
+  text without commenting, and closes it with a comment once the roaster
+  reads `ok` with published coffees or has left `roasters.yaml`. One or two
+  non-ok runs leave an open issue as it is, and a roaster missing from
+  `data/scrape_status.yaml` changes nothing. If a `gh` call fails, the other
+  roasters are still handled and the run shows an error, but
+  `continue-on-error` lets the data commit after it go ahead. Run the script
+  with `--dry-run` to print the changes without making them.
 - Guard the commit so a no-change run doesn't fail the job — all scraped
   artifacts are staged **first** and then diffed staged (a plain `git diff`
   never sees a brand-new untracked artifact, e.g. the first-ever

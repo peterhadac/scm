@@ -195,20 +195,26 @@ test('every recipe has a drawing', async ({ page }) => {
   }
 });
 
-test('the scale under the V60 weighs the coffee, then the water of each pour', async ({ page }) => {
-  await page.goto('/scm/brew-methods/v60/');
-  const canvas = page.locator('[data-stage] canvas');
-  await expect(canvas).toHaveAttribute('data-grams', '', IN_3D);
-  // Off while the filter is rinsed.
-  for (const [i, grams] of ['', 15, 30, 150, 250, 250].entries()) {
-    // The step's text a third of the way down: poured, the next not begun.
-    await page.locator('[data-build] li').nth(i).evaluate((li) => {
-      const box = li.getBoundingClientRect();
-      scrollBy(0, box.top + box.height / 2 - innerHeight * 0.34);
-    });
-    await expect(canvas, `step ${i + 1}`).toHaveAttribute('data-grams', String(grams), IN_3D);
-  }
-});
+// Off ('') while a filter is rinsed and once a plunger goes in.
+for (const [method, readings] of [
+  ['v60', ['', 15, 30, 150, 250, 250]],
+  ['aeropress', ['', 14, 200, '', '']],
+  ['french-press', [30, 500, 500, 500, '']],
+] as const) {
+  test(`the scale weighs the coffee, then the water of each pour: ${method}`, async ({ page }) => {
+    await page.goto(`/scm/brew-methods/${method}/`);
+    const canvas = page.locator('[data-stage] canvas');
+    await expect(canvas).toHaveAttribute('data-grams', /^0?$/, IN_3D);
+    for (const [i, grams] of readings.entries()) {
+      // The step's text a third of the way down: poured, the next not begun.
+      await page.locator('[data-build] li').nth(i).evaluate((li) => {
+        const box = li.getBoundingClientRect();
+        scrollBy(0, box.top + box.height / 2 - innerHeight * 0.34);
+      });
+      await expect(canvas, `step ${i + 1}`).toHaveAttribute('data-grams', String(grams), IN_3D);
+    }
+  });
+}
 
 test('a recipe is still readable when its drawing cannot load', async ({ page }) => {
   await page.route('**/recipeScene*.js', (route) => route.abort());

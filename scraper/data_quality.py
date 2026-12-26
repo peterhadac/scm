@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HISTORY_PATH = ROOT / "data" / "quality_history.csv"
 
 # Every fact that `flagged` or `missing_fields` can name (see data/products.schema.yaml).
-FACTS = ("origin", "roast_type", "weight_g", "price", "is_coffee", "product_page", "error")
+FACTS = ("origin", "roast_type", "weight_g", "price", "is_coffee", "product_page", "implausible_price", "error")
 COUNTS = ("read", "flagged", "incomplete", "unclear", *(f"missing_{fact}" for fact in FACTS))
 COLUMNS = ("date", "roaster", *COUNTS)
 

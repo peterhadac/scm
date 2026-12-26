@@ -244,6 +244,23 @@
     transition: clip-path 200ms linear;
   }
 
+  /* Number pop-in: key each digit by its value, so only changed ones move. */
+  .t-digit {
+    display: inline-block;
+    animation: t-digit 600ms var(--motion-ease-pop) calc(var(--i, 0) * 40ms) backwards;
+  }
+
+  /* Checkbox check's drawn stroke, for a route down the page: wiped from the
+     top, because a stretched SVG can't dash its strokes evenly. */
+  .t-route {
+    animation: t-route 400ms var(--motion-ease) backwards;
+  }
+
+  /* Card resize, for the parts of a bar */
+  .t-resize {
+    transition: flex-grow 300ms var(--motion-ease);
+  }
+
   /* Learn more hover: the outbound arrow leans the way it points. */
   .t-learn-arrow {
     transition: translate 350ms var(--motion-ease);
@@ -320,5 +337,20 @@
     opacity: 0;
     scale: 0;
     filter: blur(2px);
+  }
+}
+
+@keyframes t-digit {
+  from {
+    opacity: 0;
+    translate: 0 0.52em;
+    scale: 0.7;
+    filter: blur(2px);
+  }
+}
+
+@keyframes t-route {
+  from {
+    clip-path: inset(0 0 100%);
   }
 }

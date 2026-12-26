@@ -51,6 +51,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | Origins | The coffee belt, cropped just past the tropics; on phones it folds into three strips |
 | Drinks | The page is the glass: ingredients as full-width layers in pouring order |
 | Brew methods | Coffee and water drawn to true scale; a timer that counts up along the recipe's own steps while the poured water rises through it |
+| Filter recipe finder | A trail of three forks (taste, roast, process); the way taken is thick, the ways still open are thin, and each number in the recipe names the choices that moved it |
 | This week | The answer as one sentence, then a signpost: cheaper coffees point right, dearer ones left, the biggest move on top; never claim "nothing changed" when no shop was read |
 | Catalogue stats | Full-width bands cut in proportion |
 | AI picker | The command is the headline |
@@ -99,6 +100,9 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Signpost plates, origin countries, town dots | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Homepage call to action | Button press and hover | `t-press` |
 | Footer name lit around the cursor | Hover: 120 ms in, 200 ms out | `t-spotlight` |
+| Recipe finder: numbers | Number pop-in | `t-digit`, digits keyed by value |
+| Recipe finder: the way taken | Checkbox check (drawn stroke) | `t-route`, re-key to replay |
+| Recipe finder: pours | Card resize | `t-resize` |
 
 One exception, chosen by the owner from 21st.dev: the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
 

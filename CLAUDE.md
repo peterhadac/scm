@@ -32,8 +32,11 @@ src/
   components/ui/*.tsx    ← shadcn/ui components (installed by the shadcn CLI; ours to edit)
   components/SiteHeader.tsx ← header island: search, theme toggle, main menu (a Sheet at every width)
   components/CoffeeTable.astro  ← build-time half of the table: selects rows, computes summary/best value, localizes labels
-  components/CoffeeTableIsland.tsx ← hydrated table UI: search, filters, sorting, shadcn Table
+  components/CoffeeTableIsland.tsx ← hydrated table UI: state, summary, column headers; draws the two below
+  components/CoffeeTableToolbar.tsx ← sticky bar: search, filters, result count, filter chips
+  components/CoffeeTableRow.tsx ← one coffee's row, its pack options and markers
   lib/coffees.ts       ← build-time data layer: reads data/products.yaml + roasters.yaml, flattens to table rows
+  lib/coffeeTable.ts   ← the table's rules without UI: filtering, sorting, one row per coffee, stale prices
   lib/i18n.ts           ← EN/SK UI string table + origin/process/roast_type display-label maps
   lib/lang.ts           ← lang-from-URL-path helper (issue #121, replaces Starlight's locale routing)
   lib/nav.ts            ← header nav data (EN/SK label pairs + hrefs)
@@ -391,7 +394,7 @@ footer. React is available only as the runtime for shadcn/ui components
     ("from €3.89"); weight, price and sorting all describe that pack. An
     "N options" button under the name opens a Popover with every pack that
     matches the filters. `CoffeeTable.astro` still ships one entry per pack;
-    `groupByCoffee()` in the island groups them after filtering, and the
+    `groupByCoffee()` in `src/lib/coffeeTable.ts` groups them after filtering, and the
     price limit applies to the cheapest pack
   - Header search (`SearchMenu.tsx`, ⌘K / Ctrl+K, every page): its code and
     `search.json` / `sk/search.json` (`src/lib/search.ts`) load on first open
@@ -501,8 +504,8 @@ See [`Design.md`](./Design.md) — logo, colour palette, typography, motion, and
 
 ## Testing
 
-Run `pnpm check` before opening a PR: it type-checks the site (`astro check`), runs the
-whole scraper test suite and builds the site, stopping at the first failure. It doesn't run the
+Run `pnpm check` before opening a PR: it type-checks the site (`astro check`), runs the site's
+unit tests and the whole scraper test suite, and builds the site, stopping at the first failure. It doesn't run the
 Playwright e2e tests below.
 
 The scraper's pytest suite has one file per module: `test_scrape.py`, `test_discovery.py`,
@@ -515,7 +518,11 @@ uv run --directory scraper pytest
 
 `scraper/test_rules.py` covers the extraction rules against the pages in `scraper/fixtures/`.
 
-Site-side, `e2e/coffee-table.spec.ts` is a Playwright smoke suite (issue #43)
+Site-side, `pnpm test:unit` checks the logic in `src/lib` in seconds, with no
+browser or build (`unit/`, run by Playwright's runner, and in CI before the
+build). A changed rule there comes with a test, on small inline data.
+
+`e2e/coffee-table.spec.ts` is a Playwright smoke suite (issue #43)
 covering the table island's client logic against the real built site: rows
 render, the origin filter narrows to matching `data-origin` rows, the
 default sort is €/100g ascending and the price header sorts and flips, and

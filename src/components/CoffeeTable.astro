@@ -13,11 +13,12 @@ import {
   type CoffeeRow,
   type RoastType,
 } from '../lib/coffees';
+import type { TableRowData } from '../lib/coffeeTable';
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
 import { localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
 import CoffeeKinds from './CoffeeKinds.astro';
-import CoffeeTableIsland, { type TableRowData } from './CoffeeTableIsland';
+import CoffeeTableIsland from './CoffeeTableIsland';
 
 interface Props {
   // Locks the page to one roast profile (the filter/espresso/nespresso/

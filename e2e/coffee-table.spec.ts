@@ -362,3 +362,16 @@ test('a coffee sold in both roasts stays ticked for comparison when a filter cha
     await page.locator('#clear-filters').click();
   }
 });
+
+test('the options button sits under the name, also where no roast line separates them', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/espresso/');
+  const beside = await visibleRows(page).evaluateAll((trs) =>
+    trs.filter((tr) => {
+      const button = tr.querySelector('button[aria-haspopup="dialog"][aria-label]');
+      const link = tr.querySelector('a[target="_blank"]:not([aria-label])')!;
+      return button && button.getBoundingClientRect().top < link.getBoundingClientRect().bottom;
+    }).length,
+  );
+  expect(await visibleRows(page).getByRole('button', { name: /^\d+ options/ }).count()).toBeGreaterThan(0);
+  expect(beside).toBe(0);
+});

@@ -41,6 +41,21 @@ export interface Digest {
 // is a (re)fill, not a week's arrivals.
 const BASELINE_NEW_FRACTION = 0.3;
 
+export const changeRatio = ({ row, prevPrice }: PriceChange) => (row.price - prevPrice) / prevPrice;
+
+// One entry per coffee, its bag sizes together: the size that moved most (then
+// the biggest bag) first. Coffees that moved most come first too.
+export function changesByCoffee(changes: PriceChange[]): PriceChange[][] {
+  const byUrl = new Map<string, PriceChange[]>();
+  for (const change of changes) byUrl.set(change.row.url, [...(byUrl.get(change.row.url) ?? []), change]);
+  const size = (c: PriceChange) => Math.abs(changeRatio(c));
+  const coffees = [...byUrl.values()];
+  // Rounded to a tenth of a percent: 8.63 for 11.50 and 34.50 for 46 are the same cut.
+  for (const c of coffees)
+    c.sort((a, b) => Math.round((size(b) - size(a)) * 1000) || b.row.weight_g - a.row.weight_g);
+  return coffees.sort((a, b) => size(b[0]) - size(a[0]));
+}
+
 export function buildDigest(now = new Date()): Digest {
   const isoDay = (d: Date) => d.toISOString().slice(0, 10);
   const to = isoDay(now);
@@ -60,6 +75,9 @@ export function buildDigest(now = new Date()): Digest {
   }
 
   const newByUrl = new Map<string, NewCoffee>();
+  // A coffee sold both as filter and as espresso has a row for each, with one
+  // price: that is one change, not two.
+  const counted = new Set<string>();
   const drops: PriceChange[] = [];
   const rises: PriceChange[] = [];
   for (const { row, series } of tracked) {
@@ -72,6 +90,9 @@ export function buildDigest(now = new Date()): Digest {
     const before = series.filter((p) => p.date < from).at(-1);
     const last = series[series.length - 1];
     if (!before || last.date < from) continue;
+    const key = `${row.url}|${row.weight_g}|${row.variant ?? ''}|${before.price}|${last.price}`;
+    if (counted.has(key)) continue;
+    counted.add(key);
     const change = { row, prevPrice: before.price, date: last.date };
     if (last.price < before.price) drops.push(change);
     else if (last.price > before.price) rises.push(change);

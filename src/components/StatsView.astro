@@ -2,6 +2,7 @@
 // Catalogue statistics, rendered at build time from the same numbers as
 // /api/stats.json (lib/stats.ts). Each breakdown is the whole
 // catalogue as one band, cut in proportion.
+import { TextLink } from './TextLink';
 import { buildStats } from '../lib/stats';
 import { flattenProducts } from '../lib/coffees';
 import { formatDate, formatEur, localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
@@ -114,7 +115,7 @@ const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + 
     <section class="mt-12">
       <h2 class="m-0 mb-3 text-2xl">{band.title}</h2>
       {/* Phones stack the parts, where their share becomes their height. */}
-      <div class="relative left-1/2 flex w-screen -translate-x-1/2 max-md:flex-col md:h-44">
+      <div class="full-bleed flex max-md:flex-col md:h-44">
         {band.parts.map((p) => (
           <div
             class:list={[
@@ -150,5 +151,5 @@ const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + 
 
 <p class="mt-12 text-sm text-muted-foreground">
   {T.generated} <time datetime={stats.generatedAt}>{formatDate(stats.generatedAt.slice(0, 10), lang)}</time> ·{' '}
-  <a href={`${base}/api/stats.json`} class="underline underline-offset-4 hover:text-foreground">{T.json}</a>
+  <TextLink variant="muted" href={`${base}/api/stats.json`}>{T.json}</TextLink>
 </p>

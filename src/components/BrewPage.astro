@@ -3,6 +3,9 @@
 // the coffee's true share of the weight, the rest is water. The servings
 // table below uses the same two colours on one shared scale.
 import Layout from '../layouts/Layout.astro';
+import BrewTimer from './BrewTimer';
+import Signpost from './Signpost.astro';
+import { TextLink } from './TextLink';
 import { RECIPES } from '../lib/recipes';
 import type { Lang } from '../lib/i18n';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
@@ -70,7 +73,7 @@ const dots = Array.from({ length: DOTS }, (_, i) => {
 ---
 
 <Layout title={recipe.title[lang]} description={recipe.description[lang]}>
-  <section class="relative left-1/2 -mt-8 flex w-screen -translate-x-1/2 bg-trail-blue text-white">
+  <section class="full-bleed -mt-8 flex bg-trail-blue text-white">
     <div aria-hidden="true" class="shrink-0 bg-[#2a1710]" style={{ width: `${share}%` }}></div>
     <div class="min-w-0 flex-1 px-4 py-10 sm:px-10 lg:py-16">
       <h1 class="m-0">{recipe.title[lang]}</h1>
@@ -112,13 +115,13 @@ const dots = Array.from({ length: DOTS }, (_, i) => {
     </ol>
     <p class="mt-4 mb-0 text-sm text-muted-foreground">
       {T.basedOn}{' '}
-      <a href={recipe.basedOn.href} target="_blank" rel="noopener noreferrer" class="text-link underline underline-offset-4">
-        {recipe.basedOn.label[lang]}
-      </a>
+      <TextLink href={recipe.basedOn.href}>{recipe.basedOn.label[lang]}</TextLink>
     </p>
   </section>
 
-  <section class="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-spruce py-12 text-white dark:bg-muted" aria-labelledby="grind">
+  {recipe.times && <BrewTimer client:visible lang={lang} times={recipe.times} />}
+
+  <section class="full-bleed mt-16 bg-spruce py-12 text-white dark:bg-muted" aria-labelledby="grind">
     <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-4 px-4 sm:px-6">
       <h2 id="grind" class="m-0">{T.grind}: {recipe.grindLabel[lang]}</h2>
       <dl class="m-0 flex flex-wrap gap-x-10 gap-y-2">
@@ -174,19 +177,12 @@ const dots = Array.from({ length: DOTS }, (_, i) => {
   </section>
 
   <nav class="mt-16 flex flex-wrap items-center gap-x-8 gap-y-4" aria-label={T.others}>
-    <a
-      href={`${root}/coffees/filter/`}
-      class="signpost inline-flex h-14 items-center bg-signpost pl-6 font-display text-2xl font-bold text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce"
-    >
-      {T.buy}
-    </a>
+    <Signpost href={`${root}/coffees/filter/`}>{T.buy}</Signpost>
     {
       Object.entries(RECIPES)
         .filter(([m]) => m !== method)
         .map(([m, r]) => (
-          <a href={`${root}/brew-methods/${m}/`} class="underline-offset-4 hover:underline">
-            {r.title[lang]}
-          </a>
+          <TextLink variant="quiet" href={`${root}/brew-methods/${m}/`}>{r.title[lang]}</TextLink>
         ))
     }
   </nav>

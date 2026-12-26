@@ -3,6 +3,8 @@
 // the page. The markup is in pouring order (bottom of the glass first), and
 // column-reverse stacks it the way it sits in the glass.
 import Layout from '../layouts/Layout.astro';
+import Signpost from './Signpost.astro';
+import { TextLink } from './TextLink';
 import { DRINKS } from '../lib/drinks';
 import { coffeesByPrice, per100g } from '../lib/coffees';
 import { formatEur, type Lang } from '../lib/i18n';
@@ -50,7 +52,7 @@ const CUBES = [
   <h1>{drink.title}</h1>
   <p class="text-lg text-muted-foreground">{drink.description[lang]}</p>
 
-  <ol class="glass relative left-1/2 m-0 mt-12 flex w-screen -translate-x-1/2 list-none flex-col-reverse p-0">
+  <ol class="full-bleed glass m-0 mt-12 flex list-none flex-col-reverse p-0">
     {
       layers.map((layer, i) => (
         <li
@@ -87,10 +89,7 @@ const CUBES = [
   </ol>
 
   <div class="mt-16 grid gap-12 md:grid-cols-2">
-    <a
-      href={`${root}/coffees/${drink.beans}/`}
-      class="signpost flex h-24 items-center justify-between gap-4 bg-signpost pl-6 text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce"
-    >
+    <Signpost href={`${root}/coffees/${drink.beans}/`} size="lg">
       <span class="font-display text-3xl leading-none font-extrabold sm:text-4xl">{T.beans[drink.beans]}</span>
       {
         cheapest && (
@@ -100,13 +99,11 @@ const CUBES = [
           </span>
         )
       }
-    </a>
+    </Signpost>
     <nav aria-label={T.others}>
       {
         drink.guide && (
-          <a href={`${root}/brew-methods/${drink.guide}/`} class="font-medium text-link underline underline-offset-4">
-            {T.guide}
-          </a>
+          <TextLink href={`${root}/brew-methods/${drink.guide}/`} className="font-medium">{T.guide}</TextLink>
         )
       }
       <ul class="m-0 mt-3 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
@@ -115,9 +112,7 @@ const CUBES = [
             .filter(([s]) => s !== slug)
             .map(([s, d]) => (
               <li>
-                <a href={`${root}/drinks/${s}/`} class="underline-offset-4 hover:underline">
-                  {d.title}
-                </a>
+                <TextLink variant="quiet" href={`${root}/drinks/${s}/`}>{d.title}</TextLink>
               </li>
             ))
         }

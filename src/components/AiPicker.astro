@@ -2,6 +2,7 @@
 // The AI picker page. People come here to copy one command, so the command
 // is the headline, set as large as the screen allows.
 import Layout from '../layouts/Layout.astro';
+import { TextLink } from './TextLink';
 import { flattenProducts } from '../lib/coffees';
 import { UI, type Lang } from '../lib/i18n';
 import { Button } from './ui/button';
@@ -18,7 +19,6 @@ const COMMAND = 'npx skills add peterhadac/scm';
 const rows = flattenProducts();
 const coffees = t.coffeeCount(new Set(rows.map((r) => r.url)).size);
 const roasters = t.roasterCount(new Set(rows.map((r) => r.roaster)).size);
-const link = 'text-link underline underline-offset-4';
 
 const T = {
   en: {
@@ -73,7 +73,7 @@ const T = {
 ---
 
 <Layout title={T.title} description={T.description}>
-  <section class="relative left-1/2 -mt-8 w-screen -translate-x-1/2 bg-spruce text-white dark:bg-muted">
+  <section class="full-bleed -mt-8 bg-spruce text-white dark:bg-muted">
     <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-20">
       <h1 class="m-0 text-3xl leading-tight">{T.title}</h1>
       <p class="mt-2 mb-0 max-w-[52ch] text-lg text-white/85">{T.lead}</p>
@@ -88,7 +88,7 @@ const T = {
         <Button id="copy-command" type="button" size="lg" className="h-12 text-base" data-copied={T.copied}>{T.copy}</Button>
         <p class="m-0 text-white/85">
           {T.works}{' '}
-          <a href="https://github.com/vercel-labs/skills" target="_blank" rel="noopener noreferrer" class="text-white underline underline-offset-4">skills</a>.
+          <TextLink href="https://github.com/vercel-labs/skills" className="text-white">skills</TextLink>.
         </p>
       </div>
     </div>
@@ -114,11 +114,11 @@ const T = {
     <section aria-labelledby="knows">
       <h2 id="knows" class="m-0">{T.knows}</h2>
       <p class="mt-4 mb-4 max-w-[52ch]">
-        {T.knowsBody} <a href={`${base}/coffees.json`} class={link}>coffees.json</a> {T.knowsAfter}
+        {T.knowsBody} <TextLink href={`${base}/coffees.json`}>coffees.json</TextLink> {T.knowsAfter}
       </p>
       <p class="m-0 flex flex-wrap gap-x-6 gap-y-2">
-        <a href={`${root}/coffees/`} class={link}>{T.table}</a>
-        <a href={`${root}/about-data/`} class={link}>{T.about}</a>
+        <TextLink href={`${root}/coffees/`}>{T.table}</TextLink>
+        <TextLink href={`${root}/about-data/`}>{T.about}</TextLink>
       </p>
     </section>
   </div>

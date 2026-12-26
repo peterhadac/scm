@@ -6,6 +6,7 @@
 // The build sets the initial state, and the inline script re-checks it
 // against the visitor's clock: a site whose scraper stops also stops being
 // rebuilt, so a build-time verdict would read "fresh" forever.
+import { TextLink } from './TextLink';
 import { flattenProducts } from '../lib/coffees';
 import { formatDate, type Lang } from '../lib/i18n';
 
@@ -38,14 +39,7 @@ const staleNote =
       {label} <time datetime={lastUpdated}>{formatDate(lastUpdated, lang)}</time>{' '}
       <span data-stale-note hidden={!stale}>{staleNote}</span>
       {' · '}
-      <a
-        class="underline underline-offset-2 hover:text-foreground"
-        href="https://github.com/peterhadac/scm/issues/new/choose"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {lang === 'sk' ? 'Nahlásiť problém' : 'Report a problem'}
-      </a>
+      <TextLink variant="muted" href="https://github.com/peterhadac/scm/issues/new/choose">{lang === 'sk' ? 'Nahlásiť problém' : 'Report a problem'}</TextLink>
     </p>
   )
 }

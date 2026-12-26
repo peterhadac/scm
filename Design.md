@@ -47,11 +47,11 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 
 | Page | Shape |
 |---|---|
-| Coffee tables, single origins | One short band with a price ruler from €0, whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
+| Coffee tables, single origins | One short band with a price ruler from €0, drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
 | Origins | The coffee belt, cropped just past the tropics; on phones it folds into three strips |
 | Drinks | The page is the glass: ingredients as full-width layers in pouring order |
-| Brew methods | Coffee and water drawn to true scale |
-| This week | The answer as one sentence; never claim "nothing changed" when no shop was read |
+| Brew methods | Coffee and water drawn to true scale; a timer that counts up along the recipe's own steps |
+| This week | The answer as one sentence, then a signpost: cheaper coffees point right, dearer ones left, the biggest move on top; never claim "nothing changed" when no shop was read |
 | Catalogue stats | Full-width bands cut in proportion |
 | AI picker | The command is the headline |
 | About the data | One real record, field by field |
@@ -70,9 +70,10 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
 ## Shape
 
 - Corners are nearly square (2-12 px). No pills.
-- The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere.
+- The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere, through `Signpost.astro`. Plates are yellow; where one post points two ways, the lesser way is Clearing (`tone="muted"`), as for dearer coffees on This week.
 - The ridge (`RidgeWalk.tsx`) is the catalogue's own height profile: one step per coffee, sorted by price per 100 g. Never smooth it or draw a decorative one.
 - On wide screens the homepage hero is laid out on the map: the headline sits in central Slovakia, where there are hardly any roasteries. Check that gap when adding a town.
+- Price history is drawn only where coffees are compared (`Sparkline`), never in the main table: it was removed there as noise.
 - Prefer rules between rows to boxes around them. The coffee table is the exception.
 
 ## Motion
@@ -83,7 +84,7 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 |---|---|---|
 | Moving between pages | Page side-by-side | automatic (cross-document view transition) |
 | Buttons | Button press and hover | automatic (`buttonVariants`) |
-| Popover, header menu, map popup | Menu dropdown | automatic (`data-slot`) |
+| Popover, header menu, map popup, search dialog | Menu dropdown | automatic (`data-slot`) |
 | Mobile menu, mobile filters | Drawer / sheet | automatic (`data-slot`) |
 | Rows, badges, menu links, other hover colour | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Theme toggle, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |

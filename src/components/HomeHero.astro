@@ -3,6 +3,8 @@
 // per roastery town, sized by how many coffees are in stock there. Each dot
 // links to that town's entry on the roaster map page. The colours are fixed
 // (a real signpost doesn't change at night), so it ignores the theme.
+import Signpost from './Signpost.astro';
+import { TextLink } from './TextLink';
 import { buildMapData, townSlug } from '../lib/mapData';
 import { projectSlovakia } from '../lib/slovakia';
 import { flattenProducts } from '../lib/coffees';
@@ -66,7 +68,7 @@ const T = {
 {/* From xl the country fills the screen and the page is laid out on it: the
     headline sits in central Slovakia, where hardly anyone roasts, and the
     rest uses the empty corners. Sizes are in cqw so it scales as one drawing. */}
-<section class="relative left-1/2 -mt-8 w-screen -translate-x-1/2 overflow-hidden bg-signpost text-spruce">
+<section class="full-bleed -mt-8 overflow-hidden bg-signpost text-spruce">
   <div class="@container relative mx-auto flex max-w-[110rem] flex-col gap-8 px-4 py-12 sm:px-6 xl:block xl:p-0">
     <h1
       class="t-reveal m-0 text-[clamp(3.5rem,13vw,7rem)] leading-[0.86] xl:pointer-events-none xl:absolute xl:top-[33%] xl:left-[31%] xl:z-10 xl:text-[6.4cqw] xl:text-white"
@@ -75,12 +77,7 @@ const T = {
     </h1>
     <div style="--i: 1" class="t-reveal xl:absolute xl:top-[73%] xl:left-[66%] xl:z-10 xl:w-[31%]">
       <p class="m-0 max-w-[46ch] text-lg leading-snug xl:text-base">{T.body}</p>
-      <a
-        href={`${root}/coffees/`}
-        class="signpost mt-6 inline-flex h-14 items-center bg-spruce pl-6 text-lg font-bold text-signpost no-underline t-press xl:mt-4"
-      >
-        {T.cta}
-      </a>
+      <Signpost href={`${root}/coffees/`} tone="spruce" class="mt-6 font-sans text-lg xl:mt-4">{T.cta}</Signpost>
     </div>
     {/* On phones the towns are closer together than a fingertip, so the whole
         drawing is one link to the roaster map instead. */}
@@ -108,12 +105,7 @@ const T = {
         }
       </svg>
       <p class="m-0 text-sm xl:absolute xl:top-8 xl:left-8 xl:max-w-[24ch] xl:text-base">{T.legend}</p>
-      <a
-        href={`${root}/map/`}
-        class="font-medium underline underline-offset-4 after:absolute after:inset-0 md:hidden"
-      >
-        {T.openMap}
-      </a>
+      <TextLink href={`${root}/map/`} className="font-medium text-current after:absolute after:inset-0 md:hidden">{T.openMap}</TextLink>
     </div>
   </div>
 </section>

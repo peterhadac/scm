@@ -62,3 +62,77 @@ test('on a phone the homepage map is one link to the roaster map', async ({ page
   await page.locator('main svg path').first().click({ force: true });
   await expect(page).toHaveURL(/\/scm\/map\/$/);
 });
+
+test('this week counts each coffee once, and its headline matches the signpost', async ({ page }) => {
+  for (const path of ['/scm/this-week/', '/scm/sk/this-week/']) {
+    await page.goto(path);
+    const headline = await page.locator('main h1').innerText();
+    for (const side of ['cheaper', 'dearer']) {
+      const hrefs = await page.locator(`section[aria-labelledby="${side}"] li a`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      expect(new Set(hrefs).size, `${path} ${side}`).toBe(hrefs.length);
+      // An out-of-date digest puts its counts in a line below the headline.
+      if (hrefs.length && /\d+ (cheaper|dearer)|(Zlacnené|zdražené): \d+/.test(headline)) {
+        expect(headline.match(/\d+/g)!.map(Number)).toContain(hrefs.length);
+      }
+    }
+  }
+});
+
+test('the header fits narrow phones and the narrowest full menu', async ({ page }) => {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/scm/stats/', '/scm/sk/stats/']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const spill = await page.locator('header > div').evaluate((bar) => bar.lastElementChild!.getBoundingClientRect().right - bar.getBoundingClientRect().right);
+      expect(spill, `${width}px ${path}`).toBeLessThanOrEqual(0.5);
+    }
+  }
+});
+
+test('the header search finds coffees, countries and guides on any page', async ({ page }) => {
+  await page.goto('/scm/sk/brew-methods/v60/');
+  await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
+  const search = page.getByRole('dialog').getByRole('combobox');
+  // The shortcut starts working a moment after hydration.
+  await expect(async () => {
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(search).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  // Without diacritics, and only once the coffees have loaded.
+  await search.fill('kolumbia');
+  const options = page.getByRole('dialog').getByRole('option');
+  await expect.poll(() => options.count()).toBeGreaterThan(1);
+  await expect(options.first()).toContainText('Kolumbia');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/scm\/sk\/origins\/colombia\/$/);
+});
+
+test('the header search still offers pages when the coffees fail to load', async ({ page }) => {
+  await page.route('**/search.json', (route) => route.abort());
+  await page.goto('/scm/');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('couldn’t be loaded');
+  await page.getByRole('option', { name: 'Roaster map' }).click();
+  await expect(page).toHaveURL(/\/scm\/map\/$/);
+});
+
+test('the brew timer follows the recipe, pauses and finishes', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/scm/brew-methods/v60/');
+  const timer = page.locator('section[aria-labelledby="timer"]');
+  await timer.scrollIntoViewIfNeeded();
+  await expect(page.locator('astro-island', { has: timer })).not.toHaveAttribute('ssr', '');
+  await timer.getByRole('button', { name: 'Start timer' }).click();
+  await page.clock.runFor(50_000);
+  await expect(timer.getByRole('timer')).toHaveText('0:50');
+  await expect(timer.getByRole('status')).toHaveText('Pour slowly to 150 g');
+  await timer.getByRole('button', { name: 'Pause' }).click();
+  await page.clock.runFor(60_000);
+  await expect(timer.getByRole('timer')).toHaveText('0:50');
+  await timer.getByRole('button', { name: 'Resume' }).click();
+  await page.clock.runFor(200_000);
+  await expect(timer.getByRole('timer')).toHaveText('3:30');
+  await timer.getByRole('button', { name: 'Reset' }).click();
+  await expect(timer.getByRole('timer')).toHaveText('0:00');
+});

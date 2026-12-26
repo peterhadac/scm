@@ -54,7 +54,7 @@ export default function RidgeWalk({ lang, coffees }: { lang: Lang; coffees: Ridg
   const cheaper = coffees.filter((c) => c.per100g < here.per100g).length;
 
   return (
-    <section aria-labelledby="ridge-heading" className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
+    <section aria-labelledby="ridge-heading" className="full-bleed overflow-hidden">
       <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:pt-24">
         <h2 id="ridge-heading" className="m-0 max-w-[14ch] text-[clamp(3rem,6vw,5rem)] leading-[0.9]">
           {t.heading(eur(coffees[0].per100g), eur(top))}

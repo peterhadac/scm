@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { MenuIcon, MonitorIcon, MoonIcon, SunIcon } from 'lucide-react';
+import { MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -20,7 +20,11 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
+import type { Lang } from '@/lib/i18n';
 import { Wordmark } from './Wordmark';
+
+// Loaded on first use: most visits never open it.
+const SearchMenu = React.lazy(() => import('./SearchMenu'));
 
 export interface HeaderLink {
   label: string;
@@ -35,8 +39,10 @@ interface Props {
   homeHref: string;
   currentPath: string;
   otherLangHref: string;
-  otherLang: 'en' | 'sk';
-  labels: { switchTo: string; theme: string; menu: string; menuDescription: string };
+  lang: Lang;
+  otherLang: Lang;
+  searchIndexHref: string;
+  labels: { search: string; switchTo: string; theme: string; menu: string; menuDescription: string };
 }
 
 type Theme = 'auto' | 'light' | 'dark';
@@ -77,6 +83,8 @@ function ThemeToggle({ label }: { label: string }) {
       size="sm"
       onClick={cycle}
       aria-label={`${label}: ${THEME_LABELS[theme]}`}
+      // The label gives way where the header is tight: phones, and beside the full menu.
+      title={`${label}: ${THEME_LABELS[theme]}`}
       className="max-md:h-10"
     >
       <span aria-hidden="true" className={swap}>
@@ -85,7 +93,7 @@ function ThemeToggle({ label }: { label: string }) {
           return <Icon key={key} data-active={key === theme || undefined} />;
         })}
       </span>
-      <span aria-hidden="true" className={swap}>
+      <span aria-hidden="true" className={cn(swap, 'max-sm:hidden xl:hidden')}>
         {themes.map((key) => (
           <span key={key} data-active={key === theme || undefined}>
             {THEME_LABELS[key]}
@@ -103,8 +111,26 @@ function isCurrent(href: string, currentPath: string) {
   return href === currentPath;
 }
 
-export default function SiteHeader({ entries, homeHref, currentPath, otherLangHref, otherLang, labels }: Props) {
+export default function SiteHeader({ entries, homeHref, currentPath, otherLangHref, lang, otherLang, searchIndexHref, labels }: Props) {
   const [open, setOpen] = React.useState(false);
+  // null until first opened, which is when the menu's code is fetched.
+  const [searchOpen, setSearchOpen] = React.useState<boolean | null>(null);
+  const pages = entries.flatMap((entry) =>
+    entry.kind === 'group'
+      ? entry.items.map((item) => ({ ...item, hint: entry.label }))
+      : [{ label: entry.label, href: entry.href, hint: '' }],
+  );
+
+  React.useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey)) return;
+      e.preventDefault();
+      setSearchOpen((was) => !was);
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const langSwitch = (
     <Button asChild variant="outline" size="sm">
       <a className="lang-switch" href={otherLangHref} hrefLang={otherLang}>
@@ -117,7 +143,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
     <header
       className="site-header sticky top-0 z-40 border-b bg-card px-4 sm:px-6 short:static"
     >
-      <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-2">
+      <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
         <Wordmark href={homeHref} />
 
         <NavigationMenu viewport={false} className="hidden flex-1 justify-start xl:flex">
@@ -125,7 +151,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
             {entries.map((entry) =>
               entry.kind === 'group' ? (
                 <NavigationMenuItem key={entry.label}>
-                  <NavigationMenuTrigger className="bg-transparent px-2.5">{entry.label}</NavigationMenuTrigger>
+                  <NavigationMenuTrigger className="bg-transparent px-2">{entry.label}</NavigationMenuTrigger>
                   <NavigationMenuContent>
                     <ul className="grid w-56 gap-1">
                       {entry.items.map((item) => (
@@ -145,7 +171,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                   <NavigationMenuLink
                     asChild
                     active={isCurrent(entry.href, currentPath)}
-                    className={cn(navigationMenuTriggerStyle(), 'bg-transparent px-2.5')}
+                    className={cn(navigationMenuTriggerStyle(), 'bg-transparent px-2')}
                   >
                     <a href={entry.href} aria-current={isCurrent(entry.href, currentPath) ? 'page' : undefined}>
                       {entry.label}
@@ -157,7 +183,24 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
           </NavigationMenuList>
         </NavigationMenu>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            className="max-md:size-10"
+            aria-label={labels.search}
+            aria-keyshortcuts="Meta+K Control+K"
+            title={`${labels.search} (⌘K / Ctrl+K)`}
+            onClick={() => setSearchOpen(true)}
+          >
+            <SearchIcon aria-hidden="true" />
+          </Button>
+          {searchOpen !== null && (
+            <React.Suspense fallback={null}>
+              <SearchMenu lang={lang} pages={pages} indexHref={searchIndexHref} open={searchOpen} onOpenChange={setSearchOpen} />
+            </React.Suspense>
+          )}
           <ThemeToggle label={labels.theme} />
           <span className="hidden sm:inline-flex">{langSwitch}</span>
 

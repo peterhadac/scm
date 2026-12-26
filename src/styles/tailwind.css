@@ -136,6 +136,14 @@ html[data-theme='dark'] {
   --radius-2xl: 0.75rem;
 }
 
+/* A band as wide as the screen, from inside the centred page column. */
+@utility full-bleed {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

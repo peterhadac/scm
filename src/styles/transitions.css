@@ -78,11 +78,13 @@
 
   /* Menu dropdown */
   [data-slot='popover-content'][data-state='open'],
+  [data-slot='dialog-content'][data-state='open'],
   [data-slot='navigation-menu-content'][data-state='open'] {
     animation: t-overlay-in 250ms var(--motion-ease) both;
   }
 
   [data-slot='popover-content'][data-state='closed'],
+  [data-slot='dialog-content'][data-state='closed'],
   [data-slot='navigation-menu-content'][data-state='closed'] {
     animation: t-overlay-out 150ms var(--motion-ease) both;
   }
@@ -112,10 +114,12 @@
     animation: t-sheet-out 250ms var(--motion-ease) both;
   }
 
+  [data-slot='dialog-overlay'][data-state='open'],
   [data-slot='sheet-overlay'][data-state='open'] {
     animation: t-fade-in 400ms var(--motion-ease) both;
   }
 
+  [data-slot='dialog-overlay'][data-state='closed'],
   [data-slot='sheet-overlay'][data-state='closed'] {
     animation: t-fade-out 250ms var(--motion-ease) both;
   }

@@ -2,7 +2,7 @@
 
 # Slovak Coffee Map
 
-Daily-scraped catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (plain Astro, custom layout).
+Daily-scraped catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as YAML, and published via GitHub Pages (plain Astro, custom layout).
 
 **Live site:** https://peterhadac.github.io/scm/
 
@@ -31,26 +31,20 @@ flowchart TD
     end
 ```
 
-See [`Architecture.md`](./Architecture.md) for the full scraping pipeline and [`CLAUDE.md`](./CLAUDE.md) for the project layout, with the site's own rules in [`src/CLAUDE.md`](./src/CLAUDE.md).
+See [`Architecture.md`](./Architecture.md) for the full scraping pipeline and [`CLAUDE.md`](./CLAUDE.md) for the project layout. The rules for each half are in [`scraper/CLAUDE.md`](./scraper/CLAUDE.md) and [`src/CLAUDE.md`](./src/CLAUDE.md).
 
 ## Adding a roaster
 
-1. Add an entry (`name`, `slug`, `url`, `scrape_url`) to `roasters.yaml`.
-2. Run the scraper locally to verify extraction works (see below).
-3. If extraction comes back empty, the site likely needs JS rendering —
-   add `scraper: playwright` to the roaster entry and re-test.
-4. Commit `roasters.yaml`; the next daily cron run picks it up.
-
-Full details, including `roast_type_urls` for sites that only reveal roast
-type via category pages, are in [`CLAUDE.md`](./CLAUDE.md#adding-a-new-roaster).
+Add an entry to `roasters.yaml` and try it on a copy of the data. The steps are in
+[`CLAUDE.md`](./CLAUDE.md#adding-a-new-roaster).
 
 ## Development
 
 ```bash
 # Scraper (uv)
 uv sync --directory scraper
-uv run --directory scraper crawl4ai-setup   # installs the browsers crawl4ai needs
-uv run --directory scraper python scrape.py
+uv run --directory scraper crawl4ai-setup   # installs the browsers some shops need
+uv run --directory scraper python scrape.py --data-dir /tmp/trial   # works on a copy of data/
 
 # Site (pnpm)
 pnpm install

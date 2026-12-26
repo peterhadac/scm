@@ -1,6 +1,6 @@
 # The site (`src/`)
 
-Rules for the Astro site. Data schema, workflows and tests are in the root
+Rules for the Astro site. The data, workflows and test commands are in the root
 [`CLAUDE.md`](../CLAUDE.md), visual rules in [`Design.md`](../Design.md), product rules in
 [`PRODUCT.md`](../PRODUCT.md).
 

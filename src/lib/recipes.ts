@@ -65,6 +65,8 @@ export function pouredAt(pours: BrewTimes['pours'], elapsed: number): number {
   return before;
 }
 
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
 export const scaleText = (text: string, coffee: number, scale: number) =>
   text.replace(/\{(\w+)\}/g, (_, amount) => String(amount === 'coffee' ? coffee : Math.round(Number(amount) * scale)));
 

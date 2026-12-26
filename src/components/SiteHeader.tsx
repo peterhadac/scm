@@ -1,25 +1,15 @@
 import * as React from 'react';
-import { MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
+import { MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon, XIcon } from 'lucide-react';
 import { cn } from 'cn';
-import { Button, buttonVariants } from '@/components/ui/button';
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from '@/components/ui/navigation-menu';
+import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
-  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Separator } from '@/components/ui/separator';
 import type { Lang } from '@/lib/i18n';
 import { Wordmark } from './Wordmark';
 
@@ -42,7 +32,7 @@ interface Props {
   lang: Lang;
   otherLang: Lang;
   searchIndexHref: string;
-  labels: { search: string; switchTo: string; theme: string; menu: string; menuDescription: string };
+  labels: { search: string; switchTo: string; theme: string; menu: string; menuDescription: string; close: string };
 }
 
 type Theme = 'auto' | 'light' | 'dark';
@@ -83,7 +73,7 @@ function ThemeToggle({ label }: { label: string }) {
       size="sm"
       onClick={cycle}
       aria-label={`${label}: ${THEME_LABELS[theme]}`}
-      // The label gives way where the header is tight: phones, and beside the full menu.
+      // The label gives way where the header is tight: phones.
       title={`${label}: ${THEME_LABELS[theme]}`}
       className="max-md:h-10"
     >
@@ -93,7 +83,7 @@ function ThemeToggle({ label }: { label: string }) {
           return <Icon key={key} data-active={key === theme || undefined} />;
         })}
       </span>
-      <span aria-hidden="true" className={cn(swap, 'max-sm:hidden xl:hidden')}>
+      <span aria-hidden="true" className={cn(swap, 'max-sm:hidden')}>
         {themes.map((key) => (
           <span key={key} data-active={key === theme || undefined}>
             {THEME_LABELS[key]}
@@ -146,43 +136,6 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
       <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
         <Wordmark href={homeHref} />
 
-        <NavigationMenu viewport={false} className="hidden flex-1 justify-start xl:flex">
-          <NavigationMenuList className="gap-0">
-            {entries.map((entry) =>
-              entry.kind === 'group' ? (
-                <NavigationMenuItem key={entry.label}>
-                  <NavigationMenuTrigger className="bg-transparent px-2">{entry.label}</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <ul className="grid w-56 gap-1">
-                      {entry.items.map((item) => (
-                        <li key={item.href}>
-                          <NavigationMenuLink asChild active={isCurrent(item.href, currentPath)}>
-                            <a href={item.href} aria-current={isCurrent(item.href, currentPath) ? 'page' : undefined}>
-                              {item.label}
-                            </a>
-                          </NavigationMenuLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-              ) : (
-                <NavigationMenuItem key={entry.href}>
-                  <NavigationMenuLink
-                    asChild
-                    active={isCurrent(entry.href, currentPath)}
-                    className={cn(navigationMenuTriggerStyle(), 'bg-transparent px-2')}
-                  >
-                    <a href={entry.href} aria-current={isCurrent(entry.href, currentPath) ? 'page' : undefined}>
-                      {entry.label}
-                    </a>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              ),
-            )}
-          </NavigationMenuList>
-        </NavigationMenu>
-
         <div className="ml-auto flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
           <Button
             type="button"
@@ -206,61 +159,67 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                className="max-md:size-10 xl:hidden"
-                aria-label={labels.menu}
-              >
+              <Button type="button" size="sm" className="max-md:h-10 max-sm:w-10" aria-label={labels.menu}>
                 <MenuIcon aria-hidden="true" />
+                <span className="max-sm:hidden">{labels.menu}</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-80 max-w-[85vw] gap-0 overflow-y-auto">
-              <SheetHeader>
-                <SheetTitle>{labels.menu}</SheetTitle>
-                <SheetDescription className="sr-only">{labels.menuDescription}</SheetDescription>
-              </SheetHeader>
-              <nav aria-label={labels.menu} className="flex flex-col gap-1 px-4 pb-8">
-                <div className="mb-3 sm:hidden">{langSwitch}</div>
-                {entries.map((entry) =>
-                  entry.kind === 'group' ? (
-                    <div key={entry.label} className="my-2 flex flex-col gap-1">
-                      <Separator className="mb-2" />
-                      <p className="px-3 text-sm font-medium text-muted-foreground">
-                        {entry.label}
-                      </p>
-                      {entry.items.map((item) => (
+            {/* The gate: two bands lead the panel in, then the links rise one
+                after another. The panel paints inside, so the bands sit behind it. */}
+            <SheetContent side="right" showCloseButton={false} className="menu-gate w-full border-l-0 bg-transparent shadow-none sm:max-w-2xl">
+              <div className="h-full overflow-y-auto bg-background px-4 pb-8 sm:px-8">
+                <div className="flex h-16 items-center justify-between">
+                  <SheetTitle className="sr-only">{labels.menu}</SheetTitle>
+                  <SheetDescription className="sr-only">{labels.menuDescription}</SheetDescription>
+                  <span className="sm:invisible">{langSwitch}</span>
+                  <SheetClose asChild>
+                    <Button type="button" variant="outline" size="sm" className="max-md:h-10">
+                      {labels.close}
+                      <XIcon aria-hidden="true" />
+                    </Button>
+                  </SheetClose>
+                </div>
+                <nav aria-label={labels.menu} className="grid items-start gap-x-8 gap-y-6 pt-2 sm:grid-cols-2">
+                  <ul className="m-0 flex list-none flex-col p-0 sm:col-span-2">
+                    {entries.filter((entry) => entry.kind === 'link').map((entry, i) => (
+                      <li key={entry.href} className="t-reveal" style={{ '--i': i + 4 } as React.CSSProperties}>
                         <a
-                          key={item.href}
-                          href={item.href}
-                          aria-current={isCurrent(item.href, currentPath) ? 'page' : undefined}
+                          href={entry.href}
+                          aria-current={isCurrent(entry.href, currentPath) ? 'page' : undefined}
                           onClick={() => setOpen(false)}
-                          className={cn(
-                            buttonVariants({ variant: 'ghost' }),
-                            'justify-start font-normal aria-[current=page]:bg-accent',
-                          )}
+                          className="t-hover -mx-2 block rounded-md px-2 py-1 font-display text-5xl leading-none font-extrabold hover:bg-accent aria-[current=page]:bg-accent"
                         >
-                          {item.label}
+                          {entry.label}
                         </a>
-                      ))}
-                    </div>
-                  ) : (
-                    <a
-                      key={entry.href}
-                      href={entry.href}
-                      aria-current={isCurrent(entry.href, currentPath) ? 'page' : undefined}
-                      onClick={() => setOpen(false)}
-                      className={cn(
-                        buttonVariants({ variant: 'ghost' }),
-                        'justify-start aria-[current=page]:bg-accent',
-                      )}
+                      </li>
+                    ))}
+                  </ul>
+                  {entries.filter((entry) => entry.kind === 'group').map((entry, i) => (
+                    <div
+                      key={entry.label}
+                      // The long coffee list takes the left column, the short ones stack beside it.
+                      className={cn('t-reveal border-t pt-4', i === 0 && 'sm:row-span-2')}
+                      style={{ '--i': i + 8 } as React.CSSProperties}
                     >
-                      {entry.label}
-                    </a>
-                  ),
-                )}
-              </nav>
+                      <p className="m-0 font-display text-3xl leading-none font-bold">{entry.label}</p>
+                      <ul className="mt-2 mb-0 list-none p-0">
+                        {entry.items.map((item) => (
+                          <li key={item.href}>
+                            <a
+                              href={item.href}
+                              aria-current={isCurrent(item.href, currentPath) ? 'page' : undefined}
+                              onClick={() => setOpen(false)}
+                              className="t-hover -mx-2 flex min-h-10 items-center rounded-md px-2 hover:bg-accent aria-[current=page]:bg-accent sm:min-h-8"
+                            >
+                              {item.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </nav>
+              </div>
             </SheetContent>
           </Sheet>
         </div>

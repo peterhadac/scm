@@ -3,11 +3,11 @@ import { PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import type { Lang } from '@/lib/i18n';
-import type { BrewTimes } from '@/lib/recipes';
+import { pouredAt, type BrewTimes } from '@/lib/recipes';
 
 const T = {
-  en: { heading: 'Brew along', start: 'Start timer', pause: 'Pause', resume: 'Resume', reset: 'Reset', scale: 'Time' },
-  sk: { heading: 'Pripravujte s časovačom', start: 'Spustiť časovač', pause: 'Pozastaviť', resume: 'Pokračovať', reset: 'Vynulovať', scale: 'Čas' },
+  en: { heading: 'Brew along', start: 'Start timer', pause: 'Pause', resume: 'Resume', reset: 'Reset', water: 'Water' },
+  sk: { heading: 'Pripravujte s časovačom', start: 'Spustiť časovač', pause: 'Pozastaviť', resume: 'Pokračovať', reset: 'Vynulovať', water: 'Voda' },
 };
 
 const TICKS = 60;
@@ -16,7 +16,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 // Counts up, because recipes say when to pour ("by 1:15"), not how long is left.
 export default function BrewTimer({ lang, times }: { lang: Lang; times: BrewTimes }) {
   const t = T[lang];
-  const { total, steps, done } = times;
+  const { total, steps, pours, done } = times;
   // Seconds from finished runs, plus when the current run began: read off the
   // clock each time, so a throttled background tab doesn't lose time.
   const [banked, setBanked] = React.useState(0);
@@ -57,31 +57,64 @@ export default function BrewTimer({ lang, times }: { lang: Lang; times: BrewTime
 
   const step = steps.findLast((s) => s.at <= elapsed)!;
 
+  const poured = pouredAt(pours, elapsed);
+  const allWater = pours.at(-1)!.grams;
+  // A tenth of the vessel stays empty, so the surface is always in sight.
+  const level = (grams: number) => `${(grams / allWater) * 90}%`;
+
+  // Drawn twice: dry, and as seen through the water. The surface is where
+  // one is cut off and the other begins.
+  const face = (wet: boolean) => (
+    <>
+      {pours.map(({ grams }) => (
+        <span
+          key={grams}
+          aria-hidden="true"
+          className="absolute right-0 w-10 translate-y-1/2 border-b-2 border-current sm:w-16"
+          style={{ bottom: level(grams) }}
+        >
+          <span className="absolute right-2 bottom-0.5 text-sm font-medium whitespace-nowrap tabular-nums">{grams} g</span>
+        </span>
+      ))}
+      <p
+        role={wet ? undefined : 'timer'}
+        className={cn('m-0 font-display text-[clamp(8rem,26vw,17rem)] leading-[0.8] font-extrabold tabular-nums', wet && 'text-outline')}
+      >
+        {clock(elapsed)}
+      </p>
+      {/* Changes only with the step, so that is all a screen reader hears. */}
+      <p role={wet ? undefined : 'status'} className="mt-6 mb-0 min-h-[2lh] max-w-[26ch] text-xl leading-snug font-medium sm:text-3xl">
+        {finished ? done[lang] : step.text[lang]}
+      </p>
+      <p className="m-0 text-base tabular-nums">
+        {t.water}: {Math.round(poured)} / {allWater} g
+      </p>
+    </>
+  );
+  const faceClass = 'flex flex-col justify-center py-8 pr-16 pl-4 sm:pr-24 sm:pl-10';
+
   return (
     <section aria-labelledby="timer" className="mt-16">
       <h2 id="timer" className="m-0">{t.heading}</h2>
-      <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
-        <p role="timer" className="m-0 min-w-[2.2em] font-display text-8xl leading-none font-extrabold tabular-nums">
-          {clock(elapsed)}
-        </p>
-        {/* Changes only with the step, so that is all a screen reader hears. */}
-        <p role="status" className="m-0 min-w-0 flex-1 basis-60 text-xl leading-snug sm:text-2xl">
-          {finished ? done[lang] : step.text[lang]}
-        </p>
-        <div className="flex gap-2">
-          {!finished && (
-            <Button type="button" className="h-12 px-6 text-base" onClick={toggle}>
-              {running ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
-              {running ? t.pause : elapsed > 0 ? t.resume : t.start}
-            </Button>
-          )}
-          {elapsed > 0 && (
-            <Button type="button" variant="outline" className="h-12 px-6 text-base" onClick={reset}>
-              <RotateCcwIcon aria-hidden="true" />
-              {t.reset}
-            </Button>
-          )}
+      <div className="relative mt-6 overflow-hidden rounded-lg border bg-card" style={{ '--level': level(poured) } as React.CSSProperties}>
+        <div className={faceClass}>{face(false)}</div>
+        <div aria-hidden="true" data-water className={cn(faceClass, 't-pour absolute inset-0 bg-trail-blue text-white')}>
+          {face(true)}
         </div>
+      </div>
+      <div className="mt-4 flex gap-2">
+        {!finished && (
+          <Button type="button" className="h-12 px-6 text-base" onClick={toggle}>
+            {running ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
+            {running ? t.pause : elapsed > 0 ? t.resume : t.start}
+          </Button>
+        )}
+        {elapsed > 0 && (
+          <Button type="button" variant="outline" className="h-12 px-6 text-base" onClick={reset}>
+            <RotateCcwIcon aria-hidden="true" />
+            {t.reset}
+          </Button>
+        )}
       </div>
       <div aria-hidden="true" className="relative mt-6 h-16">
         {Array.from({ length: TICKS + 1 }, (_, i) => (

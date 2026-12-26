@@ -1,0 +1,95 @@
+---
+// The footer: every page of the site, then its name in outline across the
+// full width, lit around the cursor. After 21st.dev's Hover Footer.
+import FreshnessBadge from './FreshnessBadge.astro';
+import { TextLink } from './TextLink';
+import { Separator } from './ui/separator';
+import type { HeaderEntry } from './SiteHeader';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  entries: HeaderEntry[];
+}
+const { lang, entries } = Astro.props;
+
+const T = {
+  en: {
+    nav: 'All pages',
+    tagline: 'Coffee from Slovak roasters, compared by price per 100 g.',
+    explore: 'Explore',
+    support: 'Support us on Ko-fi',
+  },
+  sk: {
+    nav: 'Všetky stránky',
+    tagline: 'Káva zo slovenských pražiarní, porovnaná podľa ceny za 100 g.',
+    explore: 'Objavujte',
+    support: 'Podporte nás na Ko-fi',
+  },
+}[lang];
+
+const columns = [
+  { label: T.explore, items: entries.filter((e) => e.kind === 'link') },
+  ...entries.filter((e) => e.kind === 'group'),
+];
+---
+
+<footer class="spruce-ground overflow-hidden border-t bg-spruce text-foreground">
+  <div class="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+    <div class="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_3fr]">
+      <p class="m-0 max-w-[24ch] font-display text-3xl leading-none font-bold">{T.tagline}</p>
+      <nav aria-label={T.nav} class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+        {
+          columns.map(({ label, items }) => (
+            <div>
+              <p class="m-0 font-semibold">{label}</p>
+              <ul class="mt-2 mb-0 list-none p-0 text-sm text-muted-foreground">
+                {items.map((item) => (
+                  <li>
+                    <TextLink variant="quiet" className="block py-1.5 hover:text-foreground" href={item.href}>{item.label}</TextLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </div>
+    <Separator className="mt-12" />
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-4 text-xs text-muted-foreground">
+      <FreshnessBadge lang={lang} />
+      <TextLink variant="quiet" className="ml-auto hover:text-foreground" href="https://ko-fi.com/slovakcoffeemap">{T.support}</TextLink>
+      <TextLink variant="quiet" className="hover:text-foreground" href="https://github.com/peterhadac/scm">GitHub</TextLink>
+    </div>
+    <div aria-hidden="true" class="footer-name relative mt-8 select-none">
+      {
+        ['stroke-input', 't-spotlight absolute inset-0 stroke-signpost'].map((className) => (
+          <svg viewBox="0 0 690 82" class:list={['block w-full', className]}>
+            <text
+              x="2"
+              y="80"
+              textLength="686"
+              lengthAdjust="spacingAndGlyphs"
+              paint-order="stroke"
+              stroke-width="1.5"
+              class="fill-spruce font-display text-[110px] font-extrabold"
+            >
+              Slovak Coffee Map
+            </text>
+          </svg>
+        ))
+      }
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  (function () {
+    var name = document.querySelector('.footer-name');
+    name.addEventListener('pointermove', function (e) {
+      var box = name.getBoundingClientRect();
+      name.style.setProperty('--x', e.clientX - box.left + 'px');
+      name.style.setProperty('--y', e.clientY - box.top + 'px');
+    });
+  })();
+</script>

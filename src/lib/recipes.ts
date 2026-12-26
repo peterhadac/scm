@@ -12,6 +12,10 @@ import type { Lang } from './i18n';
 export interface BrewTimes {
   total: number;
   steps: { at: number; text: Record<Lang, string> }[];
+  // Each pour, and what the scale reads (g) when it ends. Where the recipe
+  // doesn't say how long a pour takes (V60 bloom, French press), `to` is a
+  // comfortable pace of ours.
+  pours: { from: number; to: number; grams: number }[];
   done: Record<Lang, string>;
 }
 
@@ -37,6 +41,16 @@ export interface Recipe {
   // Absent when nobody would stand and wait (cold brew).
   times?: BrewTimes;
   basedOn: { label: Record<Lang, string>; href: string };
+}
+
+// Grams of water poured by `elapsed` seconds, at an even pace within a pour.
+export function pouredAt(pours: BrewTimes['pours'], elapsed: number): number {
+  let before = 0;
+  for (const { from, to, grams } of pours) {
+    if (elapsed < to) return elapsed <= from ? before : before + ((grams - before) * (elapsed - from)) / (to - from);
+    before = grams;
+  }
+  return before;
 }
 
 export const RECIPES: Record<string, Recipe> = {
@@ -92,6 +106,7 @@ export const RECIPES: Record<string, Recipe> = {
     },
     times: {
       total: 210,
+      pours: [{ from: 0, to: 10, grams: 30 }, { from: 45, to: 75, grams: 150 }, { from: 75, to: 105, grams: 250 }],
       steps: [
         { at: 0, text: { en: 'Pour 30 g of water and swirl', sk: 'Zalejte 30 g vody a zakrúžte' } },
         { at: 45, text: { en: 'Pour slowly to 150 g', sk: 'Pomaly dolejte na 150 g' } },
@@ -152,6 +167,7 @@ export const RECIPES: Record<string, Recipe> = {
     },
     times: {
       total: 150,
+      pours: [{ from: 0, to: 15, grams: 200 }],
       steps: [
         { at: 0, text: { en: 'Pour all 200 g of water', sk: 'Zalejte všetkých 200 g vody' } },
         { at: 15, text: { en: 'Stir 3 times, cap on, let it steep', sk: 'Trikrát premiešajte, nasaďte piest a lúhujte' } },
@@ -214,6 +230,7 @@ export const RECIPES: Record<string, Recipe> = {
     },
     times: {
       total: 540,
+      pours: [{ from: 0, to: 30, grams: 500 }],
       steps: [
         { at: 0, text: { en: 'Pour all the water, let it steep', sk: 'Zalejte všetkou vodou a lúhujte' } },
         { at: 240, text: { en: 'Stir the crust, scoop off the foam, let it rest', sk: 'Premiešajte kôrku, zoberte penu a nechajte odstáť' } },

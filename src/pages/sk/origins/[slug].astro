@@ -39,7 +39,7 @@ const intro =
     : `Všetky kávy z krajiny ${label} aktuálne dostupné u slovenských výberových pražiarní — ${T.coffeeCount(summary.coffeeCount)}${packNote}, ${T.roasterCount(summary.roasterCount)}. Dáta sa snažíme obnovovať každý deň.`;
 ---
 
-<Layout title={title} description={intro}>
+<Layout title={title} description={intro} crumb={label}>
   <script type="application/ld+json" set:html={jsonLd} />
   <CoffeeTable lang="sk" title={title} origin={summary.origin} />
 </Layout>

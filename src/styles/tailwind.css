@@ -72,7 +72,9 @@
   }
 }
 
-html[data-theme='dark'] {
+/* .spruce-ground: a band that is dark in both themes (the footer). */
+html[data-theme='dark'],
+.spruce-ground {
   color-scheme: dark;
   --background: #0c1d16;
   --foreground: #e9f1ea;
@@ -368,6 +370,14 @@ html[data-theme='dark'] {
   .signpost-left:focus-visible {
     outline: 3px solid currentColor;
     outline-offset: -6px;
+  }
+
+  /* Outlined digits under water. The fill hides the overlapping strokes
+     inside a variable font's letters. */
+  .text-outline {
+    color: var(--color-trail-blue);
+    -webkit-text-stroke: 0.035em #fff;
+    paint-order: stroke fill;
   }
 
   /* A trail mark: white, colour, white. Encodes a coffee's process. */

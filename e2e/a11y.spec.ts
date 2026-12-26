@@ -67,7 +67,7 @@ for (const path of [
   });
 }
 
-test('open filter, comparison and search have no serious/critical a11y violations', async ({ page }) => {
+test('open filter, comparison, menu and search have no serious/critical a11y violations', async ({ page }) => {
   // A short table: three scans of the full one take too long.
   await page.goto('/scm/coffees/decaf/');
   await expect(page.locator('#result-count')).not.toHaveText('');
@@ -80,6 +80,10 @@ test('open filter, comparison and search have no serious/critical a11y violation
   await ticks.nth(0).click();
   await ticks.nth(1).click();
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   expect(await seriousViolations(page)).toEqual([]);
   await page.keyboard.press('Escape');
 

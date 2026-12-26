@@ -78,14 +78,12 @@
 
   /* Menu dropdown */
   [data-slot='popover-content'][data-state='open'],
-  [data-slot='dialog-content'][data-state='open'],
-  [data-slot='navigation-menu-content'][data-state='open'] {
+  [data-slot='dialog-content'][data-state='open'] {
     animation: t-overlay-in 250ms var(--motion-ease) both;
   }
 
   [data-slot='popover-content'][data-state='closed'],
-  [data-slot='dialog-content'][data-state='closed'],
-  [data-slot='navigation-menu-content'][data-state='closed'] {
+  [data-slot='dialog-content'][data-state='closed'] {
     animation: t-overlay-out 150ms var(--motion-ease) both;
   }
 
@@ -112,6 +110,29 @@
 
   [data-slot='sheet-content'][data-state='closed'] {
     animation: t-sheet-out 250ms var(--motion-ease) both;
+  }
+
+  /* Main menu: two bands lead the sheet in and slip behind it as it lands. */
+  .menu-gate::before,
+  .menu-gate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--foreground);
+  }
+
+  .menu-gate::after {
+    background: var(--input);
+  }
+
+  .menu-gate[data-state='open']::before {
+    animation: t-gate 700ms var(--motion-ease) both;
+  }
+
+  .menu-gate[data-state='open']::after {
+    --gate-from: -4rem;
+    animation: t-gate 600ms var(--motion-ease) both;
   }
 
   [data-slot='dialog-overlay'][data-state='open'],
@@ -204,6 +225,25 @@
     transition-property: opacity, scale, filter, visibility;
   }
 
+  /* The footer's outlined name, lit around the cursor (SiteFooter.astro). */
+  .t-spotlight {
+    opacity: 0;
+    mask-image: radial-gradient(circle 14rem at var(--x, 50%) var(--y, 50%), #000, transparent);
+    transition: opacity 200ms ease;
+  }
+
+  :hover > .t-spotlight {
+    opacity: 1;
+    transition-duration: 120ms;
+  }
+
+  /* Brew timer: the surface climbs in step with the clock, which ticks
+     every 200 ms, so linear steps of that length join into one movement. */
+  .t-pour {
+    clip-path: inset(calc(100% - var(--level)) 0 0);
+    transition: clip-path 200ms linear;
+  }
+
   /* Learn more hover: the outbound arrow leans the way it points. */
   .t-learn-arrow {
     transition: translate 350ms var(--motion-ease);
@@ -239,6 +279,12 @@
 @keyframes t-sheet-out {
   to {
     translate: var(--sheet-from);
+  }
+}
+
+@keyframes t-gate {
+  from {
+    translate: var(--gate-from, -9rem) 0;
   }
 }
 

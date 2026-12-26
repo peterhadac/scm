@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { RECIPES } from './recipes';
+import { RECIPES, clock as minutes } from './recipes';
 
 const COFFEE = '#2f1a11';
 const CREMA = '#6b4a35';
@@ -49,7 +49,7 @@ function kit() {
   const updates: ((f: Frame) => void)[] = [];
   const ink = new THREE.Color();
   // What the camera frames, where the table is, and what the scale reads.
-  const view = { centre: 3.3, height: 7.4, floor: 0, grams: undefined as number | undefined };
+  const view = { centre: 3.3, height: 7.4, floor: 0, grams: '', time: '' };
 
   const solid = (color: string, more: THREE.MeshPhysicalMaterialParameters = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.35, ...more });
   const clear = (color: string, opacity: number) => solid(color, { transparent: true, opacity, depthWrite: false, roughness: 0.1 });
@@ -244,47 +244,61 @@ function kit() {
     return g;
   }
 
-  // A kitchen scale under the vessel, with its reading in whole grams, or
-  // undefined while it is switched off.
-  function scale(grams: (f: Frame) => number | undefined) {
+  // A barista's scale under the vessel: seconds on the left, whole grams on
+  // the right ("--" for no reading), or nothing at all while it is off.
+  function scale(read: (f: Frame) => { time: number; grams?: number } | undefined) {
     Object.assign(view, { centre: 2.9, height: 8.5, floor: -0.62 });
     mesh(new RoundedBoxGeometry(2.9, 0.6, 2.6, 4, 0.08), black, [0, -0.32, 0]);
     const screen = document.createElement('canvas');
-    screen.width = 512;
+    screen.width = 768;
     screen.height = 144;
     const pen = screen.getContext('2d')!;
-    let blank = true;
+    let shown: string | undefined;
     const texture = new THREE.CanvasTexture(screen);
     texture.colorSpace = THREE.SRGBColorSpace;
-    mesh(new THREE.PlaneGeometry(1.6, 0.45), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }), [0, -0.32, 1.305]);
+    mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }), [0, -0.32, 1.305]);
     updates.push((f) => {
-      const exact = grams(f);
-      const now = exact === undefined ? undefined : Math.round(exact);
-      if (now === view.grams && !blank) return;
-      blank = false;
-      view.grams = now;
+      const now = read(f);
+      view.time = now ? minutes(now.time) : '';
+      view.grams = now?.grams === undefined ? '' : String(Math.round(now.grams));
+      if (shown === view.time + view.grams) return;
+      shown = view.time + view.grams;
       pen.fillStyle = '#0c1d16';
-      pen.fillRect(0, 0, 512, 144);
-      pen.fillStyle = '#ffffff';
-      pen.font = "800 132px 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif";
-      pen.textAlign = 'center';
-      pen.textBaseline = 'middle';
-      if (now !== undefined) pen.fillText(`${now} g`, 256, 78);
+      pen.fillRect(0, 0, 768, 144);
+      if (now) {
+        pen.fillStyle = '#ffffff';
+        pen.font = "800 132px 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif";
+        pen.textBaseline = 'middle';
+        pen.fillText(view.time, 36, 78);
+        const weight = view.grams ? `${view.grams} g` : '--';
+        pen.fillText(weight, 732 - pen.measureText(weight).width, 78);
+      }
       texture.needsUpdate = true;
     });
   }
 
-  // Weighs a recipe's own amounts: the coffee in step `coffee`, landing
-  // between `lands`, then from zero again the water. Off during a rinse before
-  // that, and from `off` on: a plunger and a hand would weigh in too, and a
-  // jar goes to the fridge.
-  function weigh(slug: string, coffee: number, { lands = [0.25, 0.78], off }: { lands?: [number, number]; off?: [step: number, from: number] } = {}) {
+  // Weighs and times a recipe's own amounts: the coffee in step `coffee`,
+  // landing between `lands`, then from zero again the water, with the brew
+  // timer's clock. Off during a rinse before that, and from `off` on (a jar in
+  // the fridge). No weight from `press` on: a plunger and a hand would count.
+  function weigh(slug: string, coffee: number, { lands = [0.25, 0.78], press, off }: { lands?: [number, number]; press?: [step: number, from: number]; off?: [step: number, from: number] } = {}) {
     const { dose, water: allWater, times } = RECIPES[slug];
     const pours = times?.pours.map((p) => p.grams) ?? [parseInt(allWater, 10)];
     const water = track(0, [...Array<number>(coffee + 1).fill(0), ...pours]);
+    const past = (f: Frame, point?: [number, number]) => point !== undefined && f.t(point[0]) > point[1];
+    // Each timed step runs to the start of the next. While it pours, the time
+    // is the pour's; what is left of the step is the wait.
+    const time = (f: Frame) =>
+      (times?.steps ?? []).reduce((sum, { at }, i, all) => {
+        const t = f.t(coffee + 1 + i);
+        const end = all[i + 1]?.at ?? times!.total;
+        const poured = times!.pours.find((p) => p.from === at)?.to;
+        return sum + (poured === undefined ? (end - at) * ramp(t, 0.1, 0.95) : (poured - at) * ramp(t, 0.25, 0.78) + (end - poured) * ramp(t, 0.78, 0.95));
+      }, 0);
     scale((f) => {
-      if ((coffee > 0 && f.t(coffee) < 0.15) || (off && f.t(off[0]) > off[1])) return undefined;
-      return f.t(coffee + 1) > 0.1 ? water(f) : parseInt(dose, 10) * ramp(f.t(coffee), ...lands);
+      if ((coffee > 0 && f.t(coffee) < 0.15) || past(f, off)) return undefined;
+      const grams = f.t(coffee + 1) > 0.1 ? water(f) : parseInt(dose, 10) * ramp(f.t(coffee), ...lands);
+      return { time: time(f), grams: past(f, press) ? undefined : grams };
     });
   }
 
@@ -417,7 +431,7 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
       k.mesh(tube([[1.1, 4.25], [1.5, 4.25], [1.62, 3.85], [1.2, 3.45], [0.66, 3.42]], 0.07), k.ceramic);
     },
     aeropress: (k) => {
-      k.weigh('aeropress', 1, { lands: [0.68, 0.92], off: [3, 0.82] });
+      k.weigh('aeropress', 1, { lands: [0.68, 0.92], press: [3, 0.82] });
       k.rinse(MUG, 4.8, 2.5);
       k.disc(0.6, 0.03, k.solid(MILK), [0, 2.57, 0], k.fall(0, 0));
       k.stream(4, 2.2, 0.14, CREMA, { r: 0.03 });
@@ -441,7 +455,7 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
     },
     'french-press': (k) => {
       k.mesh(tube([[1.03, 3.2], [1.6, 3.2], [1.75, 2.0], [1.6, 0.8], [1.03, 0.8]], 0.09), k.black);
-      k.weigh('french-press', 0, { off: [4, 0.25] });
+      k.weigh('french-press', 0, { press: [4, 0.25] });
       k.grounds(0, 0.2);
       k.bed(0, BEAKER, 0.2, 0.7);
       k.kettle(1, 5.4, 0.14);
@@ -535,7 +549,8 @@ export function createRecipeScene(canvas: HTMLCanvasElement, kind: keyof typeof 
     for (const update of k.updates) update(frame);
 
     // For the tests: the reading itself is only pixels.
-    canvas.dataset.grams = String(k.view.grams ?? '');
+    canvas.dataset.grams = k.view.grams;
+    canvas.dataset.time = k.view.time;
 
     // Far enough back for the view's height and 6 units of width.
     camera.aspect = width / height;

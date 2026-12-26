@@ -1,0 +1,182 @@
+# The site (`src/`)
+
+Rules for the Astro site. Data schema, workflows and tests are in the root
+[`CLAUDE.md`](../CLAUDE.md), visual rules in [`Design.md`](../Design.md), product rules in
+[`PRODUCT.md`](../PRODUCT.md).
+
+## Binding rules
+
+1. **Every UI element comes from shadcn/ui.** React is here only to run it. The custom-drawn
+   exceptions are listed in `PRODUCT.md` ("Capabilities and Constraints").
+2. **Every transition comes from [transitions.dev](https://transitions.dev/library.html)**, adapted
+   in `styles/transitions.css`. New or changed UI uses the matching recipe; `Design.md` ("Motion")
+   lists which one goes where. shadcn CLI output arrives with `animate-in`/`transition-all`
+   classes: replace them with the recipe.
+3. **Design tokens live only in `styles/tailwind.css`**, and every colour role there maps to
+   `Design.md`. Never accept shadcn CLI edits that add its default neutral palette.
+4. **Every page has a mirror at the same path under `pages/sk/`**, with hand-written Slovak. The
+   language redirect relies on it. The only exceptions are `404.astro` (one page holds both
+   languages) and the data files (`coffees.json`, `digest.xml`, `api/stats.json`).
+5. **`data-origin`, `data-process`, `data-roast` and filter values stay the English keys** from
+   `data/products.yaml`. Only the visible text is translated, so switching language never changes
+   which rows match a filter. Coffee and roaster names are never translated.
+6. **Coffee wording, English or Slovak:** use the term in [`GLOSSARY.md`](../GLOSSARY.md) before
+   writing or translating site text; add a missing term there first.
+
+## Components
+
+- **Adding one:** `npx shadcn@latest add <name>` writes `components/ui/<name>.tsx`, which is then
+  ours to edit. Import `cn` from the `cn` package, as upstream does (`lib/utils.ts` only serves the
+  CLI's alias). Icons are `lucide-react`.
+- **Adding one again overwrites our edits.** Besides the motion recipes, they are:
+  - Badge: the process variants (`washed`, `honey`, `natural`, `process`), drawn as trail marks.
+  - Badge and Button: the `link` variant uses the link colour, not yellow.
+  - CardTitle and SheetTitle: the display face.
+  - Checkbox: a plain button without Radix. The table has 600+ of them, and Radix slowed it down.
+  - RadioGroup: an item with children is a whole card.
+  - Table: `containerClassName`, `containerId`, and no padding rule for checkbox cells.
+  - NativeSelect: `containerClassName`. Slider: `thumbProps`. CommandDialog: `commandProps`.
+  - `map.tsx`, `comparison-table.tsx` (both adapted from 21st.dev) and `sparkline.tsx` are not
+    shadcn files.
+- **Static by default:** without a `client:*` directive a component renders to plain HTML and ships
+  no JS. Six islands hydrate: `SiteHeader` (every page), `CoffeeTableIsland`, `FilterRecipe`,
+  `RoasterMapIsland`, and, only once visible, `RidgeWalk` and `BrewTimer`.
+- **`asChild` doesn't work in `.astro` files:** Astro wraps slotted children, so Radix `Slot` never
+  reaches the `<a>` and the link silently loses its classes. Style the link with
+  `class={cn(buttonVariants({...}), ...)}` instead. In `.tsx` files `asChild` is fine.
+- **`.astro` frontmatter can't contain JSX.** Markup built there goes in its own `.tsx` file, like
+  `mdxComponents.tsx`. Mapping rows inside the template is fine.
+- **Use our shared pieces** instead of repeating their classes: `Signpost.astro` (every link plate),
+  `SignpostPole.astro` (the pole plates hang on), `TextLink.tsx` (every link in running text; opens
+  other sites in a new tab) and the `full-bleed` utility (a band as wide as the screen).
+
+## Pages
+
+Routes are thin: the layout lives in a component that takes `lang`. Every page renders through
+`layouts/Layout.astro`, which draws the header menu, breadcrumbs and footer from `NAV` in
+`lib/nav.ts`. Pass `crumb` to Layout when the title is too long for the breadcrumb.
+
+| Route | Component | Data |
+|---|---|---|
+| `index` | `HomePage.astro` | `coffeesByPrice()` in `lib/coffees.ts` |
+| `coffees/*`, `origins/[slug]` | `CoffeeTable.astro` | `selectCoffees()` in `lib/coffees.ts` |
+| `origins/index` | `OriginsChoropleth.astro`, `OriginList.astro` | `lib/origins.ts`, `lib/originsMap.ts` |
+| `drinks/[slug]` | `DrinkPage.astro` | `lib/drinks.ts` |
+| `brew-methods/[method]` | `BrewPage.astro` | `lib/recipes.ts` |
+| `filter-recipe` | `FilterRecipePage.astro` | `lib/filterRecipe.ts` (every number and its source) |
+| `this-week` | `WeeklyDigest.astro` | `lib/digest.ts` |
+| `map` | `RoasterMap.astro` | `lib/mapData.ts` |
+| `stats` | `StatsView.astro` | `lib/stats.ts` |
+| `ai-coffee` | `AiPicker.astro` | `flattenProducts()` in `lib/coffees.ts` |
+| `about-data` | `content/docs/**/about-data.mdx` | `FieldSpecimen.astro` shows one real record |
+
+- **Data is read at build time**, straight from `data/products.yaml` and `roasters.yaml`. There is
+  no generated JSON in between, and a new scrape shows only after a rebuild.
+- **Home:** each town dot links to `/map/#<town>`. The ridge has one step per coffee, bags of beans
+  only. The ridge and the price signs skip probable scrape errors through `coffeesByPrice()`.
+- **Drink and brew drawings:** both pages share `RecipeBuild.astro`, a three.js drawing that stays put
+  and is poured by scrolling. Its script turns the scroll into one number (0 to 1) per step;
+  `lib/recipeScene.ts` derives every position from those and renders only when they change. three.js
+  (about 150 KB gzipped) loads only on these pages, after the text; without WebGL the drawing is
+  hidden. A new recipe, or a new step in one, needs its drawing there, or that page shows none.
+  `prep` in `lib/recipes.ts` splits a brew method's first step in two for the drawing only (rinse,
+  then coffee); the timer keeps `steps`.
+- **Brew methods:** `times` drives `BrewTimer.tsx` (cold brew has none), and its `pours` set how
+  high the water stands. The timer asks for the number of cups first (`servings` rows up to
+  `times.maxCups`), scales every amount to it, and marks the current step. The recipe finder feeds
+  the same timer.
+- **This week:** one plate per coffee; `changesByCoffee()` joins its bag sizes, and a coffee sold in
+  both roasts counts once. When no shop was read in the last 7 days, the page says so and shows the
+  last week that was checked.
+- **Map:** every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
+  one numbered dot per town. Tiles come from [OpenFreeMap](https://openfreemap.org/), which needs no
+  key. `lib/spread.ts` keeps dots from covering each other.
+- **About the data** is the only MDX page. It passes `components={mdxComponents}` to `<Content />`,
+  so Markdown tables render as shadcn Table.
+
+## Coffee table
+
+`CoffeeTable.astro` is the build-time half: it picks the rows, finds the best value, translates
+labels and adds the links between the coffee pages (`CoffeeKinds.astro`). `CoffeeTableIsland.tsx` is
+the hydrated half: state, title, price ruler, column headers. It draws `CoffeeTableToolbar.tsx`
+(search, filters, chips) and `CoffeeTableRow.tsx` (one coffee, its pack options and markers). The
+rules without UI (filtering, sorting, one row per coffee, stale prices) are in `lib/coffeeTable.ts`,
+tested by `pnpm test:unit`.
+
+**Rows**
+- One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and
+  the price limit all use that pack. "N options" opens every pack that matches the filters.
+- `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering.
+- The packaging variant shows only its value: "Option: value" loses the prefix, and a bare weight
+  like "500g" is dropped.
+- The roast type sits under the name, except on the roast-type pages, so capsules and drip bags
+  never pass for bags of beans.
+- "Decaf" shows whether or not the process is known.
+- "Best value" marks the lowest €/100 g, only on pages with 3 or more coffees.
+- Prices go through `formatEur(amount, lang)`: "€3.00" in English, "3,00 €" in Slovak.
+
+**Probable scrape errors** (one product with the same price for several weights, `priceSuspects()`)
+stay visible with a "Price unclear" badge. They have an empty `data-per100g`, sort with the rows that
+have no value, and never count as "Best value".
+
+**Search, filters, sorting**
+- Search ignores diacritics. Each filter (roaster, origin, process, roast) takes several choices.
+- The roast filter is hidden on the roast-type pages. The decaf page keeps it, since decafs come in
+  every roast.
+- The default sort is price per 100 g, cheapest first. Rows with no value stay at the bottom in
+  both directions.
+- Applied filters show as removable chips. On desktop only the price limit does, because the filter
+  buttons show their own value. The empty state names its cause and offers Clear.
+- Compare takes up to 3 coffees, each at the pack its row shows, with price history from
+  `price_history.csv`.
+- The header search (⌘K / Ctrl+K, every page) is separate: `SearchMenu.tsx` and `search.json` load
+  the first time it opens.
+
+**Layout**
+- The full seven columns need about 1024px, so the switch to the compact layout is at `lg`, not `md`.
+- Below `lg`: roaster, roast type and process fold into the line under the name, and one cell stacks
+  €/100 g, price and weight. That cell's header sorts by €/100 g. Filters open in a bottom sheet, and
+  the report flag is hidden.
+- Form controls use 16px text below `lg`, or iOS zooms in on focus.
+- On short screens (the `short:` variant, up to 500px high, e.g. phones in landscape) nothing is
+  sticky: the header, toolbar and column headers would cover half the screen.
+
+**Freshness**
+- Ages are counted from the visitor's clock, not the build's. A site whose scraper stops also stops
+  rebuilding, so build-time ages would stay "fresh" forever. The island starts from the build time,
+  so server and client HTML match, and switches to `Date.now()` once hydrated.
+  `FreshnessBadge.astro` in the footer does the same with an inline script.
+- Data older than 8 days: an alert above the toolbar replaces the "updated N days ago" note.
+- A row not seen for over 21 days gets a clock icon with the date. While the whole table is overdue,
+  only rows older than the last update get it, and a line below the table explains it.
+
+**Accessibility**
+- The table has a hidden caption that names the sort, and coffee links announce that they open in a
+  new tab.
+- The report flag is out of the tab order, because one per row would add hundreds of stops. Keyboard
+  users have "Report a problem" in the footer.
+
+**Test hooks:** the e2e suite relies on `.ct-decaf-tag` and on `#result-count`, which must stay empty
+in the server HTML: its text is the sign that the table has hydrated.
+
+## Languages
+
+- No framework integration. `lib/lang.ts` reads the language from the `/sk` prefix and rewrites
+  paths; components take an explicit `lang` prop.
+- `lib/i18n.ts` holds the table's strings (`UI`) and the display labels for origin, process and roast
+  type, keyed by the English value.
+- An inline script in `Layout.astro` stores the language in `localStorage` on the first visit and on
+  a click on `.lang-switch`. On any other load it redirects to the stored language's mirror. Don't
+  store it on every load: the page you switch to would send you straight back.
+
+## Theme
+
+- The header toggle goes auto → light → dark and is stored in `localStorage` (`scm-theme`). An
+  inline script in `<head>` applies it before the first paint, so nothing flashes.
+- `data-theme` on `<html>` holds an explicit choice; no attribute means "auto" and follows the
+  system. The token blocks and the `dark:` variant in `tailwind.css` honour both, so the dark values
+  are written twice: change both.
+- `.spruce-ground` makes a band dark in both themes (the footer).
+- Preflight is on. `.prose-scm` styles long-form text and is opt-in by class, so it can't leak into
+  components.
+- `styles/custom.css` only loads the fonts, which are self-hosted for GDPR reasons.

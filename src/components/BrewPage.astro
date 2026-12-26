@@ -64,12 +64,22 @@ const time = lang === 'sk' ? recipe.time.replace('min rest', 'min odstátie') : 
 
 const most = Math.max(...recipe.servings.rows.map(([, c, w]) => c + w));
 
-const DOTS = 32;
 const [bandStart, bandEnd] = recipe.grindBand;
-const dots = Array.from({ length: DOTS }, (_, i) => {
-  const p = i / (DOTS - 1);
-  return { cx: 14 + p * 1172, r: 1.5 + p * 15, active: p >= bandStart && p <= bandEnd };
-});
+// Finest to coarsest across `width`; the last bean just touches the edge.
+const beanScale = (count: number, width: number, largest: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const p = i / (count - 1);
+    return {
+      cx: largest + p * (width - 2 * largest),
+      r: 1.5 + p * (largest - 1.5),
+      active: p >= bandStart && p <= bandEnd,
+    };
+  });
+// Phones get fewer, larger beans: 32 across a narrow screen look like dots.
+const beanScales = [
+  { width: 400, beans: beanScale(16, 400, 13), class: 'sm:hidden' },
+  { width: 1200, beans: beanScale(32, 1200, 16.5), class: 'max-sm:hidden' },
+];
 ---
 
 <Layout title={recipe.title[lang]} description={recipe.description[lang]}>
@@ -135,9 +145,17 @@ const dots = Array.from({ length: DOTS }, (_, i) => {
         </div>
       </dl>
     </div>
-    <svg aria-hidden="true" viewBox="0 0 1200 40" class="my-6 block h-auto w-full">
-      {dots.map((d) => <circle cx={d.cx} cy="20" r={d.r} class={d.active ? 'fill-white' : 'fill-white/25'}></circle>)}
-    </svg>
+    {/* The bean from the logo (LogoIcon.tsx), 74 units tall around 0,0. */}
+    {beanScales.map((scale) => (
+      <svg aria-hidden="true" viewBox={`0 0 ${scale.width} 40`} class:list={['my-6 block h-auto w-full', scale.class]}>
+        {scale.beans.map((b) => (
+          <g transform={`translate(${b.cx} 20) rotate(30) scale(${b.r / 37})`}>
+            <ellipse rx="30" ry="37" class={b.active ? 'fill-white' : 'fill-white/25'} />
+            <path d="M0 -37C-12 -25 -12 -13 0 0C12 13 12 25 0 37" fill="none" stroke-width="7" class="stroke-spruce dark:stroke-muted" />
+          </g>
+        ))}
+      </svg>
+    ))}
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <p class="m-0 flex justify-between text-sm font-medium"><span>{T.fine}</span><span>{T.coarse}</span></p>
       <p class="mt-4 mb-0 text-sm">{T.clicks}. {T.clicksNote}</p>

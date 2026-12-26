@@ -1,7 +1,7 @@
  Slovak Coffee Map
 
 A daily-scraped catalogue of coffees available on the Slovak market,
-taken from roaster websites, stored as JSON, and published via GitHub Pages.
+taken from roaster websites, stored as YAML, and published via GitHub Pages.
 
 ## Tech Stack
 - Frontend: Astro + custom layout (no Starlight)
@@ -17,12 +17,13 @@ taken from roaster websites, stored as JSON, and published via GitHub Pages.
 
 ## Key Files
 - `Architecture.md` - detailed system architecture
-- `CLAUDE.md` - project documentation
+- `CLAUDE.md` - project overview, commands and workflows
+- `scraper/CLAUDE.md` - rules for the scraper and options in `roasters.yaml`
 - `src/CLAUDE.md` - rules for the site
 - `Design.md` - brand and design system
 
 ## Development
-- Scraper: uv run --directory scraper python scrape.py
+- Scraper: uv run --directory scraper python scrape.py --data-dir /tmp/trial
 - Site: pnpm dev
 
 ## Live Site

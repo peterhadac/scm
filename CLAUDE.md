@@ -1,408 +1,145 @@
 # Slovak Coffee Map
 
-Daily-scraped catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (plain Astro, custom layout — see [issue #82](https://github.com/peterhadac/scm/issues/82)/[#121](https://github.com/peterhadac/scm/issues/121)).
+A daily catalogue of the coffees sold by Slovak roasters. A Python scraper reads their online shops
+into YAML files, and an Astro site on GitHub Pages shows the result:
+<https://peterhadac.github.io/scm/>.
 
-> See [`Architecture.md`](./Architecture.md) for the full scraping pipeline: crawl4ai-based per-product discovery, rule-based extraction, and normalization into the `data/products.yaml` artifact below.
+**Read first**, before you plan or change anything there. Claude Code loads the two `CLAUDE.md` files
+by itself only when you open a file in their folder.
 
-## Architecture
+| For | Read |
+|---|---|
+| The scraper, the options in `roasters.yaml`, a flagged coffee, a roaster health issue | [`scraper/CLAUDE.md`](./scraper/CLAUDE.md) |
+| Anything on the site | [`src/CLAUDE.md`](./src/CLAUDE.md) |
+| How the scrape works, and why a coffee is or isn't published | [`Architecture.md`](./Architecture.md) |
+| Logo, colours, typography, spacing and motion; binding for all UI code | [`Design.md`](./Design.md) |
+| Who the site is for and what it promises | [`PRODUCT.md`](./PRODUCT.md) |
+| Coffee and project terms, English and Slovak | [`GLOSSARY.md`](./GLOSSARY.md) |
+| A past decision, before changing what it covers | [`docs/adr/`](./docs/adr/) |
+
+## Files
 
 ```
-roasters.yaml          ← seed list of roasters + per-site scraper overrides + slug/metadata
-other-roasters.yaml    ← Slovak roasteries we don't scrape (name, city, optional url), only for the map page; the scraper never reads it
-scraper/
-  scrape.py            ← main entrypoint: discover → fetch → rules.py → keep or flag → products.yaml
-  discovery.py         ← finds product URLs (pagination, link filters, roast type hints) and fetches pages
-  storage.py           ← loads, validates and saves roasters.yaml and the data/ files below
-  reporting.py         ← health records, GitHub annotations and step summary, flagged report
-  rules.py             ← reads one product page with fixed rules, no AI
-  normalize.py         ← shop-platform data + controlled vocabularies, shared by rules.py, discovery.py and scrape.py
-  compare_rules.py     ← report: what rules.py reads vs what data/products.yaml stores
-  data_quality.py      ← counts per roaster after each scrape → quality_history.csv (issue #341)
-  test_*.py            ← named after the module they test, plus test_flagged.py; shared fakes in conftest.py
-  fixtures/            ← trimmed real shop pages for test_rules.py
-  pyproject.toml       ← uv project: runtime deps + pytest dev dep
-  uv.lock              ← pinned lockfile
+roasters.yaml          ← the roasters we scrape and how to read their shops (checked by roasters.schema.yaml)
+other-roasters.yaml    ← Slovak roasteries we don't scrape, only for the map page; the scraper never reads it
+scraper/               ← the scraper (Python, uv), its tests and saved shop pages
 data/
-  products.yaml        ← per-product intermediate: fields, status, packaging (see Architecture.md)
-  scrape_status.yaml    ← per-roaster health: status + consecutive_non_ok streak, committed alongside products.yaml (see "Observability" below)
-  price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant, roast_type), `roast_type` set only for a URL split into several roast types, appended only when that tier's price is new or changed; a no-change run appends nothing
-  quality_history.csv   ← coffees read, flagged, incomplete, unclear and missing facts per roaster (issue #341); a row only when a roaster's numbers changed, never read by the site
-src/                   ← the Astro site; rules and page list in src/CLAUDE.md
-  pages/               ← routes; pages/sk/ mirrors every page in Slovak
-  components/          ← page components and React islands; components/ui/ holds shadcn/ui
-  lib/coffees.ts       ← build-time data layer: reads data/products.yaml + roasters.yaml, flattens to table rows
-  lib/mapData.ts       ← town coordinates (CITY_COORDS) for the roaster map
-  lib/i18n.ts          ← EN/SK table strings + origin/process/roast_type display labels
-  styles/              ← tailwind.css (design tokens), transitions.css (motion)
-astro.config.mjs       ← Astro config; `site` and `base: '/scm'` are needed for project Pages, or links 404
-package.json           ← site dependencies and scripts (pnpm)
-components.json        ← shadcn/ui CLI config
-.github/workflows/
-  scrape.yml           ← daily cron, commits products.yaml (its push does NOT trigger pages.yml — see below)
-  pages.yml            ← build Astro + deploy to Pages on push to main / scrape.yml completion / manual
-.gitignore             ← dist/, node_modules/, .astro/, __pycache__/, .venv/
+  products.yaml        ← the coffees; the site is built from this file and roasters.yaml
+  price_history.csv, quality_history.csv, scrape_status.yaml   ← also written by the scrape
+  products.schema.yaml, coffee_origins.yaml                    ← edited by hand
+src/                   ← the site (Astro, pnpm)
+unit/, e2e/            ← the site's unit and browser tests (Playwright)
+astro.config.mjs       ← keep `site` and `base: '/scm'`, or links on GitHub Pages are 404
+skills/                ← the public skill people install to ask an agent about our data
+.agents/skills/, .claude/skills/  ← skills for working on this repo
+.github/workflows/     ← see "Workflows"
 ```
 
-## Data Schema
+## Data
 
-`data/products.yaml` (mapping of roaster `slug` → array of product entries)
-is the sole scraped artifact — see [`Architecture.md`](./Architecture.md) for
-the full pipeline and [`data/products.schema.yaml`](./data/products.schema.yaml)
-for the validated shape. Each entry is one of:
+Both halves rely on this about `data/products.yaml`. The rest is in
+[`Architecture.md`](./Architecture.md#what-is-stored).
 
-- **`status: ok`** — `name`, `url`, `origin`, `roast_type`, and every
-  `packaging` tier's `weight_g`/`price` are all non-null. `process` may
-  still be `null` (many roasters don't publish it).
-  An `ok` entry with a `flagged` list keeps its last good facts because its
-  page can't be read any more; it leaves the site 21 days after `last_seen`.
-- **`status: incomplete`** — a coffee missing `origin`, `roast_type` or a
-  weight (listed in `missing_fields`). Not on the site.
-- **`status: unclear`** — a page the rules can't settle: no readable price, or
-  no sign that it is coffee (`missing_fields`). Not on the site.
-- **`status: not_a_product`** — not a single coffee's product page.
+- It maps a roaster's `slug` to a list of entries. Only entries with `status: ok` are on the site.
+- **`origin`, `process` and `roast_type` hold fixed English values**, whatever language the shop uses.
+  The site filters by them in both languages. A new value needs an English and a Slovak label in
+  `src/lib/i18n.ts`, or the site shows the raw key.
+- **Count coffees by URL, not by entry.** A coffee sold in both roasts has two entries, and a blend
+  has the origin `Blend` ([ADR 0004](./docs/adr/0004-blends-and-both-roasts.md)).
+- `price` is in euros, for the whole pack.
 
-Controlled vocabularies (translated to English at scrape time regardless of
-source language):
-- `process`: `washed` | `natural` | `honey` | `wet-hulled` | `anaerobic` |
-  `carbonic-maceration` | `other` | `null`
-- `roast_type`: `filter` | `espresso` | `nespresso` (Nespresso-compatible
-  capsules) | `drip-bag` (single-serve drip bags) — never `null` on an `ok`
-  entry. The order of sources is in Architecture.md. A product sold in several
-  roasts becomes one entry per roast; an omni roast is listed as both.
-- `origin`: an English country name, matched against
-  [`data/coffee_origins.yaml`](./data/coffee_origins.yaml) — falls back to
-  scanning the product name for a country mention when the site doesn't
-  state one (e.g. `"brazil • doce citrus"` → `Brazil`). A product whose name
-  marks it as a multi-origin blend (`"blend"` / `"zmes"` / `"mix"`) and that
-  matches no single country gets the sentinel `"Blend"` instead of staying
-  `null` — it genuinely has no one source country to report. Two or more
-  countries in the stated origin, or in a name with a blend word, also give
-  `"Blend"`.
-- Blend entries (`origin: "Blend"`) additionally carry `blend: true` and,
-  when the page lists component countries, `blend_origins` (canonical
-  English names via the same alias table; issue #91). Absent on single-origin coffees.
+## Site rules that matter outside `src/`
 
-A `packaging` tier may also carry `variant`: a short, untranslated,
-free-text label (not a controlled vocabulary) distinguishing it from
-another tier that shares its `weight_g` for some reason other than roast
-type — e.g. whole bean vs ground. Present only when a page genuinely sells
-that weight in more than one form; absent on every other tier.
-
-`price` is **EUR** as a JSON number with a `.` decimal. `last_seen` is the
-date of the last successful scrape that included this item; it stops
-advancing while the roaster is `failed`/`needs_js`.
-
-The Astro build reads `data/products.yaml` + `roasters.yaml` directly at
-build time (see `src/lib/coffees.ts`, used by
-`src/components/CoffeeTable.astro`) and flattens each `ok`-status product's
-packaging tiers into one row per `(weight, roast_type, variant)` — there is
-no separate generated JSON file for the site to import.
-
-## Roaster Config (`roasters.yaml`)
-
-```yaml
-roasters:
-  - name: Kavoholik
-    slug: kavoholik
-    url: https://kavoholik.sk/
-    scrape_url: https://kavoholik.sk/
-    metadata:
-      city: Bratislava
-  - name: Coffeein
-    slug: coffeein
-    url: https://www.coffeein.sk/
-    scrape_url: https://www.coffeein.sk/
-    scraper: playwright   # opt-in for JS-heavy sites
-    metadata:
-      city: Šahy
-  - name: Ready After
-    slug: ready-after
-    url: https://www.readyafter.sk/
-    scrape_url: https://www.readyafter.sk/
-    roast_type_urls:   # site never states roast_type on the product page itself
-      espresso: https://www.readyafter.sk/espresso-zmesi/
-      filter: https://www.readyafter.sk/kava-filter/
-    metadata:
-      city: Bošany
-```
-
-(See the real [`roasters.yaml`](./roasters.yaml) ~30 lines below this file for the full, current list — this snippet only illustrates the optional keys.)
-
-Every entry is validated against [`roasters.schema.yaml`](./roasters.schema.yaml) (via `jsonschema.validate` in `load_roasters()`, `scraper/storage.py`) — a malformed entry raises immediately rather than being scraped with bad config. `slug` is the stable key `data/products.yaml` is keyed on (lowercase-kebab of the name). `url` is the roaster's canonical site link; `scrape_url` is the discovery entry point the scraper crawls for product links — usually the same page, but point it at the actual shop/listing page when the homepage doesn't link to every product. `metadata.city` (the roaster's Slovak town/city) is **required** — it's not read by the scraper itself, but the roaster map (`src/components/RoasterMap.astro` / `src/lib/mapData.ts`) needs it to place every roaster; a roaster missing it used to silently fall into the map's "not on the map yet" list instead of failing the scrape run (issue: `roasters.yaml` accumulated 16 such roasters before the schema made it required). If the city isn't already in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there too. Add `scraper: playwright` to any roaster that requires JavaScript rendering (selects crawl4ai's browser-backed crawler instead of the HTTP one). `roast_type_urls` (optional, mapping of `roast_type` value → category URL, e.g. `{espresso: <url>, filter: <url>}` — `nespresso`/`drip-bag` keys work too) is for sites (Shopify collections, Shoptet category pages) that only reveal a product's roast type through which category page links to it, never on the product page itself — the scraper crawls each configured category and uses it as a last-resort `roast_type` fallback (see `discover_roast_type_hints()` in `scraper/discovery.py`).
-
-More optional keys:
-
-- `selectors` (`name`, `price`, `weight`): CSS selectors for `scraper/rules.py`, for a shop no shared rule can read. Each must match the element holding only that fact.
-- `extra_scrape_urls` (list): further listing pages whose product links are unioned with `scrape_url`'s, for a site with no single page that lists every coffee. If any of them can't be read, the run is `partial`.
-- `accept_delist_before` (quoted `"YYYY-MM-DD"`): one-off acceptance of a real catalogue change that the mass-delist guard keeps reporting as `suspect`. Entries last seen before that date no longer count towards the guard, so they are dropped. First check that the old URLs are really gone and that discovery finds the current catalogue (Kaffa's `suspect` turned out to be a listing that showed only 12 products). Remove the key after one good run.
-
-## Scraper
-
-How it works, what is stored and why: [`Architecture.md`](./Architecture.md).
-
-- **A coffee is flagged or read wrong, or you are changing a rule:** follow
-  [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
-- **No AI in the scrape** ([ADR 0001](./docs/adr/0001-no-ai-in-extraction.md)):
-  a fact the page doesn't state is flagged, never guessed.
-
-### Roaster-level scrape statuses (`scrape_status` summary)
-Distinct from the per-product statuses above — one of these is reported per roaster in the stdout summary, and returned by `process_roaster()`/`discover_product_urls()`:
-- `ok` — listing discovery completed cleanly (no fetch failure, no `MAX_PAGES` cap hit) and every entry not rediscovered this run is genuinely delisted and dropped.
-- `failed` — the listing page itself couldn't be fetched, or the roaster crashed or ran past `ROASTER_TIMEOUT_SECONDS` (25 min); existing entries untouched.
-- `needs_js` — the listing page looks JS-rendered (or a successful crawl found zero product links despite prior data existing); existing entries untouched.
-- `partial` — listing discovery started but didn't finish: either a fetch on page 2+ of pagination failed (`failed_midway`), or pagination hit the `MAX_PAGES` cap (currently 30) while a further page was still linked (`capped`) — both logged as a warning by `discover_product_urls()`. Products freshly (re)discovered this run are still processed normally; any prior entry whose URL wasn't rediscovered is **preserved as-is** (no `last_seen` change) rather than dropped, since it may simply live on a listing page this run never reached (issue #22).
-- `suspect` — discovery looked clean but would have dropped most of the roaster's known-good products in one run (more than `MASS_DELIST_GUARD_FRACTION` (50%) of `ok`/`incomplete` priors, and at least `MASS_DELIST_GUARD_MIN_DROPPED` (3) of them) — far more likely a site redesign that still parses as a listing than a real catalogue wipeout (issue #39). Prior entries are preserved exactly like a `partial` run; only `ok`/`incomplete` priors count, so a mass drop of `not_a_product` noise (e.g. after a discovery-filter tightening) doesn't trip it. A verified real change is accepted per roaster with `accept_delist_before` (see Roaster Config).
-
-### Observability (`data/scrape_status.yaml`)
-
-The roaster-level statuses above are deliberately silent, by-design
-degradations (stale data kept, `last_seen` frozen, exit code still 0) — but
-nothing escalated them, so a roaster that quietly broke months ago just
-faded from the table with no one told (issue #28). `run()` closes that gap
-in three ways, all driven by `data/scrape_status.yaml` — a mapping of
-roaster `slug` → `{name, status, last_run, consecutive_non_ok}` written at
-the end of every run (via `load_scrape_status`/`build_scrape_status_records`/
-`save_scrape_status`, same `yaml.safe_dump(..., sort_keys=True)` style as
-`products.yaml`). `consecutive_non_ok` increments on any non-`"ok"`
-roaster-level status and resets to `0` the moment a roaster comes back
-`"ok"`; a roaster not processed this run (e.g. `--only`) keeps its prior
-record untouched — the streak only means something for runs that actually
-happened.
-
-1. **`::warning::` annotations** (`emit_warning_annotations()`) — one GitHub
-   Actions workflow-command line per non-`"ok"` roaster, printed to stdout.
-   Picked up by the Actions runner and surfaced in the run's checks UI; a
-   harmless stdout line everywhere else.
-2. **`$GITHUB_STEP_SUMMARY` table** (`write_github_step_summary()`) — a
-   Markdown roaster/status/note table appended to the step summary file, so
-   non-ok roasters show up on the run's summary page at a glance. No-op
-   (doesn't error) when `GITHUB_STEP_SUMMARY` isn't set, e.g. running
-   locally.
-3. **Escalation** (`escalate_repeated_failures()`) — prints a distinct
-   `::error::` annotation for any roaster whose `consecutive_non_ok` has
-   reached `CONSECUTIVE_NON_OK_ALERT_THRESHOLD` (3). The scraper itself only
-   annotates — it has no `GITHUB_TOKEN`; `scrape.yml`'s "Escalate roasters
-   non-ok for 3+ consecutive runs" step runs `scraper/roaster_health.py`
-   after the scraper, which keeps one open issue titled
-   `Roaster health: <name>` for each of them, for each roaster that
-   reads `ok` but has no published coffees, and for each whose coffees read
-   dropped (see "Data quality").
-
-### Data quality (`data/quality_history.csv`)
-
-A roaster can read `ok` while fewer of its coffees can be read (issue #341).
-`scraper/data_quality.py` counts each roaster's product URLs after every scrape:
-
-- **`read`**: `ok`, not flagged, and `last_seen` is the date of the roaster's
-  last run. Counting every `ok` entry would hide a problem for up to 21 days.
-- **`flagged`, `incomplete`, `unclear`, `missing_*`**: everything stored,
-  whichever run it is from.
-
-A row holds until the roaster's next one, and a second run on the same day
-replaces that day's rows. A failed run is recorded with its low `read`, but
-raises nothing. `roaster_health.py` raises a drop when the last run was `ok`
-and `read` is less than half of the highest number in the last 14 days, and at
-least 3 fewer. The run's summary page shows the totals and their change.
-
-### Flagged coffees
-
-Each run opens one issue, "Flagged coffees: <date>", with every page the rules
-couldn't read in full, and closes the previous one (`build_flagged_report()` +
-the last step of `scrape.yml`).
-
-## GitHub Actions
-
-### `scrape.yml` — daily data refresh
-
-```yaml
-on:
-  schedule:
-    - cron: '0 8 * * *'   # daily, 8am UTC
-  workflow_dispatch:        # manual trigger for testing
-
-permissions:
-  contents: write           # default GITHUB_TOKEN is read-only; needed to push
-  issues: write              # for the escalation step below (issue #28)
-```
-
-Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-setup` (installs Playwright/Patchright browsers) → run scraper → **record data quality** → **escalate roasters non-ok for 3+ consecutive runs** → commit `data/products.yaml` + `data/scrape_status.yaml` + `data/price_history.csv` + `data/quality_history.csv` → push → **open the "Flagged coffees" issue** and close the previous one.
-
-- The data quality step (issue #341) runs `scraper/data_quality.py` (see "Data
-  quality" above). `continue-on-error` lets the data commit go ahead if it fails.
-- The escalation step (issues #28, #338, #341) runs `scraper/roaster_health.py`,
-  which compares the fresh data with the open `Roaster health: <name>` issues
-  that `github-actions[bot]` opened. A roaster needs attention at
-  `consecutive_non_ok >= 3`, or when its status is `ok` but it has no
-  `status: ok` product or its coffees read dropped. The script opens an issue,
-  or updates the open one's text without commenting, and closes it with a
-  comment once the roaster reads `ok` and none of these hold, or has left
-  `roasters.yaml`. One or two
-  non-ok runs leave an open issue as it is, and a roaster missing from
-  `data/scrape_status.yaml` changes nothing. If a `gh` call fails, the other
-  roasters are still handled and the run shows an error, but
-  `continue-on-error` lets the data commit after it go ahead. Run the script
-  with `--dry-run` to print the changes without making them.
-- Guard the commit so a no-change run doesn't fail the job — all scraped
-  artifacts are staged **first** and then diffed staged (a plain `git diff`
-  never sees a brand-new untracked artifact, e.g. the first-ever
-  `scrape_status.yaml`/`price_history.csv`), so any one of them changing
-  triggers a commit; `price_history.csv` is `git add`ed behind an existence
-  guard since it only appears once the first run with an `ok` product has
-  happened, and so is `quality_history.csv`, whose step may fail.
-- **The push to `main` does NOT trigger `pages.yml`** — a push made with the default `GITHUB_TOKEN` (which `actions/checkout` uses here) doesn't fire other workflows' `on: push`, to prevent recursive runs. `pages.yml` instead listens for `scrape.yml`'s completion via `workflow_run` (see below). Ordinary human pushes to `main` are unaffected and still trigger `pages.yml` normally.
-
-### `pages.yml` — build & deploy (Astro is **not** auto-built by Pages)
-
-Unlike Jekyll, GitHub Pages does not build Astro for you. A workflow must run `astro build` and deploy `dist/`.
-
-```yaml
-on:
-  push:
-    branches: [main]
-  # GITHUB_TOKEN-authenticated pushes (like scrape.yml's data commits) don't
-  # trigger on:push workflows — this workflow_run trigger closes that gap.
-  workflow_run:
-    workflows: ["Scrape coffee data"]   # must match scrape.yml's `name:`
-    types: [completed]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-```
-
-The `build` job additionally guards `if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'`, so a failed/cancelled scrape run doesn't trigger a pointless (or stale) rebuild.
-
-Steps: checkout → setup pnpm → setup-node → `pnpm install --frozen-lockfile` → `pnpm build` → `actions/upload-pages-artifact` (path `dist/`) → `actions/deploy-pages`. Set Pages source to "GitHub Actions" in repo settings.
-
-## Astro Site (`src/`)
-
-Read [`src/CLAUDE.md`](./src/CLAUDE.md) before you plan or change anything on the site. Claude Code loads it by itself only when you open a file in `src/`. These rules also matter outside `src/`:
-
-- **UI is built only from shadcn/ui** (see [`PRODUCT.md`](./PRODUCT.md)), **and motion only from transitions.dev** (see [`Design.md`](./Design.md)).
-- **Design tokens live only in `src/styles/tailwind.css`.** Undo shadcn CLI edits that add its default palette there.
+- **UI is built only from shadcn/ui, and motion only from transitions.dev.**
+- **Design tokens live only in `src/styles/tailwind.css`.** Undo shadcn CLI edits that add its default
+  palette there.
 - **Every page exists in English and, at the same path, under `/sk/`.** Change both.
-- **`origin`, `process` and `roast_type` values are the site's filter keys and `data-*` attributes**, in both languages. A new value needs an English and a Slovak label in `src/lib/i18n.ts`, or the site shows the raw key.
 
-## Brand & Design System
-
-See [`Design.md`](./Design.md) — logo, colour palette, typography, motion, and spacing rules. All rules there are binding when writing UI code.
-
-## Testing
-
-Run `pnpm check` before opening a PR: it type-checks the site (`astro check`), runs the site's
-unit tests and the whole scraper test suite, and builds the site, stopping at the first failure. It doesn't run the
-Playwright e2e tests below.
-
-The scraper's pytest suite has one file per module: `test_scrape.py`, `test_discovery.py`,
-`test_storage.py`, `test_reporting.py` and `test_normalize.py` in `scraper/` — no network
-access needed. Run it with:
+## Commands
 
 ```bash
-uv run --directory scraper pytest
-```
-
-`scraper/test_rules.py` covers the extraction rules against the pages in `scraper/fixtures/`.
-
-Site-side, `pnpm test:unit` checks the logic in `src/lib` in seconds, with no
-browser or build (`unit/`, run by Playwright's runner, and in CI before the
-build). A changed rule there comes with a test, on small inline data.
-
-`e2e/coffee-table.spec.ts` is a Playwright smoke suite (issue #43)
-covering the table island's client logic against the real built site: rows
-render, the origin filter narrows to matching `data-origin` rows, the
-default sort is €/100g ascending and the price header sorts and flips, and
-the `/sk` locale filters on
-the stable English keys. Run it with `pnpm build && pnpm test:e2e` (the
-config's `webServer` starts `astro preview` on `dist/` itself; in an
-automated agent session `astro preview` detaches into the background, so
-start it yourself first and Playwright reuses it); CI runs it in
-`.github/workflows/e2e.yml` on every PR, push to `main` and successful scrape
-(a failure after a scrape opens or comments on an "E2E tests failing after
-scrape" issue). Playwright artifacts (`test-results/`,
-`playwright-report/`) are gitignored.
-
-Any change to the scraper's logic should come with a matching test, and `pytest` should pass before opening a PR;
-a behavior change in the table's filtering/sorting/i18n should keep
-`pnpm test:e2e` passing the same way.
-
-### Lighthouse budgets
-
-The `lighthouse` job in `.github/workflows/e2e.yml` (issue #63) audits the built
-`/scm/coffees/` page once on every PR and push to `main`, against the minimum
-scores in [`.lighthouserc.json`](./.lighthouserc.json):
-
-| Category | Minimum | Below it |
-|---|---|---|
-| Accessibility | 0.95 | The job fails |
-| Performance, SEO | 0.90 | Warning only (performance varies between CI runs) |
-| Best practices | none | Reported only |
-
-- **Changing a budget:** edit `ci.assert.assertions`; `error` fails the job, `warn` doesn't.
-- **A failed job doesn't stop a deploy:** `pages.yml` runs separately, and `main` has
-  no branch protection, so check it before merging.
-- **CI reports:** the job log links to each report on Lighthouse's public temporary
-  storage, which deletes it after a few days.
-- **Running it locally:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and
-  `npx @lhci/cli@0.15.x assert`. Reports go to `.lighthouseci/` (gitignored). `autorun` also
-  uploads the report publicly.
-
-## Larger-feature planning (`docs/superpowers/`)
-
-A change that touches several files/behaviors together (a schema migration, a new CI
-workflow, a new site section) gets a design spec and an implementation plan in
-`docs/superpowers/specs/` and `docs/superpowers/plans/`, written before implementation.
-They live there only while the feature is being built and are removed when it ships.
-Decisions that outlast the feature go to `docs/adr/` as short records; read the matching
-record before changing something it covers.
-
-## Issue/PR conventions
-
-- When a single PR or commit fixes **multiple** GitHub issues, repeat the closing
-  keyword before every issue number on its own (`Fixes #10, Fixes #11, Fixes #12`),
-  not a keyword followed by a comma-separated list (`Fixes #10, #11, #12`) — GitHub
-  only auto-closes the issue immediately following the keyword, so the
-  comma-separated form silently leaves the rest open even though the fix is merged.
-  This has already caused stale "fixed but still open" issues once in this repo.
-- Prefer one issue per PR where practical; when using worktrees to fix several
-  issues in parallel, open one PR per worktree/issue rather than squashing them
-  into a single branch — it keeps the "Fixes #N" auto-close working per-PR and
-  keeps review scoped to one change.
-
-## Environment Variables / Secrets
-
-- `GOATCOUNTER_CODE` — optional GoatCounter site code (issue #56), stored as a GitHub Actions **repository variable** (not a secret) and passed to `pnpm build` by `pages.yml`. When unset (local dev, forks) the analytics scripts are simply not emitted. Enables pageviews + `out:<host><path>` outbound-click events on roaster links — the numbers behind referral conversations.
-
-## Development
-
-```bash
-# Install scraper deps and set up Playwright/Patchright browsers
+# Scraper
 uv sync --directory scraper
-uv run --directory scraper crawl4ai-setup
-# (required even for the plain-HTTP crawler; definitely
-# required to test any roaster with `scraper: playwright`)
+uv run --directory scraper crawl4ai-setup   # installs browsers, for roasters with `scraper: playwright`
+uv run --directory scraper pytest           # no network needed
+# Scrape one roaster into a copy of the data. Without --data-dir it changes the real data/.
+uv run --directory scraper python scrape.py --only NAME --data-dir /tmp/trial --flagged-report /tmp/trial/flagged.md
 
-# Run scraper locally
-uv run --directory scraper python scrape.py
-
-# Serve site locally
+# Site
 pnpm install
-pnpm dev             # astro dev server with live reload
+pnpm dev                       # local server with live reload
+pnpm test:unit                 # the logic in src/lib, in seconds
+pnpm build && pnpm test:e2e    # the built site in a browser
+
+# Before a PR: type check, unit tests, scraper tests and build. Not e2e.
+pnpm check
 ```
+
+- **Tests come with the change:** a changed rule in `src/lib` gets a unit test on small inline data.
+  After changing how the table filters, sorts or translates, also run `pnpm test:e2e`.
+- **e2e in an agent session:** `astro preview` moves to the background there, so Playwright can't start
+  it. Start it yourself on a free port: Playwright uses any server it finds on the default 4321, and
+  then tests another session's build. For example `pnpm preview --port 4477`, then
+  `E2E_PORT=4477 pnpm test:e2e`, then `pnpm preview stop`.
+- **Lighthouse:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and `npx @lhci/cli@0.15.x assert`.
+  `autorun`, which CI uses, also uploads the report to public storage for a few days. The minimum
+  scores are in [`.lighthouserc.json`](./.lighthouserc.json): `error` fails the job, `warn` doesn't.
+
+## Workflows
+
+| File | Runs | Does |
+|---|---|---|
+| `scrape.yml` | Daily at 8:00 UTC, or by hand | Scrapes, commits `data/` to `main`, updates the health and flagged issues |
+| `pages.yml` | Push to `main`, after a successful scrape, or by hand | Builds and deploys the site (Pages source in the repo settings: "GitHub Actions") |
+| `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
+| `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
+
+- **The scrape's own push starts no workflow:** GitHub ignores pushes made with the default
+  `GITHUB_TOKEN`. So `pages.yml` and `e2e.yml` wait for the workflow named "Scrape coffee data" to
+  finish. Rename it in all three files, or new data no longer reaches the site.
+- **Nothing blocks a merge or a deploy.** `main` requires no checks, and `pages.yml` doesn't wait for
+  the others, so look at the checks before you merge.
+- **Alerts are issues:** "Site deploy failing" and "E2E tests failing after scrape", next to the
+  scraper's own ("Health and quality checks" in `scraper/CLAUDE.md`).
 
 ## Which roasters belong on the site
 
-Coffee roasted in Slovakia belongs on the site, whoever roasts it. A Slovak
-brand whose coffee is roasted by another company stays in (e.g. Habesh Coffee,
-roasted at Be:Café), placed in the brand's own town. Leave a brand out only when
-its coffee is roasted abroad, or it has closed. This holds for both
-`roasters.yaml` and `other-roasters.yaml`.
+Coffee roasted in Slovakia belongs on the site, whoever roasts it. A Slovak brand whose coffee is
+roasted by another company stays in (e.g. Habesh Coffee, roasted at Be:Café), placed in the brand's
+own town. Leave a brand out only when its coffee is roasted abroad, or it has closed. This holds for
+both `roasters.yaml` and `other-roasters.yaml`.
 
 ## Adding a New Roaster
 
-1. Add entry to `roasters.yaml`, and delete the roaster from `other-roasters.yaml` if it is there (`name`, `slug`, `url`, `scrape_url`, and `metadata.city` — the roastery's Slovak town, required by [`roasters.schema.yaml`](./roasters.schema.yaml) so the roaster shows up on the map)
-2. If `metadata.city` names a town not already in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there too
-3. Run scraper locally to verify extraction works — this also validates the new entry against `roasters.schema.yaml`
-4. If output is empty, add `scraper: playwright` and re-test
-5. Commit `roasters.yaml` — next cron run picks it up
+1. Add it to `roasters.yaml` with `name`, `slug`, `url`, `scrape_url` (the page that lists its coffees)
+   and `metadata.city` (its Slovak town). Delete it from `other-roasters.yaml` if it is there. All
+   options are explained in [`scraper/CLAUDE.md`](./scraper/CLAUDE.md#roaster-options-roastersyaml).
+2. If the town isn't in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there, or the
+   roaster gets no dot on the map.
+3. Scrape it into a copy of the data (see "Commands") and compare its entries in
+   `/tmp/trial/products.yaml` with the shop. This also checks the new entry against the schema.
+4. No coffees found? Add `scraper: playwright` and try again. Facts missing? Follow
+   [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
+5. Commit without the scraped data. The next daily run adds the coffees.
+
+## Planning larger features
+
+A change that touches several files or behaviours together (a schema migration, a new workflow, a new
+section of the site) gets a design spec in `docs/superpowers/specs/` and a plan in
+`docs/superpowers/plans/` before it is built. Delete both when it ships. A decision that outlasts the
+feature becomes a short record in `docs/adr/`.
+
+## Issues and PRs
+
+- **Repeat the closing keyword for every issue:** `Fixes #10, Fixes #11`, not `Fixes #10, #11`. GitHub
+  closes only the issue right after the keyword, and the others silently stay open.
+- **One issue per PR** where practical. When fixing several in parallel worktrees, open one PR for each.
+
+## Secrets and variables
+
+The scrape needs no secret. These repository variables are optional: `pages.yml` passes them to the
+build, and without them (local builds, forks) the feature is left out.
+
+- `GOATCOUNTER_CODE`: visitor statistics, including clicks on links to roasters. They are what we show
+  roasters about the traffic we send them.
+- `GISCUS_REPO_ID`, `GISCUS_CATEGORY_ID`, `GISCUS_CATEGORY`: comments on the "This week" page.

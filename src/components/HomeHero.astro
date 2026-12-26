@@ -29,7 +29,7 @@ const roasterCount = new Set(coffees.map((c) => c.roaster)).size;
 const towns = buildMapData()
   .markers.map((m) => {
     const [x, y] = project(m.lng, m.lat);
-    const count = m.roasters.reduce((n, r) => n + r.coffeeCount, 0);
+    const count = m.roasters.reduce((n, r) => n + (r.coffeeCount ?? 0), 0);
     return { city: m.city, x, y, count, roasters: m.roasters.length, r: 6 + Math.sqrt(count) * 2.6 };
   })
   .sort((a, b) => b.count - a.count);

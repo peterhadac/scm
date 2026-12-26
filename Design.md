@@ -24,7 +24,7 @@ The coffee-cherry map pin on a square chip, followed by "Slovak Coffee Map" on o
 | Map Paper | `#F4F7F2` | Page background |
 | Clearing | `#E4ECE1` | Table headers, secondary surfaces |
 
-**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. Never use it to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Two exceptions carry the brand, not an action: the logo and the homepage hero's ground. The honey trail mark is its own, darker yellow.
+**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Two exceptions carry the brand, not an action: the logo and the homepage hero's ground. The honey trail mark is its own, darker yellow.
 
 Never set yellow text on a light background: it is unreadable. Text links and focus rings are trail blue (`--link`, `--ring`).
 
@@ -54,6 +54,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | This week | The answer as one sentence, then a signpost: cheaper coffees point right, dearer ones left, the biggest move on top; never claim "nothing changed" when no shop was read |
 | Catalogue stats | Full-width bands cut in proportion |
 | AI picker | The command is the headline |
+| Roaster map | The whole country with one dot per town, its number of roasters inside. Dots never cover each other: from afar they are nudged apart |
 | About the data | One real record, field by field |
 
 ## Typography
@@ -84,7 +85,7 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 |---|---|---|
 | Moving between pages | Page side-by-side | automatic (cross-document view transition) |
 | Buttons | Button press and hover | automatic (`buttonVariants`) |
-| Popover, header menu, map popup, search dialog | Menu dropdown | automatic (`data-slot`) |
+| Popover (map towns too), header menu, search dialog | Menu dropdown | automatic (`data-slot`) |
 | Mobile menu, mobile filters | Drawer / sheet | automatic (`data-slot`) |
 | Rows, badges, menu links, other hover colour | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Theme toggle, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |
@@ -96,7 +97,6 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Outbound arrow | Learn more hover | `t-learn-arrow` |
 | Signpost plates, origin countries, town dots | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Homepage call to action | Button press and hover | `t-press` |
-| Map loading | Skeleton reveal | `RoasterMap.astro` |
 
 Never animated: focus rings, table rows while filtering, content on first load (the hero excepted), the ridge and price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
 

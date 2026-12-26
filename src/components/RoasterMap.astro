@@ -1,66 +1,59 @@
 ---
-// Leaflet map of roasters (issue #59): one circle marker per city, popup
-// lists that city's roasters with product counts. Data is computed at
-// build time and handed to the client script via a JSON script tag —
-// define:vars scripts are unprocessed and couldn't `import 'leaflet'`.
+// Every roaster we know of (issue #59): a map with one numbered dot per town,
+// and the same towns as a list, readable without the map or JavaScript.
+import { RoasterMapIsland, townDot } from './RoasterMapIsland';
 import { TextLink } from './TextLink';
 import { buildMapData, townSlug } from '../lib/mapData';
 import { slovakiaFeature } from '../lib/slovakia';
 import { safeUrl } from '../lib/coffees';
 import { UI, type Lang } from '../lib/i18n';
-import { Spinner } from './ui/spinner';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const { markers, unmapped } = buildMapData();
+const { markers, unmapped } = buildMapData({ all: true });
+// West to east, so the list and the tab order read across the map.
+const towns = markers.sort((a, b) => a.lng - b.lng);
 
 const T = {
   en: {
-    unmappedIntro:
-      'Not on the map yet (roastery town unknown):',
-    loading: 'Loading map…',
+    tracked: 'Town with a roaster whose prices we track',
+    others: 'Town with other roasters only',
+    unmappedIntro: 'Not on the map yet (roastery town unknown):',
+    other: 'Not tracked',
   },
   sk: {
+    tracked: 'Mesto s pražiarňou, ktorej ceny sledujeme',
+    others: 'Mesto len s ďalšími pražiarňami',
     unmappedIntro: 'Zatiaľ nie sú na mape (nepoznáme mesto pražiarne):',
-    loading: 'Načítava sa mapa…',
+    other: 'Nesledujeme',
   },
 }[lang];
-
-// Popup HTML is assembled server-side from trusted-ish fields; urls still
-// go through safeUrl and names through text nodes on the client.
-const payload = {
-  country: slovakiaFeature().geometry,
-  markers: markers.map((m) => ({
-    city: m.city,
-    lat: m.lat,
-    lng: m.lng,
-    roasters: m.roasters.map((r) => ({
-      name: r.name,
-      url: safeUrl(r.url),
-      count: UI[lang].coffeeCount(r.coffeeCount),
-    })),
-  })),
-};
 ---
 
-<div
-  id="roaster-map"
-  class="full-bleed roaster-map z-0 mt-8 h-72 md:h-[max(26rem,70svh)] overflow-hidden border-y bg-muted"
->
-  <div role="status" aria-live="polite" class="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-    <Spinner />
-    {T.loading}
-  </div>
+<ul class="m-0 mt-6 flex list-none flex-wrap gap-x-8 gap-y-2 p-0 text-sm">
+  <li class="flex items-center gap-2"><span class={townDot({ tracked: true, class: 'size-6' })} aria-hidden="true">3</span>{T.tracked}</li>
+  <li class="flex items-center gap-2"><span class={townDot({ tracked: false, class: 'size-6' })} aria-hidden="true">3</span>{T.others}</li>
+</ul>
+
+<div id="roaster-map" class="full-bleed z-0 mt-6 h-[28rem] overflow-hidden border-y bg-muted md:h-[max(26rem,70svh)]">
+  <RoasterMapIsland
+    client:load
+    lang={lang}
+    country={slovakiaFeature().geometry}
+    towns={towns.map(({ city, lat, lng, roasters }) => ({
+      city,
+      lat,
+      lng,
+      roasters: roasters.map((r) => ({ name: r.name, url: r.url && safeUrl(r.url), coffeeCount: r.coffeeCount })),
+    }))}
+  />
 </div>
-<script id="roaster-map-data" type="application/json" set:html={JSON.stringify(payload)} />
 
 {/* West to east, so the list reads across the map. */}
-{/* The same towns as a list: readable without the map or JavaScript, and
-    the target of the homepage map's links. */}
 <ul class="m-0 mt-12 list-none gap-x-8 p-0 sm:columns-2 lg:columns-3">
-  {[...markers].sort((a, b) => a.lng - b.lng).map((m) => (
+  {towns.map((m) => (
     <li
       id={townSlug(m.city)}
       class="mb-8 -ml-1 break-inside-avoid border-l-4 border-transparent target:border-foreground target:pl-4"
@@ -69,8 +62,13 @@ const payload = {
       <ul class="m-0 mt-1 list-none p-0">
         {m.roasters.map((r) => (
           <li class="flex items-baseline justify-between gap-4 border-b py-2">
-            <TextLink variant="quiet" href={safeUrl(r.url)} className="font-medium">{r.name}</TextLink>
-            <span class="shrink-0 text-sm text-muted-foreground tabular-nums">{UI[lang].coffeeCount(r.coffeeCount)}</span>
+            <span class="font-medium">
+              <span class="roaster-dot mr-2" data-tracked={r.coffeeCount !== undefined || undefined} aria-hidden="true" />
+              {r.url ? <TextLink variant="quiet" href={safeUrl(r.url)}>{r.name}</TextLink> : r.name}
+            </span>
+            <span class="shrink-0 text-sm text-muted-foreground tabular-nums">
+              {r.coffeeCount === undefined ? T.other : UI[lang].coffeeCount(r.coffeeCount)}
+            </span>
           </li>
         ))}
       </ul>
@@ -90,117 +88,31 @@ const payload = {
   </p>
 )}
 
-<script>
-  import L from 'leaflet';
-  import 'leaflet/dist/leaflet.css';
-
-  const el = document.getElementById('roaster-map');
-  const dataEl = document.getElementById('roaster-map-data');
-  if (el && dataEl) {
-    const { markers, country } = JSON.parse(dataEl.textContent || '{"markers":[]}');
-    // Skeleton reveal: the loading note fades as the tiles come in over it.
-    const status = el.querySelector('[role="status"]');
-    status?.animate({ opacity: [1, 0] }, { duration: 400, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => status.remove());
-    const map = L.map(el, { scrollWheelZoom: false });
-    // The whole country on any screen, phones included.
-    map.fitBounds(L.geoJSON(country).getBounds());
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
-
-    // Same drawing as the homepage hero: spruce country, yellow towns.
-    L.geoJSON(country, {
-      interactive: false,
-      style: { color: '#10291f', weight: 2, fillColor: '#10291f', fillOpacity: 0.12 },
-    }).addTo(map);
-
-    for (const m of markers) {
-      const marker = L.circleMarker([m.lat, m.lng], {
-        radius: 7 + Math.min(m.roasters.length, 4),
-        color: '#10291f',
-        fillColor: '#ffcd1c',
-        fillOpacity: 1,
-        weight: 2,
-      }).addTo(map);
-
-      // Build popup DOM with text nodes — roaster names are scraped-config
-      // strings and must not be interpolated as HTML.
-      const div = document.createElement('div');
-      div.className = 'roaster-popup';
-      const title = document.createElement('strong');
-      title.textContent = m.city;
-      div.appendChild(title);
-      const list = document.createElement('ul');
-      for (const r of m.roasters) {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = r.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = r.name;
-        li.appendChild(a);
-        li.appendChild(document.createTextNode(` (${r.count})`));
-        list.appendChild(li);
-      }
-      div.appendChild(list);
-      marker.bindPopup(div);
-    }
-  }
-</script>
-
 <style is:global>
-  /* Leaflet's own stylesheet is unlayered, so these overrides are too.
-     They theme the popup and attribution with the site tokens (dark mode
-     included) instead of Leaflet's fixed white. */
-  .roaster-map .leaflet-tile-pane {
-    filter: grayscale(1) contrast(0.8) brightness(1.12);
-  }
-  .roaster-map .leaflet-popup-content-wrapper,
-  .roaster-map .leaflet-popup-tip {
-    background: var(--popover);
-    color: var(--popover-foreground);
-    box-shadow: 0 8px 24px rgb(16 41 31 / 0.18);
-  }
-  .roaster-map .leaflet-popup-content-wrapper {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    transform-origin: bottom center;
-    animation: t-overlay-in 250ms var(--motion-ease);
-  }
-  .roaster-map .leaflet-interactive {
-    transition: fill-opacity 200ms ease;
-  }
-  .roaster-map .leaflet-interactive:hover {
-    fill-opacity: 1;
-    transition-duration: 120ms;
-  }
-  .roaster-map .leaflet-popup-content {
-    margin: 12px 16px;
+  /* MapLibre's own stylesheet is unlayered, so these overrides are too. */
+  .maplibregl-map .maplibregl-ctrl-attrib {
+    background: var(--card);
+    color: var(--muted-foreground);
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.5;
   }
-  .roaster-map .roaster-popup strong {
-    font-weight: 500;
-  }
-  .roaster-map .roaster-popup ul {
-    margin: 4px 0 0;
-    padding-left: 16px;
-    list-style: disc;
-  }
-  .roaster-map .roaster-popup a {
+  .maplibregl-map .maplibregl-ctrl-attrib a {
     color: var(--link);
-    text-decoration: underline;
   }
-  .roaster-map .leaflet-container a.leaflet-popup-close-button {
-    color: var(--muted-foreground);
+  .maplibregl-map .maplibregl-ctrl-attrib-button {
+    background-color: #fff;
   }
-  .roaster-map .leaflet-control-attribution {
-    background: color-mix(in oklab, var(--card) 85%, transparent);
-    color: var(--muted-foreground);
+</style>
+
+<style>
+  /* Solid yellow if we track the roaster, a hollow ring if we don't. */
+  .roaster-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--foreground);
+    border-radius: 50%;
   }
-  .roaster-map .leaflet-control-attribution a {
-    color: var(--link);
+  .roaster-dot[data-tracked] {
+    background: var(--color-signpost);
   }
 </style>

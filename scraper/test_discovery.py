@@ -610,3 +610,9 @@ def test_collapse_prestashop_variants_dedupes_new_products_only_by_id_and_slug()
     }
     collapsed = discovery.collapse_prestashop_variants(urls, [])
     assert collapsed == urls - {"https://x.sk/kava/482-decaf.html"}
+
+
+def test_the_scraper_says_who_it_is():
+    assert "SlovakCoffeeMap" in discovery.USER_AGENT
+    assert "https://peterhadac.github.io/scm/" in discovery.USER_AGENT
+    assert "Chrome" not in discovery.USER_AGENT

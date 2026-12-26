@@ -81,4 +81,6 @@ Every page is read on every run, so a better rule takes effect on the next one. 
 
 ## Politeness and limits
 
+The scraper calls itself `SlovakCoffeeMap` with a link to the site (`USER_AGENT` in `discovery.py`), so shops can recognise it. Keep it that way: shops are asked to allow it by that name.
+
 Up to 6 roasters run at once. One roaster's pages are fetched one at a time, 1 s apart (0.3 s for listings), one request per product. A roaster that takes over 25 minutes is `failed` and keeps its data. Roasters that end up `failed` get one second try after all the others, because most were throttled early in the run. Shoptet shops sometimes answer GitHub's servers with HTTP 403; nothing in the scraper can fix that.

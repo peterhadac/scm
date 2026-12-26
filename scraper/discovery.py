@@ -13,10 +13,9 @@ from crawl4ai import CacheMode, CrawlerRunConfig
 
 from normalize import HTML_PARSER, is_coffee, strip_diacritics
 
-USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-)
+# Says who we are, so a shop can recognise, allow or block us. "Mozilla/5.0
+# (compatible; ...)" is the usual form for crawlers.
+USER_AGENT = "Mozilla/5.0 (compatible; SlovakCoffeeMap/1.0; +https://peterhadac.github.io/scm/)"
 
 # Safety cap so a mis-detected "next" link (e.g. one that loops) can't spin
 # forever. Discovery pages are cheap (raw HTML only), so this is

@@ -6,7 +6,7 @@ Run from the repo root. Keep `--pages` pointed at one directory outside the repo
 
 1. **Record the baseline.**
    `uv run --directory scraper python compare_rules.py --discover --pages /tmp/pages --report /tmp/before.md`
-   Add `--only NAME` for one shop. Done when the report has a row for every shop you may affect; a rule in `rules.py` or `scrape.py` can affect all of them.
+   Add `--only NAME` for one shop. Done when the report has a row for every shop you may affect; a rule in `rules.py` or `discovery.py` can affect all of them.
 2. **See what the rules saw.**
    `uv run --directory scraper python compare_rules.py --pages /tmp/pages --url URL`
    Done when you can quote the words on the page that state the missing fact. If no words state it, stop: the flag is correct.

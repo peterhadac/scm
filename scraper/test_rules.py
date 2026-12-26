@@ -12,13 +12,14 @@ import yaml
 from bs4 import BeautifulSoup
 
 import compare_rules
+import discovery
 import normalize
 import rules
-import scrape
+import storage
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TODAY = "2026-12-26"
-SELECTORS = {r["slug"]: r.get("selectors") for r in scrape.load_roasters()}
+SELECTORS = {r["slug"]: r.get("selectors") for r in storage.load_roasters()}
 
 
 def read(html, **kwargs):
@@ -71,7 +72,7 @@ def test_reads_every_fact_from_a_real_page(fixture, slug, name, expected):
     assert (reading.outcome, reading.name, reading.gaps) == (rules.COFFEE, name, [])
     assert facts(reading) == expected
     for entry in reading.entries:
-        scrape.validate_entry(entry)
+        storage.validate_entry(entry)
 
 
 @pytest.mark.parametrize(
@@ -186,7 +187,7 @@ def test_duplicate_config_key_is_an_error(tmp_path):
     config = tmp_path / "roasters.yaml"
     config.write_text("roasters:\n- name: A\n  slug: a\n  slug: b\n")
     with pytest.raises(yaml.YAMLError, match="slug"):
-        scrape.load_roasters(config)
+        storage.load_roasters(config)
 
 
 async def _fetched(statuses):
@@ -200,7 +201,7 @@ async def _fetched(statuses):
 
 
 async def test_comparison_leaves_a_refusing_shop_alone(monkeypatch):
-    monkeypatch.setattr(scrape, "POLITENESS_DELAY_SECONDS", 0)
+    monkeypatch.setattr(discovery, "POLITENESS_DELAY_SECONDS", 0)
     assert len(await _fetched([503] * 9)) == compare_rules.MAX_REFUSALS
     assert len(await _fetched([404] * 9)) == 9  # dead links, not a refusal
 
@@ -212,8 +213,8 @@ async def test_comparison_survives_a_shop_whose_listing_fails(monkeypatch):
     async def no_hints(*args):
         return {}
 
-    monkeypatch.setattr(scrape, "discover_product_urls", no_listing)
-    monkeypatch.setattr(scrape, "discover_roast_type_hints", no_hints)
+    monkeypatch.setattr(discovery, "discover_product_urls", no_listing)
+    monkeypatch.setattr(discovery, "discover_roast_type_hints", no_hints)
     assert await compare_rules.read_roaster(None, {"name": "Shop"}, [], TODAY, None, discover=True) == []
 
 

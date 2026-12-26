@@ -22,8 +22,10 @@ from urllib.parse import urlparse
 from crawl4ai import AsyncWebCrawler, BrowserConfig, HTTPCrawlerConfig
 from crawl4ai.async_crawler_strategy import AsyncHTTPCrawlerStrategy
 
+import discovery
 import rules
 import scrape
+import storage
 
 
 ROAST_HINT_RE = re.compile(r"espresso|filter|filtr|omni|prazeni|roast|kapsul|drip|vhodn|priprav")
@@ -60,7 +62,7 @@ async def fetch_pages(crawler, urls, throttle):
     """Yield (url, result) one by one, stopping when the shop stops answering."""
     failures = 0
     for url in urls:
-        result = (await scrape._fetch_product_pages(crawler, [url], throttle)).get(url)
+        result = (await discovery._fetch_product_pages(crawler, [url], throttle)).get(url)
         # A dead link (404) says nothing about the shop itself.
         gone = result and "HTTP 404" in str(getattr(result, "error_message", ""))
         refused = not (result and result.success) and not gone
@@ -79,7 +81,7 @@ async def read_roaster(crawler, roaster, entries, today, pages_dir, discover=Fal
 
     throttle = [True]
     if discover:
-        found, status = await scrape.discover_product_urls(crawler, roaster, scrape.MAX_PAGES, throttle)
+        found, status = await discovery.discover_product_urls(crawler, roaster, discovery.MAX_PAGES, throttle)
         print(f"  {roaster['name']}: discovery {status}, {len(found or [])} pages, {len(set(found or []) - set(by_url))} new")
         by_url = {url: by_url.get(url, []) for url in [*(found or []), *by_url]}
 
@@ -95,7 +97,7 @@ async def read_roaster(crawler, roaster, entries, today, pages_dir, discover=Fal
             pages[url] = result.html or ""
             if pages_dir:
                 cached(url).write_text(pages[url])
-    hints = await scrape.discover_roast_type_hints(crawler, roaster, scrape.MAX_PAGES, throttle)
+    hints = await discovery.discover_roast_type_hints(crawler, roaster, discovery.MAX_PAGES, throttle)
 
     results = []
     for url, stored in by_url.items():
@@ -104,7 +106,7 @@ async def read_roaster(crawler, roaster, entries, today, pages_dir, discover=Fal
             continue
         reading = rules.read_page(pages[url], url, today, hints.get(url), roaster.get("selectors"))
         for entry in reading.entries:
-            scrape.validate_entry(entry)
+            storage.validate_entry(entry)
         results.append((url, stored, reading))
     return results
 
@@ -155,7 +157,7 @@ def build_report(results_by_name):
 
 
 def http_crawler():
-    config = HTTPCrawlerConfig(headers={"User-Agent": scrape.USER_AGENT})
+    config = HTTPCrawlerConfig(headers={"User-Agent": discovery.USER_AGENT})
     return AsyncWebCrawler(crawler_strategy=AsyncHTTPCrawlerStrategy(browser_config=config))
 
 
@@ -189,22 +191,22 @@ async def main():
             html = path.read_text()
         else:
             async with http_crawler() as crawler:
-                result = await crawler.arun(args.url, config=scrape.FETCH_CONFIG)
+                result = await crawler.arun(args.url, config=discovery.FETCH_CONFIG)
             if not result.success:
                 raise SystemExit(f"could not fetch {args.url}: {result.error_message}")
             html = result.html or ""
         host = urlparse(args.url).netloc.removeprefix("www.")
-        roaster = next((r for r in scrape.load_roasters() if host in r["scrape_url"]), {})
+        roaster = next((r for r in storage.load_roasters() if host in r["scrape_url"]), {})
         print(explain(html, args.url, roaster.get("selectors")))
         return
-    products = scrape.load_products()
-    roasters = [r for r in scrape.load_roasters() if not args.only or args.only.lower() in r["name"].lower()]
+    products = storage.load_products()
+    roasters = [r for r in storage.load_roasters() if not args.only or args.only.lower() in r["name"].lower()]
     results, limit = {}, asyncio.Semaphore(scrape.CROSS_ROASTER_CONCURRENCY)
 
     async def one(roaster):
         browser = roaster.get("scraper") == "playwright"
         crawler = (
-            AsyncWebCrawler(config=BrowserConfig(headless=True, user_agent=scrape.USER_AGENT))
+            AsyncWebCrawler(config=BrowserConfig(headless=True, user_agent=discovery.USER_AGENT))
             if browser
             else http_crawler()
         )

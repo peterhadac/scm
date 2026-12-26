@@ -1,7 +1,7 @@
 """Turn what a shop's page says into our own vocabulary.
 
-Shared by rules.py (which finds the facts on a page) and scrape.py (which decides
-what to visit and what to keep). Nothing here fetches anything.
+Shared by rules.py (which finds the facts on a page), discovery.py (which decides
+what to visit) and scrape.py (what to keep). Nothing here fetches anything.
 """
 
 import json

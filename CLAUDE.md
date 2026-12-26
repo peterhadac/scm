@@ -535,13 +535,12 @@ scores in [`.lighthouserc.json`](./.lighthouserc.json):
 
 ## Larger-feature planning (`docs/superpowers/`)
 
-Multi-task features get a paired design spec + implementation plan under
-`docs/superpowers/specs/` and `docs/superpowers/plans/` (e.g.
-`2026-07-05-products-schema-migration-design.md` /
-`-products-schema-migration.md`), written before implementation and referenced from
-the eventual PR body. Not required for a small, single-file bug fix — reserve it for
-changes that touch several files/behaviors together (a schema migration, a new CI
-workflow, a new site section).
+A change that touches several files/behaviors together (a schema migration, a new CI
+workflow, a new site section) gets a design spec and an implementation plan in
+`docs/superpowers/specs/` and `docs/superpowers/plans/`, written before implementation.
+They live there only while the feature is being built and are removed when it ships.
+Decisions that outlast the feature go to `docs/adr/` as short records; read the matching
+record before changing something it covers.
 
 ## Issue/PR conventions
 

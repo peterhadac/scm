@@ -75,6 +75,7 @@ export const UI = {
     staleTitle: (lastSeen: string) => `Price last confirmed over 3 weeks ago (last checked ${lastSeen})`,
     staleAriaLabel: (lastSeen: string) => `Price may be outdated — last confirmed ${lastSeen}`,
     coffeeCount: (n: number) => `${n} coffee${n !== 1 ? 's' : ''}`,
+    showMore: (shown: number, total: number) => `Show more (${shown} of ${total})`,
     packCount: (n: number) => `${n} pack${n !== 1 ? 's' : ''}`,
     optionCount: (n: number) => `${n} option${n !== 1 ? 's' : ''}`,
     roasterCount: (n: number) => `${n} roaster${n !== 1 ? 's' : ''}`,
@@ -151,6 +152,7 @@ export const UI = {
     staleTitle: (lastSeen: string) => `Cena naposledy overená pred viac ako 3 týždňami (posledná kontrola ${lastSeen})`,
     staleAriaLabel: (lastSeen: string) => `Cena môže byť neaktuálna — posledná kontrola ${lastSeen}`,
     coffeeCount: (n: number) => `${n} ${skCount(n, 'káva', 'kávy', 'káv')}`,
+    showMore: (shown: number, total: number) => `Zobraziť viac (${shown} z ${total})`,
     packCount: (n: number) => `${n} ${skCount(n, 'balenie', 'balenia', 'balení')}`,
     optionCount: (n: number) => `${n} ${skCount(n, 'variant', 'varianty', 'variantov')}`,
     roasterCount: (n: number) => `${n} ${skCount(n, 'pražiareň', 'pražiarne', 'pražiarní')}`,
@@ -193,7 +195,7 @@ export const UI = {
 } satisfies Record<Lang, Record<string, string | ((...args: never[]) => string)>>;
 
 // Display labels for controlled-vocabulary fields, keyed by the canonical
-// English value stored in data/products.yaml (see the root CLAUDE.md's Data Schema).
+// English value stored in data/products.yaml (see "Data" in the root CLAUDE.md).
 // These only change the *rendered* text — filtering/sorting keeps comparing
 // the stable English key (see CoffeeTable.astro), so switching language
 // never changes which rows match a given filter.
@@ -221,8 +223,8 @@ export const ROAST_TYPE_LABELS: Record<string, Record<Lang, string>> = {
 // Proper-cased Slovak display names for data/coffee_origins.yaml's canonical
 // English keys (that file's own Slovak entries are lowercase parsing
 // aliases, not display-cased names, so they aren't reused directly here).
-// "Blend" is the sentinel the root CLAUDE.md documents for unmatched multi-origin
-// products, not a country from coffee_origins.yaml.
+// "Blend" is the origin of a coffee from several countries, not a country from
+// coffee_origins.yaml (docs/adr/0004-blends-and-both-roasts.md).
 export const ORIGIN_LABELS: Record<string, Record<Lang, string>> = {
   Ethiopia: { en: 'Ethiopia', sk: 'Etiópia' },
   Brazil: { en: 'Brazil', sk: 'Brazília' },

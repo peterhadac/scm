@@ -24,10 +24,10 @@ import {
   isDataStale,
   isRowStale,
   uniqueOptions,
+  unpackRows,
   visibleCoffees,
   type FilterKey,
   type SortKey,
-  type TableRowData,
 } from '@/lib/coffeeTable';
 import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
 
@@ -37,7 +37,8 @@ interface Props {
   // The country's shape on origin pages, as a path in a 120 x 120 box.
   outline: string | null;
   ruler: RulerData;
-  rows: TableRowData[];
+  // Every pack, from packRows().
+  packedRows: string;
   // Set on the roast-type pages: the Roast filter is hidden, since every
   // row already shares one roast type.
   roastLocked: boolean;
@@ -64,10 +65,15 @@ function useMediaQuery(query: string, initial: boolean) {
   return matches;
 }
 
+// Rows drawn at first, and added each time the end comes near. All 600+ at
+// once kept a slow phone busy for seconds.
+const ROWS_AT_A_TIME = 60;
+
 const topOf = (el: Element) => el.getBoundingClientRect().top;
 
-export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, roastLocked, roastOptions, summary }: Props) {
+export default function CoffeeTableIsland({ lang, title, outline, ruler, packedRows, roastLocked, roastOptions, summary }: Props) {
   const t = UI[lang];
+  const rows = React.useMemo(() => unpackRows(packedRows), [packedRows]);
   const eur = (n: number) => formatEur(n, lang);
   // Interactive only after hydration: #result-count stays empty in the
   // server HTML, so its text doubles as a "ready" signal (the e2e suite
@@ -141,6 +147,19 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
     () => visibleCoffees(rows, { query: deferredQuery, filters, limit: deferredLimit, sort }, lang),
     [rows, deferredQuery, deferredLimit, filters, sort, lang],
   );
+
+  // How much of this list is drawn; a new list (sort, filter) starts over.
+  const [grown, setGrown] = React.useState({ of: visible, rows: ROWS_AT_A_TIME });
+  const drawn = grown.of === visible ? grown.rows : ROWS_AT_A_TIME;
+  const showMore = React.useCallback(() => setGrown({ of: visible, rows: drawn + ROWS_AT_A_TIME }), [visible, drawn]);
+  const moreRef = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (!moreRef.current) return;
+    // Well ahead, so scrolling at a normal pace never meets the end.
+    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && showMore(), { rootMargin: '0px 0px 1500px' });
+    io.observe(moreRef.current);
+    return () => io.disconnect();
+  }, [showMore]);
 
   // Table sort reorder (transitions.dev): rows glide to their new place.
   // Long tables cross-fade instead: hundreds of gliding rows are only noise.
@@ -332,6 +351,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
       ) : (
         <Table
           id="coffee-table"
+          aria-rowcount={visible.length + 1}
           containerId="table-wrap"
           containerClassName="border bg-card lg:overflow-x-clip"
           className="lg:min-w-[320px] lg:table-fixed"
@@ -383,7 +403,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
             </TableRow>
           </TableHeader>
           <TableBody ref={bodyRef}>
-            {visible.map((r) => (
+            {visible.slice(0, drawn).map((r) => (
               <CoffeeTableRow
                 key={r.id}
                 coffee={r}
@@ -397,6 +417,12 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
             ))}
           </TableBody>
         </Table>
+      )}
+
+      {drawn < visible.length && (
+        <Button ref={moreRef} type="button" variant="outline" id="show-more" className="h-11 self-center" onClick={showMore}>
+          {t.showMore(drawn, visible.length)}
+        </Button>
       )}
 
       {dataStale && rows.some((r) => isRowStale(r, summary.lastUpdated, now)) && (

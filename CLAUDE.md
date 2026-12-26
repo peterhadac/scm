@@ -525,7 +525,11 @@ uv run --directory scraper pytest
 
 `scraper/test_rules.py` covers the extraction rules against the pages in `scraper/fixtures/`.
 
-Site-side, `e2e/coffee-table.spec.ts` is a Playwright smoke suite (issue #43)
+Site-side, `pnpm test:unit` checks the logic in `src/lib` in seconds, with no
+browser or build (`unit/`, run by Playwright's runner, and in CI before the
+build). A changed rule there comes with a test, on small inline data.
+
+`e2e/coffee-table.spec.ts` is a Playwright smoke suite (issue #43)
 covering the table island's client logic against the real built site: rows
 render, the origin filter narrows to matching `data-origin` rows, the
 default sort is €/100g ascending and the price header sorts and flips, and

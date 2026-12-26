@@ -1,0 +1,87 @@
+import { test, expect } from '@playwright/test';
+import { buildDigest, changesByCoffee, type PriceChange } from '@/lib/digest';
+import { catalogue, product, withFiles } from './files';
+
+// The window is the 7 days ending today: 4 to 10 March.
+const NOW = new Date('2026-03-10T12:00:00Z');
+
+// Each coffee: its prices by day, as recorded; the last one is today's.
+function digest(coffees: Record<string, [date: string, price: number][]>, extra: object[] = []) {
+  const line = (url: string, [date, price]: [string, number]) => `${date},goriffee,${url},250,${price},Kenya AA,,`;
+  return withFiles(
+    {
+      ...catalogue([
+        ...Object.entries(coffees).map(([url, prices]) =>
+          product({ url, name: url, packaging: [{ weight_g: 250, price: prices.at(-1)![1] }] }),
+        ),
+        ...extra,
+      ]),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type',
+        ...Object.entries(coffees).flatMap(([url, prices]) => prices.map((p) => line(url, p))),
+      ].join('\n'),
+    },
+    () => buildDigest(NOW),
+  );
+}
+
+const summary = (changes: PriceChange[]) => changes.map((c) => [c.row.url, c.prevPrice, c.row.price, c.date]);
+
+test('compares today with the price that applied when the week began', () => {
+  const d = digest({
+    cheaper: [['2026-02-01', 14], ['2026-03-01', 12], ['2026-03-05', 11], ['2026-03-08', 10]],
+    dearer: [['2026-03-01', 10], ['2026-03-04', 13]],
+    // Changed the day before the window opened.
+    before: [['2026-02-01', 10], ['2026-03-03', 8]],
+    // Went up and came back.
+    back: [['2026-03-01', 10], ['2026-03-05', 12], ['2026-03-07', 10]],
+  });
+  expect([d.from, d.to]).toEqual(['2026-03-04', '2026-03-10']);
+  expect(summary(d.drops)).toEqual([['cheaper', 12, 10, '2026-03-08']]);
+  expect(summary(d.rises)).toEqual([['dearer', 10, 13, '2026-03-04']]);
+  expect(d.newCoffees).toEqual([]);
+});
+
+test('a coffee is new when its first price falls inside the week', () => {
+  const old: [string, number][] = [['2026-03-01', 10]];
+  const d = digest({ a: old, b: old, c: old, arrival: [['2026-03-05', 10], ['2026-03-06', 9]] });
+  expect(d.newCoffees.map((c) => [c.row.url, c.date])).toEqual([['arrival', '2026-03-05']]);
+  expect(d.isBaseline).toBe(false);
+  // Its first week isn't a price change.
+  expect(d.drops).toEqual([]);
+});
+
+test('a refilled catalogue is not a week of news', () => {
+  const d = digest({ a: [['2026-03-05', 10]], b: [['2026-03-05', 10]], c: [['2026-03-01', 10]] });
+  expect(d.isBaseline).toBe(true);
+  expect(d.newCoffees).toEqual([]);
+});
+
+test('a coffee sold in both roasts is one change', () => {
+  const d = digest(
+    { both: [['2026-03-01', 12], ['2026-03-05', 10]] },
+    [product({ url: 'both', roast_type: 'espresso' })],
+  );
+  expect(d.drops).toHaveLength(1);
+});
+
+test('without any history there is nothing to report', () => {
+  const d = withFiles(catalogue([product()]), () => buildDigest(NOW));
+  expect(d).toMatchObject({ hasHistory: false, isBaseline: false, newCoffees: [], drops: [], rises: [] });
+});
+
+test('changesByCoffee joins the bag sizes, the biggest move first', () => {
+  const change = (url: string, weight_g: number, prevPrice: number, price: number) =>
+    ({ row: { url, weight_g, price }, prevPrice, date: '2026-03-05' }) as PriceChange;
+  const grouped = changesByCoffee([
+    change('small', 250, 10, 9.5),
+    // The same 25% cut on two bags: the bigger one leads.
+    change('big', 250, 11.5, 8.63),
+    change('big', 1000, 46, 34.5),
+    change('big', 500, 20, 19),
+  ]);
+  expect(grouped.map((bags) => bags.map((c) => [c.row.url, c.row.weight_g]))).toEqual([
+    [['big', 1000], ['big', 250], ['big', 500]],
+    [['small', 250]],
+  ]);
+});

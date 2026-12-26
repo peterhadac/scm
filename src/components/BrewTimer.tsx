@@ -109,28 +109,30 @@ export default function BrewTimer({ lang, times, method, servings }: {
   return (
     <section aria-labelledby="timer" className="mt-16">
       <h2 id="timer" className="m-0">{t.heading}</h2>
-      <div role="group" aria-labelledby="cups" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <span id="cups" className="text-xl font-medium">{t.cups}</span>
-        <div className="flex flex-wrap gap-2">
-          {servings.map(([cups], i) => (
-            <Button
-              key={cups}
-              type="button"
-              variant={i === picked ? 'default' : 'outline'}
-              aria-pressed={i === picked}
-              disabled={started}
-              className="size-12 text-lg tabular-nums"
-              onClick={() => setPicked(i)}
-            >
-              {cups}
-            </Button>
-          ))}
+      {servings.length > 1 && (
+        <div role="group" aria-labelledby="cups" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <span id="cups" className="text-xl font-medium">{t.cups}</span>
+          <div className="flex flex-wrap gap-2">
+            {servings.map(([cups], i) => (
+              <Button
+                key={cups}
+                type="button"
+                variant={i === picked ? 'default' : 'outline'}
+                aria-pressed={i === picked}
+                disabled={started}
+                className="size-12 text-lg tabular-nums"
+                onClick={() => setPicked(i)}
+              >
+                {cups}
+              </Button>
+            ))}
+          </div>
+          <p className="m-0 tabular-nums">
+            {t.amounts(coffee, allWater)}
+            {started && <span className="block text-sm text-muted-foreground">{t.locked}</span>}
+          </p>
         </div>
-        <p className="m-0 tabular-nums">
-          {t.amounts(coffee, allWater)}
-          {started && <span className="block text-sm text-muted-foreground">{t.locked}</span>}
-        </p>
-      </div>
+      )}
       <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[6fr_5fr]">
         <div className="@container min-w-0">
           <div className="relative overflow-hidden rounded-lg border bg-card" style={{ '--level': level(poured) } as React.CSSProperties}>

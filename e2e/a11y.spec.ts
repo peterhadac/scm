@@ -58,6 +58,7 @@ for (const path of [
   '/scm/drinks/filterccino/',
   '/scm/drinks/espresso-cube-tonic/',
   '/scm/brew-methods/v60/',
+  '/scm/filter-recipe/',
   '/scm/404.html',
 ]) {
   test(`${path} has no serious/critical a11y violations`, async ({ page }) => {

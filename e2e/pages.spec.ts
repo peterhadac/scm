@@ -174,3 +174,22 @@ test('the footer links to every page in the menu', async ({ page }) => {
   await page.locator('header').getByRole('button', { name: 'Menu' }).click();
   expect(footer).toEqual(await hrefs(page.getByRole('navigation', { name: 'Menu' })));
 });
+
+test('the filter recipe follows the three choices', async ({ page }) => {
+  await page.goto('/scm/filter-recipe/');
+  const recipe = page.getByRole('region', { name: 'Your V60 recipe' });
+  await expect(recipe.getByRole('status')).toHaveText('95 °C, 660 µm, 15 g : 240 g');
+  await expect(page.locator('astro-island', { has: recipe })).not.toHaveAttribute('ssr', '');
+  await page.getByRole('radio', { name: /^Full/ }).click();
+  await page.getByRole('radio', { name: /^Dark/ }).click();
+  await page.getByRole('radio', { name: 'natural' }).click();
+  await expect(recipe.getByRole('status')).toHaveText('85 °C, 750 µm, 15 g : 225 g');
+  await expect(page.getByRole('heading', { name: 'Natural filter coffees' })).toBeVisible();
+  // The pours always add up to the water.
+  const pours = await recipe.getByRole('listitem').allTextContents();
+  expect(pours.reduce((sum, p) => sum + parseInt(p, 10), 0)).toBe(225);
+  // One fixed amount here, so the timer has steps but no cup choice.
+  const timer = page.getByRole('region', { name: 'Brew along' });
+  await expect(timer.locator('[aria-current="step"]')).toContainText('add 15 g of coffee');
+  await expect(timer.getByText('How many cups?')).toHaveCount(0);
+});

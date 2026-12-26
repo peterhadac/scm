@@ -57,6 +57,7 @@ export const NAV: NavEntry[] = [
     en: 'Brew Methods',
     sk: 'Spôsoby prípravy',
     items: [
+      { en: 'Find a V60 recipe', sk: 'Nájsť recept na V60', href: '/filter-recipe/' },
       { en: 'V60', sk: 'V60', href: '/brew-methods/v60/' },
       { en: 'Aeropress', sk: 'Aeropress', href: '/brew-methods/aeropress/' },
       { en: 'French Press', sk: 'French Press', href: '/brew-methods/french-press/' },

@@ -291,8 +291,9 @@ footer. React is available only as the runtime for shadcn/ui components
   replacement); `src/lib/utils.ts` re-exports it. Icons are `lucide-react`.
   - **Static by default**: a shadcn component used in an `.astro` file
     without a `client:*` directive renders to plain HTML and ships no JS.
-    Five islands hydrate: `SiteHeader` (every page),
-    `CoffeeTableIsland` (the table pages), `RoasterMapIsland` (map page), `RidgeWalk` (homepage,
+    Six islands hydrate: `SiteHeader` (every page),
+    `FilterRecipe` (the recipe finder), `CoffeeTableIsland` (the table pages),
+    `RoasterMapIsland` (map page), `RidgeWalk` (homepage,
     `client:visible`) and `BrewTimer` (brew pages, `client:visible`).
   - **`asChild` doesn't cross the Astro→React boundary**: Astro wraps
     slotted children in its own element, so Radix `Slot` never reaches the
@@ -341,6 +342,9 @@ footer. React is available only as the runtime for shadcn/ui components
     The timer asks for the number of cups first (`servings` rows up to
     `times.maxCups`), scales every amount to it, and shows the method's steps
     beside the clock with the current one marked.
+  - `filter-recipe.astro`: `FilterRecipePage.astro` with the hydrated
+    `FilterRecipe.tsx`; every number and its source is in
+    `src/lib/filterRecipe.ts`, and it feeds `BrewTimer.tsx`.
   - `this-week.astro` (`WeeklyDigest.astro`): price changes on one signpost,
     one plate per coffee (`changesByCoffee()` in `src/lib/digest.ts` joins its
     bag sizes; a coffee sold in both roasts counts once). When no shop was read inside the

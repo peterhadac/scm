@@ -795,52 +795,6 @@ async def test_run_checkpoint_lock_serializes_concurrent_saves(monkeypatch, tmp_
     assert set(on_disk.keys()) == {"roaster-one", "roaster-two", "roaster-three"}
 
 
-# --- escalate_repeated_failures -----------------------------------------------
-
-
-def test_escalate_repeated_failures_prints_error_at_threshold(capsys):
-    records = {
-        "broken-roaster": {
-            "name": "Broken Roaster",
-            "status": "failed",
-            "last_run": "2026-07-06",
-            "consecutive_non_ok": 3,
-        },
-        "flaky-roaster": {
-            "name": "Flaky Roaster",
-            "status": "needs_js",
-            "last_run": "2026-07-06",
-            "consecutive_non_ok": 2,
-        },
-    }
-    scrape.escalate_repeated_failures(records)
-
-    out = capsys.readouterr().out
-    assert "::error::Roaster 'Broken Roaster' has been non-ok for 3 consecutive runs" in out
-    assert "Flaky Roaster" not in out
-
-
-def test_escalate_repeated_failures_silent_below_threshold(capsys):
-    records = {
-        "flaky-roaster": {
-            "name": "Flaky Roaster",
-            "status": "needs_js",
-            "last_run": "2026-07-06",
-            "consecutive_non_ok": 2,
-        },
-    }
-    scrape.escalate_repeated_failures(records)
-    assert capsys.readouterr().out == ""
-
-
-def test_escalate_repeated_failures_respects_custom_threshold(capsys):
-    records = {
-        "roaster": {"name": "Roaster", "status": "failed", "last_run": "2026-07-06", "consecutive_non_ok": 1},
-    }
-    scrape.escalate_repeated_failures(records, threshold=1)
-    assert "::error::Roaster 'Roaster' has been non-ok for 1 consecutive runs" in capsys.readouterr().out
-
-
 # --- run() integration: scrape_status.yaml persisted end-to-end -------------
 
 
@@ -895,7 +849,7 @@ async def test_run_resets_consecutive_non_ok_when_roaster_recovers(monkeypatch, 
 
     async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=discovery.MAX_PAGES):
         call_count["n"] += 1
-        if call_count["n"] == 1:
+        if call_count["n"] <= 2:  # both tries of the first run
             return existing_entries, "failed"
         return [{"name": roaster["name"], "url": roaster["url"] + "p"}], "ok"
 

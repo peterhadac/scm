@@ -8,13 +8,14 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 
 | Module | Does |
 |---|---|
-| `scraper/scrape.py` | The run: one roaster at a time through the modules below, and what to keep or drop |
+| `scraper/scrape.py` | The run: takes each roaster through the modules below and decides what to keep or drop |
 | `scraper/discovery.py` | Finds product URLs and fetches pages, politely |
 | `scraper/rules.py` | Finds the facts on one product page (`read_page()`) |
 | `scraper/normalize.py` | Shop-platform data (WooCommerce, Shoptet, Upgates, Shopify) and our controlled vocabularies |
 | `scraper/storage.py` | Loads, validates and saves `roasters.yaml`, the scraped data and the price history |
 | `scraper/reporting.py` | Health records, GitHub annotations and summary, the flagged report |
 | `scraper/compare_rules.py` | Reports how the rules read pages against the stored data, for work on the rules |
+| `scraper/data_quality.py` | Counts what was read at each roaster after a scrape, and finds drops |
 
 ## Discovery
 
@@ -34,7 +35,7 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 |---|---|
 | `coffee` | The page sells one product, its name isn't non-coffee, something on it says coffee, and it has a price |
 | `not_a_product` | No product markup, a listing page, or a non-coffee name |
-| `unclear` | A product with no readable price, or no sign that it is coffee |
+| `unclear` | A product with no readable price, a price per 100 g outside `PLAUSIBLE_PER_100G`, or no sign that it is coffee |
 
 - **Prices** come from the shop's embedded data for every bag size (WooCommerce `data-product_variations`, Shoptet `trackingScript`, Upgates `var upgates`, Shopify `var meta`, JSON-LD variants). The visible price is only the selected size's. Without such data, the one stated price is used, and only with a weight that is certain.
 - **Origin** is matched against `data/coffee_origins.yaml`. Several countries give `Blend`. A name and an origin row that disagree are a gap.
@@ -58,10 +59,12 @@ Every page is read on every run, so a better rule takes effect on the next one.
 
 **Price history:** `data/price_history.csv` gets a row when a price is new or changed. `correction` is `1` where the old AI extraction had recorded another price, so the site doesn't report it as a price change.
 
+**Quality history:** `data/quality_history.csv` gets a row when a roaster's counts change: coffees read in that run, flagged, incomplete, unclear, and each missing fact. The site never reads it.
+
 ## Flagged coffees
 
-`build_flagged_report()` lists every flagged page. `scrape.yml` opens it as one "Flagged coffees" issue per run and closes the previous one. Fixing them: [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
+`build_flagged_report()` lists every flagged page. `scrape.yml` opens it as one "Flagged coffees" issue per run and closes the previous one. Pages flagged for the first time come first; the rest are folded. Fixing them: [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
 
 ## Politeness and limits
 
-Up to 6 roasters run at once. One roaster's pages are fetched one at a time, 1 s apart (0.3 s for listings), one request per product. A roaster that takes over 25 minutes is `failed` and keeps its data. Shoptet shops sometimes answer GitHub's servers with HTTP 403; nothing in the scraper can fix that.
+Up to 6 roasters run at once. One roaster's pages are fetched one at a time, 1 s apart (0.3 s for listings), one request per product. A roaster that takes over 25 minutes is `failed` and keeps its data. Roasters that end up `failed` get one second try after all the others, because most were throttled early in the run. Shoptet shops sometimes answer GitHub's servers with HTTP 403; nothing in the scraper can fix that.

@@ -1,9 +1,10 @@
-"""Tests for reporting.py: health records, warning annotations and the step summary."""
+"""Tests for reporting.py: health records, annotations, the step summary, escalation."""
 
 import reporting
 
 
-# --- Observability (issue #28): GITHUB_STEP_SUMMARY, ::warning:: annotations --
+# --- Observability (issue #28): GITHUB_STEP_SUMMARY, ::warning:: annotations,
+# --- data/scrape_status.yaml persistence, and repeated-failure escalation ---
 
 
 def _statuses_by_slug(*, ok=(), failed=(), needs_js=(), partial=()):
@@ -152,3 +153,49 @@ def test_build_scrape_status_records_partial_and_needs_js_count_as_non_ok():
     )
     assert records["partial-roaster"]["consecutive_non_ok"] == 1
     assert records["js-roaster"]["consecutive_non_ok"] == 1
+
+
+# --- escalate_repeated_failures -----------------------------------------------
+
+
+def test_escalate_repeated_failures_prints_error_at_threshold(capsys):
+    records = {
+        "broken-roaster": {
+            "name": "Broken Roaster",
+            "status": "failed",
+            "last_run": "2026-07-06",
+            "consecutive_non_ok": 3,
+        },
+        "flaky-roaster": {
+            "name": "Flaky Roaster",
+            "status": "needs_js",
+            "last_run": "2026-07-06",
+            "consecutive_non_ok": 2,
+        },
+    }
+    reporting.escalate_repeated_failures(records)
+
+    out = capsys.readouterr().out
+    assert "::error::Roaster 'Broken Roaster' has been non-ok for 3 consecutive runs" in out
+    assert "Flaky Roaster" not in out
+
+
+def test_escalate_repeated_failures_silent_below_threshold(capsys):
+    records = {
+        "flaky-roaster": {
+            "name": "Flaky Roaster",
+            "status": "needs_js",
+            "last_run": "2026-07-06",
+            "consecutive_non_ok": 2,
+        },
+    }
+    reporting.escalate_repeated_failures(records)
+    assert capsys.readouterr().out == ""
+
+
+def test_escalate_repeated_failures_respects_custom_threshold(capsys):
+    records = {
+        "roaster": {"name": "Roaster", "status": "failed", "last_run": "2026-07-06", "consecutive_non_ok": 1},
+    }
+    reporting.escalate_repeated_failures(records, threshold=1)
+    assert "::error::Roaster 'Roaster' has been non-ok for 1 consecutive runs" in capsys.readouterr().out

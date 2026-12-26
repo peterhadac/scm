@@ -198,14 +198,14 @@ def looks_like_product_link(href):
 
     Exact-segment matching against NON_PRODUCT_PATH_SEGMENTS (see its
     comment for why not substrings, issue #37). A bare site root (or its
-    /sk, /en language version) is never a product page — 28 homepage
+    /sk, /en, /it language version) is never a product page — 28 homepage
     self-links were cached as not_a_product before this check existed.
     Shopify nests real product pages under a collection (`/collections/<c>/products/<p>`), so "collections" only
     disqualifies a link when no "products" segment follows it.
     """
     path = urlparse(href).path.lower()
     segments = [s for s in path.split("/") if s]
-    if not segments or segments in (["sk"], ["en"]) or path.endswith(NON_PAGE_EXTENSIONS):
+    if not segments or (len(segments) == 1 and len(segments[0]) == 2) or path.endswith(NON_PAGE_EXTENSIONS):
         return False
     blocked = set(segments) & NON_PRODUCT_PATH_SEGMENTS
     if blocked == {"collections"} and "products" in segments:

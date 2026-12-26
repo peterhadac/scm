@@ -31,7 +31,7 @@ flowchart TD
     end
 ```
 
-See [`Architecture.md`](./Architecture.md) for the full scraping pipeline and [`CLAUDE.md`](./CLAUDE.md) for the project layout.
+See [`Architecture.md`](./Architecture.md) for the full scraping pipeline and [`CLAUDE.md`](./CLAUDE.md) for the project layout, with the site's own rules in [`src/CLAUDE.md`](./src/CLAUDE.md).
 
 ## Adding a roaster
 

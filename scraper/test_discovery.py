@@ -12,6 +12,8 @@ from conftest import FakeCrawler, _listing_roaster, _ok_prior_entry, fake_result
 @pytest.mark.parametrize(
     "href",
     [
+        "https://x.sk/ro",
+        "https://x.sk/it/",
         "https://x.sk/kosik/",
         "https://x.sk/prihlasenie/",
         "https://x.sk/kontakt/",

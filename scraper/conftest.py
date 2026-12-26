@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import discovery
+import scrape
 
 
 def fake_result(
@@ -55,7 +55,8 @@ def _no_real_politeness_sleep(monkeypatch):
     async def instant_sleep(seconds):
         return None
 
-    monkeypatch.setattr(discovery.asyncio, "sleep", instant_sleep)
+    monkeypatch.setattr(scrape.asyncio, "sleep", instant_sleep)
+    monkeypatch.setattr(scrape, "SECOND_TRY_DELAY_SECONDS", 0)  # some tests put the real sleep back
 
 
 LONG_TEXT = "x" * 200

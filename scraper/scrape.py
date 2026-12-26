@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import shutil
 import time
 from contextlib import AsyncExitStack
 from datetime import date, timedelta
@@ -24,8 +25,8 @@ from reporting import (
     FLAGGED_GRACE_DAYS,
     build_flagged_report,
     build_scrape_status_records,
-    check_urls,
     emit_warning_annotations,
+    escalate_repeated_failures,
     flagged_gaps,
     write_github_step_summary,
 )
@@ -45,12 +46,6 @@ from storage import (
     save_scrape_status,
     validate_entry,
 )
-
-# A roaster whose scrape_status has been non-"ok" for this many consecutive
-# runs (see data/scrape_status.yaml, issue #28) is past "one flaky week" and
-# into "a human needs to look at this" territory — scrape.yml's escalation
-# step opens/comments on a GitHub issue once a roaster crosses this.
-CONSECUTIVE_NON_OK_ALERT_THRESHOLD = 3
 
 # Mass-delisting guard (issue #39): a discovery pass that reports "ok" but
 # would drop more than this fraction of a roaster's known-good
@@ -80,6 +75,10 @@ CROSS_ROASTER_CONCURRENCY = 6
 # roaster's data. Even if all ~31 roasters hit it (6 at a time, 150 min), the
 # run still ends inside scrape.yml's 180-minute timeout.
 ROASTER_TIMEOUT_SECONDS = 25 * 60
+
+# Wait before trying roasters again that couldn't be reached. They were usually
+# throttled (HTTP 429) or timed out early in the run.
+SECOND_TRY_DELAY_SECONDS = 60
 
 
 def purge_non_coffee(entries):
@@ -216,36 +215,6 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
     return kept, status
 
 
-def escalate_repeated_failures(records, threshold=CONSECUTIVE_NON_OK_ALERT_THRESHOLD):
-    """Print a distinct ``::error::`` annotation for any roaster stuck non-ok.
-
-    Issue #28, suggested fix 3. `records` is the FULL merged
-    data/scrape_status.yaml content (see build_scrape_status_records), not
-    just this run's statuses — a roaster's streak can cross `threshold` even
-    in a run where it wasn't reprocessed at all (e.g. `--only`), so every
-    persisted record is checked, not only ones touched this run.
-
-    Deliberately just an annotation, not a GitHub API call: actually
-    opening/commenting on an issue needs a GITHUB_TOKEN and gh/API calls,
-    which belongs in scrape.yml (workflow level) reading this function's
-    output/data/scrape_status.yaml, not inside the scraper itself.
-    """
-    for slug in sorted(records, key=lambda s: str(records[s].get("name", s)).lower()):
-        record = records[slug]
-        if not isinstance(record, dict):
-            continue
-        streak = record.get("consecutive_non_ok", 0)
-        if streak >= threshold:
-            name = record.get("name", slug)
-            status = record.get("status", "?")
-            product_count = record.get("product_count", 0)
-            print(
-                f"::error::Roaster '{name}' has been non-ok for {streak} "
-                f"consecutive runs (current status: '{status}', {product_count} products) — needs "
-                "attention (scraper: playwright? dead scrape_url? delisted?)"
-            )
-
-
 async def run(
     only=None,
     roasters_path=ROASTERS_PATH,
@@ -357,6 +326,11 @@ async def run(
                 save_products(products, products_path)
 
         await _gather_or_cancel(process_one(roaster) for roaster in roasters)
+        unreached = [r for r in roasters if statuses[r["name"]] == "failed"]
+        if unreached:
+            print(f"second try: {', '.join(r['name'] for r in unreached)}")
+            await asyncio.sleep(SECOND_TRY_DELAY_SECONDS)
+            await _gather_or_cancel(process_one(roaster) for roaster in unreached)
 
     # Build products_by_slug for product count/URLs in scrape_status
     products_by_slug = {slug: entries for slug, entries in products.items() if entries}
@@ -383,7 +357,6 @@ async def run(
     # that's been stuck non-ok for CONSECUTIVE_NON_OK_ALERT_THRESHOLD+ runs.
     emit_warning_annotations(statuses_by_slug)
     write_github_step_summary(statuses_by_slug, None, status_records)
-    check_urls(status_records)
     escalate_repeated_failures(status_records)
 
     # Price time series (issue #41): appended after every roaster has
@@ -403,9 +376,17 @@ async def run(
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="limit the run to roasters whose name contains this substring")
+    parser.add_argument("--data-dir", type=Path, help="read and write a copy of data/ here instead, for a trial run")
     parser.add_argument("--flagged-report", type=Path, help="write the list of flagged pages here (empty when there are none)")
     args = parser.parse_args()
-    asyncio.run(run(only=args.only, flagged_path=args.flagged_report))
+    paths = {}
+    if args.data_dir:
+        args.data_dir.mkdir(parents=True, exist_ok=True)
+        for key, path in (("products_path", PRODUCTS_PATH), ("status_path", STATUS_PATH), ("history_path", HISTORY_PATH)):
+            paths[key] = args.data_dir / path.name
+            if not paths[key].exists():
+                shutil.copy(path, paths[key])
+    asyncio.run(run(only=args.only, flagged_path=args.flagged_report, **paths))
 
 
 if __name__ == "__main__":

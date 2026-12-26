@@ -91,6 +91,18 @@ NON_COFFEE_KEYWORDS = (
     "ponozky",
     "batoh",
     "granola",
+    # filters, servers and merchandise the shops sell beside coffee
+    "cafec",
+    "carafe",
+    "cuppingova lyzica",
+    "kalita",
+    "kniha",
+    "nalepiek",
+    "siltovka",
+    "ciapka",
+    "susienky",
+    "tote bag",
+    "pour over set",
     # consumables / accessories that aren't coffee
     "filtracne papiere",
     "filter papers",
@@ -130,7 +142,7 @@ NON_COFFEE_KEYWORDS = (
     "kavica",
 )
 # Short ones that could start a coffee name: must match the whole word.
-NON_COFFEE_WORDS = ("scale", "mug", "vahy", "vaha", "ecm", "tonic")
+NON_COFFEE_WORDS = ("scale", "mug", "vahy", "vaha", "ecm", "tonic", "fellow", "filtre", "cap", "pins", "taska")
 # Also tasting notes: non-coffee only when nothing else in the name says coffee.
 # Nominative only on purpose — "s čokoládou" / "v čokoláde" is a flavour.
 NON_COFFEE_FOOD_WORDS = ("cokolada", "kakao", "caj", "cajova", "cajove", "cajovy", "punc", "sirup")
@@ -231,7 +243,7 @@ def normalize_origin(raw, name, aliases=None):
         if len(named) == 1 and not any(k in lowered_name for k in BLEND_KEYWORDS):
             return named[0]
         return "Blend"
-    if not raw and "balicek" in lowered and BUNDLE_MULTIPLIER_RE.search(lowered):
+    if not raw and re.search(r"balicek|\bset\b|\bpack\b", lowered) and BUNDLE_MULTIPLIER_RE.search(lowered):
         return "Blend"
     return None
 

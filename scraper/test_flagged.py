@@ -87,7 +87,7 @@ async def test_a_page_that_crashes_the_rules_costs_only_that_coffee(monkeypatch)
     assert entries == [entry(flagged=["error"])]
 
 
-def test_report_lists_flagged_pages_and_marks_new_ones():
+def test_report_lists_new_pages_first_and_folds_the_known_ones():
     products = {
         "shop": [
             entry(url="https://x.sk/1", flagged=["price"], name="@octocat `kava`"),
@@ -100,9 +100,10 @@ def test_report_lists_flagged_pages_and_marks_new_ones():
     }
     report = reporting.build_flagged_report(products, [ROASTER], {"https://x.sk/2"})
     assert report.startswith("2 pages")
-    assert "## Shop (2)" in report
-    assert "- **new** [`@octocat 'kava'`](https://x.sk/1): price (still on the site until 2027-01-10)" in report
-    assert "- [`Rwanda`](https://x.sk/2): roast type" in report
+    new, known = report.split("## Flagged before")
+    assert "- [`@octocat 'kava'`](https://x.sk/1): price (still on the site until 2027-01-10)" in new
+    assert "<summary>Shop (1)</summary>" in known
+    assert "- [`Rwanda`](https://x.sk/2): roast type" in known
 
 
 def test_report_is_empty_when_nothing_is_flagged():
@@ -112,6 +113,26 @@ def test_report_is_empty_when_nothing_is_flagged():
 def test_report_fits_in_a_github_issue():
     products = {"shop": [dict(INCOMPLETE, url=f"https://x.sk/{i}-{'x' * 80}") for i in range(2000)]}
     assert len(reporting.build_flagged_report(products, [ROASTER])) < 65_536
+
+
+async def test_an_unreachable_roaster_gets_a_second_try(monkeypatch, tmp_path):
+    config = tmp_path / "roasters.yaml"
+    config.write_text("roasters:\n" + "".join(
+        f"- {{name: {n}, slug: {n}, url: u, scrape_url: u, metadata: {{city: X}}}}\n" for n in ("throttled", "fine")
+    ))
+    tries = []
+
+    async def process(crawler, roaster, existing, today):
+        tries.append(roaster["name"])
+        ok = roaster["name"] == "fine" or tries.count("throttled") == 2
+        return ([entry(last_seen=today)], "ok") if ok else (existing, "failed")
+
+    monkeypatch.setattr(scrape, "process_roaster", process)
+    monkeypatch.setattr(scrape, "SECOND_TRY_DELAY_SECONDS", 0)
+    paths = {f"{k}_path": tmp_path / k for k in ("products", "status", "history")}
+    await scrape.run(roasters_path=config, **paths)
+    assert sorted(tries) == ["fine", "throttled", "throttled"]
+    assert {r["status"] for r in storage.load_scrape_status(paths["status_path"]).values()} == {"ok"}
 
 
 def test_price_the_ai_misread_is_recorded_as_a_correction(tmp_path):

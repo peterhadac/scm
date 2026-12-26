@@ -3,6 +3,12 @@
 import os
 from datetime import date, timedelta
 
+# A roaster whose scrape_status has been non-"ok" for this many consecutive
+# runs (see data/scrape_status.yaml, issue #28) is past "one flaky week" and
+# into "a human needs to look at this" territory — scrape.yml's escalation
+# step opens/comments on a GitHub issue once a roaster crosses this.
+CONSECUTIVE_NON_OK_ALERT_THRESHOLD = 3
+
 # One-line human-readable gloss per non-ok roaster-level scrape_status, used
 # in both the $GITHUB_STEP_SUMMARY table and the ::warning:: annotations
 # (issue #28) — kept next to the status values themselves (see
@@ -32,7 +38,7 @@ def flagged_gaps(entry):
 
 GAP_LABELS = {
     "origin": "origin", "roast_type": "roast type", "weight_g": "weight", "price": "price",
-    "is_coffee": "whether it is coffee", "product_page": "a product on the page", "error": "anything (the rules crashed)",
+    "is_coffee": "whether it is coffee", "implausible_price": "a believable price per 100 g", "product_page": "a product on the page", "error": "anything (the rules crashed)",
 }
 
 
@@ -41,7 +47,7 @@ def build_flagged_report(products, roasters, known_urls=frozenset()):
 
     Becomes one GitHub issue per run (scrape.yml). `known_urls` were flagged before this run.
     """
-    sections, total = [], 0
+    new_lines, sections, total = [], [], 0
     for roaster in sorted(roasters, key=lambda r: r["name"].lower()):
         lines = {}
         for entry in products.get(roaster["slug"], []):
@@ -54,18 +60,24 @@ def build_flagged_report(products, roasters, known_urls=frozenset()):
             if entry.get("status") == "ok":
                 last_day = date.fromisoformat(entry["last_seen"]) + timedelta(days=FLAGGED_GRACE_DAYS)
                 until = f" (still on the site until {last_day.isoformat()})"
-            new = "" if entry["url"] in known_urls else "**new** "
             missing = ", ".join(GAP_LABELS.get(g, g) for g in gaps)
-            lines[entry["url"]] = f"- {new}[`{name}`]({entry['url']}): {missing}{until}"
+            lines[entry["url"]] = f"- [`{name}`]({entry['url']}): {missing}{until}"
         if lines:
             total += len(lines)
-            sections.append(f"## {roaster['name']} ({len(lines)})\n\n" + "\n".join(sorted(lines.values())))
+            new = sorted(line for url, line in lines.items() if url not in known_urls)
+            known = sorted(line for url, line in lines.items() if url in known_urls)
+            new_lines += [f"### {roaster['name']}\n\n" + "\n".join(new)] if new else []
+            if known:
+                summary = f"<summary>{roaster['name']} ({len(known)})</summary>"
+                sections.append(f"<details>{summary}\n\n" + "\n".join(known) + "\n\n</details>")
     if not total:
         return ""
     body = (
         f"{total} pages where the extraction rules could not find every fact. Each line says what is missing.\n\n"
         "To fix one, follow `docs/improving-extraction-rules.md`. If the page really doesn't state the fact, "
-        "leave it: the coffee stays off the site. The next run replaces this issue.\n\n" + "\n\n".join(sections)
+        "leave it: the coffee stays off the site. The next run replaces this issue.\n\n"
+        "## New since the last run\n\n" + ("\n\n".join(new_lines) or "Nothing new.")
+        + ("\n\n## Flagged before\n\n" + "\n\n".join(sections) if sections else "")
     )
     if len(body) > MAX_REPORT_CHARS:
         body = body[:MAX_REPORT_CHARS].rsplit("\n", 1)[0] + "\n\nThe list is cut here because it is too long for one issue."
@@ -182,19 +194,31 @@ def emit_warning_annotations(statuses_by_slug):
             print(f"::warning::Roaster '{info['name']}' has status '{info['status']}'")
 
 
-def check_urls(status_records, threshold=10):
-    """Print a distinct ``::warning::`` annotation for roasters with many URLs.
+def escalate_repeated_failures(records, threshold=CONSECUTIVE_NON_OK_ALERT_THRESHOLD):
+    """Print a distinct ``::error::`` annotation for any roaster stuck non-ok.
 
-    This helps identify roasters that might have changed their site structure
-    or have an unusually large number of products that might need manual review.
+    Issue #28, suggested fix 3. `records` is the FULL merged
+    data/scrape_status.yaml content (see build_scrape_status_records), not
+    just this run's statuses — a roaster's streak can cross `threshold` even
+    in a run where it wasn't reprocessed at all (e.g. `--only`), so every
+    persisted record is checked, not only ones touched this run.
+
+    Deliberately just an annotation, not a GitHub API call: actually
+    opening/commenting on an issue needs a GITHUB_TOKEN and gh/API calls,
+    which belongs in scrape.yml (workflow level) reading this function's
+    output/data/scrape_status.yaml, not inside the scraper itself.
     """
-    for slug, record in status_records.items():
+    for slug in sorted(records, key=lambda s: str(records[s].get("name", s)).lower()):
+        record = records[slug]
         if not isinstance(record, dict):
             continue
-        product_count = record.get("product_count", 0)
-        if product_count >= threshold:
+        streak = record.get("consecutive_non_ok", 0)
+        if streak >= threshold:
             name = record.get("name", slug)
+            status = record.get("status", "?")
+            product_count = record.get("product_count", 0)
             print(
-                f"::warning::Roaster '{name}' has {product_count} products - consider reviewing "
-                "the product list for completeness and accuracy"
+                f"::error::Roaster '{name}' has been non-ok for {streak} "
+                f"consecutive runs (current status: '{status}', {product_count} products) — needs "
+                "attention (scraper: playwright? dead scrape_url? delisted?)"
             )

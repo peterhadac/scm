@@ -10,7 +10,7 @@ taken from roaster websites, stored as JSON, and published via GitHub Pages.
 
 ## Project Structure
 - `data/products.yaml` - scraped coffee products
-- `data/roasters.yaml` - roaster configuration
+- `roasters.yaml` - roaster configuration
 - `scraper/scrape.py` - main scraping script
 - `src/` - Astro site source (components, pages, lib)
 - `.github/workflows/` - CI/CD workflows
@@ -18,6 +18,7 @@ taken from roaster websites, stored as JSON, and published via GitHub Pages.
 ## Key Files
 - `Architecture.md` - detailed system architecture
 - `CLAUDE.md` - project documentation
+- `src/CLAUDE.md` - rules for the site
 - `Design.md` - brand and design system
 
 ## Development

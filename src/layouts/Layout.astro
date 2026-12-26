@@ -21,7 +21,7 @@ const { title, description, crumb = title } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pathname = Astro.url.pathname;
-const lang: Lang = langFromPath(pathname);
+const lang: Lang = langFromPath(pathname, base);
 const pathWithoutBase = pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname;
 const otherLang: Lang = lang === 'en' ? 'sk' : 'en';
 const otherLangHref = `${base}${localePath(pathWithoutBase, otherLang)}`;
@@ -136,8 +136,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     <script is:inline>
       // Persists the visited locale (localStorage — no server for a cookie)
       // and redirects to the stored locale's mirror of the current path on
-      // load, same behavior as the old Starlight-era script (see
-      // docs/superpowers/specs). Every page has a 1:1 /sk/ counterpart.
+      // load. Every page has a 1:1 /sk/ counterpart.
       // Only writes localStorage on the very first visit or on an explicit
       // .lang-switch click (mirroring the old script's change-event-only
       // write) — writing on every load would make the switcher unusable

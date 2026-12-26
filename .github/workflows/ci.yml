@@ -44,4 +44,6 @@ jobs:
           node-version: '22.24.0'
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test:unit
       - run: pnpm build

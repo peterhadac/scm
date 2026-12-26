@@ -74,6 +74,13 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
   no generated JSON in between, and a new scrape shows only after a rebuild.
 - **Home:** each town dot links to `/map/#<town>`. The ridge has one step per coffee, bags of beans
   only. The ridge and the price signs skip probable scrape errors through `coffeesByPrice()`.
+- **Drink and brew drawings:** both pages share `RecipeBuild.astro`, a three.js drawing that stays put
+  and is poured by scrolling. Its script turns the scroll into one number (0 to 1) per step;
+  `lib/recipeScene.ts` derives every position from those and renders only when they change. three.js
+  (about 150 KB gzipped) loads only on these pages, after the text; without WebGL the drawing is
+  hidden. A new recipe, or a new step in one, needs its drawing there, or that page shows none.
+  `prep` in `lib/recipes.ts` splits a brew method's first step in two for the drawing only (rinse,
+  then coffee); the timer keeps `steps`.
 - **Brew methods:** `times` drives `BrewTimer.tsx` (cold brew has none), and its `pours` set how
   high the water stands. The timer asks for the number of cups first (`servings` rows up to
   `times.maxCups`), scales every amount to it, and marks the current step. The recipe finder feeds
@@ -91,7 +98,10 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 
 `CoffeeTable.astro` is the build-time half: it picks the rows, finds the best value, translates
 labels and adds the links between the coffee pages (`CoffeeKinds.astro`). `CoffeeTableIsland.tsx` is
-the hydrated half: title, price ruler, search, filters, sorting.
+the hydrated half: state, title, price ruler, column headers. It draws `CoffeeTableToolbar.tsx`
+(search, filters, chips) and `CoffeeTableRow.tsx` (one coffee, its pack options and markers). The
+rules without UI (filtering, sorting, one row per coffee, stale prices) are in `lib/coffeeTable.ts`,
+tested by `pnpm test:unit`.
 
 **Rows**
 - One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and

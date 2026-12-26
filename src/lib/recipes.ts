@@ -44,6 +44,12 @@ export interface Recipe {
   // Texts there hold amounts as `{coffee}` or `{150}` (g of water in the
   // recipe as published); `scaleText` turns them into the chosen cups'.
   steps: Record<Lang, string[]>;
+  // The preparation in two, where the drawing pours the rinse on its own.
+  // recipeScene.ts draws one part per step: these two, then `steps` from the
+  // second on, or all of `steps` when this is absent.
+  prep?: Record<Lang, [string, string]>;
+  // The figure shown beside the drawing during each of its steps.
+  labels: string[];
   // Absent when nobody would stand and wait (cold brew).
   times?: BrewTimes;
   basedOn: { label: Record<Lang, string>; href: string };
@@ -97,6 +103,11 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.3, 0.45],
     c40: '20–24',
     c2: '17–19',
+    prep: {
+      en: ['Rinse the paper filter with hot water, then tip that water out.', 'Add {coffee} g of coffee, make a well in the middle.'],
+      sk: ['Prepláchnite papierový filter horúcou vodou a vodu vylejte.', 'Nasypte {coffee} g kávy, urobte v strede jamku.'],
+    },
+    labels: ['', '15 g', '30 g', '150 g', '250 g', '3:00–3:30'],
     steps: {
       en: [
         'Rinse the paper filter, add {coffee} g of coffee, make a well in the middle.',
@@ -161,6 +172,11 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.25, 0.4],
     c40: '16–18',
     c2: '14–16',
+    prep: {
+      en: ['Put the paper filter in the cap and rinse it with hot water, then tip that water out.', 'Fix the cap to the chamber, standard (upright) position, and add {coffee} g of coffee.'],
+      sk: ['Vložte papierový filter do sitka, prepláchnite ho horúcou vodou a vodu vylejte.', 'Nasaďte sitko na komoru, štandardná (vzpriamená) poloha, a nasypte {coffee} g kávy.'],
+    },
+    labels: ['', '14 g', '200 g', '2:00', '~30 s'],
     steps: {
       en: [
         'Standard (upright) position, rinsed paper filter, {coffee} g of coffee. Two cups need the Aeropress XL.',
@@ -225,6 +241,7 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.6, 0.8],
     c40: '30–35',
     c2: '26–29',
+    labels: ['30 g', '500 g', '4:00', '+5–8 min', ''],
     steps: {
       en: [
         'Add {coffee} g of coffee to the press.',
@@ -286,6 +303,7 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.8, 1.0],
     c40: '35–40',
     c2: '30–34',
+    labels: ['70 g : 1 l', '12–24 h', '', ''],
     steps: {
       en: [
         'Combine coffee and cold water in a jar, stir until wetted.',

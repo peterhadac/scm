@@ -102,10 +102,8 @@ async def read_roaster(crawler, roaster, entries, today, pages_dir, discover=Fal
         if url not in pages:
             results.append((url, stored, None))
             continue
-        shop_tiers = await scrape.extract_shopify_variations(crawler, pages[url], url, throttle)
-        reading = rules.read_page(pages[url], url, today, hints.get(url), roaster.get("selectors"), shop_tiers)
+        reading = rules.read_page(pages[url], url, today, hints.get(url), roaster.get("selectors"))
         for entry in reading.entries:
-            entry["page_hash"] = hashlib.sha256(pages[url].encode()).hexdigest()
             scrape.validate_entry(entry)
         results.append((url, stored, reading))
     return results
@@ -191,7 +189,7 @@ async def main():
             html = path.read_text()
         else:
             async with http_crawler() as crawler:
-                result = await crawler.arun(args.url, config=scrape.DETAIL_CONFIG)
+                result = await crawler.arun(args.url, config=scrape.FETCH_CONFIG)
             if not result.success:
                 raise SystemExit(f"could not fetch {args.url}: {result.error_message}")
             html = result.html or ""

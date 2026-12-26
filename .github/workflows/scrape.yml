@@ -23,9 +23,6 @@ jobs:
     # the scrape_status stdout summary show where the time actually goes.
     timeout-minutes: 180
     env:
-      # Job-level so the canary always tests the models the scrape uses.
-      # Keep in sync with DEFAULT_MODELS in scraper/scrape.py.
-      OPENROUTER_MODELS: 'google/gemini-3.1-flash-lite,google/gemini-2.5-flash-lite'
       # Without this, a cancelled or timed-out run loses its buffered output.
       PYTHONUNBUFFERED: '1'
     steps:
@@ -42,59 +39,19 @@ jobs:
       # commit instead of a clear error here).
       - run: uv sync --directory scraper --locked
       - run: uv run --directory scraper crawl4ai-setup
-      # Issue #62: run one known-good fixture page through the real
-      # extraction pipeline BEFORE the scrape, with the same key, endpoint and
-      # models. If it fails, the job stops here: no scrape, no commit.
-      # One cheap API call, no crawling.
-      - name: LLM extraction canary
-        run: uv run --directory scraper python scrape.py --canary
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      # Exits non-zero when the LLM provider refuses access or most
-      # extractions fail. The escalation and commit steps below then don't
-      # run (default `if: success()`), so a broken run publishes nothing.
       - name: Scrape
-        run: uv run --directory scraper python scrape.py
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      # Issue #28, suggested fix 3: data/scrape_status.yaml (just written by
-      # the scraper run above) tracks each roaster's consecutive_non_ok
-      # streak. A roaster stuck non-ok for 3+ runs in a row is past "one
-      # flaky week" and needs a human to look at it — open (or comment on,
-      # to avoid duplicate spam) a stable-titled issue per roaster.
+        run: uv run --directory scraper python scrape.py --flagged-report "$RUNNER_TEMP/flagged.md"
+      # Issues #28, #338: keeps one open "Roaster health: <name>" issue for
+      # each roaster that is non-ok for 3+ runs in a row, or reads ok with no
+      # published coffees. Updates its text instead of commenting, and closes
+      # it when the roaster reads ok with published coffees.
       - name: Escalate roasters non-ok for 3+ consecutive runs
+        # A failed gh call must not stop the commit step below from saving the day's data.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          python - <<'PY' > escalations.tsv
-          import yaml
-          THRESHOLD = 3
-          try:
-              data = yaml.safe_load(open("data/scrape_status.yaml")) or {}
-          except FileNotFoundError:
-              data = {}
-          for slug, record in data.items():
-              if not isinstance(record, dict):
-                  continue
-              if record.get("consecutive_non_ok", 0) >= THRESHOLD:
-                  name = record.get("name", slug)
-                  status = record.get("status", "?")
-                  streak = record.get("consecutive_non_ok")
-                  print(f"{name}\t{status}\t{streak}")
-          PY
-          while IFS=$'\t' read -r name status streak; do
-            [ -z "$name" ] && continue
-            title="Roaster health: $name"
-            body="Roaster **$name** has been non-ok for $streak consecutive scrape runs (current status: \`$status\`). Needs attention — check whether it needs \`scraper: playwright\`, has a dead \`scrape_url\`, or should be delisted from \`roasters.yaml\`. See \`data/scrape_status.yaml\` for the full history."
-            existing=$(gh issue list --state open --json number,title \
-              --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
-            if [ -n "$existing" ]; then
-              gh issue comment "$existing" --body "$body"
-            else
-              gh issue create --title "$title" --body "$body"
-            fi
-          done < escalations.tsv
+        run: uv run --directory scraper python roaster_health.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -120,3 +77,21 @@ jobs:
           done
           echo "Failed to push after 3 attempts"
           exit 1
+      # One issue per run with every page the extraction rules couldn't read in
+      # full. It replaces the previous run's; with nothing flagged, that one is
+      # just closed. After the commit, so a GitHub hiccup never costs data.
+      - name: List flagged coffees in an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          previous=$(gh issue list --state open --limit 200 --json number,title,author \
+            --jq '.[] | select(.author.is_bot and (.title | startswith("Flagged coffees: "))) | .number')
+          comment="Nothing is flagged any more."
+          if [ -s "$RUNNER_TEMP/flagged.md" ]; then
+            url=$(gh issue create --title "Flagged coffees: $(date -u +%F)" --body-file "$RUNNER_TEMP/flagged.md")
+            comment="Replaced by $url"
+          fi
+          for number in $previous; do
+            gh issue close "$number" --comment "$comment"
+          done

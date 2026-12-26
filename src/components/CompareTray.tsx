@@ -6,7 +6,7 @@ import { ComparisonTable, type ComparisonAttribute } from '@/components/ui/compa
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Sparkline } from '@/components/ui/sparkline';
 import { UI, formatDate, formatEur, type Lang } from '@/lib/i18n';
-import type { TableRowData } from './CoffeeTableIsland';
+import type { TableRowData } from '@/lib/coffeeTable';
 import { TextLink } from './TextLink';
 
 // More than three columns no longer read side by side.

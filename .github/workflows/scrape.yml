@@ -60,7 +60,7 @@ jobs:
       # Issues #28, #338: keeps one open "Roaster health: <name>" issue for
       # each roaster that is non-ok for 3+ runs in a row, or reads ok with no
       # published coffees. Updates its text instead of commenting, and closes
-      # it when the roaster no longer needs attention.
+      # it when the roaster reads ok with published coffees.
       - name: Escalate roasters non-ok for 3+ consecutive runs
         env:
           GH_TOKEN: ${{ github.token }}

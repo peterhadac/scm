@@ -33,14 +33,10 @@ class Action(NamedTuple):
     text: str  # the issue body, or the closing comment
 
 
-def count_statuses(entries):
-    return Counter(entry.get("status") for entry in entries)
-
-
 def describe_problem(name, record, entries):
     """The issue body for a roaster that needs attention, else None."""
     status, streak = record["status"], record["consecutive_non_ok"]
-    counts = count_statuses(entries)
+    counts = Counter(entry.get("status") for entry in entries)
     if streak >= NON_OK_THRESHOLD:
         problem = (
             f"Roaster **{name}** has been non-ok for {streak} scrape runs in a row (last status: `{status}`). "
@@ -67,21 +63,8 @@ def describe_problem(name, record, entries):
         return None
     return (
         f"{problem}\n\nSee `data/scrape_status.yaml` and `data/products.yaml`. "
-        "This text is updated after each scrape, and the issue is closed when the roaster no longer needs attention."
-    )
-
-
-def describe_recovery(name, record, entries):
-    """The closing comment for a roaster that no longer needs attention."""
-    if record["status"] == "ok":
-        return (
-            f"Closing: the last scrape read {name} without errors. "
-            f"Published coffees: {count_statuses(entries)['ok']}."
-        )
-    return (
-        f"Closing: {name} is now non-ok for {record['consecutive_non_ok']} scrape runs in a row "
-        f"(last status: `{record['status']}`), fewer than the {NON_OK_THRESHOLD} that need attention. "
-        "A new issue opens if it gets there."
+        "This text is updated after each scrape, and the issue is closed "
+        "when the roaster reads `ok` and has published coffees."
     )
 
 
@@ -101,10 +84,12 @@ def plan(roasters, status, products, issues):
         if body and not existing:
             actions.append(Action("create", None, title, body))
         for issue in existing:
-            if not body:
-                actions.append(Action("close", issue["number"], title, describe_recovery(name, record, entries)))
-            elif issue["body"] != body:
+            if body and issue["body"] != body:
                 actions.append(Action("update", issue["number"], title, body))
+            elif not body and record["status"] == "ok":  # one or two non-ok runs are no recovery
+                published = sum(entry.get("status") == "ok" for entry in entries)
+                comment = f"Closing: the last scrape read {name} without errors. Published coffees: {published}."
+                actions.append(Action("close", issue["number"], title, comment))
 
     tracked = {TITLE_PREFIX + roaster["name"] for roaster in roasters}
     for issue in issues:

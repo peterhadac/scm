@@ -86,11 +86,10 @@ def test_closes_the_issue_when_the_roaster_recovers():
     assert "Published coffees: 2." in action.text
 
 
-def test_closing_below_the_threshold_does_not_claim_a_recovery():
-    [action] = plan(ROASTERS, record("failed", 2), {"zlty": [OK_ENTRY]}, [issue()])
-    assert action.kind == "close"
-    assert "non-ok for 2 scrape runs" in action.text
-    assert "without errors" not in action.text
+@pytest.mark.parametrize("streak", [1, 2])
+@pytest.mark.parametrize("entries", [[OK_ENTRY], [incomplete("roast_type")]])
+def test_open_issue_is_left_alone_below_the_threshold(streak, entries):
+    assert plan(ROASTERS, record("failed", streak), {"zlty": entries}, [issue()]) == []
 
 
 def test_closes_the_issue_of_a_removed_roaster():

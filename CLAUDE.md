@@ -245,8 +245,9 @@ Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-s
   that `github-actions[bot]` opened. A roaster needs attention at
   `consecutive_non_ok >= 3`, or when its status is `ok` but it has no
   `status: ok` product. The script opens an issue, or updates the open one's
-  text without commenting, and closes it with a comment once the roaster no
-  longer needs attention or has left `roasters.yaml`. A roaster missing from
+  text without commenting, and closes it with a comment once the roaster
+  reads `ok` with published coffees or has left `roasters.yaml`. One or two
+  non-ok runs leave an open issue as it is, and a roaster missing from
   `data/scrape_status.yaml` changes nothing. If a `gh` call fails, the other
   roasters are still handled and then the step fails. Run it with `--dry-run`
   to print the changes without making them.

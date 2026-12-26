@@ -1,0 +1,128 @@
+import { test, expect } from '@playwright/test';
+import {
+  coffeesByPrice,
+  flattenProducts,
+  per100g,
+  priceSuspects,
+  safeUrl,
+  selectCoffees,
+  type CoffeeRow,
+} from '@/lib/coffees';
+import { catalogue, product, withFiles } from './files';
+
+const row = (over: Partial<CoffeeRow> = {}): CoffeeRow => ({
+  name: 'Kenya AA',
+  roaster: 'Goriffee',
+  origin: 'Kenya',
+  process: 'washed',
+  roast_type: 'filter',
+  price: 10,
+  weight_g: 250,
+  url: 'https://shop.sk/kenya',
+  last_seen: '2026-03-10',
+  ...over,
+});
+
+for (const url of ['https://shop.sk/kava?a=1#b', 'http://shop.sk/', '/scm/coffees/']) {
+  test(`safeUrl keeps ${url}`, () => expect(safeUrl(url)).toBe(url));
+}
+
+for (const url of [
+  'javascript:alert(1)',
+  'JavaScript:alert(1)',
+  ' \n javascript:alert(1)',
+  // Browsers ignore these characters inside a scheme.
+  'java\nscript:alert(1)',
+  '\u0001javascript:alert(1)',
+  'data:text/html,<script>alert(1)</script>',
+  'vbscript:msgbox(1)',
+  '//evil.example/kava',
+  'shop.sk/kava',
+  '',
+  null,
+  undefined,
+]) {
+  test(`safeUrl refuses ${JSON.stringify(url)}`, () => expect(safeUrl(url)).toBe('#'));
+}
+
+test('per100g compares packs of any size', () => {
+  expect(per100g(row({ price: 10, weight_g: 250 }))).toBe(4);
+  expect(per100g(row({ price: 30, weight_g: 1000 }))).toBe(3);
+});
+
+test('flattenProducts gives one row per pack, and only published coffees of listed roasters', () => {
+  const files = catalogue([
+    product({ packaging: [{ weight_g: 250, price: 10 }, { weight_g: 1000, price: 30, variant: 'Mletá' }, { weight_g: 250, price: 10 }] }),
+    product({ status: 'incomplete', url: 'https://shop.sk/incomplete' }),
+    product({ status: 'not_a_product', url: 'https://shop.sk/mug' }),
+  ]);
+  files['data/products.yaml'] = JSON.stringify({ ...JSON.parse(files['data/products.yaml']), dropped: [product({ url: 'https://old.sk/kava' })] });
+
+  const rows = withFiles(files, flattenProducts);
+  expect(rows.map((r) => [r.roaster, r.url, r.weight_g, r.price, r.variant])).toEqual([
+    ['Goriffee', 'https://shop.sk/kenya', 250, 10, undefined],
+    ['Goriffee', 'https://shop.sk/kenya', 1000, 30, 'Mletá'],
+  ]);
+});
+
+test('flattenProducts reads decaf from the flag or the name, and keeps what a blend is made of', () => {
+  const rows = withFiles(
+    catalogue([
+      product({ url: '1', is_decaffeinated: true }),
+      product({ url: '2', name: 'Kolumbia bezkofeínová' }),
+      product({ url: '3', name: 'Decaf Peru', is_decaffeinated: false }),
+      product({ url: '4', origin: 'Blend', blend: true, blend_origins: ['Brazil', 'India'] }),
+    ]),
+    flattenProducts,
+  );
+  expect(rows.map((r) => r.is_decaffeinated)).toEqual([true, true, true, undefined]);
+  expect(rows.map((r) => r.blend_origins)).toEqual([undefined, undefined, undefined, ['Brazil', 'India']]);
+});
+
+test('selectCoffees narrows by roast, origin, blend and decaf together', () => {
+  const kenya = row();
+  const brazil = row({ origin: 'Brazil', roast_type: 'espresso', is_decaffeinated: true });
+  const blend = row({ origin: 'Blend', roast_type: 'espresso' });
+  const all = [kenya, brazil, blend];
+
+  expect(selectCoffees(all, {})).toEqual(all);
+  expect(selectCoffees(all, { roastType: 'espresso' })).toEqual([brazil, blend]);
+  expect(selectCoffees(all, { origin: 'Kenya' })).toEqual([kenya]);
+  expect(selectCoffees(all, { blend: true })).toEqual([blend]);
+  expect(selectCoffees(all, { blend: false })).toEqual([kenya, brazil]);
+  expect(selectCoffees(all, { decaf: true })).toEqual([brazil]);
+  expect(selectCoffees(all, { roastType: 'espresso', blend: false })).toEqual([brazil]);
+});
+
+test('priceSuspects flags one price for several weights of the same coffee', () => {
+  const isSuspect = priceSuspects([
+    row({ url: 'a', weight_g: 1000, price: 34 }),
+    row({ url: 'a', weight_g: 3000, price: 34 }),
+    row({ url: 'a', weight_g: 250, price: 12 }),
+    // Another coffee at that price, sold in two roasts and two grinds.
+    row({ url: 'b', weight_g: 1000, price: 34 }),
+    row({ url: 'b', weight_g: 1000, price: 34, roast_type: 'espresso' }),
+    row({ url: 'b', weight_g: 1000, price: 34, variant: 'Mletá' }),
+  ]);
+  expect(isSuspect({ url: 'a', price: 34 })).toBe(true);
+  expect(isSuspect({ url: 'a', price: 12 })).toBe(false);
+  expect(isSuspect({ url: 'b', price: 34 })).toBe(false);
+  expect(isSuspect({ url: 'unknown', price: 34 })).toBe(false);
+});
+
+test('coffeesByPrice lists each coffee once per roast, at its cheapest pack, without probable errors', () => {
+  const rows = withFiles(
+    catalogue([
+      product({ url: 'kenya', packaging: [{ weight_g: 250, price: 10 }, { weight_g: 1000, price: 30 }] }),
+      product({ url: 'both', packaging: [{ weight_g: 200, price: 5 }] }),
+      product({ url: 'both', roast_type: 'espresso', packaging: [{ weight_g: 200, price: 5 }] }),
+      product({ url: 'error', packaging: [{ weight_g: 250, price: 6 }, { weight_g: 3000, price: 6 }] }),
+    ]),
+    coffeesByPrice,
+  );
+  expect(rows.map((r) => [r.url, r.roast_type, per100g(r)])).toEqual([
+    ['both', 'filter', 2.5],
+    ['both', 'espresso', 2.5],
+    ['kenya', 'filter', 3],
+  ]);
+});

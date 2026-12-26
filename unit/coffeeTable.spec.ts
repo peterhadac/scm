@@ -1,0 +1,168 @@
+import { test, expect } from '@playwright/test';
+import {
+  NO_FILTERS,
+  daysSince,
+  groupByCoffee,
+  isDataStale,
+  isRowStale,
+  uniqueOptions,
+  visibleCoffees,
+  type TableRowData,
+} from '@/lib/coffeeTable';
+import type { Lang } from '@/lib/i18n';
+
+const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
+  id: `${url}-${over.weight}`,
+  name: url,
+  url,
+  reportHref: '',
+  roaster: 'Goriffee',
+  origin: 'Kenya',
+  originLabel: 'Kenya',
+  blendComposition: '',
+  process: 'washed',
+  processLabel: 'Washed',
+  processVariant: 'washed',
+  decaf: false,
+  roast: 'filter',
+  roastLabel: 'Filter',
+  variant: '',
+  weight: 250,
+  price: 10,
+  per100g: 4,
+  lastSeen: '2026-03-10',
+  history: null,
+  priceUnclear: false,
+  best: false,
+  ...over,
+});
+
+type View = Parameters<typeof visibleCoffees>[1];
+const show = (rows: TableRowData[], view: Partial<View> = {}, lang: Lang = 'en') =>
+  visibleCoffees(rows, { query: '', filters: NO_FILTERS, limit: null, sort: { key: 'per100g', dir: 'asc' }, ...view }, lang);
+const urls = (rows: TableRowData[], view?: Partial<View>, lang?: Lang) => show(rows, view, lang).map((c) => c.url);
+
+test('a coffee is one row at its cheapest pack, with every pack as an option', () => {
+  const small = pack('kenya', { weight: 250, price: 10, per100g: 4 });
+  const big = pack('kenya', { weight: 1000, price: 30, per100g: 3, roast: 'espresso', roastLabel: 'Espresso' });
+  const [coffee, ...rest] = groupByCoffee([big, small]);
+  expect(rest).toEqual([]);
+  expect(coffee).toMatchObject({ id: 'kenya', weight: 1000, price: 30, per100g: 3, roastLabel: 'Espresso / Filter' });
+  expect(coffee.options).toEqual([small, big]);
+});
+
+test('an unclear price never leads the row when a clear one exists', () => {
+  const [coffee] = groupByCoffee([
+    pack('kenya', { weight: 3000, per100g: 1, priceUnclear: true }),
+    pack('kenya', { weight: 250, per100g: 4 }),
+  ]);
+  expect(coffee).toMatchObject({ weight: 250, per100g: 4, priceUnclear: false });
+});
+
+test('search looks at the coffee and its roaster, without diacritics or case', () => {
+  const rows = [pack('a', { name: 'Žltý Bourbon' }), pack('b', { roaster: 'Pražiareň Žufaňa' }), pack('c')];
+  expect(urls(rows, { query: ' zlty ' })).toEqual(['a']);
+  expect(urls(rows, { query: 'ŽUFANA' })).toEqual(['b']);
+  expect(urls(rows, { query: 'nothing' })).toEqual([]);
+  expect(urls(rows, { query: '  ' })).toEqual(['a', 'b', 'c']);
+});
+
+test('choices in one filter add up, separate filters narrow', () => {
+  const rows = [
+    pack('kenya'),
+    pack('brazil', { origin: 'Brazil', process: 'natural' }),
+    pack('peru', { origin: 'Peru', process: '' }),
+  ];
+  expect(urls(rows, { filters: { ...NO_FILTERS, origin: ['Kenya', 'Brazil'] } })).toEqual(['kenya', 'brazil']);
+  expect(urls(rows, { filters: { ...NO_FILTERS, origin: ['Kenya', 'Brazil'], process: ['natural'] } })).toEqual(['brazil']);
+  expect(urls(rows, { filters: { ...NO_FILTERS, roaster: ['Other'] } })).toEqual([]);
+});
+
+test('the roast filter picks among the packs of a coffee sold in both roasts', () => {
+  const rows = [
+    pack('both', { weight: 1000, per100g: 3 }),
+    pack('both', { weight: 250, per100g: 4, roast: 'espresso', roastLabel: 'Espresso' }),
+  ];
+  expect(show(rows)[0].options).toHaveLength(2);
+  const [coffee] = show(rows, { filters: { ...NO_FILTERS, roast: ['espresso'] } });
+  expect(coffee).toMatchObject({ id: 'both', per100g: 4, roastLabel: 'Espresso' });
+  expect(coffee.options).toHaveLength(1);
+});
+
+test('the price limit judges the cheapest pack, keeps its options, and leaves out unclear prices', () => {
+  const rows = [
+    pack('kenya', { weight: 1000, per100g: 3 }),
+    pack('kenya', { weight: 250, per100g: 5 }),
+    pack('dear', { per100g: 6 }),
+    pack('unclear', { per100g: 1, priceUnclear: true }),
+    pack('no weight', { weight: null, per100g: null }),
+  ];
+  const within = show(rows, { limit: 3 });
+  expect(within.map((c) => c.url)).toEqual(['kenya']);
+  expect(within[0].options).toHaveLength(2);
+  expect(urls(rows)).toHaveLength(4);
+});
+
+test('rows without a value stay last in both directions', () => {
+  const rows = [
+    pack('dear', { per100g: 6 }),
+    pack('none', { per100g: null }),
+    pack('cheap', { per100g: 3 }),
+    pack('unclear', { per100g: 1, priceUnclear: true }),
+  ];
+  expect(urls(rows)).toEqual(['cheap', 'dear', 'none', 'unclear']);
+  expect(urls(rows, { sort: { key: 'per100g', dir: 'desc' } })).toEqual(['dear', 'cheap', 'none', 'unclear']);
+});
+
+test('numbers sort as numbers', () => {
+  const rows = [pack('a', { weight: 1000 }), pack('b', { weight: 250 })];
+  expect(urls(rows, { sort: { key: 'weight', dir: 'asc' } })).toEqual(['b', 'a']);
+});
+
+test('text sorts by the label on screen, in the order of the language', () => {
+  const rows = [
+    pack('ivory', { origin: 'Ivory Coast', originLabel: 'Pobrežie Slonoviny', name: 'Čierny vrch' }),
+    pack('kenya', { origin: 'Kenya', originLabel: 'Keňa', name: 'Cuba Libre' }),
+  ];
+  expect(urls(rows, { sort: { key: 'origin', dir: 'asc' } }, 'sk')).toEqual(['kenya', 'ivory']);
+  expect(urls(rows, { sort: { key: 'origin', dir: 'desc' } }, 'sk')).toEqual(['ivory', 'kenya']);
+  // Č is a letter of its own after C in Slovak, and just a C in English.
+  expect(urls(rows, { sort: { key: 'name', dir: 'asc' } }, 'sk')).toEqual(['kenya', 'ivory']);
+  expect(urls(rows, { sort: { key: 'name', dir: 'asc' } }, 'en')).toEqual(['ivory', 'kenya']);
+});
+
+test('filter options are listed once, by label, without empty ones', () => {
+  const rows = [
+    pack('1', { origin: 'China', originLabel: 'Čína' }),
+    pack('2', { origin: 'Brazil', originLabel: 'Brazília' }),
+    pack('3', { origin: 'China', originLabel: 'Čína' }),
+    pack('4', { origin: '', originLabel: null }),
+  ];
+  expect(uniqueOptions(rows, 'origin', 'sk')).toEqual([
+    { value: 'Brazil', label: 'Brazília' },
+    { value: 'China', label: 'Čína' },
+  ]);
+  expect(uniqueOptions(rows, 'roaster', 'sk')).toEqual([{ value: 'Goriffee', label: 'Goriffee' }]);
+});
+
+test('ages count from the day, and an unreadable date is not old', () => {
+  const now = Date.parse('2026-03-10T12:00:00Z');
+  expect(daysSince('2026-03-08', now)).toBe(2.5);
+  expect(daysSince('someday', now)).toBe(0);
+});
+
+test('a price is stale after three weeks, or when it missed the last update of an overdue table', () => {
+  const on = (day: string) => Date.parse(`${day}T12:00:00Z`);
+  const seen = (lastSeen: string) => pack('a', { lastSeen });
+
+  expect(isDataStale('2026-03-10', on('2026-03-17'))).toBe(false);
+  expect(isDataStale('2026-03-10', on('2026-03-18'))).toBe(true);
+  expect(isDataStale('', on('2026-03-18'))).toBe(false);
+
+  expect(isRowStale(seen('2026-02-20'), '2026-03-10', on('2026-03-10'))).toBe(false);
+  expect(isRowStale(seen('2026-02-10'), '2026-03-10', on('2026-03-10'))).toBe(true);
+  expect(isRowStale(seen(''), '2026-03-10', on('2026-03-10'))).toBe(false);
+  // Nothing checked for two months: only the row that was already behind is marked.
+  expect(isRowStale(seen('2026-03-10'), '2026-03-10', on('2026-05-10'))).toBe(false);
+  expect(isRowStale(seen('2026-03-01'), '2026-03-10', on('2026-05-10'))).toBe(true);
+});

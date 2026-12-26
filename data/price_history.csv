@@ -1080,3 +1080,1024 @@ date,roaster,url,weight_g,price,name,variant,roast_type,correction
 2026-12-24,two-hands,https://www.twohands.sk/choco-hands/,500,23.0,Choco Hands,,
 2026-12-24,two-hands,https://www.twohands.sk/vianocna-kava/,200,13.5,Jingle Hands – Vianočná káva,,
 2026-12-24,two-hands,https://www.twohands.sk/vianocna-kava/,1000,45.0,Jingle Hands – Vianočná káva,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams_coffee-cuba-serrano-superior-80g/,80,5.0,9 Grams Coffee Cuba Serrano Superior - 80g,,filter,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams_coffee-cuba-serrano-superior-80g/,80,5.0,9 Grams Coffee Cuba Serrano Superior - 80g,,espresso,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-gingerbread-200g/,200,11.9,9 Grams Coffee - Gingerbread 200g,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-sidamo-gr4-guji-natural/,1000,28.0,9 Grams Coffee Ethiopia SIDAMO GR4 Guji natural,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-sidamo-gr4-guji-natural/,250,9.9,9 Grams Coffee Ethiopia SIDAMO GR4 Guji natural,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-decaf-blend/,250,11.9,9 Grams Coffee Decaf BLEND,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-decaf-blend/,1000,32.0,9 Grams Coffee Decaf BLEND,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffeeel-salvador-pacamara--los-ancles-80g/,80,5.0,"9 Grams CoffeeEl Salvador Pacamara ""Los Ancles""- 80g",,filter,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffeeel-salvador-pacamara--los-ancles-80g/,80,5.0,"9 Grams CoffeeEl Salvador Pacamara ""Los Ancles""- 80g",,espresso,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-lady-milk-blend/,1000,32.9,9 Grams Coffee Lady Milk blend,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-lady-milk-blend/,250,10.4,9 Grams Coffee Lady Milk blend,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-decaf-co2-santos/,250,11.0,9 Grams Coffee Brazil Decaf CO2 SANTOS,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-decaf-co2-santos/,1000,33.0,9 Grams Coffee Brazil Decaf CO2 SANTOS,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-barrel-age-coffee--cofa/,250,13.8,9 Grams Coffee Barrel Age Coffee (COFA),,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-lekempti/,1000,31.9,9 Grams Coffee Ethiopia Lekempti,,filter,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-lekempti/,250,14.4,9 Grams Coffee Ethiopia Lekempti,,filter,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-lekempti/,1000,31.9,9 Grams Coffee Ethiopia Lekempti,,espresso,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-lekempti/,250,14.4,9 Grams Coffee Ethiopia Lekempti,,espresso,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-pistachio-chocolate-200g/,200,11.9,9 Grams Coffee - Pistachio Chocolate 200g,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-santos-flor-de-mococa/,1000,29.9,9 Grams Coffee Brazil Santos Flor de Mococa,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-santos-flor-de-mococa/,250,9.9,9 Grams Coffee Brazil Santos Flor de Mococa,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-santos-flor-de-mococa/,2000,55.0,9 Grams Coffee Brazil Santos Flor de Mococa,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-rum-age-coffee--cana/,1000,30.9,9 Grams Coffee RUM Age Coffee (CANA),,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-rum-age-coffee--cana/,250,13.8,9 Grams Coffee RUM Age Coffee (CANA),,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-real-gentleman/,1000,33.9,9 Grams Coffee Real Gentleman,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-real-gentleman/,250,11.4,9 Grams Coffee Real Gentleman,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-nut-nougat-200g/,200,11.9,9 Grams Coffee - Nut Nougat 200g,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-grandpa-blend/,1000,21.0,9 Grams Coffee GrandPA Blend,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-mengeche-derso-beriti-gr1-natural/,1000,39.0,9 Grams Coffee Ethiopia Mengeche Derso Beriti GR1 natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-mengeche-derso-beriti-gr1-natural/,250,13.0,9 Grams Coffee Ethiopia Mengeche Derso Beriti GR1 natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-peru-sugar-cane-decaf/,1000,34.0,9 Grams Coffee Peru Sugar Cane DECAF,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-peru-sugar-cane-decaf/,250,12.0,9 Grams Coffee Peru Sugar Cane DECAF,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-shantawene-gr1-natural/,1000,33.0,9 Grams Coffee Ethiopia SHANTAWENE GR1 natural,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-shantawene-gr1-natural/,250,12.0,9 Grams Coffee Ethiopia SHANTAWENE GR1 natural,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia--kanyon-mountain-farm-gr1-organic-natural/,1000,39.0,9 Grams Coffee Ethiopia Kanyon Mountain Farm GR1 Organic Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia--kanyon-mountain-farm-gr1-organic-natural/,250,13.8,9 Grams Coffee Ethiopia Kanyon Mountain Farm GR1 Organic Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-sweet-cemorrado-ny2-natural/,1000,29.9,9 Grams Coffee Brazil Sweet Cemorrado NY2 Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-sweet-cemorrado-ny2-natural/,250,9.9,9 Grams Coffee Brazil Sweet Cemorrado NY2 Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-baristocrat-blend/,250,9.9,9 Grams Coffee Baristocrat blend,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-baristocrat-blend/,1000,31.9,9 Grams Coffee Baristocrat blend,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-kenya-aa-jambo-jambo/,1000,39.0,9 Grams Coffee Kenya AA Jambo Jambo,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-kenya-aa-jambo-jambo/,250,14.9,9 Grams Coffee Kenya AA Jambo Jambo,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-burundi-busasa/,1000,42.0,9 Grams Coffee Burundi Busasa,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-burundi-busasa/,200,11.9,9 Grams Coffee Burundi Busasa,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-alta-mogiana-gc-ny-3--4-natural/,1000,28.0,9 Grams Coffee Brazil GC NY3/4 Natural,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-alta-mogiana-gc-ny-3--4-natural/,250,8.9,9 Grams Coffee Brazil GC NY3/4 Natural,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-alta-mogiana-gc-ny-3--4-natural/,2000,54.0,9 Grams Coffee Brazil GC NY3/4 Natural,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-cuba-serrano-superior/,1000,39.9,9 Grams Coffee Cuba Serrano Superior,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-cuba-serrano-superior/,250,13.9,9 Grams Coffee Cuba Serrano Superior,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-myanmar--shan-estate/,80,5.0,9 Grams Coffee Myanmar “Shan Estate”,,filter,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-myanmar--shan-estate/,80,5.0,9 Grams Coffee Myanmar “Shan Estate”,,espresso,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-shakiso-gr3-natural/,1000,29.0,9 Grams Coffee Ethiopia SHAKISO GR3 Natural,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-kenya-muranga-county/,1000,59.0,9 Grams Coffee Kenya Muranga County,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-kenya-muranga-county/,250,19.9,9 Grams Coffee Kenya Muranga County,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-capsule-nespresso-brazil-10ks/,80,4.8,9 Grams Coffee Capsule Nespresso Brazil 10ks,,,1
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-chocolate-cemorrado-ny2-natural/,1000,29.9,9 Grams Coffee Brazil Chocolate Cemorrado NY2 Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-chocolate-cemorrado-ny2-natural/,250,9.9,9 Grams Coffee Brazil Chocolate Cemorrado NY2 Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-decaf-santos/,1000,33.0,9 Grams Coffee Brazil Decaf SANTOS,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-decaf-santos/,250,11.0,9 Grams Coffee Brazil Decaf SANTOS,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-colombia-supremo-la-ceiba/,1000,45.0,9 Grams Coffee Colombia Supremo - La Ceiba,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-colombia-supremo-la-ceiba/,250,14.9,9 Grams Coffee Colombia Supremo - La Ceiba,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-english-caramel-200g/,200,11.9,9 Grams Coffee - English Caramel 200g,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-alta-mogiana-ny2-natural/,1000,29.9,9 Grams Coffee Brazil Alta Mogiana NY2 Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-brazil-alta-mogiana-ny2-natural/,250,9.9,9 Grams Coffee Brazil Alta Mogiana NY2 Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-mexico-shg-e-p-esmeralda-washed/,1000,29.9,9 Grams Coffee Mexico SHG EP Esmeralda washed,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-mexico-shg-e-p-esmeralda-washed/,250,9.9,9 Grams Coffee Mexico SHG EP Esmeralda washed,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-konga-gr1-natural/,1000,34.0,9 Grams Coffee Ethiopia KONGA GR1 Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-ethiopia-konga-gr1-natural/,250,13.8,9 Grams Coffee Ethiopia KONGA GR1 Natural,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-cuba-turquino/,1000,59.0,9 Grams Coffee Cuba Turquino,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-cuba-turquino/,250,16.9,9 Grams Coffee Cuba Turquino,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-el-salvador-geisha-finca-serbia-shg/,1000,33.0,9 Grams Coffee El Salvador Geisha Finca Serbia SHG,,filter,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-el-salvador-geisha-finca-serbia-shg/,250,12.9,9 Grams Coffee El Salvador Geisha Finca Serbia SHG,,filter,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-el-salvador-geisha-finca-serbia-shg/,1000,33.0,9 Grams Coffee El Salvador Geisha Finca Serbia SHG,,espresso,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-el-salvador-geisha-finca-serbia-shg/,250,12.9,9 Grams Coffee El Salvador Geisha Finca Serbia SHG,,espresso,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-chocolate-cream-200g/,200,11.9,9 Grams Coffee - Chocolate Cream 200g,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-costa-rica-las-lajas-yellow-diamonds-honey/,1000,55.0,9 Grams Coffee Costa Rica Las Lajas Yellow Diamonds Honey,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-costa-rica-las-lajas-yellow-diamonds-honey/,250,16.9,9 Grams Coffee Costa Rica Las Lajas Yellow Diamonds Honey,,,
+2026-12-26,9-grams-coffee,https://www.coffeeart.me/9-grams-coffee-el-salvador-el-borbollon-washed/,1000,29.0,9 Grams Coffee El Salvador El Borbollon washed,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17231-19852-indonesia-flowertron-zrnkova-kava.html,250,13.3,Indonesia Flowertron zrnková káva,,filter,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17231-19852-indonesia-flowertron-zrnkova-kava.html,250,13.3,Indonesia Flowertron zrnková káva,,espresso,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17517-19847-nicaragua-don-roberto-zrnkova-kava-.html,1000,31.05,Nicaragua Don Roberto zrnková káva,,filter,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17517-19847-nicaragua-don-roberto-zrnkova-kava-.html,1000,31.05,Nicaragua Don Roberto zrnková káva,,espresso,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17509-19831-tanzania-ngorongoro.html,250,10.36,Tanzánia Ngorongoro zrnková káva,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17497-19802-indonesia-gayo-avarata.html,250,12.6,Indonesia Gayo Avatara zrnková káva,,filter,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17497-19802-indonesia-gayo-avarata.html,250,12.6,Indonesia Gayo Avatara zrnková káva,,espresso,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17507-19833-jingle-beans-vianocna-kava-8588009728269.html,1000,34.43,Jingle Beans - vianočná káva,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17543-19902-india-cocoa-trail-zrnkova-kava.html,1000,27.97,India Cocoa Trail - zrnková káva,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17426-19614-blend-vanilla-dream.html,1000,34.2,Blend Vanilla Dream,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17525-19879-ethiopia-sheba-zrnkova-kava.html,250,10.36,Ethiopia Sheba - zrnková káva,,filter,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17525-19879-ethiopia-sheba-zrnkova-kava.html,250,10.36,Ethiopia Sheba - zrnková káva,,espresso,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17475-19773-brazil-mirante.html,1000,29.61,Brazil Mirante zrnková káva,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17524-19877-uganda-red-pearl-zrnkova-kava.html,250,9.41,Uganda Red Pearl - zrnková káva,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17425-19610-ethiopia-guji.html,1000,32.9,Ethiopia Guji - zrnková káva,,,
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17516-19842-indonesia-black-star-zrnkova-kavy-.html,250,11.9,Indonesia Black Star zrnková kávy,,filter,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17516-19842-indonesia-black-star-zrnkova-kavy-.html,250,11.9,Indonesia Black Star zrnková kávy,,espresso,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17468-19763-bezkofeinova-kava.html,1000,39.9,Bezkofeínová káva,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17422-19600-mexico-santa-cruz.html,1000,18.84,Mexico - Santa Cruz,,,
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17491-19783-strawberry-kiss-jahodova-kava-.html,250,12.82,Strawberry Kiss - jahodová káva,,filter,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17491-19783-strawberry-kiss-jahodova-kava-.html,250,12.82,Strawberry Kiss - jahodová káva,,espresso,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17538-19900-moja-oblubena-espresso-zmes.html,1000,28.9,Zrnková káva 100 % arabika pre espresso,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17508-19829-costa-rica-los-pinos.html,250,9.78,Costa Rica - Los Pinos,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17495-19797-indonesia-kiss-miss.html,1000,36.98,Indonesia Kiss Miss zrnková káva,,filter,
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17495-19797-indonesia-kiss-miss.html,1000,36.98,Indonesia Kiss Miss zrnková káva,,espresso,
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17546-19913-timor-leste-rubi-zrnkova-kava.html,1000,32.9,Timor Leste Rubi - zrnková káva,,filter,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/17546-19913-timor-leste-rubi-zrnkova-kava.html,1000,32.9,Timor Leste Rubi - zrnková káva,,espresso,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/10187-19558-kava-pre-mamu.html,250,14.9,Káva pre MAMU,,,1
+2026-12-26,alternativ-coffee,https://avcoffee.sk/prazena-kava/9442-19510-vyberova-kava-papua-new-guinea-lamari.html,250,10.8,Papua New Guinea Lamari,,,1
+2026-12-26,black,https://www.black.sk/sk/guatemala-elder-martinez,200,15.0,guatemala • elder martinez,,,1
+2026-12-26,black,https://www.black.sk/sk/guatemala-las-amapolas,200,12.0,guatemala • las amapolas,,,1
+2026-12-26,black,https://www.black.sk/sk/colombia-los-hibiscos,200,11.0,colombia • los hibiscos,,,1
+2026-12-26,black,https://www.black.sk/sk/brazil-mogiana-gold,200,10.5,brazil • mogiana gold,,,1
+2026-12-26,black,https://www.black.sk/sk/santas-lolly,200,18.0,blend • santa’s lolly,,filter,1
+2026-12-26,black,https://www.black.sk/sk/santas-lolly,200,18.0,blend • santa’s lolly,,espresso,1
+2026-12-26,black,https://www.black.sk/sk/colombia-arturo-arango,200,14.5,colombia • arturo arango,,,1
+2026-12-26,black,https://www.black.sk/sk/colombia-popayan-decaf,200,13.5,colombia • popayán decaf,,filter,1
+2026-12-26,black,https://www.black.sk/sk/colombia-popayan-decaf,200,13.5,colombia • popayán decaf,,espresso,1
+2026-12-26,black,https://www.black.sk/sk/indonesia-barokah-kerinci,200,16.0,indonesia • barokah kerinci,,,1
+2026-12-26,black,https://www.black.sk/sk/india-gundikhan,200,15.0,india • gundikhan,,,1
+2026-12-26,black,https://www.black.sk/sk/blend-black-sheep,200,10.5,blend • black sheep,,,1
+2026-12-26,black,https://www.black.sk/sk/colombia-diego-bermudez,150,18.0,colombia • diego bermudez,,,1
+2026-12-26,black,https://www.black.sk/sk/uganda-bulambuli,200,13.0,uganda • bulambuli,,,1
+2026-12-26,black,https://www.black.sk/sk/mexico-el-arroyon,200,14.0,mexico • el arroyon,,,1
+2026-12-26,black,https://www.black.sk/sk/peru-san-ignacio,200,11.0,peru • san ignacio,,,1
+2026-12-26,black,https://www.black.sk/sk/colombia-finca-nogales-decaf,150,19.0,colombia • finca nogales decaf,,,1
+2026-12-26,black,https://www.black.sk/sk/colombia-william-ortiz,200,18.0,colombia • william ortiz,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/papua/,200,13.0,Papua Nová Guinea,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/papua/,500,24.0,Papua Nová Guinea,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/papua/,1000,40.0,Papua Nová Guinea,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/etiopia-guji-adola/,500,24.0,Etiópia Guji Adola,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/etiopia-guji-adola/,1000,40.0,Etiópia Guji Adola,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/etiopia-guji-adola/,200,13.0,Etiópia Guji Adola,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,200,13.5,Kostarika HB Yeast Washed,stredne,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,200,13.5,Kostarika HB Yeast Washed,tmave,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,500,24.0,Kostarika HB Yeast Washed,stredne,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,500,24.0,Kostarika HB Yeast Washed,tmave,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,1000,40.0,Kostarika HB Yeast Washed,stredne,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,1000,40.0,Kostarika HB Yeast Washed,tmave,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,200,13.5,Kostarika HB Yeast Washed,stredne,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,200,13.5,Kostarika HB Yeast Washed,tmave,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,500,24.0,Kostarika HB Yeast Washed,stredne,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,500,24.0,Kostarika HB Yeast Washed,tmave,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,1000,40.0,Kostarika HB Yeast Washed,stredne,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-hb-yeast-washed/,1000,40.0,Kostarika HB Yeast Washed,tmave,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/balicek-variety-3-x-200g/,600,37.8,Balíček VARIETY 3 x 200g,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/balicek-variety-3-x-200g/,600,37.8,Balíček VARIETY 3 x 200g,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/balicek-filters-3-x-200g/,600,36.55,Balíček FILTERS 3 x 200g,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/india-mysore/,200,11.5,India Mysore,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/india-mysore/,500,19.0,India Mysore,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/india-mysore/,1000,35.0,India Mysore,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/panama-rio-sereno/,200,16.5,Panama Rio Sereno,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/panama-rio-sereno/,1000,58.0,Panama Rio Sereno,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/panama-rio-sereno/,200,16.5,Panama Rio Sereno,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/panama-rio-sereno/,1000,58.0,Panama Rio Sereno,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kena-muranga/,200,13.0,Keňa Muranga,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kena-muranga/,500,24.0,Keňa Muranga,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kena-muranga/,1000,40.0,Keňa Muranga,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/santa-anita-2/,200,16.5,Kostarika Santa Anita vol.2,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/santa-anita-2/,500,32.0,Kostarika Santa Anita vol.2,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/santa-anita-2/,1000,58.0,Kostarika Santa Anita vol.2,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/vianocna/,200,15.0,KaribBEANS,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/vianocna/,500,29.0,KaribBEANS,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/vianocna/,1000,50.0,KaribBEANS,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kolumbia-cauca/,200,15.0,Kolumbia Cauca,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kolumbia-cauca/,500,29.0,Kolumbia Cauca,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kolumbia-cauca/,1000,50.0,Kolumbia Cauca,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/balicek-simply-the-best-3x200g/,600,37.83,Balíček SIMPLY THE BEST 3x200g,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-mozart/,200,17.5,Kostarika MOZART,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-mozart/,500,34.0,Kostarika MOZART,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-mozart/,1000,60.0,Kostarika MOZART,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-mozart/,200,17.5,Kostarika MOZART,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-mozart/,500,34.0,Kostarika MOZART,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-mozart/,1000,60.0,Kostarika MOZART,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/brazilia-cemorrado/,200,12.0,Brazília Choco,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/brazilia-cemorrado/,500,21.0,Brazília Choco,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/brazilia-cemorrado/,1000,37.0,Brazília Choco,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/nikaragua-matagalpa/,200,11.5,Nikaragua Matagalpa,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/nikaragua-matagalpa/,500,17.7,Nikaragua Matagalpa,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/nikaragua-matagalpa/,1000,32.0,Nikaragua Matagalpa,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/tanzania-burka/,500,19.0,Tanzánia Burka,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/tanzania-burka/,1000,35.0,Tanzánia Burka,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/tanzania-burka/,200,11.5,Tanzánia Burka,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/panama-baja/,200,13.0,Panama Bajareque,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/panama-baja/,500,24.0,Panama Bajareque,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/panama-baja/,1000,40.0,Panama Bajareque,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/brazilia-mogiana/,200,11.0,Brazília Mogiana,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/brazilia-mogiana/,500,17.7,Brazília Mogiana,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/brazilia-mogiana/,1000,32.0,Brazília Mogiana,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-beethoven/,200,17.0,Kostarika BEETHOVEN,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-beethoven/,500,34.0,Kostarika BEETHOVEN,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-beethoven/,1000,60.0,Kostarika BEETHOVEN,,filter,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-beethoven/,200,17.0,Kostarika BEETHOVEN,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-beethoven/,500,34.0,Kostarika BEETHOVEN,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/kostarika-beethoven/,1000,60.0,Kostarika BEETHOVEN,,espresso,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/guatemala-las-amapolas-2/,200,11.5,Guatemala Las Amapolas,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/guatemala-las-amapolas-2/,500,19.0,Guatemala Las Amapolas,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/guatemala-las-amapolas-2/,1000,35.0,Guatemala Las Amapolas,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/honduras-san-marcos/,200,11.5,Honduras San Marcos,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/honduras-san-marcos/,500,19.0,Honduras San Marcos,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/honduras-san-marcos/,1000,35.0,Honduras San Marcos,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/vietnam-robusta/,1000,30.0,Vietnam Robusta,,,1
+2026-12-26,caffe4u,https://caffe4u.sk/produkt/vietnam-robusta/,250,9.7,Vietnam Robusta,,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/829/costa-rica-canet-chopin-stredne-prazenie-200-g-zrnkova-kava/,200,15.5,"Costa Rica Canet CHOPIN – stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1111/vianocna-kava-filter-200-g-zrnkova-kava/,200,11.0,"Vianočná káva FILTER (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1063/house-blend-roast66-1000-g-zrnkova-kava/,1000,34.99,"HOUSE BLEND ROAST66 (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1077/try-my-melons-svetle-prazenie-200-g-zrnkova-kava/,200,15.5,"Try my melons - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/961/costa-rica-banyai-honey-svetle-prazenie-200-g-zrnkova-kava/,200,13.0,"Costa Rica Bányai HONEY - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1001/bezkofeinova-kava-colombia-excelso-sugarcane-200-g-zrnkova-kava/,200,10.49,"Bezkofeínová káva - Colombia Excelso Sugarcane (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/996/pink-unicorn-svetle-prazenie-200-g-zrnkova-kava/,200,15.5,"PINK UNICORN - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/123/brasil-cerrado-diamond-200-g-zrnkova-kava/,200,8.49,"Brasil Cerrado Diamond (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1062/house-blend-roast66-200-g-zrnkova-kava/,200,8.49,"House Blend Roast66 (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1005/bezkofeinova-kava-raz-dva-espresso-blend-1000-g-zrnkova-kava/,1000,49.49,"Bezkofeínová káva – RAZ–DVA ESPRESSO BLEND(1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/893/kava-dakujem-1000-g-zrnkova-kava/,1000,36.49,"KÁVA ĎAKUJEM (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/346/coffeein-espresso-moderna-espresso-zmes-200-g-zrnkova-kava/,200,8.49,"COFFEEIN Espresso Moderna - espresso zmes (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/129/nicaragua-jinotega-200-g-zrnkova-kava/,200,8.49,"Nicaragua Jinotega (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/523/kenya-kirinyaga-kii-1000-g-zrnkova-kava/,1000,41.5,"KENYA KIRINYAGA KII (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/725/brutalne-silna-kava-200-g-zrnkova-kava/,200,8.39,"Brutálne silná káva (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/150/dominikanska-republika-200-g-zrnkova-kava/,200,9.0,"Dominikánska republika (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1112/ethiopia-shantaweyne-svetle-prazenie-200-g-zrnkova-kava/,200,15.5,"Ethiopia Shantaweyne - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1002/bezkofeinova-kava-colombia-excelso-co2-200-g-zrnkova-kava/,200,10.49,"Bezkofeínová káva - Colombia Excelso CO2 (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/127/sumatra-mandheling-200-g-zrnkova-kava/,200,9.0,"Sumatra Mandheling (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/30/costa-rica-tarrazu-200-g-zrnkova-kava/,200,9.0,"Costa Rica Tarrazu (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/151/cuba-sierra-maestra-200-g-zrnkova-kava/,200,10.49,"Cuba Sierra Maestra (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/529/kenya-kirinyaga-kii-svetle-prazenie-200-g-zrnkova-kava/,200,11.0,"Kenya Kirinyaga Kii - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/244/coffeein-novy-standard-espresso-zmes-200-g-zrnkova-kava/,200,8.39,"COFFEEIN Nový Standard - espresso zmes (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1113/ethiopia-shantaweyne-stredne-prazenie-200-g-zrnkova-kava/,200,15.5,"Ethiopia Shantaweyne - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/31/etiopia-yirgacheffe-200-g-zrnkova-kava/,200,10.49,"Etiopia Yirgacheffe (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1076/kava-15-rokov-coffeein-filter-1000-g-zrnkova-kava/,1000,41.5,"KÁVA 15 ROKOV COFFEEIN FILTER (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1031/colombia-nogales-decaf-stredne-prazenie-200-g-zrnkova-kava/,200,15.5,"Colombia Nogales DECAF - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/874/vianocna-kava-200g-zrnkova-kava/,200,9.49,"Vianočná káva (200g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/512/coffeein-novy-standard-espresso-zmes-1000-g-zrnkova-kava/,1000,36.49,"COFFEEIN NOVÝ ŠTANDARD - espresso zmes (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1046/costa-rica-el-naranjo-svetle-prazenie-1000g-zrnkova-kava/,1000,43.5,"COSTA RICA EL NARANJO - SVETLÉ praženie (1000g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/833/kava-dakujem-ze-si-200-g-zrnkova-kava/,200,8.49,"Káva ďakujem že si (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/517/sumatra-mandheling-1000-g-zrnkova-kava/,1000,39.4,"SUMATRA MANDHELING (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1041/costa-rica-el-naranjo-stredne-prazenie-200-g-zrnkova-kava/,200,11.0,"Costa Rica El Naranjo - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1075/kava-15-rokov-coffeein-filter-200-g-zrnkova-kava/,200,11.0,"Káva 15 rokov COFFEEIN Filter (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/834/kava-vsetko-najlepsie-200-g-zrnkova-kava/,200,8.49,"Káva všetko najlepšie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/892/kava-dakujem-ze-si-1000-g-zrnkova-kava/,1000,36.49,"KÁVA ĎAKUJEM ŽE SI (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1057/ethiopia-adorsi-stredne-prazenie-1000g-zrnkova-kava/,1000,42.0,"ETHIOPIA ADORSI - STREDNÉ PRAŽENIE (1000g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/515/el-salvador-santa-ana-1000-g-zrnkova-kava/,1000,36.49,"EL SALVADOR SANTA ANA (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/947/kava-15-rokov-coffeein-espresso-200-g-zrnkova-kava/,200,8.49,"Káva 15 rokov COFFEEIN Espresso (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/878/ethiopia-adorsi-svetle-prazenie-200-g-zrnkova-kava/,200,11.0,"Ethiopia Adorsi - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/890/kava-1000g-lasky-espresso-zmes-1000-g-zrnkova-kava/,1000,36.49,"KÁVA 1000g LÁSKY espresso zmes (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/514/india-kaapi-royal-100-robusta-1000-g-zrnkova-kava/,1000,36.49,"INDIA KAAPI ROYAL - 100 % Robusta (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/509/coffeein-italy-espresso-zmes-1000-g-zrnkova-kava/,1000,36.49,"COFFEEIN ITALY - espresso zmes (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/891/kava-vsetko-najlepsie-1000-g-zrnkova-kava/,1000,36.49,"KÁVA VŠETKO NAJLEPŠIE (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/894/kava-pre-mamicku-1000-g-zrnkova-kava/,1000,36.49,"KÁVA PRE MAMIČKU (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/762/costa-rica-corazon-de-jesus-stredne-prazenie-200-g-zrnkova-kava/,200,13.0,"Costa Rica Corazon de Jesus - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1042/costa-rica-el-naranjo-svetle-prazenie-200-g-zrnkova-kava/,200,11.0,"Costa Rica El Naranjo - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/63/guatemala-huehuetenango-200-g-zrnkova-kava/,200,8.49,"Guatemala Huehuetenango (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1009/bezkofeinova-kava-brasil-cerrado-swiss-water-1000-g-zrnkova-kava/,1000,49.49,"Bezkofeínová káva - BRASIL CERRADO SWISS WATER(1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/953/kava-15-rokov-coffeein-espresso-1000-g-zrnkova-kava/,1000,36.49,"KÁVA 15 ROKOV COFFEEIN ESPRESSO (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/34/kenya-kirinyaga-kii-200-g-zrnkova-kava/,200,9.5,"Kenya Kirinyaga Kii (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/518/brasil-cerrado-diamond-1000-g-zrnkova-kava/,1000,36.49,"BRASIL CERRADO DIAMOND (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/580/four-pack-blend-4-x-100-g-zrnkova-kava/,400,14.9,Four pack BLEND (4 x 100 g zrnková káva),,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1030/colombia-nogales-decaf-svetle-prazenie-200-g-zrnkova-kava/,200,15.5,"Colombia Nogales DECAF - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/527/guatemala-huehuetenango-1000-g-zrnkova-kava/,1000,36.49,"GUATEMALA HUEHUETENANGO (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/519/papua-new-guinea-sigri-1000-g-zrnkova-kava/,1000,39.4,"PAPUA NEW GUINEA SIGRI (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1078/try-my-melons-stredne-prazenie-200-g-zrnkova-kava/,200,15.5,"Try my melons - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/508/coffeein-elite-espresso-zmes-1000-g-zrnkova-kava/,1000,36.49,"COFFEEIN ELITE - espresso zmes (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/520/cuba-sierra-maestra-1000-g-zrnkova-kava/,1000,46.4,"CUBA SIERRA MAESTRA (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/896/kava-pre-mega-mamu-200-g-zrnkova-kava/,200,8.49,"Káva pre Mega Mamu (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/962/zvoniii-kava-pre-ucitelov-200-g-zrnkova-kava/,200,8.49,"Zvonííí - káva pre učiteľov (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/36/mexico-chiapas-200-g-zrnkova-kava/,200,8.49,"Mexico Chiapas (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/516/nicaragua-jinotega-1000-g-zrnkova-kava/,1000,36.49,"NICARAGUA JINOTEGA (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1007/bezkofeinova-kava-colombia-excelso-co2-1000-g-zrnkova-kava/,1000,49.49,"Bezkofeínová káva - COLOMBIA EXCELSO CO2 (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/521/honduras-santa-rosa-1000-g-zrnkova-kava/,1000,36.49,"HONDURAS SANTA ROSA (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/840/kava-pre-pani-ucitelku-200-g-zrnkova-kava/,200,8.49,"Káva pre pani učiteľku (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/511/coffeein-espresso-moderna-espresso-zmes-1000-g-zrnkova-kava/,1000,36.49,"COFFEEIN ESPRESSO MODERNA - espresso zmes (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/510/peru-el-palto-1000-g-zrnkova-kava/,1000,36.49,"PERU EL PALTO (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/888/cuba-sierra-maestra-new-200-g-zrnkova-kava/,200,10.49,"Cuba Sierra Maestra NEW (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/65/papua-new-guinea-sigri-200-g-zrnkova-kava/,200,9.0,"Papua New Guinea Sigri (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/749/dominikanska-republika-1000-g-zrnkova-kava/,1000,39.4,"DOMINIKÁNSKA REPUBLIKA (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1004/bezkofeinova-kava-raz-dva-espresso-blend-200-g-zrnkova-kava/,200,10.49,"Bezkofeínová káva – Raz–Dva espresso blend (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1022/colombia-nitro-stredne-prazenie-200-g-zrnkova-kava/,200,15.5,"Colombia NITRO - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/895/kava-pre-super-ocka-1000-g-zrnkova-kava/,1000,36.49,"KÁVA PRE SUPER OCKA (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1008/bezkofeinova-kava-colombia-excelso-sugarcane-1000-g-zrnkova-kava/,1000,49.49,"Bezkofeínová káva - COLOMBIA EXCELSO SUGARCANE(1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/724/kenya-kirinyaga-kii-svetle-prazenie-1000-g-zrnkova-kava/,1000,43.5,"KENYA KIRINYAGA KII-SVETLÉ PRAŽENIE (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/730/kava-pre-mamicku-200-g-zrnkova-kava/,200,8.49,"Káva pre mamičku (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/737/brutalne-silna-kava-1000-g-zrnkova-kava/,1000,36.49,"BRUTÁLNE SILNÁ KÁVA (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/897/kava-pre-mega-mamu-1000g-zrnkova-kava/,1000,36.49,"KÁVA PRE MEGA MAMU (1000g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/64/honduras-santa-rosa-200-g-zrnkova-kava/,200,8.49,"Honduras Santa Rosa (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1000/bezkofeinova-kava-brasil-cerrado-swiss-water-200-g-zrnkova-kava/,200,10.49,"Bezkofeínová káva - Brasil Cerrado Swiss Water (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/843/kava-dakujem-200-g-zrnkova-kava/,200,8.49,"Káva ďakujem (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/526/columbia-risaralda-la-celia-1000-g-zrnkova-kava/,1000,36.49,"COLUMBIA RISARALDA - LA CELIA (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/832/kava-pre-super-ocka-200-g-zrnkova-kava/,200,8.49,"Káva pre super ocka (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1006/bezkofeinova-kava-mexico-chiapas-swiss-water-1000-g-zrnkova-kava/,1000,49.49,"Bezkofeínová káva – MEXICO CHIAPAS SWISS WATER(1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/828/costa-rica-canet-chopin-svetle-prazenie-200-g-zrnkova-kava/,200,15.5,"Costa Rica Canet CHOPIN – SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/162/india-kaapi-royal-100-robusta-200-g-zrnkova-kava/,200,8.49,"India Kaapi Royal - 100 % Robusta (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1003/bezkofeinova-kava-mexico-chiapas-swiss-water-200-g-zrnkova-kava/,200,10.49,"Bezkofeínová káva – Mexico Chiapas Swiss Water (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/528/etiopia-yirgacheffe-svetle-prazenie-200-g-zrnkova-kava/,200,11.0,"Etiopia Yirgacheffe - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/997/punk-unicorn-stredne-prazenie-200-g-zrnkova-kava/,200,15.5,"PUNK UNICORN - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/879/ethiopia-adorsi-stredne-prazenie-200-g-zrnkova-kava/,200,11.0,"Ethiopia Adorsi - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/524/etiopia-yirgacheffe-1000-g-zrnkova-kava/,1000,43.5,"ETIOPIA YIRGACHEFFE (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/29/columbia-risaralda-la-celia-200-g-zrnkova-kava/,200,8.49,"Columbia Risaralda - La Celia (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/161/el-salvador-santa-ana-200-g-zrnkova-kava/,200,8.49,"El Salvador Santa Ana (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/522/mexico-chiapas-1000-g-zrnkova-kava/,1000,36.49,"MEXICO CHIAPAS (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1021/colombia-nitro-svetle-prazenie-200-g-zrnkova-kava/,200,15.5,"Colombia NITRO - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/444/peru-el-palto-200-g-zrnkova-kava/,200,8.49,"Peru El Palto (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/875/vianocna-kava-1000g-zrnkova-kava/,1000,41.0,"VIANOČNÁ KÁVA (1000g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/691/costa-rica-banyai-honey-stredne-prazenie-200-g-zrnkova-kava/,200,13.0,"Costa Rica Bányai HONEY - stredné praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/723/etiopia-yirgacheffe-svetle-prazenie-1000-g-zrnkova-kava/,1000,43.5,"ETIOPIA YIRGACHEFFE-SVETLÉ PRAŽENIE (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1045/costa-rica-el-naranjo-stredne-prazenie-1000g-zrnkova-kava/,1000,43.5,"COSTA RICA EL NARANJO - stredné praženie (1000g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/1058/ethiopia-adorsi-svetle-prazenie-1000g-zrnkova-kava/,1000,42.0,"ETHIOPIA ADORSI - SVETLÉ PRAŽENIE (1000g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/525/costa-rica-tarrazu-1000-g-zrnkova-kava/,1000,39.4,"COSTA RICA TARRAZU (1000 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/115/coffeein-elite-espresso-zmes-200-g-zrnkova-kava/,200,8.39,"COFFEEIN Elite - espresso zmes (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/456/coffeein-italy-espresso-zmes-200-g-zrnkova-kava/,200,8.39,"COFFEEIN Italy - espresso zmes (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/761/costa-rica-corazon-de-jesus-svetle-prazenie-200-g-zrnkova-kava/,200,13.0,"Costa Rica Corazon de Jesus - SVETLÉ praženie (200 g, zrnková káva)",,,1
+2026-12-26,coffeein,https://www.coffeein.sk/detail/939/kava-pre-pana-ucitela-200-g-zrnkova-kava/,200,8.49,"Káva pre pána učiteľa (200 g, zrnková káva)",,,1
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/tiki-punch-colombia/,250,17.0,Tiki punch – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/tiki-punch-colombia/,1000,65.0,Tiki punch – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/tiki-punch-colombia/,250,17.0,Tiki punch – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/tiki-punch-colombia/,1000,65.0,Tiki punch – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/yellow-sunset/,250,12.5,Yellow Sunset (decaf) - Colombia,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/yellow-sunset/,500,24.5,Yellow Sunset (decaf) - Colombia,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/yellow-sunset/,1000,48.0,Yellow Sunset (decaf) - Colombia,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/christmas-punch/,250,18.5,Christmas Punch,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/christmas-punch/,1000,65.0,Christmas Punch,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/christmas-punch/,250,18.5,Christmas Punch,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/christmas-punch/,1000,65.0,Christmas Punch,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/whiskey-barrel-aged/,250,15.0,Whiskey Barrel Aged,,,1
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/whiskey-barrel-aged/,1000,57.0,Whiskey Barrel Aged,,,1
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/jungle-juice-6-colombia/,250,18.5,Jungle Juice 6 – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/jungle-juice-6-colombia/,1000,70.0,Jungle Juice 6 – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/jungle-juice-6-colombia/,250,18.5,Jungle Juice 6 – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/jungle-juice-6-colombia/,1000,70.0,Jungle Juice 6 – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/el-salitre-costa-rica/,250,16.5,El Salitre – Costa Rica,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/el-salitre-costa-rica/,1000,62.0,El Salitre – Costa Rica,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/el-salitre-costa-rica/,250,16.5,El Salitre – Costa Rica,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/el-salitre-costa-rica/,1000,62.0,El Salitre – Costa Rica,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/holysht-espresso/,500,17.5,Holysh*t! espresso,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/holysht-espresso/,1000,34.0,Holysh*t! espresso,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/sidra-wave-colombia/,250,20.0,Sidra Wave – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/sidra-wave-colombia/,1000,75.0,Sidra Wave – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/sidra-wave-colombia/,250,20.0,Sidra Wave – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/sidra-wave-colombia/,1000,75.0,Sidra Wave – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/worka-sakaro-ethiopia/,250,14.0,Worka Sakaro – Ethiopia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/worka-sakaro-ethiopia/,1000,52.0,Worka Sakaro – Ethiopia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/worka-sakaro-ethiopia/,250,14.0,Worka Sakaro – Ethiopia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/worka-sakaro-ethiopia/,1000,52.0,Worka Sakaro – Ethiopia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/uraga-ethiopia/,250,15.0,Uraga – Ethiopia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/uraga-ethiopia/,1000,55.0,Uraga – Ethiopia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/uraga-ethiopia/,250,15.0,Uraga – Ethiopia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/uraga-ethiopia/,1000,55.0,Uraga – Ethiopia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/chocolate-brazil/,250,10.5,Chocolate - Brazil,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/chocolate-brazil/,500,20.0,Chocolate - Brazil,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/chocolate-brazil/,1000,37.0,Chocolate - Brazil,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/tropical-heat-colombia/,250,18.5,Tropical Heat - Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/tropical-heat-colombia/,1000,70.0,Tropical Heat - Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/tropical-heat-colombia/,250,18.5,Tropical Heat - Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/tropical-heat-colombia/,1000,70.0,Tropical Heat - Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/merry-christmas/,250,16.0,Merry Christmas,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/merry-christmas/,500,30.0,Merry Christmas,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/merry-christmas/,1000,55.0,Merry Christmas,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/juicy-peach-colombia/,250,18.5,Juicy Peach – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/juicy-peach-colombia/,1000,70.0,Juicy Peach – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/juicy-peach-colombia/,250,18.5,Juicy Peach – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/juicy-peach-colombia/,1000,70.0,Juicy Peach – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/ruthagati-aa-kenya/,250,15.0,Ruthagati AA – Kenya,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/ruthagati-aa-kenya/,1000,54.0,Ruthagati AA – Kenya,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/ruthagati-aa-kenya/,250,15.0,Ruthagati AA – Kenya,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/ruthagati-aa-kenya/,1000,54.0,Ruthagati AA – Kenya,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/yellow-nectar-colombia/,250,18.5,Yellow Nectar – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/yellow-nectar-colombia/,1000,70.0,Yellow Nectar – Colombia,,filter,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/yellow-nectar-colombia/,250,18.5,Yellow Nectar – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/yellow-nectar-colombia/,1000,70.0,Yellow Nectar – Colombia,,espresso,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/peace-of-cake/,500,19.5,Peace of cake,,,
+2026-12-26,concept-coffee-roasters,https://www.conceptcoffee.sk/peace-of-cake/,1000,38.0,Peace of cake,,,
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-haro-wachu-zrnkova-kava/,250,16.0,Etiópia Haro Wachu Anaerobic - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-haro-wachu-zrnkova-kava/,500,30.0,Etiópia Haro Wachu Anaerobic - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-haro-wachu-zrnkova-kava/,1000,60.0,Etiópia Haro Wachu Anaerobic - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-haro-wachu-zrnkova-kava/,250,16.0,Etiópia Haro Wachu Anaerobic - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-haro-wachu-zrnkova-kava/,500,30.0,Etiópia Haro Wachu Anaerobic - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-haro-wachu-zrnkova-kava/,1000,60.0,Etiópia Haro Wachu Anaerobic - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/espresso-blend-high-five/,250,10.0,Espresso Blend High Five,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/espresso-blend-high-five/,250,10.0,Espresso Blend High Five,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/espresso-blend-high-five/,500,20.0,Espresso Blend High Five,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/espresso-blend-high-five/,500,20.0,Espresso Blend High Five,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/espresso-blend-high-five/,1000,38.0,Espresso Blend High Five,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/espresso-blend-high-five/,1000,38.0,Espresso Blend High Five,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/,250,14.0,Kolumbia El Buho Decaf - bezkofeínová káva,omni,filter,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/,500,26.0,Kolumbia El Buho Decaf - bezkofeínová káva,omni,filter,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/,1000,52.0,Kolumbia El Buho Decaf - bezkofeínová káva,omni,filter,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/,250,14.0,Kolumbia El Buho Decaf - bezkofeínová káva,omni,espresso,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/,500,26.0,Kolumbia El Buho Decaf - bezkofeínová káva,omni,espresso,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/kolumbia-el-buho-decaf-bezkofeinova-kava/,1000,52.0,Kolumbia El Buho Decaf - bezkofeínová káva,omni,espresso,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/costa-rica-bajo-canet-bach-zrnkova-kava/,250,20.0,Costa Rica Bajo Canet Bach - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/costa-rica-bajo-canet-bach-zrnkova-kava/,250,20.0,Costa Rica Bajo Canet Bach - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/costa-rica-bajo-canet-bach-zrnkova-kava/,500,38.0,Costa Rica Bajo Canet Bach - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/costa-rica-bajo-canet-bach-zrnkova-kava/,500,38.0,Costa Rica Bajo Canet Bach - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/costa-rica-bajo-canet-bach-zrnkova-kava/,1000,76.0,Costa Rica Bajo Canet Bach - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/costa-rica-bajo-canet-bach-zrnkova-kava/,1000,76.0,Costa Rica Bajo Canet Bach - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-daniel-alemayehu-natural-zrnkova-kava/,250,16.0,Etiópia Daniel Alemayehu Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-daniel-alemayehu-natural-zrnkova-kava/,250,16.0,Etiópia Daniel Alemayehu Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-daniel-alemayehu-natural-zrnkova-kava/,500,30.0,Etiópia Daniel Alemayehu Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-daniel-alemayehu-natural-zrnkova-kava/,500,30.0,Etiópia Daniel Alemayehu Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-daniel-alemayehu-natural-zrnkova-kava/,1000,60.0,Etiópia Daniel Alemayehu Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-daniel-alemayehu-natural-zrnkova-kava/,1000,60.0,Etiópia Daniel Alemayehu Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vianocny-espresso-blend-2026/,500,24.0,Vianočný espresso blend 2026,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vianocny-espresso-blend-2026/,1000,46.0,Vianočný espresso blend 2026,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vianocny-espresso-blend-2026/,200,12.0,Vianočný espresso blend 2026,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-rugali-zrnkova-kava/,250,16.0,Rwanda Rugali - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-rugali-zrnkova-kava/,250,16.0,Rwanda Rugali - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-rugali-zrnkova-kava/,500,30.0,Rwanda Rugali - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-rugali-zrnkova-kava/,500,30.0,Rwanda Rugali - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-rugali-zrnkova-kava/,1000,60.0,Rwanda Rugali - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-rugali-zrnkova-kava/,1000,60.0,Rwanda Rugali - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-yabitu-tume-zrnkova-kava/,1000,56.0,Etiópia Yabitu Tume - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-yabitu-tume-zrnkova-kava/,250,15.0,Etiópia Yabitu Tume - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-yabitu-tume-zrnkova-kava/,500,28.0,Etiópia Yabitu Tume - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-yabitu-tume-zrnkova-kava/,1000,56.0,Etiópia Yabitu Tume - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-yabitu-tume-zrnkova-kava/,250,15.0,Etiópia Yabitu Tume - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/etiopia-yabitu-tume-zrnkova-kava/,500,28.0,Etiópia Yabitu Tume - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/guatemala-molino-zrnkova-kava/,250,10.0,Guatemala Molino - zrnková káva,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/guatemala-molino-zrnkova-kava/,500,20.0,Guatemala Molino - zrnková káva,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/guatemala-molino-zrnkova-kava/,1000,38.0,Guatemala Molino - zrnková káva,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/guatemala-molino-zrnkova-kava/,250,10.0,Guatemala Molino - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/guatemala-molino-zrnkova-kava/,500,20.0,Guatemala Molino - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/guatemala-molino-zrnkova-kava/,1000,38.0,Guatemala Molino - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/indonezia-wahana-estate-rasuna-natural-zrnkova-kava/,250,18.0,Indonézia Wahana Estate Rasuna Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/indonezia-wahana-estate-rasuna-natural-zrnkova-kava/,250,18.0,Indonézia Wahana Estate Rasuna Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/indonezia-wahana-estate-rasuna-natural-zrnkova-kava/,500,34.0,Indonézia Wahana Estate Rasuna Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/indonezia-wahana-estate-rasuna-natural-zrnkova-kava/,500,34.0,Indonézia Wahana Estate Rasuna Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/indonezia-wahana-estate-rasuna-natural-zrnkova-kava/,1000,68.0,Indonézia Wahana Estate Rasuna Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/indonezia-wahana-estate-rasuna-natural-zrnkova-kava/,1000,68.0,Indonézia Wahana Estate Rasuna Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/katka-koscova-vianocna-rwanda-rugali/,200,13.0,Katka Koščová – vianočná Rwanda Rugali,omni,filter,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/katka-koscova-vianocna-rwanda-rugali/,200,13.0,Katka Koščová – vianočná Rwanda Rugali,omni,espresso,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/brazilia-rodomunho-cerrado-zrnkova-kava/,500,20.0,Brazília Rodomunho & Cerrado - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/brazilia-rodomunho-cerrado-zrnkova-kava/,250,10.0,Brazília Rodomunho & Cerrado - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/brazilia-rodomunho-cerrado-zrnkova-kava/,1000,38.0,Brazília Rodomunho & Cerrado - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/brazilia-rodomunho-cerrado-zrnkova-kava/,500,20.0,Brazília Rodomunho & Cerrado - zrnková káva,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/brazilia-rodomunho-cerrado-zrnkova-kava/,250,10.0,Brazília Rodomunho & Cerrado - zrnková káva,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/brazilia-rodomunho-cerrado-zrnkova-kava/,1000,38.0,Brazília Rodomunho & Cerrado - zrnková káva,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vietnam-zanya-langbiang-natural-zrnkova-kava/,250,16.0,Vietnam Zanya Langbiang Natural - zrnková káva,,filter,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vietnam-zanya-langbiang-natural-zrnkova-kava/,500,30.0,Vietnam Zanya Langbiang Natural - zrnková káva,,filter,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vietnam-zanya-langbiang-natural-zrnkova-kava/,1000,60.0,Vietnam Zanya Langbiang Natural - zrnková káva,,filter,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vietnam-zanya-langbiang-natural-zrnkova-kava/,250,16.0,Vietnam Zanya Langbiang Natural - zrnková káva,kávovar,espresso,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vietnam-zanya-langbiang-natural-zrnkova-kava/,500,30.0,Vietnam Zanya Langbiang Natural - zrnková káva,kávovar,espresso,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/vietnam-zanya-langbiang-natural-zrnkova-kava/,1000,60.0,Vietnam Zanya Langbiang Natural - zrnková káva,kávovar,espresso,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-nyamasheke-hills-natural-zrnkova-kava/,250,16.0,Rwanda Nyamasheke Hills Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-nyamasheke-hills-natural-zrnkova-kava/,250,16.0,Rwanda Nyamasheke Hills Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-nyamasheke-hills-natural-zrnkova-kava/,500,30.0,Rwanda Nyamasheke Hills Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-nyamasheke-hills-natural-zrnkova-kava/,500,30.0,Rwanda Nyamasheke Hills Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-nyamasheke-hills-natural-zrnkova-kava/,1000,60.0,Rwanda Nyamasheke Hills Natural - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/rwanda-nyamasheke-hills-natural-zrnkova-kava/,1000,60.0,Rwanda Nyamasheke Hills Natural - zrnková káva,filterroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/honduras-montecillos-zrnkova-kava/,250,11.0,Honduras Montecillos - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/honduras-montecillos-zrnkova-kava/,500,20.0,Honduras Montecillos - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/honduras-montecillos-zrnkova-kava/,1000,40.0,Honduras Montecillos - zrnková káva,espressoroast,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/honduras-montecillos-zrnkova-kava/,250,11.0,Honduras Montecillos - zrnková káva,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/honduras-montecillos-zrnkova-kava/,500,20.0,Honduras Montecillos - zrnková káva,automaticky kavovar,,1
+2026-12-26,diamonds-roastery,https://diroastery.sk/produkt/honduras-montecillos-zrnkova-kava/,1000,40.0,Honduras Montecillos - zrnková káva,automaticky kavovar,,1
+2026-12-26,doraz,https://www.doraz.sk/vianocna-kokoska/,200,12.9,VIANOČNÁ KOKOSKA,,,
+2026-12-26,doraz,https://www.doraz.sk/peru-amazonas/,250,11.0,PERU AMAZONAS,,,
+2026-12-26,doraz,https://www.doraz.sk/peru-amazonas/,500,20.0,PERU AMAZONAS,,,
+2026-12-26,doraz,https://www.doraz.sk/peru-amazonas/,1000,37.0,PERU AMAZONAS,,,
+2026-12-26,doraz,https://www.doraz.sk/india-plantation-a/,250,9.9,INDIA PLANTATION A,,,
+2026-12-26,doraz,https://www.doraz.sk/india-plantation-a/,500,17.9,INDIA PLANTATION A,,,
+2026-12-26,doraz,https://www.doraz.sk/india-plantation-a/,1000,32.9,INDIA PLANTATION A,,,
+2026-12-26,doraz,https://www.doraz.sk/mexico-hg-mw-mountain-water-decaf-organic---great-taste-awards-2023/,250,11.3,MEXICO DECAF ORGANIC – GREAT TASTE AWARDS 2023,,,
+2026-12-26,doraz,https://www.doraz.sk/mexico-hg-mw-mountain-water-decaf-organic---great-taste-awards-2023/,500,20.5,MEXICO DECAF ORGANIC – GREAT TASTE AWARDS 2023,,,
+2026-12-26,doraz,https://www.doraz.sk/mexico-hg-mw-mountain-water-decaf-organic---great-taste-awards-2023/,1000,38.0,MEXICO DECAF ORGANIC – GREAT TASTE AWARDS 2023,,,
+2026-12-26,doraz,https://www.doraz.sk/ethiopia-chelchele/,250,17.7,ETHIOPIA CHELCHELE,,,
+2026-12-26,doraz,https://www.doraz.sk/ethiopia-chelchele/,500,32.2,ETHIOPIA CHELCHELE,,,
+2026-12-26,doraz,https://www.doraz.sk/ethiopia-chelchele/,1000,59.5,ETHIOPIA CHELCHELE,,,
+2026-12-26,doraz,https://www.doraz.sk/vianocna-colombia/,200,19.6,VIANOČNÁ COLOMBIA,,,
+2026-12-26,doraz,https://www.doraz.sk/costa-rica-tarrazu/,250,10.9,COSTA RICA TARRAZU,,,
+2026-12-26,doraz,https://www.doraz.sk/costa-rica-tarrazu/,500,19.8,COSTA RICA TARRAZU,,,
+2026-12-26,doraz,https://www.doraz.sk/costa-rica-tarrazu/,1000,36.7,COSTA RICA TARRAZU,,,
+2026-12-26,doraz,https://www.doraz.sk/tanzania-itumpi/,250,11.7,TANZANIA ITUMPI,,,
+2026-12-26,doraz,https://www.doraz.sk/tanzania-itumpi/,500,21.2,TANZANIA ITUMPI,,,
+2026-12-26,doraz,https://www.doraz.sk/tanzania-itumpi/,1000,39.4,TANZANIA ITUMPI,,,
+2026-12-26,doraz,https://www.doraz.sk/mexico-shg-ep-esmeralda/,250,10.9,MEXICO SHG EP ESMERALDA,,,
+2026-12-26,doraz,https://www.doraz.sk/mexico-shg-ep-esmeralda/,500,19.7,MEXICO SHG EP ESMERALDA,,,
+2026-12-26,doraz,https://www.doraz.sk/mexico-shg-ep-esmeralda/,1000,36.4,MEXICO SHG EP ESMERALDA,,,
+2026-12-26,doraz,https://www.doraz.sk/brasil-santos-scr-17-18-fine-cup/,250,8.9,BRASIL SANTOS SCR.17/18 FINE CUP,,,
+2026-12-26,doraz,https://www.doraz.sk/brasil-santos-scr-17-18-fine-cup/,500,15.9,BRASIL SANTOS SCR.17/18 FINE CUP,,,
+2026-12-26,doraz,https://www.doraz.sk/brasil-santos-scr-17-18-fine-cup/,1000,29.1,BRASIL SANTOS SCR.17/18 FINE CUP,,,
+2026-12-26,doraz,https://www.doraz.sk/r-ka/,200,7.9,R-ka,,,
+2026-12-26,doraz,https://www.doraz.sk/guatemala-familia-ramirez/,250,14.7,GUATEMALA FAMILIA RAMIREZ,,,
+2026-12-26,doraz,https://www.doraz.sk/guatemala-familia-ramirez/,500,27.1,GUATEMALA FAMILIA RAMIREZ,,,
+2026-12-26,doraz,https://www.doraz.sk/guatemala-familia-ramirez/,1000,49.9,GUATEMALA FAMILIA RAMIREZ,,,
+2026-12-26,doraz,https://www.doraz.sk/ethiopia-ayla/,250,13.9,ETHIOPIA AYLA,,,
+2026-12-26,doraz,https://www.doraz.sk/ethiopia-ayla/,500,25.9,ETHIOPIA AYLA,,,
+2026-12-26,doraz,https://www.doraz.sk/ethiopia-ayla/,1000,47.9,ETHIOPIA AYLA,,,
+2026-12-26,doraz,https://www.doraz.sk/takoj-ethiopia-ayla/,200,17.0,TAKOJ - ETHIOPIA AYLA,,,
+2026-12-26,doraz,https://www.doraz.sk/costa-rica-hacienda-sonora/,250,13.9,COSTA RICA HACIENDA SONORA,,,
+2026-12-26,doraz,https://www.doraz.sk/costa-rica-hacienda-sonora/,500,25.9,COSTA RICA HACIENDA SONORA,,,
+2026-12-26,doraz,https://www.doraz.sk/costa-rica-hacienda-sonora/,1000,47.9,COSTA RICA HACIENDA SONORA,,,
+2026-12-26,doraz,https://www.doraz.sk/brasil-cerrado-doce-diamantina/,250,9.4,BRASIL CERRADO DOCE DIAMANTINA,,,
+2026-12-26,doraz,https://www.doraz.sk/brasil-cerrado-doce-diamantina/,500,16.9,BRASIL CERRADO DOCE DIAMANTINA,,,
+2026-12-26,doraz,https://www.doraz.sk/brasil-cerrado-doce-diamantina/,1000,31.0,BRASIL CERRADO DOCE DIAMANTINA,,,
+2026-12-26,doraz,https://www.doraz.sk/colombia-las-garzas/,250,14.9,COLOMBIA LAS GARZAS,,,
+2026-12-26,doraz,https://www.doraz.sk/colombia-las-garzas/,500,27.9,COLOMBIA LAS GARZAS,,,
+2026-12-26,doraz,https://www.doraz.sk/colombia-las-garzas/,1000,51.7,COLOMBIA LAS GARZAS,,,
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/colombia-popeye-washed/,250,11.0,Colombia Popeye Washed,medium roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/colombia-popeye-washed/,1000,42.0,Colombia Popeye Washed,medium roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/marshmallow-brewing-blend/,250,19.0,Marshmallow brewing blend,light roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/marshmallow-brewing-blend/,1000,74.0,Marshmallow brewing blend,light roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/bezkofeinova-kava/brazil-caramelo-decaf-espresso/,250,13.0,Brazil Caramelo Decaf Espresso,medium roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/bezkofeinova-kava/brazil-caramelo-decaf-espresso/,1000,50.0,Brazil Caramelo Decaf Espresso,medium roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/ethiopia-chelchele-wine-yeast-natural/,250,16.0,Ethiopia Chelchele Wine Yeast Natural,light roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/ethiopia-chelchele-wine-yeast-natural/,1000,62.0,Ethiopia Chelchele Wine Yeast Natural,light roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/milkyway-espresso-blend/,250,11.0,Milkyway espresso blend,medium roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/milkyway-espresso-blend/,1000,42.0,Milkyway espresso blend,medium roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/costa-rica-don-senell-gesha-carbonic/,150,15.0,Costa Rica Don Senell Gesha Carbonic,light roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/indonesia-strawberry-fields-forever/,250,20.0,Indonesia Strawberry Fields Forever,light roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/indonesia-strawberry-fields-forever/,1000,98.0,Indonesia Strawberry Fields Forever,light roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/highlander-espresso-blend/,250,11.0,Highlander espresso blend,full city roast,,1
+2026-12-26,goriffee,https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/highlander-espresso-blend/,1000,42.0,Highlander espresso blend,full city roast,,1
+2026-12-26,incuple,https://incuple.sk/produkt/brazil-decaf/,250,9.9,Brazil Decaf,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/brazil-decaf/,1000,35.0,Brazil Decaf,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/honduras-vianocna-edicia/,200,9.5,Honduras Los Geranios,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/dominikanska-republika-aa/,250,9.9,Dominikánska republika AA,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/dominikanska-republika-aa/,1000,35.0,Dominikánska republika AA,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/winter-blend-krabicka/,200,12.0,Winter Blend,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/barrel-aged-guatemala-finca-la-senda/,200,12.0,Barrel Aged,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/infused-coffee-colombia-orange-v-darcekovej-krabicke-200-g/,200,16.0,Infused Colombia Orange,mleta na zalievanu,,1
+2026-12-26,incuple,https://incuple.sk/produkt/infused-coffee-colombia-orange-v-darcekovej-krabicke-200-g/,200,16.0,Infused Colombia Orange,mleta na espresso,,1
+2026-12-26,incuple,https://incuple.sk/produkt/infused-coffee-colombia-orange-v-darcekovej-krabicke-200-g/,200,16.0,Infused Colombia Orange,mleta na filter,,1
+2026-12-26,incuple,https://incuple.sk/produkt/infused-coffee-colombia-orange-v-darcekovej-krabicke-200-g/,200,16.0,Infused Colombia Orange,mleta na frenchpress,,1
+2026-12-26,incuple,https://incuple.sk/produkt/infused-coffee-colombia-orange-v-darcekovej-krabicke-200-g/,200,16.0,Infused Colombia Orange,mleta na mokka konvicku,,1
+2026-12-26,incuple,https://incuple.sk/produkt/infused-coffee-colombia-orange-v-darcekovej-krabicke-200-g/,200,16.0,Infused Colombia Orange,zrnkova kava,,1
+2026-12-26,incuple,https://incuple.sk/produkt/peru-san-martin/,250,9.5,Peru San Martin,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/peru-san-martin/,1000,33.0,Peru San Martin,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/honduras/,1000,33.0,Honduras Flor Azul,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/honduras/,250,9.5,Honduras Flor Azul,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/guatemala-el-cascajal/,250,11.0,Guatemala El Cascajal,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/india-vianocna-edicia/,200,9.5,India - Vianočná edícia,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/brazil-vianocna-edicia/,200,9.5,Brazil Cerrado Mineiro,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/colombia-vianocna-edicia/,200,9.5,Colombia - Vianočná edícia,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/winter-blend-plechovka/,200,12.0,Winter Blend,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/colombia-excelso-magdalena/,250,8.5,Colombia Excelso,,,1
+2026-12-26,incuple,https://incuple.sk/produkt/colombia-excelso-magdalena/,1000,30.0,Colombia Excelso,,,1
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/ethiopia/,1000,45.0,ETHIOPIA Sadi,Light Roast,filter,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/ethiopia/,250,12.7,ETHIOPIA Sadi,Light Roast,filter,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/ethiopia/,1000,45.0,ETHIOPIA Sadi,,espresso,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/ethiopia/,250,12.7,ETHIOPIA Sadi,,espresso,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/italo/,1000,32.0,ITALO DISCO blend 50:50 (1 kg),,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/kenya-endebess-natural/,1000,51.0,KENYA Endebess natural,Light Roast,filter,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/kenya-endebess-natural/,250,14.5,KENYA Endebess natural,Light Roast,filter,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/kenya-endebess-natural/,1000,51.0,KENYA Endebess natural,,espresso,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/kenya-endebess-natural/,250,14.5,KENYA Endebess natural,,espresso,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/kenya/,1000,51.0,KENYA Kiangoi AA,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/kenya/,250,14.5,KENYA Kiangoi AA,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/venezuela/,1000,48.0,VENEZUELA Rivero,,,1
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/venezuela/,250,13.5,VENEZUELA Rivero,,,1
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/wild-milkshake/,1000,63.0,Wild Milkshake,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/wild-milkshake/,250,18.0,Wild Milkshake,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/decaf-brazil/,1000,41.0,DECAF Brazil,,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/decaf-brazil/,250,12.4,DECAF Brazil,,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/decaf/,1000,66.0,DECAF Colombia,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/decaf/,250,19.9,DECAF Colombia,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/wild-apricot/,1000,63.0,Wild Apricot,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/wild-apricot/,250,18.0,Wild Apricot,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/winter-punch/,1000,53.0,Winter Punch,Light Roast,filter,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/winter-punch/,250,15.0,Winter Punch,Light Roast,filter,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/winter-punch/,1000,53.0,Winter Punch,,espresso,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/winter-punch/,250,15.0,Winter Punch,,espresso,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/brazil-pereira/,1000,38.0,BRAZIL Fazenda Pereira,,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/brazil-pereira/,250,11.0,BRAZIL Fazenda Pereira,,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/wild-lemonade/,1000,63.0,Wild Lemonade,Light Roast,,
+2026-12-26,jungle-roastery,https://www.jungleroastery.sk/wild-lemonade/,250,18.0,Wild Lemonade,Light Roast,,
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/cactus-juice/,200,14.5,Cactus Juice,,filter,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/cactus-juice/,1000,65.0,Cactus Juice,,filter,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/cactus-juice/,200,14.5,Cactus Juice,,espresso,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/cactus-juice/,1000,65.0,Cactus Juice,,espresso,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/jammy-queen/,200,13.9,Jammy Queen,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/jammy-queen/,500,29.99,Jammy Queen,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/jammy-queen/,1000,57.9,Jammy Queen,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/brazilia-diamond/,500,19.5,Brazília Diamond,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/brazilia-diamond/,1000,36.99,Brazília Diamond,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/tasty-decaf/,500,24.5,Tasty Decaf,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/tasty-decaf/,1000,47.0,Tasty Decaf,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/peel-good/,200,14.0,Peel Good,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/peel-good/,1000,61.9,Peel Good,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/colombia-supremo/,500,18.9,Colombia Supremo,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/colombia-supremo/,1000,36.5,Colombia Supremo,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/india-kaapi-royal/,1000,30.0,India Kaapi Royal,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/india-kaapi-royal/,500,16.0,India Kaapi Royal,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/energy-booster/,500,16.9,Energy Booster,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/energy-booster/,1000,32.9,Energy Booster,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/banana-split/,1000,76.0,Banana Split,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/brazilia-cerrado-fine/,1000,35.99,Brazília Cerrado Fine,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/banana-bread/,200,13.0,Banana Bread,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/banana-bread/,1000,58.5,Banana Bread,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/winter-wish/,200,7.99,Winter Wish,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/lycheers/,200,17.9,Lycheers!,,filter,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/lycheers/,1000,77.9,Lycheers!,,filter,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/lycheers/,200,17.9,Lycheers!,,espresso,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/lycheers/,1000,77.9,Lycheers!,,espresso,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/cherry-christmas/,200,11.9,Cherry Christmas,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/cherry-christmas/,1000,49.99,Cherry Christmas,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/sumatra-avatara/,500,28.0,Sumatra Avatara,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/sumatra-avatara/,1000,54.0,Sumatra Avatara,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/feeling-good/,500,18.9,Feeling good,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/feeling-good/,1000,34.9,Feeling good,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/wake-me-up/,500,17.9,Wake me up,,,1
+2026-12-26,kaan-roastery,https://kaan.sk/produkt/wake-me-up/,1000,33.9,Wake me up,,,1
+2026-12-26,kaffa-roastery,https://kaffaroastery.sk/produkt/ethiopia-guji-uraga/,200,15.23,Ethiopia Guji Uraga,,,1
+2026-12-26,kaffa-roastery,https://kaffaroastery.sk/produkt/guatemala-alotenango/,250,13.69,Guatemala Alotenango,,,1
+2026-12-26,kaffa-roastery,https://kaffaroastery.sk/produkt/ethiopia-shantawene-ayla/,250,13.69,Ethiopia Shantawene Ayla,,,1
+2026-12-26,kaffa-roastery,https://kaffaroastery.sk/produkt/tanzania-mondul-estate/,250,12.5,Tanzania Mondul Estate,,,1
+2026-12-26,kaffa-roastery,https://kaffaroastery.sk/produkt/liberte-decaf-bezkofeinova-kava/,250,12.5,Liberté Decaf bezkofeínová káva,,,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/karmachi-etiopia/,250,14.0,KARMACHI,,filter,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/karmachi-etiopia/,250,14.0,KARMACHI,,espresso,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/karumandi-kena/,250,14.0,KARUMANDI,,filter,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/karumandi-kena/,250,14.0,KARUMANDI,,espresso,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/red-symphony-kolumbia/,250,18.0,RED SYMPHONY,,filter,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/red-symphony-kolumbia/,250,18.0,RED SYMPHONY,,espresso,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/cherry-pie-kolumbia/,250,18.0,CHERRY BOMB,,filter,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/cherry-pie-kolumbia/,250,18.0,CHERRY BOMB,,espresso,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/rocket-flower-kolumbia/,250,14.0,ROCKET FLOWER,,filter,1
+2026-12-26,karma-coffee,https://www.karmacoffee.sk/obchod/rocket-flower-kolumbia/,250,14.0,ROCKET FLOWER,,espresso,1
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/493-110-vianocny-blend-filter.html,100,7.5,Vianočný blend FILTER,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/489-100-brazilia-chocolate-vyberova-espresso.html,100,5.15,Brazília chocolate - výberová - espresso,,,1
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/510-146-kena-gakui-vyberova-filter.html,100,6.3,Keňa Gakui – výberová - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/509-144-etiopia-danse-mormora-vyberova-filter.html,100,6.25,Etiópia Danse Mormora - výberová - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/501-125-peru-alta-ridge-vyberova-espresso.html,1000,29.5,Peru Alta Ridge - výberová - espresso,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/13-69-rwanda-1000-hills-vyberova-espresso.html,100,5.8,Rwanda 1000 Hills - výberová - espresso,,,1
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/497-118-mexiko-puebla-vyberova-espresso.html,250,14.2,Mexiko Puebla – výberová - espresso,,,1
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/490-102-kolumbia-tolima-vyberova-filter.html,100,5.2,Kolumbia Tolima Supremo – výberová - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/482-91-kolumbia-asomujer-decaf-bezkofeinova-kava-espresso.html,100,5.5,Kolumbia ASOMUJER Decaf |Bezkofeínová káva - espresso,,,1
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/520-166-blend-vyberova-espresso.html,1000,31.0,BLEND - výberová - espresso,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/prazenakava/513-150-etiopia-goro-vyberova-espresso.html,250,12.8,Etiópia Goro - výberová - espresso,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/prazenakava/8-64-brazilia-serra-negra-vyberova-espresso.html,100,4.99,Brazília Serra Negra - výberová - espresso,,,1
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/519-164-vianocny-blend-espresso.html,100,7.5,Vianočný blend ESPRESSO,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/508-141-rwanda-cyato-vyberova-filter.html,250,11.65,Rwanda Cyato – výberová - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/filter/480-88-kolumbia-finca-juan-martin-filter.html,100,7.0,Kolumbia Finca Juan Martin - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/prazenakava/20-72-guatemala-regionalny-vyber-huehuetenango-vyberova-filter.html,100,5.2,Guatemala Huehuetenango - výberová - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/506-135-kena-getuya-vyberova-filter.html,250,14.8,Keňa Getuya – výberová - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/514-155-salvador-apaneca-vyberova-espresso.html,100,6.2,Salvádor Apaneca - výberová - espresso,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/494-112-mexiko-puebla-vyberova-filter.html,100,6.2,Mexiko Puebla – výberová - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/10-62-guatemala-regionalny-vyber-huehuetenango-vyberova-espresso.html,100,5.2,Guatemala Huehuetenango - výberová - espresso,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/prazenakava/502-129-kolumbia-sierra-crown-vyberova-filter.html,100,5.99,Kolumbia Sierra Crown - výberová - filter,,,
+2026-12-26,praziaren-rydze,https://praziarenrydze.sk/domu/511-149-kostarika-finca-la-julia-vyberova-espresso.html,100,7.0,Kostarika Finca La Julia - výberová - filter,,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,500,17.0,UGANDA,Zomlieť kávu?: Zrnková káva,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,500,17.0,UGANDA,Zomlieť kávu?: Mletá káva na zalievanie,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,500,17.0,UGANDA,Zomlieť kávu?: Mletá káva do kávovaru,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,500,17.0,UGANDA,Zomlieť kávu?: Mletá káva pre Aeropress,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,500,17.0,UGANDA,Zomlieť kávu?: Mletá káva pre mokka kávovar,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,500,17.0,UGANDA,"Zomlieť kávu?: Mletá káva na filter (V60, Chemex)",,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,500,17.0,UGANDA,Zomlieť kávu?: Mletá káva na frenchpress,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,1000,34.0,UGANDA,Zomlieť kávu?: Zrnková káva,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,1000,34.0,UGANDA,Zomlieť kávu?: Mletá káva na zalievanie,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,1000,34.0,UGANDA,Zomlieť kávu?: Mletá káva do kávovaru,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,1000,34.0,UGANDA,Zomlieť kávu?: Mletá káva pre Aeropress,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,1000,34.0,UGANDA,Zomlieť kávu?: Mletá káva pre mokka kávovar,,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,1000,34.0,UGANDA,"Zomlieť kávu?: Mletá káva na filter (V60, Chemex)",,
+2026-12-26,praziaren-velke-zaluzie,https://www.praziarenvelkezaluzie.sk/uganda/,1000,34.0,UGANDA,Zomlieť kávu?: Mletá káva na frenchpress,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-lavender-co-ferment/,1000,61.0,Vietnam Lang Biang Lavender Co-ferment - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-lavender-co-ferment/,200,13.9,Vietnam Lang Biang Lavender Co-ferment - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-lavender-co-ferment/,500,32.0,Vietnam Lang Biang Lavender Co-ferment - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/unique-blend-vyberova-kavova-zmes/,1000,29.0,UNIQUE blend - výberová kávová zmes 60% Arabica 40% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/unique-blend-vyberova-kavova-zmes/,200,7.9,UNIQUE blend - výberová kávová zmes 60% Arabica 40% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/unique-blend-vyberova-kavova-zmes/,500,17.0,UNIQUE blend - výberová kávová zmes 60% Arabica 40% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/dakujem-darcekova-kava/,200,8.9,Ďakujem - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/dakujem-darcekova-kava/,500,18.9,Ďakujem - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/peru-amazonas-monte-verde-wash/,1000,40.0,Peru Amazonas Monte Verde Wash - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/peru-amazonas-monte-verde-wash/,200,10.0,Peru Amazonas Monte Verde Wash - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/peru-amazonas-monte-verde-wash/,500,21.0,Peru Amazonas Monte Verde Wash - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/bezkofeinova-kava-colombia-sugar-cane-decaf/,1000,39.9,Bezkofeinová káva Colombia Supremo 17/18 Sugar Cane Decaf - 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/bezkofeinova-kava-colombia-sugar-cane-decaf/,200,10.5,Bezkofeinová káva Colombia Supremo 17/18 Sugar Cane Decaf - 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/bezkofeinova-kava-colombia-sugar-cane-decaf/,500,22.0,Bezkofeinová káva Colombia Supremo 17/18 Sugar Cane Decaf - 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/winterfresh-blend/,1000,47.0,Winterfresh blend - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/winterfresh-blend/,200,13.9,Winterfresh blend - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/winterfresh-blend/,500,29.9,Winterfresh blend - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/sunrise-vyberova-kavova-zmes/,1000,29.0,Sunrise - výberová kávová zmes 80% Arabica 20% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/sunrise-vyberova-kavova-zmes/,200,7.9,Sunrise - výberová kávová zmes 80% Arabica 20% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/sunrise-vyberova-kavova-zmes/,500,17.0,Sunrise - výberová kávová zmes 80% Arabica 20% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-uraga-guji-anaerobic-natural-g1/,1000,56.0,Ethiopia Uraga Guji Anaerobic Natural G1 - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-uraga-guji-anaerobic-natural-g1/,200,13.9,Ethiopia Uraga Guji Anaerobic Natural G1 - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-uraga-guji-anaerobic-natural-g1/,500,32.0,Ethiopia Uraga Guji Anaerobic Natural G1 - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-super-natural-kava/,1000,58.0,Vietnam Lang Biang Super natural - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-super-natural-kava/,200,13.5,Vietnam Lang Biang Super natural - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-super-natural-kava/,500,30.0,Vietnam Lang Biang Super natural - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/moonlight-vyberova-kavova-zmes/,1000,29.9,Moonlight - výberová kávová zmes 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/moonlight-vyberova-kavova-zmes/,200,7.9,Moonlight - výberová kávová zmes 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/moonlight-vyberova-kavova-zmes/,500,17.5,Moonlight - výberová kávová zmes 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/guatemala-huehuetenango-shb-ep/,1000,40.0,Guatemala Huehuetenango SHB EP - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/guatemala-huehuetenango-shb-ep/,200,9.5,Guatemala Huehuetenango SHB EP - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/guatemala-huehuetenango-shb-ep/,500,22.0,Guatemala Huehuetenango SHB EP - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-banko-gotiti-g1-carbonic/,1000,69.0,Ethiopia Banko Gotiti G1 Carbonic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-banko-gotiti-g1-carbonic/,200,16.5,Ethiopia Banko Gotiti G1 Carbonic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-banko-gotiti-g1-carbonic/,500,37.0,Ethiopia Banko Gotiti G1 Carbonic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/crema-lover-blend/,1000,23.32,CRÉMA Lover blend - výberová kávová zmes 70% Arabica 30% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/coko-lover-blend/,1000,24.5,ČOKO Lover blend - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/pre-najlepsieho-ucitela-kava/,200,8.9,PRE NAJLEPŠIEHO UČITEĽA - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/pre-najlepsieho-ucitela-kava/,500,18.9,PRE NAJLEPŠIEHO UČITEĽA - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/sunset-vyberova-kavova-zmes/,1000,29.0,Sunset - výberová kávová zmes 80% Arabica 20% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/sunset-vyberova-kavova-zmes/,200,7.9,Sunset - výberová kávová zmes 80% Arabica 20% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/sunset-vyberova-kavova-zmes/,500,17.0,Sunset - výberová kávová zmes 80% Arabica 20% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/barrel-aged-coffee-bentianna/,200,16.9,Barrel Aged Coffee BENTIANNA - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/mexik-0-esmeralda-hg-ep/,1000,34.9,MEXIK.O. Esmeralda HG EP - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/colombia-supremo-cafe-sofia-washed/,1000,29.9,Colombia Supremo Café Sofia Washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/colombia-supremo-cafe-sofia-washed/,200,7.9,Colombia Supremo Café Sofia Washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/colombia-supremo-cafe-sofia-washed/,500,17.5,Colombia Supremo Café Sofia Washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/gratulujem-kava/,200,8.9,Gratulujem - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/gratulujem-kava/,500,18.9,Gratulujem - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-yirgacheffe-gr-2-ycfcu/,1000,40.0,Ethiopia Yirgacheffe Gr.2 YCFCU - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-yirgacheffe-gr-2-ycfcu/,200,9.5,Ethiopia Yirgacheffe Gr.2 YCFCU - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-yirgacheffe-gr-2-ycfcu/,500,22.0,Ethiopia Yirgacheffe Gr.2 YCFCU - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vsetko-najlepsie-kava/,200,8.9,VŠETKO NAJLEPŠIE - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vsetko-najlepsie-kava/,500,18.9,VŠETKO NAJLEPŠIE - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/rwanda-akagera-anaerobic/,1000,49.0,Rwanda Akagera Anaerobic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/rwanda-akagera-anaerobic/,200,12.5,Rwanda Akagera Anaerobic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/rwanda-akagera-anaerobic/,500,26.0,Rwanda Akagera Anaerobic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/pre-najlepsiu-ucitelku-kava/,200,8.9,PRE NAJLEPŠIU UČITEĽKU - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/pre-najlepsiu-ucitelku-kava/,500,18.9,PRE NAJLEPŠIU UČITEĽKU - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-black-honey/,1000,51.0,Vietnam Lang Biang Black Honey - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-black-honey/,200,11.9,Vietnam Lang Biang Black Honey - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-black-honey/,500,27.0,Vietnam Lang Biang Black Honey - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/svadobna-edicia-kava/,200,8.9,Svadobná edícia - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/svadobna-edicia-kava/,500,18.9,Svadobná edícia - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/brasil-santos-cerrado-17-18-natural/,1000,29.9,Brasil Santos Cerrado 17/18 Natural - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/brasil-santos-cerrado-17-18-natural/,200,7.9,Brasil Santos Cerrado 17/18 Natural - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/brasil-santos-cerrado-17-18-natural/,500,17.5,Brasil Santos Cerrado 17/18 Natural - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/espresso-mat-vyberova-kavova-zmes/,1000,28.0,Espresso MAT - výberová kávová zmes 50% Arabica 50% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/espresso-mat-vyberova-kavova-zmes/,500,16.0,Espresso MAT - výberová kávová zmes 50% Arabica 50% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/india-plantation-aa-karnataka-wash/,1000,31.0,India Plantation AA Karnataka Wash - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/india-plantation-aa-karnataka-wash/,200,8.3,India Plantation AA Karnataka Wash - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/india-plantation-aa-karnataka-wash/,500,18.0,India Plantation AA Karnataka Wash - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/bellissimo-blend-vyberova-kavova-zmes/,1000,29.0,Bellissimo blend - výberová kávová zmes 70% Arabica 30% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/bellissimo-blend-vyberova-kavova-zmes/,200,7.9,Bellissimo blend - výberová kávová zmes 70% Arabica 30% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/bellissimo-blend-vyberova-kavova-zmes/,500,17.0,Bellissimo blend - výberová kávová zmes 70% Arabica 30% Robusta,,,
+2026-12-26,ready-after,https://www.readyafter.sk/cuba-turquino-lavado-washed/,1000,44.9,Cuba Turquino Lavado Washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/cuba-turquino-lavado-washed/,200,10.9,Cuba Turquino Lavado Washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/cuba-turquino-lavado-washed/,500,24.0,Cuba Turquino Lavado Washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-sookoo-coffee-guji-okoluu-g1-organic/,1000,53.0,Ethiopia Sookoo Coffee - Guji Okoluu G1 organic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-sookoo-coffee-guji-okoluu-g1-organic/,200,12.5,Ethiopia Sookoo Coffee - Guji Okoluu G1 organic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-sookoo-coffee-guji-okoluu-g1-organic/,500,28.0,Ethiopia Sookoo Coffee - Guji Okoluu G1 organic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-double-washed/,1000,48.0,Vietnam Lang Biang Double washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-double-washed/,200,11.5,Vietnam Lang Biang Double washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/vietnam-lang-biang-double-washed/,500,25.0,Vietnam Lang Biang Double washed - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-banko-gotiti-washed-g1/,1000,38.99,Ethiopia Banko Gotiti Washed Gr.1 - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-banko-gotiti-washed-g1/,200,14.9,Ethiopia Banko Gotiti Washed Gr.1 - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-banko-gotiti-washed-g1/,500,33.0,Ethiopia Banko Gotiti Washed Gr.1 - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-gesha-karmachi-g1-anaerobic/,200,17.5,Ethiopia Gesha Karmachi G1 anaerobic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ethiopia-gesha-karmachi-g1-anaerobic/,500,41.0,Ethiopia Gesha Karmachi G1 anaerobic - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/bannana-booom/,200,19.5,Bannana Booom vol. II - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/bannana-booom/,500,45.0,Bannana Booom vol. II - káva 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/ochutnavkovy-set-blend/,320,14.0,Ochutnávkový set BLEND 4x80g,,,
+2026-12-26,ready-after,https://www.readyafter.sk/otec-na-plny-plyn-kava/,200,8.9,OTEC NA PLNÝ plyn - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/otec-na-plny-plyn-kava/,500,18.9,OTEC NA PLNÝ plyn - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/colombia-nizkokofeinova/,1000,36.0,Colombia Nízkokofeinová - 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/colombia-nizkokofeinova/,200,9.5,Colombia Nízkokofeinová - 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/colombia-nizkokofeinova/,500,19.0,Colombia Nízkokofeinová - 100% Arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/pre-naj-mamu-kava/,200,8.9,PRE NAJ mamu - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/pre-naj-mamu-kava/,500,18.9,PRE NAJ mamu - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/zrnka-lasky-kava/,200,8.9,ZRNKÁ LÁSKY - káva 100% arabica,,,
+2026-12-26,ready-after,https://www.readyafter.sk/zrnka-lasky-kava/,500,18.9,ZRNKÁ LÁSKY - káva 100% arabica,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/red-flag-espresso-blend/,250,14.0,Red Flag Espresso Blend,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/red-flag-espresso-blend/,500,27.0,Red Flag Espresso Blend,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/red-flag-espresso-blend/,1000,50.0,Red Flag Espresso Blend,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-atunkaa-sugar-cane-decaf/,250,15.5,Colombia Atunkaa Sugar Cane Decaf,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-atunkaa-sugar-cane-decaf/,500,29.0,Colombia Atunkaa Sugar Cane Decaf,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-atunkaa-sugar-cane-decaf/,1000,58.0,Colombia Atunkaa Sugar Cane Decaf,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-fresa-kalo/,500,51.0,Colombia Fresa Kalo,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-fresa-kalo/,200,23.0,Colombia Fresa Kalo,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/costarica-hummingbird-anaerobicyeastwashed/,250,17.0,Costa Rica Hummingbird Yeast Washed,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/costarica-hummingbird-anaerobicyeastwashed/,1000,60.0,Costa Rica Hummingbird Yeast Washed,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/lazy-dog-blend-espresso-redfawn/,250,12.0,LAZY DOG - Espresso Blend,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/lazy-dog-blend-espresso-redfawn/,500,22.0,LAZY DOG - Espresso Blend,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/lazy-dog-blend-espresso-redfawn/,1000,42.0,LAZY DOG - Espresso Blend,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-peach-casino-washed-thermal-shock/,500,52.0,Colombia Peach Casino Washed & Thermal Shock,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-peach-casino-washed-thermal-shock/,200,23.0,Colombia Peach Casino Washed & Thermal Shock,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/brazil-fontana-natural/,250,11.0,Brazil Fontana Natural,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/brazil-fontana-natural/,500,21.0,Brazil Fontana Natural,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/brazil-fontana-natural/,1000,39.0,Brazil Fontana Natural,,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/ethiopia-lalesa-extended-fermentation-natural/,250,17.0,Ethiopia Lalesa Extended Fermentation Natural,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/ethiopia-lalesa-extended-fermentation-natural/,1000,60.0,Ethiopia Lalesa Extended Fermentation Natural,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/svaty-pokoj-vianocny-blend/,250,17.0,Svatý pokoj – Vianočný blend,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/svaty-pokoj-vianocny-blend/,1000,60.0,Svatý pokoj – Vianočný blend,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/kenya-karimikui-aa-washed/,250,16.0,Kenya Karimikui AA Washed,,filter,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/kenya-karimikui-aa-washed/,1000,60.0,Kenya Karimikui AA Washed,,filter,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/kenya-karimikui-aa-washed/,250,16.0,Kenya Karimikui AA Washed,,espresso,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/kenya-karimikui-aa-washed/,1000,60.0,Kenya Karimikui AA Washed,,espresso,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-lychee-disco-castillo/,500,52.0,Colombia Lychee Disco Anaerobic Washed & Thermal Shock,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-lychee-disco-castillo/,200,23.0,Colombia Lychee Disco Anaerobic Washed & Thermal Shock,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/peru-daniel-chilcon/,250,15.0,Peru Daniel Chilcon,,filter,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/peru-daniel-chilcon/,1000,58.0,Peru Daniel Chilcon,,filter,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/peru-daniel-chilcon/,250,15.0,Peru Daniel Chilcon,,espresso,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/peru-daniel-chilcon/,1000,58.0,Peru Daniel Chilcon,,espresso,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/ethiopia-banko-taratu-double-fermentation-washed/,250,16.0,Ethiopia Banko Taratu Double Fermentation Washed,,filter,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/ethiopia-banko-taratu-double-fermentation-washed/,1000,60.0,Ethiopia Banko Taratu Double Fermentation Washed,,filter,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/ethiopia-banko-taratu-double-fermentation-washed/,250,16.0,Ethiopia Banko Taratu Double Fermentation Washed,,espresso,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/ethiopia-banko-taratu-double-fermentation-washed/,1000,60.0,Ethiopia Banko Taratu Double Fermentation Washed,,espresso,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-quebraditas-sl28/,500,53.0,Colombia Quebraditas SL28,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-quebraditas-sl28/,200,24.0,Colombia Quebraditas SL28,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-coco-cabana/,500,49.0,Colombia Coco Cabana Natural Coconut Co-fermented,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/colombia-coco-cabana/,200,22.0,Colombia Coco Cabana Natural Coconut Co-fermented,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/rwanda-mwasa/,250,15.0,Rwanda Mwasa,,filter,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/rwanda-mwasa/,1000,58.0,Rwanda Mwasa,,filter,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/rwanda-mwasa/,250,15.0,Rwanda Mwasa,,espresso,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/rwanda-mwasa/,1000,58.0,Rwanda Mwasa,,espresso,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/indonesia-tuang-thermal-anaerobic-natural/,250,17.5,Indonesia Tuang Thermal Anaerobic Natural,Praženie: Svetlé praženie,,
+2026-12-26,red-fawn-coffee-roasters,https://www.redfawn.sk/indonesia-tuang-thermal-anaerobic-natural/,1000,65.0,Indonesia Tuang Thermal Anaerobic Natural,Praženie: Svetlé praženie,,
+2026-12-26,sedmitchka-coffee-roasters,https://sedmitchka.coffee/en/products/ethiopian-bundle-filter,600,42.0,BUNDLE FILTER,,,1
+2026-12-26,simple-coffee,https://simplecoffee.sk/produkt/odvedla/,250,9.9,Odvedľa darček na kolaudáciu,,,
+2026-12-26,simple-coffee,https://simplecoffee.sk/produkt/odvedla/,1000,29.9,Odvedľa darček na kolaudáciu,,,
+2026-12-26,simple-coffee,https://simplecoffee.sk/produkt/po-svojom/,250,9.9,Ži Po svojom,,,1
+2026-12-26,simple-coffee,https://simplecoffee.sk/produkt/po-svojom/,1000,35.9,Ži Po svojom,,,1
+2026-12-26,simple-coffee,https://simplecoffee.sk/produkt/najka-jemna-cokoladovo-orieskova-kava/,250,9.9,Jemná „Najka“,,,1
+2026-12-26,simple-coffee,https://simplecoffee.sk/produkt/najka-jemna-cokoladovo-orieskova-kava/,1000,35.9,Jemná „Najka“,,,1
+2026-12-26,simple-coffee,https://simplecoffee.sk/produkt/cierna-kava/,500,12.68,Tmavšie pražená Čierna káva,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/nicaragua-finca-el-cipres,500,18.9,Nicaragua Finca El Ciprés,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro,250,8.9,El Salvador Finca El Cerro,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro,500,15.9,El Salvador Finca El Cerro,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro,1000,29.9,El Salvador Finca El Cerro,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-fazenda-santa-terezinha,250,8.9,Brazil Fazenda Santa Terezinha,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-fazenda-santa-terezinha,500,15.9,Brazil Fazenda Santa Terezinha,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-hacienda-la-claudina,250,10.9,Colombia Hacienda La Claudina,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-hacienda-la-claudina,500,20.5,Colombia Hacienda La Claudina,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-hacienda-la-claudina,250,10.9,Colombia Hacienda La Claudina,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-hacienda-la-claudina,500,20.5,Colombia Hacienda La Claudina,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/dominican-republic-barahona-aa,250,9.5,Dominican Republic Barahona AA,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/dominican-republic-barahona-aa,500,16.9,Dominican Republic Barahona AA,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/dominican-republic-barahona-aa,1000,30.9,Dominican Republic Barahona AA,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-nueva-esperanza,250,9.5,Peru Nueva Esperanza,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-nueva-esperanza,500,16.9,Peru Nueva Esperanza,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-nueva-esperanza,1000,30.9,Peru Nueva Esperanza,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/vietnam-langbiang-supernatural,250,10.8,Vietnam Langbiang Supernatural,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-geisha-cold,100,9.5,Colombia Monteblanco geisha cold,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-geisha-cold,250,18.5,Colombia Monteblanco geisha cold,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-geisha-cold,500,34.9,Colombia Monteblanco geisha cold,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-geisha-cold,100,9.5,Colombia Monteblanco geisha cold,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-geisha-cold,250,18.5,Colombia Monteblanco geisha cold,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-geisha-cold,500,34.9,Colombia Monteblanco geisha cold,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro-anacafe,250,10.9,El Salvador Finca El Cerro anacafe,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro-anacafe,500,19.9,El Salvador Finca El Cerro anacafe,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro-anacafe,250,10.9,El Salvador Finca El Cerro anacafe,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro-anacafe,500,19.9,El Salvador Finca El Cerro anacafe,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-fazenda-cruzeiro,250,8.9,Brazil Fazenda Cruzeiro,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-pink-decaf,100,9.0,Colombia Pink decaf,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-pink-decaf,250,16.9,Colombia Pink decaf,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-pink-decaf,500,31.9,Colombia Pink decaf,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-pink-decaf,100,9.0,Colombia Pink decaf,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-pink-decaf,250,16.9,Colombia Pink decaf,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-pink-decaf,500,31.9,Colombia Pink decaf,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-fazenda-das-almas,250,9.9,Brazil Fazenda das Almas,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-fazenda-das-almas,500,18.5,Brazil Fazenda das Almas,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-fazenda-das-almas,1000,31.9,Brazil Fazenda das Almas,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-idelso-paul-marcelino-geisha,250,13.5,"Peru Idelso, Paul, Marcelino geisha",,filter,
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-idelso-paul-marcelino-geisha,500,25.5,"Peru Idelso, Paul, Marcelino geisha",,filter,
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-idelso-paul-marcelino-geisha,250,13.5,"Peru Idelso, Paul, Marcelino geisha",,espresso,
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-idelso-paul-marcelino-geisha,500,25.5,"Peru Idelso, Paul, Marcelino geisha",,espresso,
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pinacolada,250,16.9,Colombia Monteblanco pinacolada,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pinacolada,500,31.9,Colombia Monteblanco pinacolada,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pinacolada,100,9.0,Colombia Monteblanco pinacolada,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pinacolada,250,16.9,Colombia Monteblanco pinacolada,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pinacolada,500,31.9,Colombia Monteblanco pinacolada,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pinacolada,100,9.0,Colombia Monteblanco pinacolada,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-nectar-citrullus,250,16.9,Colombia Monteblanco nectar citrullus,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-nectar-citrullus,500,31.9,Colombia Monteblanco nectar citrullus,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-nectar-citrullus,100,9.0,Colombia Monteblanco nectar citrullus,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-nectar-citrullus,250,16.9,Colombia Monteblanco nectar citrullus,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-nectar-citrullus,500,31.9,Colombia Monteblanco nectar citrullus,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-nectar-citrullus,100,9.0,Colombia Monteblanco nectar citrullus,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-denbi-uddo,250,10.9,Ethiopia Denbi Uddo,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-denbi-uddo,500,20.5,Ethiopia Denbi Uddo,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-denbi-uddo,250,10.9,Ethiopia Denbi Uddo,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-denbi-uddo,500,20.5,Ethiopia Denbi Uddo,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pink,100,8.0,Colombia Monteblanco pink,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pink,250,14.9,Colombia Monteblanco pink,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pink,500,27.9,Colombia Monteblanco pink,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pink,100,8.0,Colombia Monteblanco pink,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pink,250,14.9,Colombia Monteblanco pink,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-pink,500,27.9,Colombia Monteblanco pink,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-el-diviso,100,10.0,Colombia El Diviso,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-el-diviso,250,19.9,Colombia El Diviso,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-el-diviso,500,37.9,Colombia El Diviso,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-el-diviso,100,10.0,Colombia El Diviso,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-el-diviso,250,19.9,Colombia El Diviso,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-el-diviso,500,37.9,Colombia El Diviso,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/sumatra-gayo-sesongot-anaerobic-honey,250,11.5,Sumatra Gayo Sesongot anaerobic honey,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/sumatra-gayo-sesongot-anaerobic-honey,500,20.7,Sumatra Gayo Sesongot anaerobic honey,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/sumatra-gayo-sesongot-anaerobic-honey,250,11.5,Sumatra Gayo Sesongot anaerobic honey,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/sumatra-gayo-sesongot-anaerobic-honey,500,18.6,Sumatra Gayo Sesongot anaerobic honey,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/guatemala-tzkin,250,9.5,Guatemala Tzkin,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/guatemala-tzkin,500,16.9,Guatemala Tzkin,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/guatemala-tzkin,1000,30.9,Guatemala Tzkin,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-ombligon-decaf,100,9.0,Colombia Ombligon decaf,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-ombligon-decaf,250,16.9,Colombia Ombligon decaf,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-ombligon-decaf,500,31.9,Colombia Ombligon decaf,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-ombligon-decaf,100,9.0,Colombia Ombligon decaf,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-ombligon-decaf,250,16.9,Colombia Ombligon decaf,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-ombligon-decaf,500,31.9,Colombia Ombligon decaf,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/kenya-endebess-natural,250,11.9,Kenya Endebess natural,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/kenya-endebess-natural,500,21.9,Kenya Endebess natural,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/kenya-endebess-natural,250,11.9,Kenya Endebess natural,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/burundi-yandaro,250,10.9,Burundi Yandaro,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/burundi-yandaro,500,20.5,Burundi Yandaro,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/burundi-yandaro,250,10.9,Burundi Yandaro,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/burundi-yandaro,500,20.5,Burundi Yandaro,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/kenya-ngandu-aa,250,11.9,Kenya Ngandu AA,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/kenya-ngandu-aa,500,21.9,Kenya Ngandu AA,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/kenya-ngandu-aa,250,11.9,Kenya Ngandu AA,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/kenya-ngandu-aa,500,21.9,Kenya Ngandu AA,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-chelbesa-ephtah,250,12.5,Ethiopia Chelbesa Ephtah,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-chelbesa-ephtah,500,22.9,Ethiopia Chelbesa Ephtah,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-chelbesa-ephtah,250,12.5,Ethiopia Chelbesa Ephtah,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-chelbesa-ephtah,500,22.9,Ethiopia Chelbesa Ephtah,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/vietnam-langbiang-double-washed,250,10.0,Vietnam Langbiang double washed,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/vietnam-langbiang-double-washed,500,18.8,Vietnam Langbiang double washed,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/vietnam-langbiang-double-washed,250,10.0,Vietnam Langbiang double washed,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/vietnam-langbiang-double-washed,500,18.8,Vietnam Langbiang double washed,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-coconut-lemonade,250,16.9,Colombia Coconut Lemonade,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-coconut-lemonade,500,31.9,Colombia Coconut Lemonade,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-coconut-lemonade,100,9.0,Colombia Coconut Lemonade,omni,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-coconut-lemonade,250,16.9,Colombia Coconut Lemonade,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-coconut-lemonade,500,31.9,Colombia Coconut Lemonade,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-monteblanco-coconut-lemonade,100,9.0,Colombia Coconut Lemonade,omni,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-tumbaga-sugarcane-decaf,250,9.9,Colombia Tumbaga sugarcane decaf,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-tumbaga-sugarcane-decaf,500,18.5,Colombia Tumbaga sugarcane decaf,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-tumbaga-sugarcane-decaf,1000,34.9,Colombia Tumbaga sugarcane decaf,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/nicaragua-los-papales,250,8.9,Nicaragua Los Papales,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/nicaragua-los-papales,500,15.9,Nicaragua Los Papales,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/nicaragua-los-papales,1000,29.9,Nicaragua Los Papales,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-bombe-chilaga,250,10.9,Ethiopia Bombe Chilaga,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-bombe-chilaga,500,20.5,Ethiopia Bombe Chilaga,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-bombe-chilaga,250,10.9,Ethiopia Bombe Chilaga,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-bombe-chilaga,500,20.5,Ethiopia Bombe Chilaga,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-uraga,250,12.9,Ethiopia Uraga,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-uraga,500,23.9,Ethiopia Uraga,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-uraga,250,12.9,Ethiopia Uraga,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-uraga,500,23.9,Ethiopia Uraga,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-san-jose-del-salto-geisha,250,12.9,Peru San José del Salto geisha,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-san-jose-del-salto-geisha,500,23.9,Peru San José del Salto geisha,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-san-jose-del-salto-geisha,250,12.9,Peru San José del Salto geisha,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-san-jose-del-salto-geisha,500,23.9,Peru San José del Salto geisha,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-hacienda-la-claudina-washed,250,9.5,Colombia Hacienda La Claudina washed,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-hacienda-la-claudina-washed,500,16.9,Colombia Hacienda La Claudina washed,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-hacienda-la-claudina-washed,1000,30.9,Colombia Hacienda La Claudina washed,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-las-veraneras,100,10.0,Colombia Las Veraneras,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-las-veraneras,250,19.9,Colombia Las Veraneras,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-las-veraneras,500,37.9,Colombia Las Veraneras,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-las-veraneras,100,10.0,Colombia Las Veraneras,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-las-veraneras,250,19.9,Colombia Las Veraneras,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/colombia-las-veraneras,500,37.9,Colombia Las Veraneras,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-bajo-canet-chopin,100,9.0,Costarica Bajo Canet CHOPIN,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-bajo-canet-chopin,250,16.9,Costarica Bajo Canet CHOPIN,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-bajo-canet-chopin,500,31.9,Costarica Bajo Canet CHOPIN,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-bajo-canet-chopin,100,9.0,Costarica Bajo Canet CHOPIN,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-bajo-canet-chopin,250,16.9,Costarica Bajo Canet CHOPIN,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-bajo-canet-chopin,500,31.9,Costarica Bajo Canet CHOPIN,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-colibri-tarrazu,250,8.9,Costarica Colibri Tarrazu,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-colibri-tarrazu,500,15.9,Costarica Colibri Tarrazu,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/costarica-colibri-tarrazu,1000,29.9,Costarica Colibri Tarrazu,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-guji-mekadu,250,10.9,Ethiopia Guji Mekadu,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/ethiopia-guji-mekadu,500,18.5,Ethiopia Guji Mekadu,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-sitio-dois-irmaos,250,8.9,Brazil Sítio Dois Irmaos,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-sitio-dois-irmaos,500,15.9,Brazil Sítio Dois Irmaos,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/brazil-sitio-dois-irmaos,1000,29.9,Brazil Sítio Dois Irmaos,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro-pacas,250,9.8,El Salvador Finca El Cerro Pacas,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro-pacas,500,17.9,El Salvador Finca El Cerro Pacas,,filter,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro-pacas,250,9.8,El Salvador Finca El Cerro Pacas,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/el-salvador-finca-el-cerro-pacas,500,17.9,El Salvador Finca El Cerro Pacas,,espresso,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-co2-decaf-organic,250,9.5,Peru CO2 decaf organic,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-co2-decaf-organic,500,16.9,Peru CO2 decaf organic,,,1
+2026-12-26,suca-roastery,https://www.sucaroastery.sk/p/peru-co2-decaf-organic,1000,32.9,Peru CO2 decaf organic,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/fabd5377-5245-4792-a432-d3ffe1c92e10,200,14.0,Ethiopia Chelbesa,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/fabd5377-5245-4792-a432-d3ffe1c92e10,500,29.0,Ethiopia Chelbesa,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/8cdfc716-cf75-404e-9def-f6e881c917fe,200,14.0,Uganda Namugowa,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/8cdfc716-cf75-404e-9def-f6e881c917fe,500,32.0,Uganda Namugowa,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/8cdfc716-cf75-404e-9def-f6e881c917fe,1000,55.0,Uganda Namugowa,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/04e10bbc-3cc5-49d8-9c85-dcb71c1808df,500,32.0,Ethiopia Chelchele Espresso,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/04e10bbc-3cc5-49d8-9c85-dcb71c1808df,1000,55.0,Ethiopia Chelchele Espresso,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/38c516be-acf4-4d6d-b465-4752f2a110af,500,29.0,Brazil Jaguara Espresso,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/38c516be-acf4-4d6d-b465-4752f2a110af,1000,39.0,Brazil Jaguara Espresso,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/b0f3a684-4cb8-436b-a4f5-9783c40adf6d,200,14.0,Ethiopia Chelchele,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/b0f3a684-4cb8-436b-a4f5-9783c40adf6d,500,32.0,Ethiopia Chelchele,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/b0f3a684-4cb8-436b-a4f5-9783c40adf6d,1000,55.0,Ethiopia Chelchele,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/acd77447-0215-44d8-9234-e8dea17bdfcd,1000,35.1,Peru La Cima – Espresso,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/6bd5a1dc-350f-4f29-818c-12d9cc99ca88,200,14.0,Kenya Nguguini AA,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/6bd5a1dc-350f-4f29-818c-12d9cc99ca88,500,29.0,Kenya Nguguini AA,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/6bd5a1dc-350f-4f29-818c-12d9cc99ca88,1000,55.0,Kenya Nguguini AA,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/6e79cbb8-5eb8-416e-93d5-013c79a88a47,500,35.1,Christmas Filter Blend,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/6e79cbb8-5eb8-416e-93d5-013c79a88a47,1000,53.1,Christmas Filter Blend,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/ebaaf983-be69-4238-92d6-62dcc18fa6c1,500,29.0,Sweeter Blend,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/ebaaf983-be69-4238-92d6-62dcc18fa6c1,1000,39.0,Sweeter Blend,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/0c905b26-9c99-405b-9fa3-c7ca27259ffd,200,14.0,Rwanda Mwasa,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/0c905b26-9c99-405b-9fa3-c7ca27259ffd,500,32.0,Rwanda Mwasa,,,1
+2026-12-26,sweet-beans-coffee,https://sweetbeans.sk/sk/coffee/0c905b26-9c99-405b-9fa3-c7ca27259ffd,1000,55.0,Rwanda Mwasa,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/brail-cerrado-fine/,500,17.2,Brasil Cerrado Fine,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/el-salvador-shg-sp-el-borbollon/,250,9.0,El Salvador SHG EP El Borbollon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/el-salvador-shg-sp-el-borbollon/,500,17.2,El Salvador SHG EP El Borbollon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/el-salvador-shg-sp-el-borbollon/,1000,32.0,El Salvador SHG EP El Borbollon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/lahodna-kvalita/,500,17.2,Lahodná kvalita,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/ethiopia-tracon/,250,9.0,Ethiopia Tracon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/ethiopia-tracon/,500,17.2,Ethiopia Tracon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/ethiopia-tracon/,1000,32.0,Ethiopia Tracon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/brasil-doce-diamantina/,500,17.2,Brasil Doce Diamantina,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/peru-hb-mcm-amazonas/,1000,32.0,Peru HB MCM Amazonas,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/peru-hb-mcm-amazonas/,250,9.0,Peru HB MCM Amazonas,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/peru-hb-mcm-amazonas/,500,17.2,Peru HB MCM Amazonas,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/vianocna-kava-brasil-yellow-bourbon/,250,10.0,Vianočná káva Brasil Yellow Bourbon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/vianocna-kava-brasil-yellow-bourbon/,500,19.0,Vianočná káva Brasil Yellow Bourbon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/vianocna-kava-brasil-yellow-bourbon/,1000,35.5,Vianočná káva Brasil Yellow Bourbon,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/brasil-santos-co2-decaf-bezkofeinova/,500,17.2,Brasil Santos CO2 Decaf – Bezkofeínová,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/silny-smak/,250,9.0,Silný šmak,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/silny-smak/,500,17.2,Silný šmak,,,1
+2026-12-26,trinity-beans,https://www.trinitybeans.sk/produkt/silny-smak/,1000,32.0,Silný šmak,,,1
+2026-12-26,two-hands,https://www.twohands.sk/prazena-kava-guatemala-two-hands/,500,22.0,Guatemala Las Moritas,,,1
+2026-12-26,two-hands,https://www.twohands.sk/prazena-kava-guatemala-two-hands/,1000,37.0,Guatemala Las Moritas,,,1
+2026-12-26,two-hands,https://www.twohands.sk/rwanda-wild-gorillas/,500,32.0,Rwanda – Wild Gorillas,,filter,1
+2026-12-26,two-hands,https://www.twohands.sk/rwanda-wild-gorillas/,1000,44.0,Rwanda – Wild Gorillas,,filter,1
+2026-12-26,two-hands,https://www.twohands.sk/rwanda-wild-gorillas/,500,32.0,Rwanda – Wild Gorillas,,espresso,1
+2026-12-26,two-hands,https://www.twohands.sk/rwanda-wild-gorillas/,1000,44.0,Rwanda – Wild Gorillas,,espresso,1
+2026-12-26,two-hands,https://www.twohands.sk/single-cherry-lady/,200,14.0,Single Cherry Lady,,filter,1
+2026-12-26,two-hands,https://www.twohands.sk/single-cherry-lady/,500,32.0,Single Cherry Lady,,filter,1
+2026-12-26,two-hands,https://www.twohands.sk/single-cherry-lady/,200,14.0,Single Cherry Lady,,espresso,1
+2026-12-26,two-hands,https://www.twohands.sk/single-cherry-lady/,500,32.0,Single Cherry Lady,,espresso,1
+2026-12-26,two-hands,https://www.twohands.sk/kava-brazilia-doce-diamntina/,500,20.0,Brazil Doce Diamntina,,,1
+2026-12-26,two-hands,https://www.twohands.sk/high-five-indonesia/,200,16.0,High Five – Indonézia,,filter,1
+2026-12-26,two-hands,https://www.twohands.sk/high-five-indonesia/,500,34.0,High Five – Indonézia,,filter,1
+2026-12-26,two-hands,https://www.twohands.sk/high-five-indonesia/,1000,46.0,High Five – Indonézia,,filter,1
+2026-12-26,two-hands,https://www.twohands.sk/high-five-indonesia/,200,16.0,High Five – Indonézia,,espresso,1
+2026-12-26,two-hands,https://www.twohands.sk/high-five-indonesia/,500,34.0,High Five – Indonézia,,espresso,1
+2026-12-26,two-hands,https://www.twohands.sk/high-five-indonesia/,1000,46.0,High Five – Indonézia,,espresso,1
+2026-12-26,two-hands,https://www.twohands.sk/etiopia-dont-touch/,500,34.0,Etiópia – Don’t touch,,filter,1
+2026-12-26,two-hands,https://www.twohands.sk/etiopia-dont-touch/,500,34.0,Etiópia – Don’t touch,,espresso,1
+2026-12-26,two-hands,https://www.twohands.sk/vianocna-kava/,500,27.0,Jingle Hands – Vianočná káva,,,1
+2026-12-26,two-hands,https://www.twohands.sk/kena/,500,22.0,Keňa Jumbo Jumbo,,,1

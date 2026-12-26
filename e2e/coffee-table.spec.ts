@@ -9,6 +9,19 @@ import { test, expect, type Page } from '@playwright/test';
 const visibleRows = (page: Page) =>
   page.locator('#coffee-table tbody tr:not([hidden])');
 
+// How many coffees match, drawn or not.
+const matching = async (page: Page) => parseInt(await page.locator('#result-count').innerText(), 10);
+
+// The table draws 60 rows and adds more on the way down; this draws them all.
+async function showAll(page: Page) {
+  const total = await matching(page);
+  await expect(async () => {
+    const more = page.locator('#show-more');
+    if (await more.count()) await more.evaluate((button: HTMLElement) => button.click());
+    expect(await visibleRows(page).count()).toBe(total);
+  }).toPass({ intervals: [50] });
+}
+
 // Phones keep the filters in a sheet; on desktop they are in the toolbar.
 async function openFilters(page: Page) {
   await page.locator('#filters-toggle').click();
@@ -43,14 +56,34 @@ test('table renders rows from products.yaml', async ({ page }) => {
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
 });
 
+test('the table starts short and grows while scrolling, by itself', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/');
+  const total = await matching(page);
+  expect(total).toBeGreaterThan(120);
+  expect(await visibleRows(page).count()).toBe(60);
+  // Read by screen readers, for whom the rows not drawn yet don't exist.
+  await expect(page.locator('#coffee-table')).toHaveAttribute('aria-rowcount', String(total + 1));
+  await page.locator('#show-more').scrollIntoViewIfNeeded();
+  await expect.poll(() => visibleRows(page).count()).toBeGreaterThan(60);
+
+  // Sorting covers every coffee, not only the ones drawn.
+  await page.locator('button[data-sort="per100g"]').first().click();
+  const dearest = Number(await visibleRows(page).first().getAttribute('data-per100g'));
+  await showAll(page);
+  const prices = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => Number((tr as HTMLElement).dataset.per100g)));
+  expect(dearest).toBe(Math.max(...prices));
+  await expect(page.locator('#show-more')).toHaveCount(0);
+});
+
 test('origin filter narrows rows to the selected origin only', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
-  const total = await visibleRows(page).count();
+  const total = await matching(page);
   // Option values are the rows' canonical data-origin keys.
   const [firstOrigin] = await choose(page, 'origin');
 
   const rows = visibleRows(page);
-  const filtered = await rows.count();
+  const filtered = await matching(page);
+  await showAll(page);
   expect(filtered).toBeGreaterThan(0);
   expect(filtered).toBeLessThanOrEqual(total);
   for (const origin of await rows.evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.origin))) {
@@ -104,15 +137,15 @@ test('Slovak locale renders the table and filters still match on English keys', 
 
 test('each filter button shows its choice, and Clear resets them all', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
-  const total = await visibleRows(page).count();
+  const total = await matching(page);
   const roast = page.locator('#filter-roast');
   await choose(page, 'roast', 'filter');
   await choose(page, 'origin', 'Colombia');
   await expect(roast).toHaveText('Filter');
-  expect(await visibleRows(page).count()).toBeLessThan(total);
+  expect(await matching(page)).toBeLessThan(total);
   await page.locator('#clear-filters').click();
   await expect(roast).toHaveText('Roast');
-  await expect(visibleRows(page)).toHaveCount(total);
+  await expect.poll(() => matching(page)).toBe(total);
 });
 
 test('a filter takes several choices, found without diacritics', async ({ page }) => {
@@ -173,18 +206,18 @@ for (const [width, path] of [
 test('applied filters show as chips that remove their filter', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoTable(page, '/scm/coffees/');
-  const total = await visibleRows(page).count();
+  const total = await matching(page);
   await openFilters(page);
   await choose(page, 'origin');
   await page.keyboard.press('Escape'); // the sheet
 
   const chips = page.getByRole('list', { name: 'Active filters' }).getByRole('button');
   await expect(chips).toHaveCount(1);
-  expect(await visibleRows(page).count()).toBeLessThan(total);
+  expect(await matching(page)).toBeLessThan(total);
 
   await chips.first().click();
   await expect(chips).toHaveCount(0);
-  await expect(visibleRows(page)).toHaveCount(total);
+  await expect.poll(() => matching(page)).toBe(total);
 });
 
 test('a search with no matches says what was searched and offers a way back', async ({ page }) => {
@@ -209,6 +242,7 @@ for (const width of [1024, 1280]) {
   test(`no table cell spills out of its column in Slovak at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await gotoTable(page, '/scm/sk/coffees/');
+    await showAll(page);
     const spilling = await page
       .locator('#coffee-table th, #coffee-table td')
       .evaluateAll((cells) => cells.filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent));
@@ -247,7 +281,7 @@ const shownPrices = (page: Page) =>
 
 test('dragging the price ruler limits the table, and its chip lifts the limit', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
-  const total = await visibleRows(page).count();
+  const total = await matching(page);
   const handle = page.getByRole('slider');
   await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
 
@@ -260,6 +294,7 @@ test('dragging the price ruler limits the table, and its chip lifts the limit', 
 
   const limit = Number(await handle.getAttribute('aria-valuenow'));
   await expect.poll(async () => Math.max(...(await shownPrices(page)))).toBeLessThanOrEqual(limit);
+  await showAll(page);
   const prices = await shownPrices(page);
   expect(prices.length).toBeGreaterThan(0);
   expect(prices.length).toBeLessThan(total);
@@ -267,18 +302,18 @@ test('dragging the price ruler limits the table, and its chip lifts the limit', 
   expect(prices.every((p) => p > 0)).toBe(true);
 
   await page.getByRole('list', { name: 'Active filters' }).getByRole('button').click();
-  await expect(visibleRows(page)).toHaveCount(total);
+  await expect.poll(() => matching(page)).toBe(total);
   await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
 });
 
 test('the price limit works from the keyboard and with Clear', async ({ page }) => {
   await gotoTable(page, '/scm/sk/coffees/');
-  const total = await visibleRows(page).count();
+  const total = await matching(page);
   const handle = page.getByRole('slider');
   await handle.press('Home');
   await expect(page.locator('#empty-state')).toBeVisible();
   await page.locator('#clear-filters').click();
-  await expect(visibleRows(page)).toHaveCount(total);
+  await expect.poll(() => matching(page)).toBe(total);
 });
 
 test('sorting glides the rows, but not under reduced motion', async ({ page }) => {
@@ -324,6 +359,7 @@ test('the Ko-fi button makes way for an open sheet', async ({ page }) => {
 
 test('each coffee is one row, at its cheapest pack, with the rest under options', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
+  await showAll(page);
   const urls = await visibleRows(page)
     .locator('td:first-child a[target="_blank"]:not([aria-label])')
     .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
@@ -346,6 +382,7 @@ test('each coffee is one row, at its cheapest pack, with the rest under options'
 test('options follow the roast filter', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
   await choose(page, 'roast', 'espresso');
+  await showAll(page);
   const roasts = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.roast));
   expect(roasts.length).toBeGreaterThan(0);
   expect(roasts.every((r) => r === 'espresso')).toBe(true);
@@ -354,11 +391,13 @@ test('options follow the roast filter', async ({ page }) => {
 
 test('a coffee sold in both roasts stays ticked for comparison when a filter changes its pack', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
+  await showAll(page);
   const both = visibleRows(page).filter({ hasText: /Filter \/ Espresso|Espresso \/ Filter/ }).first();
   const name = (await both.getAttribute('data-name'))!;
   await both.getByRole('checkbox').click();
   for (const roast of ['filter', 'espresso']) {
     await choose(page, 'roast', roast);
+    await showAll(page);
     await expect(page.locator(`#coffee-table tr[data-name="${name}"]`).getByRole('checkbox', { checked: true })).toHaveCount(1);
     await page.locator('#clear-filters').click();
   }
@@ -366,6 +405,7 @@ test('a coffee sold in both roasts stays ticked for comparison when a filter cha
 
 test('the options button sits under the name, also where no roast line separates them', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/espresso/');
+  await showAll(page);
   const beside = await visibleRows(page).evaluateAll((trs) =>
     trs.filter((tr) => {
       const button = tr.querySelector('button[aria-haspopup="dialog"][aria-label]');

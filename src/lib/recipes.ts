@@ -229,10 +229,10 @@ export const RECIPES: Record<string, Recipe> = {
     },
   },
   'cold-brew': {
-    title: { en: 'Cold Brew', sk: 'Studená káva' },
+    title: { en: 'Cold Brew', sk: 'Cold brew' },
     description: {
       en: 'Coffee-to-water ratios for brewing cold brew.',
-      sk: 'Pomery kávy a vody pri príprave studenej kávy (cold brew).',
+      sk: 'Pomery kávy a vody pri príprave cold brew.',
     },
     note: {
       en: 'A roughly 1:14 coffee-to-water ratio, scaled by batch size. Use a coarse grind and steep in the refrigerator for 12–24 hours, then strain.',

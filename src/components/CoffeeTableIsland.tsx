@@ -778,7 +778,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                         <span className="mt-0.5 block text-xs text-muted-foreground max-lg:hidden">{r.roastLabel}</span>
                       )}
                       <span className="mt-0.5 block text-xs text-muted-foreground lg:hidden">
-                        {[r.roaster, !roastLocked && r.roastLabel, r.processLabel, r.decaf && 'Decaf']
+                        {[r.roaster, !roastLocked && r.roastLabel, r.processLabel, r.decaf && t.decaf]
                           .filter(Boolean)
                           .join(' · ')}
                       </span>
@@ -805,8 +805,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                       !r.decaf && <span className="text-muted-foreground">—</span>
                     )}
                     {r.decaf && (
-                      <Badge variant="outline" title="Decaffeinated" className="ct-decaf-tag">
-                        Decaf
+                      <Badge variant="outline" title={t.decafTitle} className="ct-decaf-tag">
+                        {t.decaf}
                       </Badge>
                     )}
                   </span>

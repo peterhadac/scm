@@ -452,6 +452,9 @@ footer. React is available only as the runtime for shadcn/ui components
   - **Content pages**: every page has a 1:1 mirror under `/sk/` (both the
     hand-written `.astro` pages and the `src/content/docs/sk/` MDX mirrors
     for about-data), with hand-written Slovak prose/labels.
+  - **Coffee wording, English or Slovak:** use the term in
+    [`GLOSSARY.md`](./GLOSSARY.md) before writing or translating site text; add a
+    missing term there first.
   - **Table UI strings and data-field display translation**:
     `src/lib/i18n.ts` holds the EN/SK string table (`UI`) plus display-label
     maps for the controlled-vocabulary fields (`ORIGIN_LABELS`,

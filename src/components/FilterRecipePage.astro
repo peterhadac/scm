@@ -1,0 +1,98 @@
+---
+// Which filter recipe suits this cup: a trail of three choices (the island),
+// then what to change after tasting, and the guides behind the numbers.
+import Layout from '../layouts/Layout.astro';
+import FilterRecipe, { type MatchingCoffees } from './FilterRecipe';
+import Signpost from './Signpost.astro';
+import { TextLink } from './TextLink';
+import { coffeesByPrice, per100g, safeUrl } from '../lib/coffees';
+import { PROCESSES, SOURCES, type Choice } from '../lib/filterRecipe';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+// One rule for every roaster: the cheapest per 100 g. Decafs have their own page.
+const filters = coffeesByPrice().filter((c) => c.roast_type === 'filter' && !c.is_decaffeinated);
+const coffees = Object.fromEntries(
+  PROCESSES.map((p) => {
+    const all = filters.filter((c) => c.process === p);
+    const cheapest = all.slice(0, 4).map((c) => ({ name: c.name, roaster: c.roaster, url: safeUrl(c.url), per100g: per100g(c) }));
+    return [p, { count: all.length, cheapest }];
+  }),
+) as Record<Choice['process'], MatchingCoffees>;
+
+const T = {
+  en: {
+    title: 'Find a V60 recipe',
+    description: 'Choose the taste you want and the beans you have, and get the water temperature, grind and pours for a V60.',
+    fix: 'Taste it, then change one thing',
+    fixes: [
+      ['Sour or sharp', 'Grind 60 µm finer'],
+      ['Bitter or dry', 'Grind 60 µm coarser'],
+      ['Too weak', 'Use 1 g more coffee'],
+      ['Too strong', 'Use 1 g less coffee'],
+    ],
+    fixNote: '60 µm is about 2 clicks on a Comandante C40 or a Timemore Whirly.',
+    sources: 'Where the numbers come from',
+    sourcesNote: 'The guides agree on the direction of each change, but not on its size. The steps here are our own starting points between them.',
+    buy: 'Filter coffees',
+    v60: 'The classic V60 recipe',
+  },
+  sk: {
+    title: 'Nájsť recept na V60',
+    description: 'Vyberte chuť, ktorú chcete, a kávu, ktorú máte. Dostanete teplotu vody, mletie a zalievanie pre V60.',
+    fix: 'Ochutnajte a zmeňte jednu vec',
+    fixes: [
+      ['Kyslá alebo ostrá', 'Meľte o 60 µm jemnejšie'],
+      ['Horká alebo suchá', 'Meľte o 60 µm hrubšie'],
+      ['Príliš slabá', 'Pridajte 1 g kávy'],
+      ['Príliš silná', 'Uberte 1 g kávy'],
+    ],
+    fixNote: '60 µm sú asi 2 kliky na Comandante C40 aj na Timemore Whirly.',
+    sources: 'Odkiaľ sú čísla',
+    sourcesNote: 'Návody sa zhodujú v smere každej zmeny, nie v jej veľkosti. Kroky na tejto stránke sú náš východiskový bod medzi nimi.',
+    buy: 'Filter kávy',
+    v60: 'Klasický recept na V60',
+  },
+}[lang];
+---
+
+<Layout title={T.title} description={T.description}>
+  <FilterRecipe client:load lang={lang} coffees={coffees} />
+
+  <section class="mt-16" aria-labelledby="fix">
+    <h2 id="fix" class="m-0">{T.fix}</h2>
+    <dl class="m-0 mt-6 grid gap-x-12 sm:grid-cols-2">
+      {
+        T.fixes.map(([taste, change]) => (
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-t py-4">
+            <dt class="text-lg">{taste}</dt>
+            <dd class="m-0 font-display text-2xl leading-tight font-bold">{change}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="mt-4 mb-0 text-sm text-muted-foreground">{T.fixNote}</p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="sources">
+    <h2 id="sources" class="m-0">{T.sources}</h2>
+    <p class="mt-4 mb-4 max-w-[60ch]">{T.sourcesNote}</p>
+    <ul class="m-0 list-none p-0">
+      {
+        SOURCES.map((s) => (
+          <li class="py-1"><TextLink href={s.href}>{s.label}</TextLink>: {s.used[lang]}</li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="mt-16 flex flex-wrap items-center gap-x-8 gap-y-4">
+    <Signpost href={`${root}/coffees/filter/`}>{T.buy}</Signpost>
+    <TextLink variant="quiet" href={`${root}/brew-methods/v60/`}>{T.v60}</TextLink>
+  </div>
+</Layout>

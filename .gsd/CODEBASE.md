@@ -58,6 +58,23 @@ Generated: 2026-07-21T20:24:15Z | Files: 171 | Described: 0/171
 - `data/products.yaml`
 - `data/scrape_status.yaml`
 
+### docs/
+- `docs/awwwards-plan.md`
+- `docs/design-audit-followups.md`
+
+### docs/superpowers/plans/
+- `docs/superpowers/plans/2026-06-30-astro-starlight-site.md`
+- `docs/superpowers/plans/2026-06-30-ci-workflows.md`
+- `docs/superpowers/plans/2026-07-05-products-schema-migration.md`
+- `docs/superpowers/plans/2026-07-08-woocommerce-variation-pricing.md`
+- `docs/superpowers/plans/2026-07-11-i18n-en-sk.md`
+
+### docs/superpowers/specs/
+- `docs/superpowers/specs/2026-06-30-astro-starlight-site-design.md`
+- `docs/superpowers/specs/2026-06-30-ci-workflows-design.md`
+- `docs/superpowers/specs/2026-07-05-products-schema-migration-design.md`
+- `docs/superpowers/specs/2026-07-11-i18n-en-sk-design.md`
+
 ### e2e/
 - `e2e/a11y.spec.ts`
 - `e2e/blends.spec.ts`

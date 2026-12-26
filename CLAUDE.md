@@ -8,6 +8,7 @@ Daily-scraped catalogue of coffees available on the Slovak market, scraped from 
 
 ```
 roasters.yaml          ← seed list of roasters + per-site scraper overrides + slug/metadata
+other-roasters.yaml    ← Slovak roasteries we don't scrape (name, city, optional url), only for the map page; the scraper never reads it
 scraper/
   scrape.py            ← main entrypoint: crawl4ai discover → hash-gate → AI extract → normalize/validate → products.yaml
   pyproject.toml       ← uv project: runtime deps + pytest dev dep
@@ -290,8 +291,8 @@ footer. React is available only as the runtime for shadcn/ui components
   replacement); `src/lib/utils.ts` re-exports it. Icons are `lucide-react`.
   - **Static by default**: a shadcn component used in an `.astro` file
     without a `client:*` directive renders to plain HTML and ships no JS.
-    Four islands hydrate: `SiteHeader` (every page),
-    `CoffeeTableIsland` (the table pages), `RidgeWalk` (homepage,
+    Five islands hydrate: `SiteHeader` (every page),
+    `CoffeeTableIsland` (the table pages), `RoasterMapIsland` (map page), `RidgeWalk` (homepage,
     `client:visible`) and `BrewTimer` (brew pages, `client:visible`).
   - **`asChild` doesn't cross the Astro→React boundary**: Astro wraps
     slotted children in its own element, so Radix `Slot` never reaches the
@@ -307,7 +308,7 @@ footer. React is available only as the runtime for shadcn/ui components
     `Breadcrumbs.tsx` on every page but the homepage and 404 (trail from
     `breadcrumbs()`; pass `crumb` to Layout when the title is too long for it)
     and `SiteFooter.astro`, dark in both themes through `.spruce-ground`.
-  - **From 21st.dev**, adapted: `ui/comparison-table.tsx` and the histogram in
+  - **From 21st.dev**, adapted: `ui/map.tsx` (mapcn, on MapLibre), `ui/comparison-table.tsx` and the histogram in
     `PriceRuler.tsx`. The filters, search, timer, sparkline, menu, breadcrumb and footer follow 21st
     designs but are built from shadcn parts.
   - **Composite components that need JSX logic** (e.g. a mapped table) go
@@ -342,7 +343,12 @@ footer. React is available only as the runtime for shadcn/ui components
     bag sizes; a coffee sold in both roasts counts once). When no shop was read inside the
     window it says so and shows the last week that was checked.
   - `stats.astro` (`StatsView.astro`), `ai-coffee.astro` (`AiPicker.astro`),
-    `map.astro`, `origins/index.astro`.
+    `origins/index.astro`.
+  - `map.astro` (`RoasterMap.astro`): every roaster, scraped (`roasters.yaml`)
+    or not (`other-roasters.yaml`), as a list by town and as
+    `RoasterMapIsland.tsx`: one numbered dot per town (yellow if we scrape
+    anyone there) on [OpenFreeMap](https://openfreemap.org/) tiles, no key
+    needed. `src/lib/spread.ts` keeps dots from covering each other.
   - `about-data.astro` is the only page still written in MDX
     (`src/content/docs/**/about-data.mdx`, schema in `src/content.config.ts`),
     with `FieldSpecimen.astro` showing one real record.
@@ -581,9 +587,17 @@ pnpm install
 pnpm dev             # astro dev server with live reload
 ```
 
+## Which roasters belong on the site
+
+Coffee roasted in Slovakia belongs on the site, whoever roasts it. A Slovak
+brand whose coffee is roasted by another company stays in (e.g. Habesh Coffee,
+roasted at Be:Café), placed in the brand's own town. Leave a brand out only when
+its coffee is roasted abroad, or it has closed. This holds for both
+`roasters.yaml` and `other-roasters.yaml`.
+
 ## Adding a New Roaster
 
-1. Add entry to `roasters.yaml` (`name`, `slug`, `url`, `scrape_url`, and `metadata.city` — the roastery's Slovak town, required by [`roasters.schema.yaml`](./roasters.schema.yaml) so the roaster shows up on the map)
+1. Add entry to `roasters.yaml`, and delete the roaster from `other-roasters.yaml` if it is there (`name`, `slug`, `url`, `scrape_url`, and `metadata.city` — the roastery's Slovak town, required by [`roasters.schema.yaml`](./roasters.schema.yaml) so the roaster shows up on the map)
 2. If `metadata.city` names a town not already in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there too
 3. Run scraper locally to verify extraction works — this also validates the new entry against `roasters.schema.yaml`
 4. If output is empty, add `scraper: playwright` and re-test

@@ -22,7 +22,7 @@ test('the roaster map opens with every town in view on a phone', async ({ page }
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/scm/map/');
   const map = (await page.locator('#roaster-map').boundingBox())!;
-  const markers = page.locator('.leaflet-interactive');
+  const markers = page.locator('#roaster-map [data-town]');
   await expect(markers.first()).toBeVisible();
   for (const marker of await markers.all()) {
     const box = (await marker.boundingBox())!;

@@ -68,7 +68,7 @@ export function CompareTray({ lang, coffees, onRemove, onClear }: Props) {
       label: t.process,
       render: (r) => (r.process ? <Badge variant={r.processVariant}>{r.processLabel}</Badge> : '—'),
     },
-    { key: 'roast', label: t.roast, render: (r) => [r.roastLabel, r.decaf && 'Decaf'].filter(Boolean).join(' · ') || '—' },
+    { key: 'roast', label: t.roast, render: (r) => [r.roastLabel, r.decaf && t.decaf].filter(Boolean).join(' · ') || '—' },
   ];
 
   return (

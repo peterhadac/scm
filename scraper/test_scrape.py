@@ -1305,7 +1305,7 @@ def test_normalize_product_single_listed_component_does_not_imply_blend():
 
 def test_normalize_blend_origins_dedupes_and_drops_unmatchable():
     assert scrape.normalize_blend_origins(
-        ["Brazília", "brasil", "Yirgacheffe region", "Nikaragua", 42]
+        ["Brazília", "brasil", "Fantasyland region", "Nikaragua", 42]
     ) == ["Brazil", "Nicaragua"]
     assert scrape.normalize_blend_origins(None) == []
     assert scrape.normalize_blend_origins("Brazil") == []

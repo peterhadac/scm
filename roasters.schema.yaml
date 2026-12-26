@@ -18,6 +18,16 @@ properties:
   # guard reports as "suspect": entries last seen before this date may be
   # dropped. Must be quoted, or YAML reads it as a date rather than a string.
   accept_delist_before: {type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+  # CSS selectors for a shop whose pages no shared rule in scraper/rules.py can
+  # read. Each must match the element holding only that fact.
+  selectors:
+    type: object
+    minProperties: 1
+    additionalProperties: false
+    properties:
+      name: {type: string, minLength: 1}
+      price: {type: string, minLength: 1}
+      weight: {type: string, minLength: 1}
   roast_type_urls:
     type: object
     minProperties: 1

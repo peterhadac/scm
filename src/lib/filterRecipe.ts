@@ -91,7 +91,7 @@ export const SOURCES: { href: string; label: string; used: Record<Lang, string> 
   {
     href: 'https://theroasterspack.com/blogs/news/how-to-best-brew-natural-coffees',
     label: 'The Roasters Pack',
-    used: { en: 'cooler water for naturals, coarser for acidity, finer for body', sk: 'chladnejšia voda pre prírodné kávy, hrubšie pre kyslosť, jemnejšie pre telo' },
+    used: { en: 'cooler water for naturals, coarser for acidity, finer for body', sk: 'chladnejšia voda pre naturálne kávy, hrubšie pre aciditu, jemnejšie pre telo' },
   },
   {
     href: 'https://perfectdailygrind.com/2022/11/should-you-brew-experimentally-processed-coffees-differently/',

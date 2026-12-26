@@ -46,6 +46,8 @@ export const UI = {
     origin: 'Origin',
     process: 'Process',
     roast: 'Roast',
+    decaf: 'Decaf',
+    decafTitle: 'Decaffeinated',
     all: 'All',
     maxPer100g: 'Most you’d pay per 100 g',
     noLimit: 'No limit',
@@ -120,6 +122,8 @@ export const UI = {
     origin: 'Pôvod',
     process: 'Spracovanie',
     roast: 'Praženie',
+    decaf: 'Bez kofeínu',
+    decafTitle: 'Bezkofeínová káva',
     all: 'Všetky',
     maxPer100g: 'Najviac za 100 g',
     noLimit: 'Bez limitu',
@@ -150,7 +154,7 @@ export const UI = {
     packCount: (n: number) => `${n} ${skCount(n, 'balenie', 'balenia', 'balení')}`,
     optionCount: (n: number) => `${n} ${skCount(n, 'variant', 'varianty', 'variantov')}`,
     roasterCount: (n: number) => `${n} ${skCount(n, 'pražiareň', 'pražiarne', 'pražiarní')}`,
-    priceDrop: 'zľava',
+    priceDrop: 'pokles ceny',
     priceDropTitle: (prev: string, date: string) => `Cena klesla — predtým ${prev} (${date})`,
     sparklineLabel: (from: string) => `História ceny od ${from}`,
     staleAlertBody: (ago: string) =>
@@ -193,12 +197,14 @@ export const UI = {
 // These only change the *rendered* text — filtering/sorting keeps comparing
 // the stable English key (see CoffeeTable.astro), so switching language
 // never changes which rows match a given filter.
+// Slovak labels agree with "spracovanie"; the words are the ones Slovak roasters
+// use (GLOSSARY.md), so honey and wet-hulled stay untranslated.
 export const PROCESS_LABELS: Record<string, Record<Lang, string>> = {
-  washed: { en: 'Washed', sk: 'Umytá' },
-  natural: { en: 'Natural', sk: 'Prírodná' },
-  honey: { en: 'Honey', sk: 'Medová' },
-  'wet-hulled': { en: 'Wet-hulled', sk: 'Mokro lúpaná' },
-  anaerobic: { en: 'Anaerobic', sk: 'Anaeróbna' },
+  washed: { en: 'Washed', sk: 'Mokré' },
+  natural: { en: 'Natural', sk: 'Naturálne' },
+  honey: { en: 'Honey', sk: 'Honey' },
+  'wet-hulled': { en: 'Wet-hulled', sk: 'Wet-hulled' },
+  anaerobic: { en: 'Anaerobic', sk: 'Anaeróbne' },
   'carbonic-maceration': { en: 'Carbonic maceration', sk: 'Karbonická macerácia' },
   other: { en: 'Other', sk: 'Iné' },
 };
@@ -256,6 +262,9 @@ export const ORIGIN_LABELS: Record<string, Record<Lang, string>> = {
   Myanmar: { en: 'Myanmar', sk: 'Mjanmarsko' },
   Laos: { en: 'Laos', sk: 'Laos' },
   'Timor-Leste': { en: 'Timor-Leste', sk: 'Východný Timor' },
+  Nepal: { en: 'Nepal', sk: 'Nepál' },
+  Venezuela: { en: 'Venezuela', sk: 'Venezuela' },
+  'Puerto Rico': { en: 'Puerto Rico', sk: 'Portoriko' },
   Blend: { en: 'Blend', sk: 'Zmes' },
 };
 
@@ -272,8 +281,8 @@ export function localizedProcess(process: string | null | undefined, lang: Lang)
 export function localizedStockStatus(status: string | null | undefined, lang: Lang): string | null {
   if (!status) return null;
   const labels: Record<string, Record<Lang, string>> = {
-    'in-stock': { en: 'In stock', sk: 'Zásoba' },
-    'out-of-stock': { en: 'Out of stock', sk: 'Sklenené nie je' },
+    'in-stock': { en: 'In stock', sk: 'Skladom' },
+    'out-of-stock': { en: 'Out of stock', sk: 'Vypredané' },
     'pre-order': { en: 'Pre-order', sk: 'Predobjednávka' },
   };
   return labels[status]?.[lang] ?? status;

@@ -151,7 +151,7 @@ test('the brew timer follows the recipe, pauses and finishes', async ({ page }) 
 
 for (const [path, name, trail, hrefs] of [
   ['/scm/origins/colombia/', 'Breadcrumb', ['Home', 'Roasted coffee', 'By origin', 'Colombia'], ['/scm/', '/scm/coffees/', '/scm/origins/']],
-  ['/scm/sk/coffees/filter/', 'Omrvinková navigácia', ['Úvod', 'Pražená káva', 'Filter kávy'], ['/scm/sk/', '/scm/sk/coffees/']],
+  ['/scm/sk/coffees/filter/', 'Omrvinková navigácia', ['Úvod', 'Pražená káva', 'Kávy na filter'], ['/scm/sk/', '/scm/sk/coffees/']],
   ['/scm/brew-methods/v60/', 'Breadcrumb', ['Home', 'Brew Methods', 'V60'], ['/scm/']],
   ['/scm/coffees/', 'Breadcrumb', ['Home', 'Roasted coffee'], ['/scm/']],
   ['/scm/stats/', 'Breadcrumb', ['Home', 'What’s in the catalogue'], ['/scm/']],

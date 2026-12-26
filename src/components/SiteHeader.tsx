@@ -83,6 +83,8 @@ function ThemeToggle({ label }: { label: string }) {
       size="sm"
       onClick={cycle}
       aria-label={`${label}: ${THEME_LABELS[theme]}`}
+      // The label gives way where the header is tight: phones, and beside the full menu.
+      title={`${label}: ${THEME_LABELS[theme]}`}
       className="max-md:h-10"
     >
       <span aria-hidden="true" className={swap}>
@@ -91,7 +93,7 @@ function ThemeToggle({ label }: { label: string }) {
           return <Icon key={key} data-active={key === theme || undefined} />;
         })}
       </span>
-      <span aria-hidden="true" className={cn(swap, 'max-sm:hidden')}>
+      <span aria-hidden="true" className={cn(swap, 'max-sm:hidden xl:hidden')}>
         {themes.map((key) => (
           <span key={key} data-active={key === theme || undefined}>
             {THEME_LABELS[key]}

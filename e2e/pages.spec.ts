@@ -83,6 +83,7 @@ test('the header fits narrow phones and the narrowest full menu', async ({ page 
     await page.setViewportSize({ width, height: 800 });
     for (const path of ['/scm/stats/', '/scm/sk/stats/']) {
       await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
       const spill = await page.locator('header > div').evaluate((bar) => bar.lastElementChild!.getBoundingClientRect().right - bar.getBoundingClientRect().right);
       expect(spill, `${width}px ${path}`).toBeLessThanOrEqual(0.5);
     }

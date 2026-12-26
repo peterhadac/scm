@@ -59,6 +59,9 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
          [("Blend", None, "espresso", [(200, 8.49)])]),
         ("roast_recommended", "two-hands", "Brazil Doce Diamntina",
          [("Brazil", "natural", "espresso", [(200, 10.5), (500, 20.0), (1000, 32.0)])]),
+        # Advice in a sentence that names espresso first, then filter.
+        ("roast_advised", "casa-del-caffe", "Bolívia BIO",
+         [("Bolivia", None, "espresso", [(1000, 39.9), (500, 21.9), (250, 11.9)])]),
         # Sold once for automatic and once for espresso machines, at the same prices.
         ("roast_automat", "diamonds-roastery", "Guatemala Molino - zrnková káva",
          [("Guatemala", "washed", "espresso", [(250, 10.0), (500, 20.0), (1000, 38.0)] * 2)]),
@@ -86,6 +89,19 @@ def test_flags_what_a_real_page_does_not_settle(fixture, gap):
     reading = read((FIXTURES / f"{fixture}.html").read_text())
     assert (reading.outcome, reading.gaps) == (rules.COFFEE, [gap])
     assert all(e["status"] == "incomplete" for e in reading.entries)
+
+
+@pytest.mark.parametrize(
+    "body, roast_type",
+    [
+        ("<h3>Ako ju pripraviť</h3><p>Najlepšie vynikne ako espresso alebo v moke. V prekvapkávači je jemnejšia.</p>", "espresso"),
+        ("<p><b>Odporúčaná príprava:</b> Skvelá je na V60 a Chemex, no chutí aj ako espresso.</p>", "filter"),
+        ("<p>Dostupná v mletiach pre rôzne spôsoby prípravy, od espressa po filtrovanú kávu.</p>", None),
+        ("<p>Odporúčaná príprava: podľa chuti.</p>" + "<p>Kávu balíme do vreciek s ventilom.</p>" * 4 + "<p>Mletá espresso</p>", None),
+    ],
+)
+def test_the_first_method_in_labelled_advice_is_the_roast(body, roast_type):
+    assert [e["roast_type"] for e in read(page(body)).entries] == [roast_type]
 
 
 def test_shoptet_category_page_is_not_a_coffee():

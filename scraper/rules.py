@@ -69,6 +69,12 @@ CONFLICT = "conflicting origins"
 RECOMMENDED_RE = re.compile(
     r"(?:idealn\w+|odporucame ju|odporucame|vhodn\w+|hodi|volb\w+)\s+(?:\w+\s+){0,2}?(?:na|pre)\s+(?:pripravu\s+)?(espress|filt)"
 )
+# "Odporúčaná príprava: Skvele vynikne ako espresso, ale aj na filter": advice in a
+# sentence. As in a list of methods, the first one named counts.
+LABELLED_ADVICE_RE = re.compile(
+    r"(?<![a-z])(?:odporucana priprava ?:|ako ju pripravit(?![a-z])).{0,120}?(?<![a-z])"
+    r"(?:(?P<espresso>espress|automatick|pakov|moka)|(?P<filter>filt[er]|v60|chemex|aeropress|zalievan|prekvapk))"
+)
 PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
 UNIT_LINE_RE = re.compile(r"^(?:kg|gr|g)$", re.I)
 # Several bags sold together: one bag's weight isn't what the price buys.
@@ -319,8 +325,12 @@ def find_roast(soup, own, name):
     stated = extract_stated_roast_type(own) or _name_roast_type(_page_title(soup))
     if stated:
         return stated
-    advised = set(RECOMMENDED_RE.findall(_fold(own.get_text(" "))))
-    return {"espress": "espresso", "filt": "filter"}[advised.pop()] if len(advised) == 1 else None
+    text = _fold(own.get_text(" "))
+    advised = set(RECOMMENDED_RE.findall(text))
+    if len(advised) == 1:
+        return {"espress": "espresso", "filt": "filter"}[advised.pop()]
+    advice = LABELLED_ADVICE_RE.search(text)
+    return advice.lastgroup if advice else None
 
 
 def find_category_roast(soup):

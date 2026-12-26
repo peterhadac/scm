@@ -17,6 +17,9 @@ Run from the repo root. Keep `--pages` pointed at one directory outside the repo
    4. A shared rule in `rules.py`.
 4. **Save the page as a test.** Add it to `scraper/fixtures/` with an expected row in `test_rules.py`. Trim scripts, styles, long marketing text, reviews and contact details. Read the expected facts off the live page, not off the rule's output. Done when the test fails without your change and passes with it.
 5. **Compare again** into `/tmp/after.md` and diff the two reports. Done when every changed line is explained and each new price matches its page.
+6. **Changed what is kept or dropped, not only what is read?** Do a full trial run on a copy of the data (about 10 minutes):
+   `uv run --directory scraper python scrape.py --data-dir /tmp/trial --flagged-report /tmp/trial/flagged.md`
+   Then compare `/tmp/trial/products.yaml` with `data/products.yaml`. Done when you can explain every coffee that left the site.
 
 ## Gotchas
 

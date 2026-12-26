@@ -106,7 +106,7 @@ definitions:
       missing_fields:
         type: array
         minItems: 1
-        items: {enum: [price, is_coffee, product_page, error]}
+        items: {enum: [price, is_coffee, product_page, implausible_price, error]}
       last_seen: {type: string}
 
   not_a_product:

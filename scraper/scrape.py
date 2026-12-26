@@ -3,6 +3,7 @@ import asyncio
 import csv
 import os
 import re
+import shutil
 import time
 from contextlib import AsyncExitStack
 from datetime import date, timedelta
@@ -211,6 +212,10 @@ FETCH_CONFIG = CrawlerRunConfig(prefetch=True, cache_mode=CacheMode.BYPASS)
 # no longer be read, counted from the last good read. The site's table marks a
 # row as stale at the same age.
 FLAGGED_GRACE_DAYS = 21
+
+# Wait before trying roasters again that couldn't be reached. They were usually
+# throttled (HTTP 429) or timed out early in the run.
+SECOND_TRY_DELAY_SECONDS = 60
 
 # GitHub rejects an issue body over 65,536 characters.
 MAX_REPORT_CHARS = 60_000
@@ -472,14 +477,14 @@ def looks_like_product_link(href):
 
     Exact-segment matching against NON_PRODUCT_PATH_SEGMENTS (see its
     comment for why not substrings, issue #37). A bare site root (or its
-    /sk, /en language version) is never a product page — 28 homepage
+    /sk, /en, /it language version) is never a product page — 28 homepage
     self-links were cached as not_a_product before this check existed.
     Shopify nests real product pages under a collection (`/collections/<c>/products/<p>`), so "collections" only
     disqualifies a link when no "products" segment follows it.
     """
     path = urlparse(href).path.lower()
     segments = [s for s in path.split("/") if s]
-    if not segments or segments in (["sk"], ["en"]) or path.endswith(NON_PAGE_EXTENSIONS):
+    if not segments or (len(segments) == 1 and len(segments[0]) == 2) or path.endswith(NON_PAGE_EXTENSIONS):
         return False
     blocked = set(segments) & NON_PRODUCT_PATH_SEGMENTS
     if blocked == {"collections"} and "products" in segments:
@@ -963,7 +968,7 @@ def flagged_gaps(entry):
 
 GAP_LABELS = {
     "origin": "origin", "roast_type": "roast type", "weight_g": "weight", "price": "price",
-    "is_coffee": "whether it is coffee", "product_page": "a product on the page", "error": "anything (the rules crashed)",
+    "is_coffee": "whether it is coffee", "implausible_price": "a believable price per 100 g", "product_page": "a product on the page", "error": "anything (the rules crashed)",
 }
 
 
@@ -972,7 +977,7 @@ def build_flagged_report(products, roasters, known_urls=frozenset()):
 
     Becomes one GitHub issue per run (scrape.yml). `known_urls` were flagged before this run.
     """
-    sections, total = [], 0
+    new_lines, sections, total = [], [], 0
     for roaster in sorted(roasters, key=lambda r: r["name"].lower()):
         lines = {}
         for entry in products.get(roaster["slug"], []):
@@ -985,18 +990,24 @@ def build_flagged_report(products, roasters, known_urls=frozenset()):
             if entry.get("status") == "ok":
                 last_day = date.fromisoformat(entry["last_seen"]) + timedelta(days=FLAGGED_GRACE_DAYS)
                 until = f" (still on the site until {last_day.isoformat()})"
-            new = "" if entry["url"] in known_urls else "**new** "
             missing = ", ".join(GAP_LABELS.get(g, g) for g in gaps)
-            lines[entry["url"]] = f"- {new}[`{name}`]({entry['url']}): {missing}{until}"
+            lines[entry["url"]] = f"- [`{name}`]({entry['url']}): {missing}{until}"
         if lines:
             total += len(lines)
-            sections.append(f"## {roaster['name']} ({len(lines)})\n\n" + "\n".join(sorted(lines.values())))
+            new = sorted(line for url, line in lines.items() if url not in known_urls)
+            known = sorted(line for url, line in lines.items() if url in known_urls)
+            new_lines += [f"### {roaster['name']}\n\n" + "\n".join(new)] if new else []
+            if known:
+                summary = f"<summary>{roaster['name']} ({len(known)})</summary>"
+                sections.append(f"<details>{summary}\n\n" + "\n".join(known) + "\n\n</details>")
     if not total:
         return ""
     body = (
         f"{total} pages where the extraction rules could not find every fact. Each line says what is missing.\n\n"
         "To fix one, follow `docs/improving-extraction-rules.md`. If the page really doesn't state the fact, "
-        "leave it: the coffee stays off the site. The next run replaces this issue.\n\n" + "\n\n".join(sections)
+        "leave it: the coffee stays off the site. The next run replaces this issue.\n\n"
+        "## New since the last run\n\n" + ("\n\n".join(new_lines) or "Nothing new.")
+        + ("\n\n## Flagged before\n\n" + "\n\n".join(sections) if sections else "")
     )
     if len(body) > MAX_REPORT_CHARS:
         body = body[:MAX_REPORT_CHARS].rsplit("\n", 1)[0] + "\n\nThe list is cut here because it is too long for one issue."
@@ -1143,24 +1154,6 @@ def escalate_repeated_failures(records, threshold=CONSECUTIVE_NON_OK_ALERT_THRES
             )
 
 
-def check_urls(status_records, threshold=10):
-    """Print a distinct ``::warning::`` annotation for roasters with many URLs.
-
-    This helps identify roasters that might have changed their site structure
-    or have an unusually large number of products that might need manual review.
-    """
-    for slug, record in status_records.items():
-        if not isinstance(record, dict):
-            continue
-        product_count = record.get("product_count", 0)
-        if product_count >= threshold:
-            name = record.get("name", slug)
-            print(
-                f"::warning::Roaster '{name}' has {product_count} products - consider reviewing "
-                "the product list for completeness and accuracy"
-            )
-
-
 async def run(
     only=None,
     roasters_path=ROASTERS_PATH,
@@ -1272,6 +1265,11 @@ async def run(
                 save_products(products, products_path)
 
         await _gather_or_cancel(process_one(roaster) for roaster in roasters)
+        unreached = [r for r in roasters if statuses[r["name"]] == "failed"]
+        if unreached:
+            print(f"second try: {', '.join(r['name'] for r in unreached)}")
+            await asyncio.sleep(SECOND_TRY_DELAY_SECONDS)
+            await _gather_or_cancel(process_one(roaster) for roaster in unreached)
 
     # Build products_by_slug for product count/URLs in scrape_status
     products_by_slug = {slug: entries for slug, entries in products.items() if entries}
@@ -1298,7 +1296,6 @@ async def run(
     # that's been stuck non-ok for CONSECUTIVE_NON_OK_ALERT_THRESHOLD+ runs.
     emit_warning_annotations(statuses_by_slug)
     write_github_step_summary(statuses_by_slug, None, status_records)
-    check_urls(status_records)
     escalate_repeated_failures(status_records)
 
     # Price time series (issue #41): appended after every roaster has
@@ -1318,9 +1315,17 @@ async def run(
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="limit the run to roasters whose name contains this substring")
+    parser.add_argument("--data-dir", type=Path, help="read and write a copy of data/ here instead, for a trial run")
     parser.add_argument("--flagged-report", type=Path, help="write the list of flagged pages here (empty when there are none)")
     args = parser.parse_args()
-    asyncio.run(run(only=args.only, flagged_path=args.flagged_report))
+    paths = {}
+    if args.data_dir:
+        args.data_dir.mkdir(parents=True, exist_ok=True)
+        for key, path in (("products_path", PRODUCTS_PATH), ("status_path", STATUS_PATH), ("history_path", HISTORY_PATH)):
+            paths[key] = args.data_dir / path.name
+            if not paths[key].exists():
+                shutil.copy(path, paths[key])
+    asyncio.run(run(only=args.only, flagged_path=args.flagged_report, **paths))
 
 
 if __name__ == "__main__":

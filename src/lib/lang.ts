@@ -3,8 +3,8 @@
 // alone is enough — no routing integration needed.
 import type { Lang } from './i18n';
 
-export function langFromPath(pathname: string): Lang {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// `base` is the site's base path without its trailing slash, e.g. '/scm'.
+export function langFromPath(pathname: string, base: string): Lang {
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
   return rest === '/sk' || rest.startsWith('/sk/') ? 'sk' : 'en';
 }

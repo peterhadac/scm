@@ -8,8 +8,9 @@
     "scrape:setup": "uv run --directory scraper crawl4ai-setup",
     "typecheck": "astro check",
     "test": "uv run --directory scraper pytest",
+    "test:unit": "playwright test -c playwright.unit.config.ts",
     "test:e2e": "playwright test",
-    "check": "pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm test:unit && pnpm test && pnpm build"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",

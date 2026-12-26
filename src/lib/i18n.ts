@@ -193,7 +193,7 @@ export const UI = {
 } satisfies Record<Lang, Record<string, string | ((...args: never[]) => string)>>;
 
 // Display labels for controlled-vocabulary fields, keyed by the canonical
-// English value stored in data/products.yaml (see CLAUDE.md's Data Schema).
+// English value stored in data/products.yaml (see the root CLAUDE.md's Data Schema).
 // These only change the *rendered* text — filtering/sorting keeps comparing
 // the stable English key (see CoffeeTable.astro), so switching language
 // never changes which rows match a given filter.
@@ -221,7 +221,7 @@ export const ROAST_TYPE_LABELS: Record<string, Record<Lang, string>> = {
 // Proper-cased Slovak display names for data/coffee_origins.yaml's canonical
 // English keys (that file's own Slovak entries are lowercase parsing
 // aliases, not display-cased names, so they aren't reused directly here).
-// "Blend" is the sentinel CLAUDE.md documents for unmatched multi-origin
+// "Blend" is the sentinel the root CLAUDE.md documents for unmatched multi-origin
 // products, not a country from coffee_origins.yaml.
 export const ORIGIN_LABELS: Record<string, Record<Lang, string>> = {
   Ethiopia: { en: 'Ethiopia', sk: 'Etiópia' },

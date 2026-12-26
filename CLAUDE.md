@@ -20,21 +20,16 @@ data/
   products.yaml        ← per-product intermediate: fields, page_hash, status, packaging (see Architecture.md)
   scrape_status.yaml    ← per-roaster health: status + consecutive_non_ok streak, committed alongside products.yaml (see "Observability" below)
   price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant, roast_type), `roast_type` set only for a URL split into several roast types, appended only when that tier's price is new or changed; a no-change run appends nothing
-src/
-  layouts/Layout.astro   ← page shell: header island + main + footer, plus the non-UI inline scripts (theme pre-paint, lang persistence, analytics)
-  pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below
-  content/docs/          ← MDX for about-data only
-  components/ui/*.tsx    ← shadcn/ui components (installed by the shadcn CLI; ours to edit)
-  components/SiteHeader.tsx ← header island: search, theme toggle, main menu (a Sheet at every width)
-  components/CoffeeTable.astro  ← build-time half of the table: selects rows, computes summary/best value, localizes labels
-  components/CoffeeTableIsland.tsx ← hydrated table UI: search, filters, sorting, shadcn Table
+src/                   ← the Astro site; rules and page list in src/CLAUDE.md
+  pages/               ← routes; pages/sk/ mirrors every page in Slovak
+  components/          ← page components and React islands; components/ui/ holds shadcn/ui
   lib/coffees.ts       ← build-time data layer: reads data/products.yaml + roasters.yaml, flattens to table rows
-  lib/i18n.ts           ← EN/SK UI string table + origin/process/roast_type display-label maps
-  lib/lang.ts           ← lang-from-URL-path helper (issue #121, replaces Starlight's locale routing)
-  lib/nav.ts            ← header nav data (EN/SK label pairs + hrefs)
-astro.config.mjs       ← Astro config (site + base for project Pages; @astrojs/mdx + @astrojs/sitemap + @astrojs/react integrations)
-package.json           ← astro, @astrojs/mdx, @astrojs/sitemap, @astrojs/react + react, cn (pnpm)
-components.json        ← shadcn/ui CLI config (new-york style, @/ aliases → src/)
+  lib/mapData.ts       ← town coordinates (CITY_COORDS) for the roaster map
+  lib/i18n.ts          ← EN/SK table strings + origin/process/roast_type display labels
+  styles/              ← tailwind.css (design tokens), transitions.css (motion)
+astro.config.mjs       ← Astro config; `site` and `base: '/scm'` are needed for project Pages, or links 404
+package.json           ← site dependencies and scripts (pnpm)
+components.json        ← shadcn/ui CLI config
 .github/workflows/
   scrape.yml           ← daily cron, commits products.yaml (its push does NOT trigger pages.yml — see below)
   pages.yml            ← build Astro + deploy to Pages on push to main / scrape.yml completion / manual
@@ -279,234 +274,16 @@ permissions:
 
 The `build` job additionally guards `if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'`, so a failed/cancelled scrape run doesn't trigger a pointless (or stale) rebuild.
 
-Steps: checkout → setup-node → `npm ci` → `npm run build` → `actions/upload-pages-artifact` (path `dist/`) → `actions/deploy-pages`. Set Pages source to "GitHub Actions" in repo settings.
+Steps: checkout → setup pnpm → setup-node → `pnpm install --frozen-lockfile` → `pnpm build` → `actions/upload-pages-artifact` (path `dist/`) → `actions/deploy-pages`. Set Pages source to "GitHub Actions" in repo settings.
 
-## Astro Site (custom layout, no Starlight)
+## Astro Site (`src/`)
 
-Originally built on [Starlight](https://starlight.astro.build/) (a docs
-framework); dropped in favor of a hand-rolled `Layout.astro` (issue #82 →
-#121, Phase A) since a filterable data table plus a handful of content
-pages don't need a docs-site shell. Every page renders through
-`src/layouts/Layout.astro` — header/nav/language-switcher/theme-toggle/
-footer. React is available only as the runtime for shadcn/ui components
-(see "UI components" below).
+Read [`src/CLAUDE.md`](./src/CLAUDE.md) before you plan or change anything on the site. Claude Code loads it by itself only when you open a file in `src/`. These rules also matter outside `src/`:
 
-- **UI components — shadcn/ui only** (binding, see `PRODUCT.md`): every UI
-  element comes from shadcn/ui. Install upstream components with
-  `npx shadcn@latest add <name>` (config in `components.json`, style
-  `new-york`, React via `@astrojs/react`), which writes
-  `src/components/ui/<name>.tsx`. Those files are ours to edit (shadcn's
-  model): local changes so far are the Badge process variants
-  (`washed`/`honey`/`natural`/`process`, drawn as trail marks), display-face CardTitle/SheetTitle, `text-link` on the `link` variants, and
-  `containerClassName` props on Table and NativeSelect, no checkbox-cell padding rule on Table. Upstream components
-  import `cn` from the `cn` npm package (shadcn's clsx + tailwind-merge
-  replacement); `src/lib/utils.ts` re-exports it. Icons are `lucide-react`.
-  - **Static by default**: a shadcn component used in an `.astro` file
-    without a `client:*` directive renders to plain HTML and ships no JS.
-    Six islands hydrate: `SiteHeader` (every page),
-    `FilterRecipe` (the recipe finder), `CoffeeTableIsland` (the table pages),
-    `RoasterMapIsland` (map page), `RidgeWalk` (homepage,
-    `client:visible`) and `BrewTimer` (brew pages, `client:visible`).
-  - **`asChild` doesn't cross the Astro→React boundary**: Astro wraps
-    slotted children in its own element, so Radix `Slot` never reaches the
-    `<a>`. In `.astro` files style links with
-    `class={cn(buttonVariants({...}), ...)}` instead of
-    `<Button asChild><a/></Button>`; `asChild` is fine inside `.tsx`.
-  - **Shared pieces of our own**, used instead of repeating their classes:
-    `Signpost.astro` (every link plate; `tone`, `direction`, `size`),
-    `SignpostPole.astro` (the pole plates hang on), `TextLink.tsx` (every
-    link in running text; adds the new-tab attributes for other sites) and
-    the `full-bleed` utility in `tailwind.css` (a band as wide as the screen).
-  - **Page shell** (`Layout.astro`, all from `NAV` in `src/lib/nav.ts`):
-    `Breadcrumbs.tsx` on every page but the homepage and 404 (trail from
-    `breadcrumbs()`; pass `crumb` to Layout when the title is too long for it)
-    and `SiteFooter.astro`, dark in both themes through `.spruce-ground`.
-  - **From 21st.dev**, adapted: `ui/map.tsx` (mapcn, on MapLibre), `ui/comparison-table.tsx` and the histogram in
-    `PriceRuler.tsx`. The filters, search, timer, sparkline, menu, breadcrumb and footer follow 21st
-    designs but are built from shadcn parts.
-  - **Composite components that need JSX logic** (e.g. a mapped table) go
-    in their own `.tsx` file (`DigestTable.tsx`, `mdxComponents.tsx`):
-    `.astro` frontmatter can't contain JSX.
-  - **MDX**: about-data passes `components={mdxComponents}` to
-    `<Content />`, so Markdown tables render as shadcn Table, and wrap it in
-    `.prose-scm` for long-form typography.
-  - Never accept shadcn CLI edits that add its default neutral palette to
-    `tailwind.css`; every colour role there maps to `Design.md`.
-
-- **Motion — transitions.dev only** (binding, set by the owner 2026-12-24):
-  every transition comes from <https://transitions.dev/library.html>, adapted
-  in `src/styles/transitions.css`. Any new or changed UI uses the matching
-  recipe; the list of what is used where is in `Design.md` ("Motion").
-  shadcn CLI output arrives with `animate-in`/`transition-all` classes:
-  replace them with the recipe.
-
-- **Pages** (`src/pages/` + `src/pages/sk/` mirrors; routes are thin, the
-  layout lives in a component that takes `lang`):
-  - `coffees/*.astro` and `origins/[slug].astro`: `CoffeeTable.astro` with a `title`. It
-    renders `CoffeeKinds.astro` (category links) and the island, which draws
-    the h1, the country outline and `PriceRuler.tsx` (a shadcn Slider that
-    filters by price per 100 g) above the table. Rows come from
-    `selectCoffees()` (`src/lib/coffees.ts`).
-  - `drinks/[slug].astro`: `DrinkPage.astro`, data in `src/lib/drinks.ts`.
-  - `brew-methods/[method].astro`: `BrewPage.astro`, data in
-    `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
-    cold brew), and its `pours` set how high the water stands.
-    The timer asks for the number of cups first (`servings` rows up to
-    `times.maxCups`), scales every amount to it, and shows the method's steps
-    beside the clock with the current one marked.
-  - `filter-recipe.astro`: `FilterRecipePage.astro` with the hydrated
-    `FilterRecipe.tsx`; every number and its source is in
-    `src/lib/filterRecipe.ts`, and it feeds `BrewTimer.tsx`.
-  - `this-week.astro` (`WeeklyDigest.astro`): price changes on one signpost,
-    one plate per coffee (`changesByCoffee()` in `src/lib/digest.ts` joins its
-    bag sizes; a coffee sold in both roasts counts once). When no shop was read inside the
-    window it says so and shows the last week that was checked.
-  - `stats.astro` (`StatsView.astro`), `ai-coffee.astro` (`AiPicker.astro`),
-    `origins/index.astro`.
-  - `map.astro` (`RoasterMap.astro`): every roaster, scraped (`roasters.yaml`)
-    or not (`other-roasters.yaml`), as a list by town and as
-    `RoasterMapIsland.tsx`: one numbered dot per town (yellow if we scrape
-    anyone there) on [OpenFreeMap](https://openfreemap.org/) tiles, no key
-    needed. `src/lib/spread.ts` keeps dots from covering each other.
-  - `about-data.astro` is the only page still written in MDX
-    (`src/content/docs/**/about-data.mdx`, schema in `src/content.config.ts`),
-    with `FieldSpecimen.astro` showing one real record.
-- **Theme**: `src/styles/tailwind.css` is the single source of design
-  tokens: shadcn's semantic roles (`--background`, `--primary`, `--muted`,
-  `--border`, …) with explicit light and dark values from `Design.md`'s
-  signpost palette, plus `--link`/`--ring` (trail blue, since yellow is
-  unreadable on white). It also holds
-  the two brand shapes, `.signpost` (link plates) and `.trail-mark` (process
-  marks). `custom.css` only self-hosts Sofia Sans and Sofia Sans Extra
-  Condensed. Preflight is on; `.prose-scm` (components layer,
-  zero-specificity `:where()`) styles long-form content and is opt-in by
-  class so it can't leak into components.
-- **Homepage**: `HomePage.astro` renders both languages: `HomeHero.astro`
-  (Slovakia drawn at build time by `src/lib/slovakia.ts`; each town dot links
-  to `/map/#<town>`), `RidgeWalk.tsx` (hydrated on scroll: every bag
-  as one step of a price-per-100 g ridge, walked with a shadcn Slider),
-  `PriceSigns.astro` (a signpost with the lowest price per category; both
-  skip probable scrape errors via `coffeesByPrice()`), and
-  `OriginList.astro` (shared with the origins page).
-- **Data source**: `src/lib/coffees.ts` reads `data/products.yaml` +
-  `roasters.yaml` directly at build time (via `js-yaml`) and flattens them
-  into table rows consumed by `CoffeeTable.astro`, which hands them to the
-  island as props — no separate generated
-  JSON file, and local dev uses the same real data. A new scrape requires a
-  rebuild (handled by `pages.yml`).
-- **`astro.config.mjs`**: set `site: 'https://<user>.github.io'` and
-  `base: '/scm'` for a project Pages site, or links 404. Integrations are
-  `@astrojs/mdx` (content-collection MDX), `@astrojs/sitemap` (bundled
-  automatically by Starlight before; now explicit), and `@astrojs/react`
-  (shadcn/ui components).
-- **UI**: filterable/sortable table (`CoffeeTableIsland.tsx`)
-  - One row per coffee (product URL), shown at its cheapest pack per 100 g
-    ("from €3.89"); weight, price and sorting all describe that pack. An
-    "N options" button under the name opens a Popover with every pack that
-    matches the filters. `CoffeeTable.astro` still ships one entry per pack;
-    `groupByCoffee()` in the island groups them after filtering, and the
-    price limit applies to the cheapest pack
-  - Header search (`SearchMenu.tsx`, ⌘K / Ctrl+K, every page): its code and
-    `search.json` / `sk/search.json` (`src/lib/search.ts`) load on first open
-  - Compare: tick up to 3 rows (`CompareTray.tsx`), then a sheet shows them,
-    each at the pack its row shows, side by side with price history from `price_history.csv`
-  - Search (diacritics-folded) + one `MultiSelect.tsx` (Popover + Command, any
-    number of choices) per filter in the toolbar: roaster,
-    origin, process, and roast (hidden on the roast-type pages; the decaf
-    page, `decaf` prop (#306), keeps it since decafs come in every roast)
-  - The "Decaf" badge (`.ct-decaf-tag`, the e2e hook) shows whether or not
-    the coffee's process is known
-  - Sort: any column header, defaulting to price per 100 g ascending (the
-    product's core comparison); rows with no value for the sort column stay
-    at the bottom either way
-  - The row with the lowest €/100g carries a "Best value" badge and a light
-    muted tint (only with 3+ coffees on the page); the price ruler above
-    the table uses the same figures
-  - Probable scrape errors (one product listing the same price for
-    several different weights) still show, but with a "Price unclear"
-    badge, a struck-through €/100g, an empty `data-per100g`, and sorting
-    with the no-value rows; they never become "Best value" or the summary
-    figure (`priceSuspects()` in `src/lib/coffees.ts`)
-  - Rows show weight with units, the packaging variant's value (the
-    "Option: value" prefix stripped; bare weights like "500g" dropped),
-    and the roast type under the coffee name; on mobile the roaster,
-    roast type and process fold into that line and the price cell stacks
-    €/100g over price · weight
-  - **Responsive (content-driven, not device-driven):** the full
-    seven-column table needs ~1024px, so the `lg` breakpoint (not `md`)
-    switches between it and the compact layout (meta line under the name,
-    stacked €/100g · price · weight cell). Below `lg` the price column's
-    header sorts by €/100g (its own column is hidden there), filters open
-    in a bottom Sheet with a "Show N coffees" button instead of the toolbar,
-    the per-row report flag is hidden, and form controls use 16px text so
-    iOS doesn't zoom on focus. Short viewports (`short:` variant, max-height
-    500px, e.g. phones in landscape) drop `position: sticky` from the
-    header, toolbar and column headers. The header strip turns solid once
-    the page scrolls.
-  - Prices use `formatEur(amount, lang)` (`src/lib/i18n.ts`): "€3.00" in
-    English, "3,00 €" in Slovak
-  - `#result-count` is empty in the server HTML and filled after
-    hydration; the e2e suite uses it as the "interactive" signal.
-  - **Freshness is computed against the visitor's clock, not the build's**
-    (a site whose scraper stops also stops rebuilding, so build-time ages
-    would freeze at "fresh"). The island starts from the build timestamp
-    (so server and client HTML match) and switches to `Date.now()` on
-    hydration; `FreshnessBadge.astro` re-checks with a tiny inline script.
-    - Data older than 8 days: the summary drops its pulsing "updated N days
-      ago" and a one-line shadcn Alert above the toolbar says it instead.
-    - **Stale rows** (issue #28, restored after #151 removed it): a row
-      whose `last_seen` is over 21 days old gets a quiet clock icon beside
-      its €/100g, with the date in a title and sr-only text; a line below the
-      table explains it. While the whole table is overdue, only rows older than the
-      last update get the clock.
-  - Applied filters show as removable chips under the toolbar (on desktop
-    only the price limit does: the filter buttons show their own value); the empty
-    state names its cause (search, filters, or both) and offers Clear.
-  - Accessibility: the table has an sr-only caption naming the sort;
-    coffee links announce "(opens in a new tab)"; the per-row report flag
-    is out of the tab order (screen readers still reach it, keyboard users
-    have the footer's "Report a problem").
-- **Internationalization (English + Slovak)**: fully custom (issue #121) —
-  no framework i18n integration, since routing was already hand-managed
-  via content collections and dynamic routes even under Starlight.
-  `src/lib/lang.ts`'s `langFromPath()`/`localePath()` derive/rewrite the
-  locale from the URL's `/sk` prefix; `src/lib/nav.ts` holds the nav data
-  (EN/SK label pairs + hrefs) `Layout.astro` renders as the header nav.
-  - **Content pages**: every page has a 1:1 mirror under `/sk/` (both the
-    hand-written `.astro` pages and the `src/content/docs/sk/` MDX mirrors
-    for about-data), with hand-written Slovak prose/labels.
-  - **Coffee wording, English or Slovak:** use the term in
-    [`GLOSSARY.md`](./GLOSSARY.md) before writing or translating site text; add a
-    missing term there first.
-  - **Table UI strings and data-field display translation**:
-    `src/lib/i18n.ts` holds the EN/SK string table (`UI`) plus display-label
-    maps for the controlled-vocabulary fields (`ORIGIN_LABELS`,
-    `PROCESS_LABELS`, `ROAST_TYPE_LABELS`, keyed by the canonical English
-    value from `data/products.yaml`). Components take an explicit `lang`
-    prop from their page; `CoffeeTable.astro` localizes labels at build
-    time and passes `lang` to the island. Only the
-    *rendered* text changes with language — every
-    `data-origin`/`data-process`/`data-roast` attribute (and the filter
-    filter option **values**) stays the stable English key from
-    `products.yaml`, so switching language never changes which rows match a
-    filter. Coffee `name` and `roaster` are never translated — they're
-    scraped proper nouns linking out to the roaster's own untranslated page.
-  - **Persistence**: an inline script in `Layout.astro`'s `<head>` stores the
-    chosen language in `localStorage` on first visit or on an explicit
-    `.lang-switch` click, and redirects to that language's mirror of the
-    current path on any other load if it doesn't already match — safe
-    because every page has a 1:1 `/sk` counterpart, so the redirect is just
-    a path-segment swap. (Writing on *every* load instead of just those two
-    triggers was tried and breaks the switcher — the destination page would
-    immediately read back its own just-visited language and bounce.)
-- **Light/dark theme**: a three-state toggle (`auto` → `light` → `dark` →
-  `auto`) in the `SiteHeader` island, persisted in `localStorage`
-  (`scm-theme`) and applied via `data-theme` on `<html>`: absence of the
-  attribute means "auto" (follows `prefers-color-scheme`). `tailwind.css`'s
-  token blocks and its custom `dark` variant (used by `dark:` classes in
-  shadcn components) both honour that contract. A pre-paint inline script
-  in `<head>` applies any stored preference before first render (no
-  flash).
+- **UI is built only from shadcn/ui** (see [`PRODUCT.md`](./PRODUCT.md)), **and motion only from transitions.dev** (see [`Design.md`](./Design.md)).
+- **Design tokens live only in `src/styles/tailwind.css`.** Undo shadcn CLI edits that add its default palette there.
+- **Every page exists in English and, at the same path, under `/sk/`.** Change both.
+- **`origin`, `process` and `roast_type` values are the site's filter keys and `data-*` attributes**, in both languages. A new value needs an English and a Slovak label in `src/lib/i18n.ts`, or the site shows the raw key.
 
 ## Brand & Design System
 

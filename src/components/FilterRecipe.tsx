@@ -68,7 +68,7 @@ const T = {
     water: 'Voda z kanvice',
     grind: 'Mletie',
     c40: (n: number) => `Asi ${n} klikov na Comandante C40. Iné mlynčeky majú inú nulu, preto začnite svojím bežným nastavením na V60 a posúvajte ho o kroky nižšie.`,
-    coffees: { washed: 'Umyté filter kávy', honey: 'Medové filter kávy', natural: 'Prírodné filter kávy', anaerobic: 'Anaeróbne filter kávy' },
+    coffees: { washed: 'Premyté kávy na filter', honey: 'Honey kávy na filter', natural: 'Naturálne kávy na filter', anaerobic: 'Anaeróbne kávy na filter' },
     coffeesNote: (shown: number, all: number) => `Najlacnejšie za 100 g: ${shown} z ${all}. Obchody málokedy uvádzajú stupeň praženia, overte si ho pred kúpou.`,
     newTab: '(otvorí sa v novej karte)',
     fine: 'jemné',

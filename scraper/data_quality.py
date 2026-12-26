@@ -98,7 +98,7 @@ def summarize(before, after, status):
     for column in COUNTS:
         fact = column.removeprefix("missing_")
         label = column.capitalize() if fact == column else f"Missing `{fact}`"
-        change = f"{now[column] - previous[column]:+d}" if before else "no earlier run"
+        change = f"{now[column] - previous[column]:+d}" if before else "–"
         lines.append(f"| {label} | {now[column]} | {change} |")
     return "\n".join(lines) + "\n"
 

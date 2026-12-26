@@ -67,8 +67,8 @@ def describe_problem(name, record, entries, history):
         now, high, day = drop
         missing = Counter({fact: now[f"missing_{fact}"] for fact in FACTS if now[f"missing_{fact}"]})
         problem = (
-            f"Roaster **{name}** was read without errors (last status: `ok`), but only {now['read']} of its coffees "
-            f"could be read in full. It was {high} until {day}. "
+            f"Roaster **{name}** was read without errors (last status: `ok`), but the coffees that could be "
+            f"read in full are down to {now['read']}. There were {high} until {day}. "
         )
         if missing:
             problem += f"Most often missing: {', '.join(f'`{f}` {n}×' for f, n in missing.most_common(3))}."

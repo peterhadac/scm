@@ -88,7 +88,7 @@ def test_opens_an_issue_when_far_fewer_coffees_are_read():
     products = coffees(4, [["price"], ["price", "roast_type"], ["price"]])
     [action] = plan(ROASTERS, record(), products, [], history(("2026-12-01", 10), ("2026-12-26", 4)))
     assert (action.kind, action.title) == ("create", TITLE)
-    assert "only 4 of its coffees could be read in full. It was 10 until 2026-12-25." in action.text
+    assert "the coffees that could be read in full are down to 4. There were 10 until 2026-12-25." in action.text
     assert "Most often missing: `price` 3×, `roast_type` 1×." in action.text
     assert "closed when the number recovers, or the higher one is more than 14 days old." in action.text
 

@@ -129,7 +129,7 @@ def test_no_history_is_no_drop():
 
 def test_summary_shows_totals_and_change():
     first = add_run([], run("2026-12-25"), {"a": oks(3, "2026-12-25"), "b": oks(2, "2026-12-25")})
-    assert "| Read | 5 | no earlier run |" in summarize([], first, run("2026-12-25"))
+    assert "| Read | 5 | – |" in summarize([], first, run("2026-12-25"))
 
     second = add_run(first, run(), {"a": oks(1), "b": [*oks(2), gap("incomplete", "i", "weight_g")]})
     text = summarize(first, second, run())

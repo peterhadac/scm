@@ -49,15 +49,8 @@ interface ProductEntry {
   // blend_origins lists the component countries when the page stated them.
   blend?: true;
   blend_origins?: string[];
-  // New optional fields (schema v22: issues #89, #139, #141, #138, #140, #142)
   is_decaffeinated?: boolean;
   stock_status?: string;
-  tasting_notes?: string;
-  brewing_recommendations?: string;
-  sweetness?: number;
-  acidity?: number;
-  body?: number;
-  bitterness?: number;
 }
 
 interface Roaster {
@@ -84,15 +77,8 @@ export interface CoffeeRow {
   // JSON.stringify, so coffees.json stays clean for single-origin rows.
   blend?: true;
   blend_origins?: string[];
-  // New optional fields (schema v22: issues #89, #139, #141, #138, #140, #142)
   is_decaffeinated?: boolean;
   stock_status?: string;
-  tasting_notes?: string;
-  brewing_recommendations?: string;
-  sweetness?: number;
-  acidity?: number;
-  body?: number;
-  bitterness?: number;
 }
 
 function loadYaml<T>(relativePath: string): T {

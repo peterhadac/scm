@@ -16,6 +16,9 @@ import path from 'node:path';
 export interface PricePoint {
   date: string;
   price: number;
+  // The shop's price as first read by the extraction rules, where the old AI
+  // extraction had recorded another one: not a price change.
+  corrected?: true;
 }
 
 // Minimal RFC-4180-ish line splitter: the `name` column is quoted by
@@ -62,8 +65,9 @@ export function seriesFor(
 ): PricePoint[] {
   const shared = history.get(historyKey(row.url, row.weight_g, row.variant)) ?? [];
   const own = history.get(historyKey(row.url, row.weight_g, row.variant, row.roast_type)) ?? [];
-  if (own.length === 0) return shared;
-  return [...shared, ...own].sort((a, b) => a.date.localeCompare(b.date));
+  const series = own.length === 0 ? shared : [...shared, ...own].sort((a, b) => a.date.localeCompare(b.date));
+  // What was recorded before a correction was misread.
+  return series.slice(Math.max(0, series.findLastIndex((p) => p.corrected)));
 }
 
 export function loadPriceHistory(
@@ -77,20 +81,21 @@ export function loadPriceHistory(
   // the '\r' in the last column and give those rows a key nothing looks up.
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   // Header order is a contract with the scraper's PRICE_HISTORY_COLUMNS:
-  // date,roaster,url,weight_g,price,name,variant,roast_type — a row written
-  // before one of the last two columns existed simply lacks that field, so
+  // date,roaster,url,weight_g,price,name,variant,roast_type,correction — a row
+  // written before one of the last three columns existed simply lacks that field, so
   // it comes back `undefined` and falls through to "" below, same as an
   // explicitly blank value.
   for (const line of lines.slice(1)) {
     if (!line.trim()) continue;
-    const [date, , url, weightRaw, priceRaw, , variantRaw, roastTypeRaw] = splitCsvLine(line);
+    const [date, , url, weightRaw, priceRaw, , variantRaw, roastTypeRaw, correctionRaw] = splitCsvLine(line);
     const weightG = Number.parseInt(weightRaw, 10);
     const price = Number.parseFloat(priceRaw);
     if (!date || !url || Number.isNaN(weightG) || Number.isNaN(price)) continue;
     const key = historyKey(url, weightG, variantRaw || '', roastTypeRaw || '');
+    const point: PricePoint = { date, price, ...(correctionRaw === '1' && { corrected: true as const }) };
     const points = series.get(key);
-    if (points) points.push({ date, price });
-    else series.set(key, [{ date, price }]);
+    if (points) points.push(point);
+    else series.set(key, [point]);
   }
   // Rows are appended chronologically by the scraper, but sort defensively —
   // a hand-edit or merge shouldn't quietly flip a sparkline's direction.

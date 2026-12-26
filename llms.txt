@@ -5,7 +5,7 @@ taken from roaster websites, stored as JSON, and published via GitHub Pages.
 
 ## Tech Stack
 - Frontend: Astro + custom layout (no Starlight)
-- Data: Python scraper with crawl4ai + OpenRouter LLM
+- Data: Python scraper with crawl4ai and fixed extraction rules (no AI)
 - Deployment: GitHub Actions + GitHub Pages
 
 ## Project Structure

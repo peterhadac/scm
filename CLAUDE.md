@@ -2,7 +2,7 @@
 
 Daily-scraped catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as JSON, and published via GitHub Pages (plain Astro, custom layout — see [issue #82](https://github.com/peterhadac/scm/issues/82)/[#121](https://github.com/peterhadac/scm/issues/121)).
 
-> See [`Architecture.md`](./Architecture.md) for the full scraping pipeline: crawl4ai-based per-product discovery, hash-gated extraction, and normalization into the `data/products.yaml` artifact below.
+> See [`Architecture.md`](./Architecture.md) for the full scraping pipeline: crawl4ai-based per-product discovery, rule-based extraction, and normalization into the `data/products.yaml` artifact below.
 
 ## Architecture
 
@@ -10,14 +10,15 @@ Daily-scraped catalogue of coffees available on the Slovak market, scraped from 
 roasters.yaml          ← seed list of roasters + per-site scraper overrides + slug/metadata
 other-roasters.yaml    ← Slovak roasteries we don't scrape (name, city, optional url), only for the map page; the scraper never reads it
 scraper/
-  scrape.py            ← main entrypoint: crawl4ai discover → hash-gate → AI extract → normalize/validate → products.yaml
-  rules.py             ← reads a product page with fixed rules, no AI (not used by the scrape yet, see below)
+  scrape.py            ← main entrypoint: discover → fetch → rules.py → keep or flag → products.yaml
+  rules.py             ← reads one product page with fixed rules, no AI
+  normalize.py         ← shop-platform data + controlled vocabularies, shared by scrape.py and rules.py
   compare_rules.py     ← report: what rules.py reads vs what data/products.yaml stores
   fixtures/            ← trimmed real shop pages for test_rules.py
   pyproject.toml       ← uv project: runtime deps + pytest dev dep
   uv.lock              ← pinned lockfile
 data/
-  products.yaml        ← per-product intermediate: fields, page_hash, status, packaging (see Architecture.md)
+  products.yaml        ← per-product intermediate: fields, status, packaging (see Architecture.md)
   scrape_status.yaml    ← per-roaster health: status + consecutive_non_ok streak, committed alongside products.yaml (see "Observability" below)
   price_history.csv     ← append-only price time series (issue #41): one row per (date, roaster, url, weight_g, variant, roast_type), `roast_type` set only for a URL split into several roast types, appended only when that tier's price is new or changed; a no-change run appends nothing
 src/
@@ -51,15 +52,13 @@ for the validated shape. Each entry is one of:
 - **`status: ok`** — `name`, `url`, `origin`, `roast_type`, and every
   `packaging` tier's `weight_g`/`price` are all non-null. `process` may
   still be `null` (many roasters don't publish it).
-- **`status: incomplete`** — a genuine coffee product, but missing one of
-  `origin`/`roast_type`/`weight_g`/`price` (listed in `missing_fields`).
-  Excluded from the site until fixed; kept in `products.yaml` so hash-gating
-  still applies — though an unchanged page is still re-extracted on up to
-  `MAX_INCOMPLETE_REEXTRACTIONS` (3) later runs (tracked per entry as
-  `reextract_attempts`, issue #36) so a flaky extraction self-heals; after
-  that it hash-gates normally until the page changes.
-- **`status: not_a_product`** — the discovered URL wasn't a single coffee
-  product page.
+  An `ok` entry with a `flagged` list keeps its last good facts because its
+  page can't be read any more; it leaves the site 21 days after `last_seen`.
+- **`status: incomplete`** — a coffee missing `origin`, `roast_type` or a
+  weight (listed in `missing_fields`). Not on the site.
+- **`status: unclear`** — a page the rules can't settle: no readable price, or
+  no sign that it is coffee (`missing_fields`). Not on the site.
+- **`status: not_a_product`** — not a single coffee's product page.
 
 Controlled vocabularies (translated to English at scrape time regardless of
 source language):
@@ -67,14 +66,8 @@ source language):
   `carbonic-maceration` | `other` | `null`
 - `roast_type`: `filter` | `espresso` | `nespresso` (Nespresso-compatible
   capsules) | `drip-bag` (single-serve drip bags) — never `null` on an `ok`
-  entry. Set in this order: a capsule or drip-bag word in the name; a name
-  that says exactly one of espresso or filter; the roaster's stated label on
-  the page; the model; the category hint. Grind options (`"V60"`,
-  `"Mletá na filter"`) never count. A product whose structured variants name
-  different roasts becomes one entry per roast. An omni roast (the page says
-  "omni", or its roast label names both, e.g. "Praženie: Espresso/Filter")
-  is listed as both `filter` and `espresso`; a list of suitable brew methods
-  is not an omni roast and takes the first method named.
+  entry. The order of sources is in Architecture.md. A product sold in several
+  roasts becomes one entry per roast; an omni roast is listed as both.
 - `origin`: an English country name, matched against
   [`data/coffee_origins.yaml`](./data/coffee_origins.yaml) — falls back to
   scanning the product name for a country mention when the site doesn't
@@ -83,14 +76,10 @@ source language):
   matches no single country gets the sentinel `"Blend"` instead of staying
   `null` — it genuinely has no one source country to report. Two or more
   countries in the stated origin, or in a name with a blend word, also give
-  `"Blend"`. The model can
-  also mark a blend explicitly (`blend: true` tool param, issue #91), which
-  fills a missing origin with the sentinel — but never overrides a stated
-  country.
+  `"Blend"`.
 - Blend entries (`origin: "Blend"`) additionally carry `blend: true` and,
   when the page lists component countries, `blend_origins` (canonical
-  English names via the same alias table; unmatchable entries dropped, issue
-  #91). Absent on single-origin coffees.
+  English names via the same alias table; issue #91). Absent on single-origin coffees.
 
 A `packaging` tier may also carry `variant`: a short, untranslated,
 free-text label (not a controlled vocabulary) distinguishing it from
@@ -146,28 +135,21 @@ More optional keys:
 - `extra_scrape_urls` (list): further listing pages whose product links are unioned with `scrape_url`'s, for a site with no single page that lists every coffee. If any of them can't be read, the run is `partial`.
 - `accept_delist_before` (quoted `"YYYY-MM-DD"`): one-off acceptance of a real catalogue change that the mass-delist guard keeps reporting as `suspect`. Entries last seen before that date no longer count towards the guard, so they are dropped. First check that the old URLs are really gone and that discovery finds the current catalogue (Kaffa's `suspect` turned out to be a listing that showed only 12 products). Remove the key after one good run.
 
-## Scraper (`scraper/scrape.py`)
+## Scraper
 
-Full design in [`Architecture.md`](./Architecture.md). Summary:
+How it works, what is stored and why: [`Architecture.md`](./Architecture.md).
 
-1. Load `roasters.yaml`.
-2. Per roaster, **discover** product URLs from the listing page(s) via crawl4ai's `prefetch=True` mode (cheap — no LLM call), following pagination by hand.
-3. Per discovered URL, fetch via crawl4ai (markdown output), hash it, and **skip the LLM call** if the hash matches what's already stored for that URL in `data/products.yaml`. Otherwise call the model (tool call left optional, not forced, so it can decline non-product pages) to extract `name`/`origin`/`process`/`roast_type`/`packaging` (multi-weight; `"3 x 200g"` counts as 600 g).
-4. Diff this run's discovered URLs against `data/products.yaml`'s existing entries for that roaster — anything missing is genuinely delisted and gets dropped; anything new gets fetched. This diff only runs when discovery for that roaster completed cleanly (see `partial` below) — an incomplete discovery pass must never be read as "everything not rediscovered is gone".
-5. Write a `scrape_status` summary (logged to stdout; not stored in either file).
-
-### Scrape status values (per product, in `data/products.yaml`)
-- `ok` — extracted a name and ≥1 valid price/weight tier
-- `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model until the page or `SCHEMA_VERSION` changes; the model's reason is logged as `declined:`)
-- A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
-- A fetch failure or JS-rendered-looking page leaves the existing entry untouched (no status overwrite, `last_seen` doesn't advance)
+- **A coffee is flagged or read wrong, or you are changing a rule:** follow
+  [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
+- **No AI in the scrape** ([ADR 0001](./docs/adr/0001-no-ai-in-extraction.md)):
+  a fact the page doesn't state is flagged, never guessed.
 
 ### Roaster-level scrape statuses (`scrape_status` summary)
 Distinct from the per-product statuses above — one of these is reported per roaster in the stdout summary, and returned by `process_roaster()`/`discover_product_urls()`:
 - `ok` — listing discovery completed cleanly (no fetch failure, no `MAX_PAGES` cap hit) and every entry not rediscovered this run is genuinely delisted and dropped.
 - `failed` — the listing page itself couldn't be fetched, or the roaster crashed or ran past `ROASTER_TIMEOUT_SECONDS` (25 min); existing entries untouched.
 - `needs_js` — the listing page looks JS-rendered (or a successful crawl found zero product links despite prior data existing); existing entries untouched.
-- `partial` — listing discovery started but didn't finish: either a fetch on page 2+ of pagination failed (`failed_midway`), or pagination hit the `MAX_PAGES` cap (currently 30) while a further page was still linked (`capped`) — both logged as a warning by `discover_product_urls()`. Products freshly (re)discovered this run are still processed normally; any prior entry whose URL wasn't rediscovered is **preserved as-is** (no `last_seen`/`page_hash` change) rather than dropped, since it may simply live on a listing page this run never reached (issue #22).
+- `partial` — listing discovery started but didn't finish: either a fetch on page 2+ of pagination failed (`failed_midway`), or pagination hit the `MAX_PAGES` cap (currently 30) while a further page was still linked (`capped`) — both logged as a warning by `discover_product_urls()`. Products freshly (re)discovered this run are still processed normally; any prior entry whose URL wasn't rediscovered is **preserved as-is** (no `last_seen` change) rather than dropped, since it may simply live on a listing page this run never reached (issue #22).
 - `suspect` — discovery looked clean but would have dropped most of the roaster's known-good products in one run (more than `MASS_DELIST_GUARD_FRACTION` (50%) of `ok`/`incomplete` priors, and at least `MASS_DELIST_GUARD_MIN_DROPPED` (3) of them) — far more likely a site redesign that still parses as a listing than a real catalogue wipeout (issue #39). Prior entries are preserved exactly like a `partial` run; only `ok`/`incomplete` priors count, so a mass drop of `not_a_product` noise (e.g. after a discovery-filter tightening) doesn't trip it. A verified real change is accepted per roaster with `accept_delist_before` (see Roaster Config).
 
 ### Observability (`data/scrape_status.yaml`)
@@ -204,23 +186,11 @@ happened.
    on, to avoid duplicate spam) a `gh issue` titled `Roaster health: <name>`
    for each one.
 
-### Extraction rules (`scraper/rules.py`, replacing the LLM)
+### Flagged coffees
 
-Extraction is moving off AI ([ADR 0001](./docs/adr/0001-no-ai-in-extraction.md); terms in [`GLOSSARY.md`](./GLOSSARY.md)). The scrape still uses the LLM below until the switch-over PR; the daily `scrape.yml` schedule is disabled on GitHub until then.
-
-- `read_page()` returns `coffee`, `not_a_product` or `unclear`, plus `gaps` (facts the page doesn't state). It never guesses a fact, and a page that contradicts itself (name says Colombia, origin row says Mexico) is a gap too. Normalizing is still `normalize_products()`.
-- Shared rules cover WooCommerce, Shoptet, Upgates, Shopify, PrestaShop, JSON-LD, microdata and "label: value" text. A shop none of them can read gets `selectors` in `roasters.yaml`.
-- **A coffee is flagged or read wrong, or you are changing a rule:** follow [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
-
-### LLM extraction (OpenRouter)
-One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-3.1-flash-lite` with fallback to `google/gemini-2.5-flash-lite` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page. The request and the response parser must use the same format: a JSON object written as reply text is an `ExtractionFailed`, never a decline.
-
-Failures are handled at three levels:
-- **One page** (`ExtractionFailed`): empty, truncated, malformed or nameless reply, the provider refusing that page (an HTTP 403 that doesn't name a spent budget), or the API call failing after retries. Prior entries are kept and nothing is cached.
-- **Access refused** (`LLMAccessError`, HTTP 401/402, or a 403 whose `error.metadata.limit_source` names a spent budget): no retries; the whole run aborts with a non-zero exit.
-- **Most extractions failed** (more than `EXTRACTION_FAILURE_MAX_FRACTION` of at least `EXTRACTION_FAILURE_MIN_ATTEMPTS`): the run finishes, then exits non-zero.
-
-Every failure logs OpenRouter's own message plus an allowlist of `error.metadata` fields (`_describe_llm_error`). Never log the raw error body: Actions logs are public and it can contain account identifiers.
+Each run opens one issue, "Flagged coffees: <date>", with every page the rules
+couldn't read in full, and closes the previous one (`build_flagged_report()` +
+the last step of `scrape.yml`).
 
 ## GitHub Actions
 
@@ -237,9 +207,8 @@ permissions:
   issues: write              # for the escalation step below (issue #28)
 ```
 
-Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-setup` (installs Playwright/Patchright browsers) → **LLM canary** (`scrape.py --canary`) → run scraper → **escalate roasters non-ok for 3+ consecutive runs** → commit `data/products.yaml` + `data/scrape_status.yaml` + `data/price_history.csv` → push.
+Steps: checkout → `setup-uv` → `uv sync --directory scraper` → `crawl4ai-setup` (installs Playwright/Patchright browsers) → run scraper → **escalate roasters non-ok for 3+ consecutive runs** → commit `data/products.yaml` + `data/scrape_status.yaml` + `data/price_history.csv` → push → **open the "Flagged coffees" issue** and close the previous one.
 
-- The canary (issue #62) extracts one fixture page with the same key and models as the scrape. If it or the scraper exits non-zero, the job fails and the later steps are skipped, so a broken run never commits data or opens issues.
 - The escalation step (issue #28) reads `data/scrape_status.yaml` (just
   written by the scraper) with a small inline Python snippet, and for every
   roaster whose `consecutive_non_ok >= 3` uses the `gh` CLI (preinstalled on
@@ -348,6 +317,15 @@ footer. React is available only as the runtime for shadcn/ui components
     filters by price per 100 g) above the table. Rows come from
     `selectCoffees()` (`src/lib/coffees.ts`).
   - `drinks/[slug].astro`: `DrinkPage.astro`, data in `src/lib/drinks.ts`.
+    Drink and brew pages share `RecipeBuild.astro`: a three.js drawing that
+    stays put and is poured by scrolling. Its script turns the scroll into one
+    number (0 to 1) per step; `src/lib/recipeScene.ts` derives every position
+    from those and renders only when they change. three.js (about 150 KB
+    gzipped) loads only on these pages, after the text; without WebGL the
+    drawing is hidden. A new recipe, or a new step in one, needs its drawing
+    there, or that page shows none.
+    `prep` in `recipes.ts` splits a brew method's first step in two for the
+    drawing only (rinse, then coffee); the timer keeps `steps`.
   - `brew-methods/[method].astro`: `BrewPage.astro`, data in
     `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
     cold brew), and its `pours` set how high the water stands.
@@ -519,9 +497,9 @@ whole scraper test suite and builds the site, stopping at the first failure. It 
 Playwright e2e tests below.
 
 `scraper/test_scrape.py` is a pytest suite covering the pure-function/parsing logic
-(`normalize_product`, `extract_product`'s decline/failure contract, weight/price
+(`normalize_product`, weight/price
 parsing, WooCommerce/Shopify variation extraction, pagination, etc.) — no network
-access or `OPENROUTER_API_KEY` needed. Run it with:
+access needed. Run it with:
 
 ```bash
 uv run --directory scraper pytest
@@ -543,8 +521,7 @@ start it yourself first and Playwright reuses it); CI runs it in
 scrape" issue). Playwright artifacts (`test-results/`,
 `playwright-report/`) are gitignored.
 
-Any change to `scraper/scrape.py`'s extraction/normalization logic should come with
-a matching test in `test_scrape.py`, and `pytest` should pass before opening a PR;
+Any change to the scraper's logic should come with a matching test, and `pytest` should pass before opening a PR;
 a behavior change in the table's filtering/sorting/i18n should keep
 `pnpm test:e2e` passing the same way.
 
@@ -566,18 +543,17 @@ scores in [`.lighthouserc.json`](./.lighthouserc.json):
 - **CI reports:** the job log links to each report on Lighthouse's public temporary
   storage, which deletes it after a few days.
 - **Running it locally:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and
-  `npx @lhci/cli@0.15.x assert`. Reports go to `.lighthouseci/` (not gitignored, so don't commit them). `autorun` also
+  `npx @lhci/cli@0.15.x assert`. Reports go to `.lighthouseci/` (gitignored). `autorun` also
   uploads the report publicly.
 
 ## Larger-feature planning (`docs/superpowers/`)
 
-Multi-task features get a paired design spec + implementation plan under
-`docs/superpowers/specs/` and `docs/superpowers/plans/` (e.g.
-`2026-07-05-products-schema-migration-design.md` /
-`-products-schema-migration.md`), written before implementation and referenced from
-the eventual PR body. Not required for a small, single-file bug fix — reserve it for
-changes that touch several files/behaviors together (a schema migration, a new CI
-workflow, a new site section).
+A change that touches several files/behaviors together (a schema migration, a new CI
+workflow, a new site section) gets a design spec and an implementation plan in
+`docs/superpowers/specs/` and `docs/superpowers/plans/`, written before implementation.
+They live there only while the feature is being built and are removed when it ships.
+Decisions that outlast the feature go to `docs/adr/` as short records; read the matching
+record before changing something it covers.
 
 ## Issue/PR conventions
 
@@ -594,8 +570,6 @@ workflow, a new site section).
 
 ## Environment Variables / Secrets
 
-- `OPENROUTER_API_KEY` — required by scraper (OpenRouter, models `google/gemini-3.1-flash-lite` → `google/gemini-2.5-flash-lite` fallback), stored as GitHub Actions secret
-- `OPENROUTER_MODELS` — optional comma-separated ordered override of the extraction model list (issue #42)
 - `GOATCOUNTER_CODE` — optional GoatCounter site code (issue #56), stored as a GitHub Actions **repository variable** (not a secret) and passed to `pnpm build` by `pages.yml`. When unset (local dev, forks) the analytics scripts are simply not emitted. Enables pageviews + `out:<host><path>` outbound-click events on roaster links — the numbers behind referral conversations.
 
 ## Development
@@ -608,7 +582,7 @@ uv run --directory scraper crawl4ai-setup
 # required to test any roaster with `scraper: playwright`)
 
 # Run scraper locally
-OPENROUTER_API_KEY=... uv run --directory scraper python scrape.py
+uv run --directory scraper python scrape.py
 
 # Serve site locally
 pnpm install

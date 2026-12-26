@@ -284,7 +284,7 @@ NON_COFFEE_KEYWORDS = (
     "darcekovy poukaz",
     "degustacny balicek",
     "darcekovy balicek",
-    "poukazka",
+    "poukaz",
     "gift card",
     "gift voucher",
     "voucher",
@@ -318,6 +318,13 @@ NON_COFFEE_KEYWORDS = (
     "eureka mignon",
     "bezzera",
     "rocket appartamento",
+    "rocket espresso",
+    "moccamaster",
+    "urnex",
+    "podstavec",
+    "ponozky",
+    "batoh",
+    "granola",
     # consumables / accessories that aren't coffee
     "filtracne papiere",
     "filter papers",
@@ -338,6 +345,8 @@ NON_COFFEE_KEYWORDS = (
     "cascara",
     "matcha",
     "rooibos",
+    "black tea",
+    "green tea",
     # unroasted beans
     "neprazen",
     "zelena kava",
@@ -662,6 +671,17 @@ def load_roasters_schema(path=ROASTERS_SCHEMA_PATH):
 ROASTERS_SCHEMA = load_roasters_schema()
 
 
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """PyYAML keeps the last of two equal keys without a word; hand-edited config must not."""
+
+    def construct_mapping(self, node, deep=False):
+        keys = [self.construct_object(key, deep=True) for key, _ in node.value]
+        repeated = {key for key in keys if keys.count(key) > 1}
+        if repeated:
+            raise yaml.constructor.ConstructorError(None, None, f"duplicate key(s): {sorted(repeated)}", node.start_mark)
+        return super().construct_mapping(node, deep)
+
+
 def load_roasters(path=ROASTERS_PATH):
     """Load and validate roasters.yaml against roasters.schema.yaml.
 
@@ -670,7 +690,7 @@ def load_roasters(path=ROASTERS_PATH):
     would otherwise silently fall into the map's "not on the map yet" list)
     fails the run immediately rather than limping through with bad data.
     """
-    roasters = yaml.safe_load(path.read_text())["roasters"]
+    roasters = yaml.load(path.read_text(), _UniqueKeyLoader)["roasters"]
     for roaster in roasters:
         jsonschema.validate(roaster, ROASTERS_SCHEMA)
     return roasters
@@ -847,7 +867,7 @@ def strip_diacritics(text):
 
 def load_country_aliases(path=COUNTRIES_PATH):
     """Flatten data/coffee_origins.yaml into a {diacritic-free lowercase alias: canonical name} map."""
-    data = yaml.safe_load(path.read_text()) or {}
+    data = yaml.load(path.read_text(), _UniqueKeyLoader) or {}
     aliases = {}
     for canonical, alias_list in data.items():
         for alias in alias_list:
@@ -1205,7 +1225,7 @@ def extract_woocommerce_variations(soup):
             labels = [variant_label]
             # The roast axis beats any other (grind) as the variant; "" means
             # WooCommerce "any", so every option of its <select> is on sale.
-            roast_key = next((k for k in attributes if "prazenie" in k.lower()), None)
+            roast_key = next((k for k in attributes if "prazeni" in k.lower()), None)
             if roast_key:
                 values = [attributes[roast_key]]
                 select = soup.find("select", attrs={"name": roast_key})
@@ -1661,8 +1681,13 @@ async def extract_shopify_variations(crawler, html, product_url, throttle=None):
         return []
     if not result or not result.success:
         return []
+    body = result.html or ""
+    if body.lstrip().startswith("<"):
+        # The browser crawler returns JSON wrapped in its viewer's <pre>.
+        pre = BeautifulSoup(body, HTML_PARSER).find("pre")
+        body = pre.get_text() if pre else ""
     try:
-        data = json.loads(result.html or "")
+        data = json.loads(body)
     except (ValueError, TypeError):
         return []
     if not isinstance(data, dict):
@@ -1738,8 +1763,8 @@ PROCESS_KEYWORDS = (
     ("carbonic-maceration", ("carbonic maceration", "karbonick")),
     ("wet-hulled", ("wet-hull", "wet hull", "giling basah")),
     ("honey", ("honey", "medov", "pulped natural", "semi-washed", "semi washed")),
-    ("washed", ("washed", "umyt", "mokr")),
-    ("natural", ("natural", "prírodn", "prirodn", "suchá", "sucha", "dry process")),
+    ("washed", ("washed", "umyt", "premyt", "mokr")),
+    ("natural", ("natural", "naturál", "prírodn", "prirodn", "suchá", "sucha", "suché", "suche", "suchý", "suchy", "dry process")),
 )
 
 
@@ -1789,7 +1814,7 @@ def normalize_roast_type(raw, process_raw=None, name=None, category_hint=None):
             return "nespresso"
         # Deliberately not bare "drip" — it also appears in equipment names
         # ("Hario V60 dripper") and fantasy coffee names.
-        if "drip bag" in lowered or "dripbag" in lowered or "drip-bag" in lowered:
+        if any(w in lowered for w in ("drip bag", "dripbag", "drip-bag", "brew bag")):
             return "drip-bag"
         if "espresso" in lowered:
             return "espresso"
@@ -1838,7 +1863,7 @@ def extract_woocommerce_roast_type(soup):
 STATED_ROAST_RE = re.compile(
     r"(?<![a-z])(?:(?P<roast>(?:profil|stupen) prazenia|praze?nie)|kava vhodna na|vhodna na|vhodna priprava|"
     r"odporucana priprava|sposob pripravy|priprava|pouzitie)"
-    r"\s*[:\-–]?\s*(?:vyberte moznost\s*)?(?:(?:na|pre)\s+)?(?:(?:moderne|tradicne)\s+)?(?:v style\s+)?"
+    r"\s*[:\-–]?\s*(?:vyberte moznost\s*)?(?:automaticky kavovar\s+)?(?:(?:na|pre)\s+)?(?:(?:moderne|tradicne)\s+)?(?:v style\s+)?"
     r"(?P<method>espresso|moka|mokka|kotogo|pakovy|filter|v60|chemex|aeropress|zalievan|prekvapk|omni)"
     r"(?P<both>\s*(?:[/,·|+&]|alebo|aj|a)\s*(?:espresso|filter))?"
 )

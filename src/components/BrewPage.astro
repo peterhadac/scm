@@ -7,7 +7,7 @@ import BrewTimer from './BrewTimer';
 import RecipeBuild from './RecipeBuild.astro';
 import Signpost from './Signpost.astro';
 import { TextLink } from './TextLink';
-import { RECIPES } from '../lib/recipes';
+import { RECIPES, scaleText } from '../lib/recipes';
 import type { Lang } from '../lib/i18n';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 
@@ -26,7 +26,7 @@ const T = {
     ratio: 'Ratio',
     temp: 'Temperature',
     time: 'Time',
-    scale: 'The brown strip is the coffee’s real share of the weight.',
+    scale: 'The basic recipe. The brown strip is the coffee’s real share of the weight.',
     steps: 'Method',
     grind: 'Grind',
     fine: 'fine',
@@ -44,7 +44,7 @@ const T = {
     ratio: 'Pomer',
     temp: 'Teplota',
     time: 'Čas',
-    scale: 'Hnedý pás je skutočný podiel kávy na hmotnosti.',
+    scale: 'Základný recept. Hnedý pás je skutočný podiel kávy na hmotnosti.',
     steps: 'Postup',
     grind: 'Mletie',
     fine: 'jemné',
@@ -53,13 +53,17 @@ const T = {
     clicksNote: 'Orientačné rozsahy. Nulové body sa medzi kusmi líšia, dolaďte podľa chuti.',
     basedOn: 'Podľa',
     amounts: 'Koľko pre koľkých',
-    buy: 'Filter kávy',
+    buy: 'Kávy na filter',
     others: 'Ďalšie spôsoby prípravy',
   },
 }[lang];
 
 const dose = parseInt(recipe.dose, 10);
 const water = parseInt(recipe.water, 10);
+const steps = [...(recipe.prep?.[lang] ?? []), ...recipe.steps[lang].slice(recipe.prep ? 1 : 0)].map((text, i) => ({
+  text: scaleText(text, dose, 1),
+  label: recipe.labels[i],
+}));
 const share = (dose / (dose + water)) * 100;
 const time = lang === 'sk' ? recipe.time.replace('min rest', 'min odstátie') : recipe.time;
 
@@ -116,7 +120,7 @@ const beanScales = [
   </section>
 
   <section class="mt-8" aria-labelledby="steps">
-    <RecipeBuild kind="brew" slug={method} steps={recipe.steps[lang].map((text, i) => ({ text, label: recipe.labels[i] }))}>
+    <RecipeBuild kind="brew" slug={method} steps={steps}>
       <h2 slot="intro" id="steps" class="m-0 text-[clamp(2.75rem,6vw,5rem)] leading-[0.9]">{T.steps}</h2>
       <p class="m-0 text-sm text-muted-foreground">
         {T.basedOn}{' '}
@@ -125,7 +129,17 @@ const beanScales = [
     </RecipeBuild>
   </section>
 
-  {recipe.times && <BrewTimer client:visible lang={lang} times={recipe.times} />}
+  {
+    recipe.times && (
+      <BrewTimer
+        client:visible
+        lang={lang}
+        times={recipe.times}
+        method={recipe.steps[lang]}
+        servings={recipe.servings.rows.slice(0, recipe.times.maxCups)}
+      />
+    )
+  }
 
   <section class="full-bleed mt-16 bg-spruce py-12 text-white dark:bg-muted" aria-labelledby="grind">
     <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-4 px-4 sm:px-6">

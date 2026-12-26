@@ -159,15 +159,26 @@ function kit() {
       g.position.y = 8 * (1 - done * done);
     }, parent);
 
-  function grounds(step: number, y: number, parent?: THREE.Object3D) {
+  function grounds(step: number, y: number, { at = 0, parent }: { at?: number; parent?: THREE.Object3D } = {}) {
     const grain = new THREE.DodecahedronGeometry(0.05);
     const material = solid(CREMA, { roughness: 0.9 });
     // Gone once the bed or the water has covered them.
-    const all = group((g, f) => (g.visible = f.t(step) < 0.75), parent);
+    const all = group((g, f) => (g.visible = f.t(step) < Math.max(0.75, at + 0.42)), parent);
     for (let i = 0; i < 40; i++) {
       const spread = 0.38 * Math.sqrt(i / 40);
-      mesh(grain, material, [Math.cos(i * 2.4) * spread, y + ((i * 29) % 40) / 100, Math.sin(i * 2.4) * spread], fall(step, i * 0.005, all));
+      mesh(grain, material, [Math.cos(i * 2.4) * spread, y + ((i * 29) % 40) / 100, Math.sin(i * 2.4) * spread], fall(step, at + i * 0.005, all));
     }
+  }
+
+  // The dry coffee on the bottom, piling up as the grounds land.
+  function bed(step: number, of: Vessel, from: number, to: number) {
+    const pile = mesh(new THREE.CylinderGeometry(1, 1, 1, 48).translate(0, 0.5, 0), solid('#3b2217', { roughness: 0.9 }), [0, of.y + 0.13, 0]);
+    updates.push((f) => {
+      const height = 0.3 * ramp(f.t(step), from, to);
+      pile.visible = height > 0;
+      // A little narrower than the liquid that will cover it.
+      pile.scale.set(of.r - WALL - 0.02, Math.max(0.01, height), of.r - WALL - 0.02);
+    });
   }
 
   // Each lies on the bottom until step `floats` lifts it, or with `afloat`
@@ -298,7 +309,7 @@ function kit() {
     for (let i = 0; i < count; i++) mesh(new THREE.SphereGeometry(0.03 + (i % 4) * 0.018, 12, 8), material, place(i), g);
   }
 
-  return { root, updates, view, scale, rinse, ink, inked, solid, clear, steel, black, ceramic, glass, mesh, disc, group, vessel, liquid, stream, tool, fall, grounds, cubes, kettle, plunger, jugShape, jug, clock, spoon, bubbles };
+  return { root, updates, view, scale, rinse, ink, inked, solid, clear, steel, black, ceramic, glass, mesh, disc, group, vessel, liquid, stream, tool, fall, grounds, bed, cubes, kettle, plunger, jugShape, jug, clock, spoon, bubbles };
 }
 type Kit = ReturnType<typeof kit>;
 
@@ -401,7 +412,8 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
       k.stream(4, 2.2, 0.14, CREMA, { r: 0.03 });
       k.liquid(MUG, [0, 0, 0.07, 0.12, 0.78], COFFEE, { surface: '#4a2f22' });
       k.vessel(MUG);
-      k.grounds(2, 2.7);
+      k.grounds(1, 2.75, { at: 0.5 });
+      k.bed(1, CHAMBER, 0.68, 0.92);
       k.kettle(2, 5.9, 2.6);
       k.spoon(3, 3.4, 0.28);
       k.liquid(CHAMBER, [0, 0, 0.8, 0.8, 0.09], CREMA, { surface: LATTE });
@@ -409,7 +421,7 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
       k.disc(0.5, 2.3, k.solid('#59636a'), [0, 5.75, 0], press);
       k.disc(0.75, 0.12, k.black, [0, 6.95, 0], press);
       k.disc(0.57, 0.2, k.black, [0, 4.65, 0], press);
-      const body = k.group((g, f) => (g.position.y = (1 - f.r(1)) * 6));
+      const body = k.group((g, f) => (g.position.y = (1 - ramp(f.t(1), 0.05, 0.45)) * 6));
       k.vessel(CHAMBER, body);
       k.mesh(lathe([[0.66, 4.9], [0.95, 4.9], [0.95, 5], [0.66, 5]]), k.black, [0, 0, 0], body);
       // The cap waits on the mug.
@@ -419,15 +431,16 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
     'french-press': (k) => {
       k.mesh(tube([[1.03, 3.2], [1.6, 3.2], [1.75, 2.0], [1.6, 0.8], [1.03, 0.8]], 0.09), k.black);
       k.grounds(0, 0.2);
-      k.kettle(0, 5.4, 0.14);
-      k.spoon(1, 2.7, 0.5);
-      const coffee = [0.78, 0.78, 0.78, 0.78];
+      k.bed(0, BEAKER, 0.2, 0.7);
+      k.kettle(1, 5.4, 0.14);
+      k.spoon(2, 2.7, 0.5);
+      const coffee = [0, 0.78, 0.78, 0.78, 0.78];
       k.liquid(BEAKER, coffee, COFFEE, { surface: '#4a2f22' });
-      k.liquid(BEAKER, [0.86, 0.785, 0.785, 0.785], CREMA, { on: coffee, surface: LATTE });
-      k.clock(2);
+      k.liquid(BEAKER, [0, 0.86, 0.785, 0.785, 0.785], CREMA, { on: coffee, surface: LATTE });
+      k.clock(3);
       // The fines, just outside the coffee they have settled in.
-      k.liquid({ ...BEAKER, r: BEAKER.r + 0.004 }, [0, 0, 0.12, 0.12], CREMA);
-      k.plunger(k.group((g, f) => (g.position.y = (1 - f.r(3)) * 6)), 0, 3.85, 3.02, 5.2, 1.1);
+      k.liquid({ ...BEAKER, r: BEAKER.r + 0.004 }, [0, 0, 0, 0.12, 0.12], CREMA);
+      k.plunger(k.group((g, f) => (g.position.y = (1 - f.r(4)) * 6)), 0, 3.85, 3.02, 5.2, 1.1);
       k.vessel(BEAKER);
     },
     'cold-brew': (k) => {
@@ -436,7 +449,7 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
         g.position.y = gone * 9;
         g.visible = gone < 1;
       });
-      k.grounds(0, 0.2, jar);
+      k.grounds(0, 0.2, { parent: jar });
       k.liquid(BEAKER, [0.84, 0.84], LATTE, { surface: CREMA, turnsTo: COFFEE, during: 1, parent: jar });
       k.vessel(BEAKER, jar);
       k.jug(0, TONIC);

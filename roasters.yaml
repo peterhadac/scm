@@ -54,12 +54,19 @@ roasters:
     city: Bratislava
   name: Black.
   scrape_url: https://www.black.sk/sk/e-shop
+  selectors:
+    name: .ps-product__title
+    price: .ps-product__price .price
+    weight: .ps-variant--size.f-active
   slug: black
   url: https://black.sk/
 - metadata:
     city: Bratislava
   name: Blue Mondays Coffee
   scrape_url: https://bluemondays.sk/collections/all
+  roast_type_urls:
+    espresso: https://bluemondays.sk/collections/moderne-espresso
+    filter: https://bluemondays.sk/collections/kavy-na-filter
   slug: blue-mondays-coffee
   url: https://bluemondayscoffee.com/
 - metadata:
@@ -86,7 +93,8 @@ roasters:
   scrape_url: https://www.jungleroastery.sk/kava/
   slug: jungle-roastery
   url: https://thisisjungle.sk/
-- metadata:
+- accept_delist_before: "2026-12-24"  # moved from sweetbeans.coffee to sweetbeans.sk; remove after one good run
+  metadata:
     city: Bratislava
   name: Sweet Beans Coffee
   scrape_url: https://sweetbeans.sk/sk/coffee
@@ -114,6 +122,9 @@ roasters:
     city: Liptovský Mikuláš
   name: Karma Coffee
   scrape_url: https://www.karmacoffee.sk/nasa-kava/
+  selectors:
+    name: .elementor-element-6754227
+    price: .elementor-element-459a65b
   slug: karma-coffee
   url: https://www.karmacoffee.sk/
 - metadata:
@@ -131,6 +142,8 @@ roasters:
   scrape_url: https://www.conceptcoffee.sk/espresso/
   extra_scrape_urls:
   - https://www.conceptcoffee.sk/filter/
+  # 2026-12-26: the 11 stored links missing from the shop's listing are 404
+  accept_delist_before: '2026-12-26'
   slug: concept-coffee-roasters
   url: https://www.conceptcoffee.sk/
 - metadata:
@@ -162,6 +175,9 @@ roasters:
     city: Kamanová
   name: Incuple
   scrape_url: https://incuple.sk/obchod/
+  roast_type_urls:
+    espresso: https://incuple.sk/kategoria-produktu/kava-na-espresso/
+    filter: https://incuple.sk/kategoria-produktu/kava/kava-na-filter/
   slug: incuple
   url: https://incuple.sk/
 - metadata:
@@ -188,6 +204,8 @@ roasters:
   - https://www.doraz.sk/limitky/
   - https://www.doraz.sk/edicia-takoj/
   - https://www.doraz.sk/vhodne-na-filter/
+  # 2026-12-26: new shop, every stored link but the front pages is 404
+  accept_delist_before: '2026-12-26'
   slug: doraz
   url: https://doraz.sk/
 - metadata:

@@ -30,10 +30,13 @@ playwright-report/
 # Worktrees (isolated dev branches)
 .worktrees/
 
-# graphify — machine-local state (interpreter path, scan root, extraction cache)
-graphify-out/.graphify_python
-graphify-out/.graphify_root
-graphify-out/cache/
+# Generated tool output
+graphify-out/
+.lighthouseci/
+.opencode/goals/
+
+# npm lockfile (the repo uses pnpm-lock.yaml)
+package-lock.json
 
 # ── GSD baseline (auto-generated) ──
 .gsd-worktrees/

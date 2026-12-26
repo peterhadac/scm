@@ -1,0 +1,463 @@
+"""Read one coffee from a product page with fixed rules, no AI.
+
+`read_page()` finds the facts a page states and hands them to scrape.py's
+`normalize_products()`, so vocabularies, roast splitting and validation stay in
+one place. A fact the page doesn't state is reported as a gap, never guessed.
+See docs/adr/0001-no-ai-in-extraction.md and GLOSSARY.md.
+"""
+
+import json
+import re
+from dataclasses import dataclass, field
+from itertools import takewhile
+
+from bs4 import BeautifulSoup
+
+from scrape import (
+    BLEND_KEYWORDS,
+    COFFEE_WORD_RE,
+    HTML_PARSER,
+    Hints,
+    _countries_in,
+    _name_roast_type,
+    extract_shoptet_variations,
+    extract_stated_roast_type,
+    extract_upgates_variations,
+    extract_woocommerce_origin,
+    extract_woocommerce_variations,
+    extract_woocommerce_weight,
+    is_coffee,
+    is_valid_tier,
+    normalize_origin,
+    normalize_price,
+    normalize_process,
+    normalize_products,
+    normalize_roast_type,
+    parse_multipack,
+    parse_weight,
+    strip_diacritics,
+)
+
+COFFEE, NOT_COFFEE, UNCLEAR = "coffee", "not_a_product", "unclear"
+
+# Labels roasters print beside a value, folded to plain lowercase.
+ORIGIN_LABELS = r"krajina(?: povodu)?|povod(?: kavy)?|origin|country(?: of origin)?|zem povodu"
+# A region or a composition resolves only through a country alias in it.
+ORIGIN_DETAIL_LABELS = r"region|oblast|farmar / oblast|zlozenie(?: blendu| zmesi)?|kava|arabica|arabika|farma"
+PROCESS_LABELS = r"(?:sposob |metoda )?spracovani[ea](?: kavy)?(?: - metoda)?|process(?:ing)?(?: method)?"
+WEIGHT_LABELS = r"hmotnost(?: produktu| balenia| kavy)?|vaha|gramaz|balenie|velkost(?: balenia)?|obsah(?: balenia)?|weight"
+
+# Headings of blocks that show other products.
+RELATED_RE = re.compile(
+    r"^(?:mohlo by|mozno by|suvisiace|podobne (?:produkty|kavy)|dalsie (?:produkty|kavy)|odporucame (?:tiez|aj|k)|"
+    r"odporucane produkty|sesterske|zakaznici (?:tiez|kupili)|k tomuto produktu|naposledy|"
+    r"related products|you may also|customers also|recently viewed)"
+)
+RELATED_CSS = ".related, .upsells, .up-sells, .cross-sells, .products-related, .products-block, .crossselling-products"
+# A block holding the description tab is about this coffee, whatever else is in it.
+OWN_FACTS_RE = re.compile(r"(?<![a-z])popis(?![a-z])")
+BLEND_SENTENCE_RE = re.compile(r"(?<![a-z])(?:blend|zmes|povodov|spaja|spojen)")
+OMNI_SENTENCE_RE = re.compile(r"praz\w+ (?:\w+ ){0,3}omni")
+STOCK_BY_SCHEMA = {"InStock": "in-stock", "LimitedAvailability": "in-stock", "OutOfStock": "out-of-stock",
+                   "SoldOut": "out-of-stock", "PreOrder": "pre-order", "BackOrder": "pre-order"}
+DECAF_RE = re.compile(r"(?<![a-z])(?:decaf|bezkofein|bez kofeinu|decaffeinated)")
+WEIGHT_TOKEN_RE = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)?\s*(?:kg|gr|g)\b", re.I)
+# Not a country, so normalize_origin() leaves the origin missing.
+CONFLICT = "conflicting origins"
+# "ideálna voľba pre prípravu espressa": a recommendation in running text.
+RECOMMENDED_RE = re.compile(
+    r"(?:idealn\w+|odporucame ju|odporucame|vhodn\w+|hodi|volb\w+)\s+(?:\w+\s+){0,2}?(?:na|pre)\s+(?:pripravu\s+)?(espress|filt)"
+)
+PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
+UNIT_LINE_RE = re.compile(r"^(?:kg|gr|g)$", re.I)
+# Several bags sold together: one bag's weight isn't what the price buys.
+SET_RE = re.compile(r"(?<![a-z])(?:set|sada|balik|balicek|trio|duo|kalendar|tasting pack|box)(?![a-z])")
+# " - Praženie a balenie: espresso 250g": Upgates appends the chosen variant to the name.
+VARIANT_SUFFIX_RE = re.compile(r"\s+-\s+[^:-]{3,40}:\s.*$")
+# Smaller amounts on a page are brewing doses, not bags.
+MIN_BAG_G = 40
+
+
+@dataclass
+class PageReading:
+    """What the rules made of a page. `gaps` names what they couldn't find."""
+
+    outcome: str
+    entries: list = field(default_factory=list)
+    gaps: list = field(default_factory=list)
+    name: str | None = None
+
+
+def _fold(text):
+    return " ".join(strip_diacritics(text or "").lower().split())
+
+
+def _walk(node):
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from _walk(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _walk(value)
+
+
+def _types(node):
+    kind = node.get("@type")
+    return kind if isinstance(kind, list) else [kind]
+
+
+def json_ld_product(soup):
+    """The page's own schema.org Product or ProductGroup, or None."""
+    for script in soup.find_all("script", type="application/ld+json"):
+        try:
+            data = json.loads(script.string or "", strict=False)
+        except ValueError:
+            continue
+        for node in _walk(data):
+            # A bare rating snippet repeats the type without a product in it.
+            if {"Product", "ProductGroup"} & set(_types(node)) and (node.get("offers") or node.get("hasVariant")):
+                return node
+    return None
+
+
+def _offers(product):
+    offers = (product or {}).get("offers") or []
+    return [o for o in (offers if isinstance(offers, list) else [offers]) if isinstance(o, dict)]
+
+
+def json_ld_tiers(product):
+    """Tiers from a ProductGroup whose variants each state a size and a price."""
+    tiers = []
+    for variant in (product or {}).get("hasVariant") or []:
+        if not isinstance(variant, dict):
+            continue
+        weight_g = parse_weight(str(variant.get("size") or "")) or parse_weight(str(variant.get("name") or ""))
+        for offer in _offers(variant)[:1]:
+            price = normalize_price(offer.get("price"))
+            if offer.get("priceCurrency", "EUR") == "EUR" and is_valid_tier(weight_g, price):
+                tiers.append({"weight_g": weight_g, "price": price})
+    return tiers
+
+
+def _prestashop_product(soup):
+    tag = soup.find(attrs={"data-product": True})
+    try:
+        data = json.loads(tag["data-product"]) if tag else {}
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _selected(soup, selectors, key):
+    css = (selectors or {}).get(key)
+    node = soup.select_one(css) if css else None
+    return node.get_text(" ", strip=True) if node else None
+
+
+def _meta(soup, *names):
+    for name in names:
+        tag = soup.find("meta", attrs={"property": name}) or soup.find("meta", attrs={"name": name})
+        if tag and tag.get("content"):
+            return tag["content"].strip()
+    return None
+
+
+def _page_title(soup):
+    return " ".join([_meta(soup, "og:title") or "", soup.title.get_text() if soup.title else ""])
+
+
+def _title_heading(soup):
+    """The h1 that names the product: the one sharing most words with the page's title."""
+    headings = [h for h in soup.find_all("h1") if h.get_text(strip=True)]
+    starts = (_fold(_meta(soup, "og:title")), _fold(soup.title.get_text() if soup.title else ""))
+    leading = [h for h in headings if any(t.startswith(_fold(h.get_text(" "))) for t in starts)]
+    if leading:
+        return max(leading, key=lambda h: len(h.get_text()))
+    title = set(re.findall(r"\w+", _fold(_page_title(soup))))
+    words = [set(re.findall(r"\w+", _fold(h.get_text(" ")))) for h in headings]
+    # Squared over length: a description sentence shares words too, but is long.
+    scores = [len(title & w) ** 2 / max(len(w), 1) for w in words]
+    if headings and max(scores):
+        return headings[scores.index(max(scores))]
+    return headings[0] if len({_fold(h.get_text(" ")) for h in headings}) == 1 else None
+
+
+def _name_node(soup, selectors=None):
+    css = (selectors or {}).get("name") or "h1[itemprop=name], .product_title"
+    return soup.select_one(css) or _title_heading(soup)
+
+
+def find_name(soup, product, selectors=None):
+    node = _name_node(soup, selectors)
+    if node and node.get_text(strip=True):
+        # Shoptet puts a subtitle inside the heading.
+        subtitle = node.select_one(".product-appendix")
+        texts = [t for t in node.find_all(string=True) if not subtitle or subtitle not in t.parents]
+        return VARIANT_SUFFIX_RE.sub("", " ".join(" ".join(texts).split()))
+    if product and product.get("name"):
+        return BeautifulSoup(str(product["name"]), "html.parser").get_text(" ", strip=True)
+    title = _meta(soup, "og:title")
+    # "Coffee name | Shop" / "Coffee name – Shop": the last part is the shop.
+    return re.split(r"\s+(?:\||–|-)\s+(?=[^|–]*$)", title)[0].strip() if title else None
+
+
+def own_content(html, selectors=None):
+    """The page without chrome and without blocks that show other products."""
+    soup = BeautifulSoup(html or "", HTML_PARSER)
+    title = _name_node(soup, selectors)
+    keep = {id(p) for p in title.parents} if title else set()
+    for tag in soup(["title", "script", "style", "noscript", "svg", "nav", "header", "footer", "template"]):
+        # Some themes wrap the whole page in <header>.
+        if not tag.decomposed and id(tag) not in keep:
+            tag.decompose()
+    for tag in soup.select(RELATED_CSS):
+        if not tag.decomposed and id(tag) not in keep:
+            tag.decompose()
+    for text in soup.find_all(string=lambda s: s and len(s) < 80 and RELATED_RE.match(_fold(s))):
+        # Text inside a block already removed has lost its parent.
+        block = getattr(text, "parent", None)
+        if block is None or block.decomposed or id(block) in keep:
+            continue
+        heading = _fold(text)
+        # Widen to the whole block, which starts with its heading.
+        while block.parent and id(block.parent) not in keep and block.parent.name not in ("body", "main", "[document]"):
+            around = _fold(block.parent.get_text(" "))
+            if not around.startswith(heading) or OWN_FACTS_RE.search(around):
+                break
+            block = block.parent
+        listing = block.find_next_sibling()
+        if _fold(block.get_text(" ")) == heading and listing and not OWN_FACTS_RE.search(_fold(listing.get_text(" "))):
+            listing.decompose()  # the products sit beside the heading, not around it
+        block.decompose()
+    return soup
+
+
+def page_lines(soup):
+    lines = [" ".join(s.split()) for s in soup.get_text("\n").split("\n")]
+    joined = []
+    for line in filter(None, lines):
+        # "Espresso" / "," / "Filter" is one list split over inline tags.
+        # So is "12" / "g".
+        if joined and (line[0] in ",;" or joined[-1][-1] in ",;" or (UNIT_LINE_RE.match(line) and joined[-1][-1].isdigit())):
+            joined[-1] += " " + line
+        else:
+            joined.append(line)
+    return joined
+
+
+def labelled_values(lines, labels):
+    """Values printed after one of `labels`, on the same line or the next one."""
+    pattern = re.compile(r"^\W*(?:%s)\s*(?:(?P<colon>[:–-])\s*(?P<value>.*))?$" % labels)
+    values = []
+    for i, line in enumerate(lines):
+        if len(line) > 300:
+            continue
+        match = pattern.match(_fold(line))
+        if not match:
+            continue
+        if match["value"]:
+            values.append(line[re.search(r"[:–-]", line).end() :].strip())
+            continue
+        following = [v.lstrip(" :–-") for v in lines[i + 1 : i + 8] if v.strip(" :–-")]
+        # "40 % Indonesia" / "60 % Colombia": a composition runs over several lines.
+        shares = list(takewhile(lambda v: re.match(r"\d+ ?%", v), following))
+        values += [", ".join(shares)] if shares else following[:1]
+    return values
+
+
+def find_origin(soup, own, lines, name):
+    """(origin text for normalize_origin, blend component countries)."""
+    # "80 % Rwanda" / "20 % Colombia", or a set's "1x ... Costa Rica" lines.
+    parts = list(dict.fromkeys(c for line in lines if PART_LINE_RE.match(line) for c in _countries_in(_fold(line))))
+    if len(parts) > 1:
+        return "Blend", parts
+    named = _countries_in(_fold(name))
+    row = extract_woocommerce_origin(own)
+    if row and row != "Blend" and len(named) == 1 and named != [row]:
+        return CONFLICT, []  # the page contradicts itself
+    if row:
+        return row, []
+    for value in labelled_values(lines, ORIGIN_LABELS) + labelled_values(lines, ORIGIN_DETAIL_LABELS):
+        countries = _countries_in(_fold(value))
+        if countries and any(word in _fold(value) for word in BLEND_KEYWORDS):
+            return "Blend", countries
+        if len(countries) == len(named) == 1 and countries != named:
+            return CONFLICT, []
+        if countries:
+            return ", ".join(countries), countries if len(countries) > 1 else []
+    # "Blend dvoch pôvodov, Brazil a Honduras": one sentence stating a composition.
+    for sentence in re.split(r"[.!?|]\s", _fold(own.get_text(" "))):
+        if BLEND_SENTENCE_RE.search(sentence) and len(sentence) < 400:
+            countries = _countries_in(sentence)
+            if len(countries) > 1:
+                return "Blend", countries
+    if not normalize_origin(None, name):
+        countries = _countries_in(_fold(_page_title(soup)))
+        if len(countries) == 1:
+            return countries[0], []
+    return None, []
+
+
+def find_process(lines, name):
+    values = [v for v in labelled_values(lines, PROCESS_LABELS) if len(v) <= 120]
+    known = next((v for v in values if normalize_process(_fold(v)) != "other"), None)
+    # A stated method we have no word for is "other"; a bare number isn't a method.
+    value = known or next((v for v in values if len(v) <= 60 and not re.search(r"\d", v)), None)
+    if value and re.search(r"(?<!pulped )natural|such[ey]", _fold(value)) and re.search(r"(?<!semi-)washed|mokr", _fold(value)):
+        return "other" if normalize_process(_fold(value)) == "washed" else _fold(value)
+    return _fold(value) if value else None
+
+
+def find_roast(soup, own, name):
+    if OMNI_SENTENCE_RE.search(_fold(own.get_text(" "))):
+        return "omni"
+    stated = extract_stated_roast_type(own) or _name_roast_type(_page_title(soup))
+    if stated:
+        return stated
+    advised = set(RECOMMENDED_RE.findall(_fold(own.get_text(" "))))
+    return {"espress": "espresso", "filt": "filter"}[advised.pop()] if len(advised) == 1 else None
+
+
+def find_category_roast(soup):
+    """Roast type of the shop categories the product itself is filed under."""
+    nodes = soup.select(".posted_in a, .breadcrumb a, .breadcrumbs a, .woocommerce-breadcrumb a, [itemprop=category]")
+    texts = [n.get("content") or n.get_text(" ", strip=True) for n in nodes]
+    found = {normalize_roast_type(t) for t in texts if len(t) < 60} - {None}
+    return found.pop() if len(found) == 1 else None
+
+
+def find_tiers(soup, product):
+    for extract in (extract_woocommerce_variations, extract_shoptet_variations, extract_upgates_variations):
+        tiers = extract(soup)[1]
+        if tiers:
+            return tiers
+    return json_ld_tiers(product)
+
+
+def find_price(soup, product, selectors=None):
+    """The one price the page states for itself, or None when it states a range."""
+    chosen = _selected(soup, selectors, "price")
+    if chosen:
+        return normalize_price(chosen)
+    presta = _prestashop_product(soup).get("price_amount")
+    if presta:
+        return round(float(presta), 2)
+    for offer in _offers(product):
+        spec = offer.get("priceSpecification") or {}
+        spec = (spec[0] if spec else {}) if isinstance(spec, list) else spec
+        if (offer.get("priceCurrency") or spec.get("priceCurrency") or "EUR") != "EUR":
+            continue
+        if offer.get("lowPrice") and offer.get("lowPrice") != offer.get("highPrice", offer["lowPrice"]):
+            return None
+        price = normalize_price(offer.get("price") or offer.get("lowPrice") or spec.get("price"))
+        if price:
+            return price
+    price = normalize_price(_meta(soup, "product:price:amount"))
+    if price:
+        return price
+    tag = soup.find(attrs={"itemprop": "price"})
+    if tag:
+        return normalize_price(tag.get("content") or tag.get_text(" ", strip=True))
+    summary = soup.select_one(".summary .price, .product .price, .elementor-widget-woocommerce-product-price .price")
+    if summary:
+        for old in summary.find_all("del"):
+            old.extract()
+        prices = {normalize_price(p.get_text(" ", strip=True)) for p in summary.select(".amount")} - {None}
+        if len(prices) == 1:
+            return prices.pop()
+    return None
+
+
+def find_weight(soup, own, lines, name, selectors=None):
+    """Weight of the bag the stated price buys, or None when that isn't certain."""
+    chosen = parse_weight(_selected(soup, selectors, "weight") or "")
+    if chosen:
+        return chosen
+    # "9 Grams Coffee" is a brand, not a bag.
+    in_name = [w for t in WEIGHT_TOKEN_RE.findall(name) if (w := parse_weight(t)) and w >= MIN_BAG_G]
+    if parse_multipack(name) or in_name:
+        return parse_weight(name) if parse_multipack(name) else in_name[0]
+    if SET_RE.search(_fold(name)):
+        return None
+    for attribute in (_prestashop_product(soup).get("attributes") or {}).values():
+        if isinstance(attribute, dict) and parse_weight(attribute.get("name")):
+            return parse_weight(attribute["name"])
+    stated = {parse_weight(t) for v in labelled_values(lines, WEIGHT_LABELS) for t in WEIGHT_TOKEN_RE.findall(v)}
+    stated -= {None}
+    if not stated:
+        stated = {extract_woocommerce_weight(own)} - {None}
+    if not stated:
+        stated = {w for line in lines for t in WEIGHT_TOKEN_RE.findall(line) if (w := parse_weight(t)) and w >= MIN_BAG_G}
+    return stated.pop() if len(stated) == 1 else None
+
+
+def is_product_page(soup, product, selectors=None):
+    """True when the page's markup says it sells one product."""
+    if soup.body and "type-category" in soup.body.get("class", []):
+        return False  # a Shoptet listing, which has add-to-cart forms too
+    return bool(
+        product
+        or _selected(soup, selectors, "price")
+        or _meta(soup, "og:type") == "product"
+        or _meta(soup, "product:price:amount")
+        or _prestashop_product(soup)
+        or soup.select_one(
+            "form.cart, form.variations_form, input[name=productId], select.variantsObject, "
+            "body.single-product, [itemtype$='schema.org/Product'], form[action*='/cart/add'] [name=id]"
+        )
+    )
+
+
+def read_page(html, url, today, category_roast_type=None, selectors=None, shop_tiers=None):
+    """Read one page. `shop_tiers` are tiers fetched separately (Shopify's .js endpoint)."""
+    soup = BeautifulSoup(html or "", HTML_PARSER)
+    product = json_ld_product(soup)
+    name = find_name(soup, product, selectors)
+    if not name or not is_product_page(soup, product, selectors):
+        return PageReading(NOT_COFFEE, name=name)
+    if not is_coffee(name):
+        return PageReading(NOT_COFFEE, name=name)
+
+    own = own_content(html, selectors)
+    lines = page_lines(own)
+    origin, blend_origins = find_origin(soup, own, lines, name)
+    process = find_process(lines, name)
+    roast_type = find_roast(soup, own, name)
+    tiers = shop_tiers or find_tiers(soup, product)
+
+    # A cap or a cup has a name and a price too: something must say coffee.
+    says_coffee = bool(
+        origin or process or roast_type or normalize_origin(None, name)
+        or normalize_roast_type(name) or COFFEE_WORD_RE.search(_fold(name))
+    )
+    packaging = []
+    if not tiers:
+        price = find_price(soup, product, selectors)
+        if price:
+            weight_g = find_weight(soup, own, lines, name, selectors)
+            packaging = [{"weight": f"{weight_g} g" if weight_g else "", "price": price}]
+    if not says_coffee:
+        return PageReading(UNCLEAR, gaps=["is_coffee"], name=name)
+    if not tiers and not packaging:
+        return PageReading(UNCLEAR, gaps=["price"], name=name)
+
+    availability = next((str(o.get("availability") or "").rsplit("/", 1)[-1] for o in _offers(product)), "")
+    raw = {
+        "name": name,
+        "origin": origin,
+        "blend_origins": blend_origins,
+        "process": process,
+        "roast_type": "omni" if roast_type == "omni" else None,
+        "packaging": packaging,
+        "is_decaffeinated": True if DECAF_RE.search(_fold(name)) else None,
+        "stock_status": STOCK_BY_SCHEMA.get(availability),
+    }
+    hints = Hints(
+        variation_tiers=tiers or None,
+        roast_type=roast_type,
+        category_roast_type=category_roast_type or find_category_roast(soup),
+    )
+    entries = normalize_products(raw, url, today, hints)
+    gaps = sorted({gap for e in entries for gap in e.get("missing_fields", [])})
+    return PageReading(COFFEE, entries, gaps, name)

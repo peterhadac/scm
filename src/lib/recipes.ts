@@ -37,7 +37,10 @@ export interface Recipe {
   grindBand: [number, number];
   c40: string;
   c2: string;
+  // Each step also needs its part of the drawing in recipeScene.ts.
   steps: Record<Lang, string[]>;
+  // The figure shown beside the drawing during each step.
+  labels: string[];
   // Absent when nobody would stand and wait (cold brew).
   times?: BrewTimes;
   basedOn: { label: Record<Lang, string>; href: string };
@@ -88,16 +91,19 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.3, 0.45],
     c40: '20–24',
     c2: '17–19',
+    labels: ['', '15 g', '30 g', '150 g', '250 g', '3:00–3:30'],
     steps: {
       en: [
-        'Rinse the paper filter, add coffee, make a well in the middle.',
+        'Rinse the paper filter with hot water, then tip that water out.',
+        'Add coffee, make a well in the middle.',
         'Bloom: pour 2× the coffee weight (30 g) of water, swirl, wait 45 s.',
         'Pour to 60 % of total (150 g) in slow circles by ~1:15.',
         'Top up to 250 g by ~1:45, stir once, swirl gently.',
         'Drawdown should finish around 3:00–3:30. Finer if sour, coarser if bitter.',
       ],
       sk: [
-        'Prepláchnite papierový filter, nasypte kávu, urobte v strede jamku.',
+        'Prepláchnite papierový filter horúcou vodou a vodu vylejte.',
+        'Nasypte kávu, urobte v strede jamku.',
         'Bloom: zalejte 2× hmotnosť kávy (30 g) vody, zakrúžte, počkajte 45 s.',
         'Do ~1:15 dolejte pomalými kruhmi na 60 % celku (150 g).',
         'Do ~1:45 dolejte na 250 g, raz premiešajte, jemne zakrúžte.',
@@ -151,15 +157,18 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.25, 0.4],
     c40: '16–18',
     c2: '14–16',
+    labels: ['', '', '200 g', '2:00', '~30 s'],
     steps: {
       en: [
-        'Standard (upright) position, rinsed paper filter.',
+        'Put the paper filter in the cap and rinse it with hot water, then tip that water out.',
+        'Fix the cap to the chamber, standard (upright) position.',
         'Add coffee, pour all 200 g of water within ~15 s.',
         'Stir 3× gently, cap on, steep to 2:00.',
         'Press slowly for ~30 s, stopping at the hiss.',
       ],
       sk: [
-        'Štandardná (vzpriamená) poloha, prepláchnutý papierový filter.',
+        'Vložte papierový filter do sitka, prepláchnite ho horúcou vodou a vodu vylejte.',
+        'Nasaďte sitko na komoru, štandardná (vzpriamená) poloha.',
         'Nasypte kávu a do ~15 s zalejte všetkých 200 g vody.',
         'Trikrát jemne premiešajte, nasaďte piest, lúhujte do 2:00.',
         'Tlačte pomaly ~30 s a zastavte pri zasyčaní.',
@@ -214,6 +223,7 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.6, 0.8],
     c40: '30–35',
     c2: '26–29',
+    labels: ['500 g', '4:00', '+5–8 min', ''],
     steps: {
       en: [
         'Add coffee, pour all the water, steep 4 minutes.',
@@ -271,6 +281,7 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.8, 1.0],
     c40: '35–40',
     c2: '30–34',
+    labels: ['70 g : 1 l', '12–24 h', '', ''],
     steps: {
       en: [
         'Combine coffee and cold water in a jar, stir until wetted.',

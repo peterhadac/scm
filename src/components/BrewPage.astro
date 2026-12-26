@@ -4,6 +4,7 @@
 // table below uses the same two colours on one shared scale.
 import Layout from '../layouts/Layout.astro';
 import BrewTimer from './BrewTimer';
+import RecipeBuild from './RecipeBuild.astro';
 import Signpost from './Signpost.astro';
 import { TextLink } from './TextLink';
 import { RECIPES } from '../lib/recipes';
@@ -114,24 +115,14 @@ const beanScales = [
     </div>
   </section>
 
-  <section class="mt-16" aria-labelledby="steps">
-    <h2 id="steps" class="sr-only">{T.steps}</h2>
-    <ol class="m-0 list-none p-0">
-      {
-        recipe.steps[lang].map((step, i) => (
-          <li class="grid grid-cols-[3rem_1fr] items-baseline gap-4 border-b py-5 sm:grid-cols-[6rem_1fr]">
-            <span aria-hidden="true" class="font-display text-5xl leading-none font-extrabold sm:text-6xl">
-              {i + 1}
-            </span>
-            <span class="max-w-[44ch] text-xl leading-snug sm:text-2xl">{step}</span>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="mt-4 mb-0 text-sm text-muted-foreground">
-      {T.basedOn}{' '}
-      <TextLink href={recipe.basedOn.href}>{recipe.basedOn.label[lang]}</TextLink>
-    </p>
+  <section class="mt-8" aria-labelledby="steps">
+    <RecipeBuild kind="brew" slug={method} steps={recipe.steps[lang].map((text, i) => ({ text, label: recipe.labels[i] }))}>
+      <h2 slot="intro" id="steps" class="m-0 text-[clamp(2.75rem,6vw,5rem)] leading-[0.9]">{T.steps}</h2>
+      <p class="m-0 text-sm text-muted-foreground">
+        {T.basedOn}{' '}
+        <TextLink href={recipe.basedOn.href}>{recipe.basedOn.label[lang]}</TextLink>
+      </p>
+    </RecipeBuild>
   </section>
 
   {recipe.times && <BrewTimer client:visible lang={lang} times={recipe.times} />}

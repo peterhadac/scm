@@ -336,6 +336,13 @@ footer. React is available only as the runtime for shadcn/ui components
     filters by price per 100 g) above the table. Rows come from
     `selectCoffees()` (`src/lib/coffees.ts`).
   - `drinks/[slug].astro`: `DrinkPage.astro`, data in `src/lib/drinks.ts`.
+    Drink and brew pages share `RecipeBuild.astro`: a three.js drawing that
+    stays put and is poured by scrolling. Its script turns the scroll into one
+    number (0 to 1) per step; `src/lib/recipeScene.ts` derives every position
+    from those and renders only when they change. three.js (about 150 KB
+    gzipped) loads only on these pages, after the text; without WebGL the
+    drawing is hidden. A new recipe, or a new step in one, needs its drawing
+    there, or that page shows none.
   - `brew-methods/[method].astro`: `BrewPage.astro`, data in
     `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
     cold brew), and its `pours` set how high the water stands.

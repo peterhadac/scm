@@ -2,14 +2,13 @@ import asyncio
 import json
 import re
 from types import SimpleNamespace
-from unittest.mock import MagicMock
 
 import jsonschema
-import openai
 import pytest
 import yaml
 from bs4 import BeautifulSoup
 
+import normalize
 import scrape
 
 # Captured before anything ever monkeypatches it. `scrape.asyncio` is the
@@ -27,19 +26,7 @@ def _soup(html):
     the extraction helpers now take an already-parsed soup instead of a raw
     HTML string, since a product page used to be re-parsed from scratch by
     each one of them)."""
-    return BeautifulSoup(html or "", scrape.HTML_PARSER)
-
-
-def fake_tool_call(name, arguments):
-    call = MagicMock()
-    call.function.name = name
-    call.function.arguments = json.dumps(arguments)
-    return call
-
-
-def fake_completion(tool_calls=None, content=None, finish_reason="stop"):
-    message = MagicMock(tool_calls=tool_calls or [], content=content)
-    return MagicMock(choices=[MagicMock(message=message, finish_reason=finish_reason)])
+    return BeautifulSoup(html or "", normalize.HTML_PARSER)
 
 
 def fake_result(
@@ -60,8 +47,12 @@ def fake_result(
     )
 
 
-def fake_markdown(text):
-    return SimpleNamespace(fit_markdown=None, raw_markdown=text)
+def coffee_page(name="Rwanda Kigali", price="9.00", facts="Praženie: espresso"):
+    """A product page the extraction rules read in full."""
+    return fake_result(
+        html=f'<html><head><title>{name}</title><meta property="product:price:amount" content="{price}"></head>'
+        f"<body><h1>{name}</h1><p>{facts}</p><p>Balenie: 250 g</p><p>{'x' * 200}</p></body></html>"
+    )
 
 
 class FakeCrawler:
@@ -158,11 +149,11 @@ def test_load_roasters_rejects_entry_missing_metadata(tmp_path):
 
 
 def test_normalize_price_comma_decimal():
-    assert scrape.normalize_price("12,90 €") == 12.90
+    assert normalize.normalize_price("12,90 €") == 12.90
 
 
 def test_normalize_price_thousands_and_decimal():
-    assert scrape.normalize_price("1.234,56 €") == 1234.56
+    assert normalize.normalize_price("1.234,56 €") == 1234.56
 
 
 # --- normalize_price edge cases ---------------------------------------------
@@ -170,34 +161,34 @@ def test_normalize_price_thousands_and_decimal():
 
 def test_normalize_price_from_prefix():
     # "od" = "from" — take the number that follows.
-    assert scrape.normalize_price("od 12,90 €") == 12.90
+    assert normalize.normalize_price("od 12,90 €") == 12.90
 
 
 def test_normalize_price_range_takes_first():
-    assert scrape.normalize_price("12,90 - 15,90 €") == 12.90
+    assert normalize.normalize_price("12,90 - 15,90 €") == 12.90
 
 
 def test_normalize_price_space_thousands_separator():
-    assert scrape.normalize_price("1 234,56 €") == 1234.56
+    assert normalize.normalize_price("1 234,56 €") == 1234.56
 
 
 def test_normalize_price_english_thousands_and_decimal():
     # "1,234.56" — comma is the thousands separator here (dot is last => decimal).
-    assert scrape.normalize_price("1,234.56 €") == 1234.56
+    assert normalize.normalize_price("1,234.56 €") == 1234.56
 
 
 def test_normalize_price_nbsp_and_whitespace():
-    assert scrape.normalize_price("  12,90 € ") == 12.90
+    assert normalize.normalize_price("  12,90 € ") == 12.90
 
 
 def test_normalize_price_per_kg_suffix_does_not_crash():
-    assert scrape.normalize_price("24,90 € / kg") == 24.90
+    assert normalize.normalize_price("24,90 € / kg") == 24.90
 
 
 def test_normalize_price_no_number_returns_none():
-    assert scrape.normalize_price("Vypredané") is None
-    assert scrape.normalize_price("") is None
-    assert scrape.normalize_price(None) is None
+    assert normalize.normalize_price("Vypredané") is None
+    assert normalize.normalize_price("") is None
+    assert normalize.normalize_price(None) is None
 
 
 # --- parse_weight ------------------------------------------------------------
@@ -218,7 +209,7 @@ def test_normalize_price_no_number_returns_none():
     ],
 )
 def test_parse_weight(text, expected):
-    assert scrape.parse_weight(text) == expected
+    assert normalize.parse_weight(text) == expected
 
 
 # --- extract_woocommerce_variations -------------------------------------------
@@ -235,8 +226,7 @@ WOO_VARIATIONS_HTML = (
 
 
 def test_extract_woocommerce_variations_parses_weight_price_pairs():
-    raw_json, tiers = scrape.extract_woocommerce_variations(_soup(WOO_VARIATIONS_HTML))
-    assert raw_json  # non-empty, used for hashing
+    tiers = normalize.extract_woocommerce_variations(_soup(WOO_VARIATIONS_HTML))
     assert tiers == [
         {"weight_g": 1000, "price": 34.0},
         {"weight_g": 250, "price": 11.0},
@@ -255,7 +245,7 @@ def test_extract_woocommerce_variations_recognizes_vaha_weight_slug():
         "&quot;display_price&quot;:29.9}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == [
         {"weight_g": 500, "price": 16.9},
         {"weight_g": 1000, "price": 29.9},
@@ -274,7 +264,7 @@ def test_extract_woocommerce_variations_recognizes_weight_slug():
         "&quot;display_price&quot;:29}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == [
         {"weight_g": 200, "price": 14.0},
         {"weight_g": 500, "price": 29.0},
@@ -291,7 +281,7 @@ def test_extract_woocommerce_variations_recognizes_balenie_weight_slug():
         "&quot;display_price&quot;:35.9}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == [
         {"weight_g": 250, "price": 9.9},
         {"weight_g": 1000, "price": 35.9},
@@ -305,26 +295,24 @@ def test_extract_woocommerce_variations_recognizes_balenie_weight_slug():
 def test_extract_woocommerce_variations_reads_other_slovak_size_attributes(attribute, slug):
     variations = [{"attributes": {attribute: slug}, "display_price": 11.500001}]
     html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == [{"weight_g": 250, "price": 11.5}]
 
 
 def test_extract_woocommerce_variations_ignores_clothing_sizes():
     variations = [{"attributes": {"attribute_velkost": "XL"}, "display_price": 29}]
     html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
-    assert scrape.extract_woocommerce_variations(_soup(html))[1] == []
+    assert normalize.extract_woocommerce_variations(_soup(html)) == []
 
 
 def test_extract_woocommerce_variations_absent_returns_empty():
-    raw_json, tiers = scrape.extract_woocommerce_variations(_soup("<html><body>no form here</body></html>"))
-    assert raw_json == ""
+    tiers = normalize.extract_woocommerce_variations(_soup("<html><body>no form here</body></html>"))
     assert tiers == []
 
 
 def test_extract_woocommerce_variations_malformed_json_returns_raw_and_empty_tiers():
     html = '<form data-product_variations="not valid json"></form>'
-    raw_json, tiers = scrape.extract_woocommerce_variations(_soup(html))
-    assert raw_json == "not valid json"
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == []
 
 
@@ -342,7 +330,7 @@ def test_extract_woocommerce_variations_keeps_distinct_tiers_for_a_second_varian
         "&quot;display_price&quot;:13,&quot;display_regular_price&quot;:13}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == [
         {"weight_g": 250, "price": 11.0, "variant": "zrnkova"},
         {"weight_g": 250, "price": 13.0, "variant": "mleta"},
@@ -360,7 +348,7 @@ def test_extract_woocommerce_variations_dedupes_true_duplicate_first_wins():
         "&quot;display_price&quot;:13,&quot;display_regular_price&quot;:13}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == [{"weight_g": 250, "price": 11.0}]
 
 
@@ -372,7 +360,7 @@ def test_extract_woocommerce_variations_skips_unparseable_weight():
         "&quot;display_price&quot;:11}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == []
 
 
@@ -384,7 +372,7 @@ def test_extract_woocommerce_variations_skips_zero_and_missing_price():
         "{&quot;attributes&quot;:{&quot;attribute_pa_hmotnost&quot;:&quot;1000-g&quot;}}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == []
 
 
@@ -392,8 +380,7 @@ def test_extract_woocommerce_variations_non_list_json_returns_raw_and_empty_tier
     # Well-formed JSON that isn't a list (e.g. a bare number) must degrade
     # gracefully rather than raising when iterated.
     html = '<form data-product_variations="5"></form>'
-    raw_json, tiers = scrape.extract_woocommerce_variations(_soup(html))
-    assert raw_json == "5"
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == []
 
 
@@ -405,7 +392,7 @@ def test_extract_woocommerce_variations_skips_non_dict_attributes():
         "[{&quot;attributes&quot;:&quot;x&quot;,&quot;display_price&quot;:11}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == []
 
 
@@ -418,7 +405,7 @@ def test_extract_woocommerce_variations_skips_non_string_weight_slug():
         "&quot;display_price&quot;:34}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == []
 
 
@@ -431,7 +418,7 @@ def test_extract_woocommerce_variations_skips_boolean_price():
         "&quot;display_price&quot;:true}]"
         '"></form>'
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert tiers == []
 
 
@@ -441,11 +428,11 @@ def test_woocommerce_extraction_helpers_accept_a_pre_parsed_soup():
     # product page once and reuse the soup across all of them. Passing a
     # BeautifulSoup object in directly (no HTML string in sight) is the
     # contract this locks in.
-    soup = BeautifulSoup(WOO_VARIATIONS_HTML, scrape.HTML_PARSER)
-    assert isinstance(scrape.extract_woocommerce_variations(soup), tuple)
-    assert scrape.extract_woocommerce_origin(soup) is None or isinstance(scrape.extract_woocommerce_origin(soup), str)
-    assert scrape.extract_woocommerce_roast_type(soup) in (None, "filter", "espresso")
-    assert scrape.extract_woocommerce_weight(soup) is None or isinstance(scrape.extract_woocommerce_weight(soup), int)
+    soup = BeautifulSoup(WOO_VARIATIONS_HTML, normalize.HTML_PARSER)
+    assert isinstance(normalize.extract_woocommerce_variations(soup), list)
+    assert normalize.extract_woocommerce_origin(soup) is None or isinstance(normalize.extract_woocommerce_origin(soup), str)
+    assert normalize.extract_woocommerce_roast_type(soup) in (None, "filter", "espresso")
+    assert normalize.extract_woocommerce_weight(soup) is None or isinstance(normalize.extract_woocommerce_weight(soup), int)
 
 
 # --- extract_shoptet_variations ----------------------------------------------
@@ -495,8 +482,7 @@ SHOPTET_RECORDS = {
 
 
 def test_extract_shoptet_variations_keeps_distinct_grind_tiers_per_weight():
-    raw, tiers = scrape.extract_shoptet_variations(_soup(_shoptet_html(SHOPTET_RECORDS)))
-    assert raw  # non-empty, folded into the page hash
+    tiers = normalize.extract_shoptet_variations(_soup(_shoptet_html(SHOPTET_RECORDS)))
     assert sorted(tiers, key=lambda t: (t["weight_g"], t["variant"])) == [
         {"weight_g": 500, "price": 17.0, "variant": "Zomlieť kávu?: Mletá káva na zalievanie"},
         {"weight_g": 500, "price": 17.0, "variant": "Zomlieť kávu?: Zrnková káva"},
@@ -507,25 +493,13 @@ def test_extract_shoptet_variations_keeps_distinct_grind_tiers_per_weight():
 
 def test_extract_shoptet_variations_excludes_related_product_records():
     # The base_id 1284 record (€15) belongs to the related-products carousel,
-    # not this page's product — it must appear in neither tiers nor the hash
-    # projection.
-    raw, tiers = scrape.extract_shoptet_variations(_soup(_shoptet_html(SHOPTET_RECORDS)))
+    # not this page's product.
+    tiers = normalize.extract_shoptet_variations(_soup(_shoptet_html(SHOPTET_RECORDS)))
     assert all(t["price"] != 15.0 for t in tiers)
-    assert "15.0" not in raw
-
-
-def test_extract_shoptet_variations_hash_projection_is_deterministic():
-    # Same records in a different dict order must produce the identical
-    # projection string, or the hash-gate would leak on serialization order.
-    reordered = dict(reversed(list(SHOPTET_RECORDS.items())))
-    raw_a, _ = scrape.extract_shoptet_variations(_soup(_shoptet_html(SHOPTET_RECORDS)))
-    raw_b, _ = scrape.extract_shoptet_variations(_soup(_shoptet_html(reordered)))
-    assert raw_a == raw_b
 
 
 def test_extract_shoptet_variations_absent_returns_empty():
-    raw, tiers = scrape.extract_shoptet_variations(_soup("<html><body>plain page</body></html>"))
-    assert raw == ""
+    tiers = normalize.extract_shoptet_variations(_soup("<html><body>plain page</body></html>"))
     assert tiers == []
 
 
@@ -535,8 +509,7 @@ def test_extract_shoptet_variations_missing_product_id_returns_empty():
     # than risk folding a related product's price into the tiers.
     payload = json.dumps({"products": SHOPTET_RECORDS})
     html = f"<script id=\"trackingScript\" data-products='{payload}'></script>"
-    raw, tiers = scrape.extract_shoptet_variations(_soup(html))
-    assert raw == ""
+    tiers = normalize.extract_shoptet_variations(_soup(html))
     assert tiers == []
 
 
@@ -545,8 +518,7 @@ def test_extract_shoptet_variations_malformed_json_returns_empty():
         "<script id=\"trackingScript\" data-products='not json {'></script>"
         '<input type="hidden" name="productId" value="1290" />'
     )
-    raw, tiers = scrape.extract_shoptet_variations(_soup(html))
-    assert raw == ""
+    tiers = normalize.extract_shoptet_variations(_soup(html))
     assert tiers == []
 
 
@@ -557,7 +529,7 @@ def test_extract_shoptet_variations_skips_unparseable_weight_and_bad_price():
         "3": {"base_id": 7, "variant": "Hmotnosť: 500g", "value": None},
         "4": {"base_id": 7, "variant": "Hmotnosť: 250g", "value": "9.5"},
     }
-    _, tiers = scrape.extract_shoptet_variations(_soup(_shoptet_html(records, product_id="7")))
+    tiers = normalize.extract_shoptet_variations(_soup(_shoptet_html(records, product_id="7")))
     assert tiers == [{"weight_g": 250, "price": 9.5}]
 
 
@@ -576,7 +548,7 @@ def test_extract_shoptet_variations_skips_unparseable_weight_and_bad_price():
     ],
 )
 def test_is_coffee_keeps_real_coffees(name):
-    assert scrape.is_coffee(name) is True
+    assert normalize.is_coffee(name) is True
 
 
 @pytest.mark.parametrize(
@@ -615,7 +587,7 @@ def test_is_coffee_keeps_real_coffees(name):
     ],
 )
 def test_is_coffee_drops_non_coffee(name):
-    assert scrape.is_coffee(name) is False
+    assert normalize.is_coffee(name) is False
 
 
 # --- looks_like_product_link -------------------------------------------------
@@ -705,58 +677,58 @@ def test_find_next_page_url_ignores_self_reference():
 
 
 def test_normalize_roast_type_from_free_text():
-    assert scrape.normalize_roast_type("Espresso") == "espresso"
+    assert normalize.normalize_roast_type("Espresso") == "espresso"
 
 
 def test_normalize_roast_type_filter_slovak_text():
-    assert scrape.normalize_roast_type("Prekvapkávaná") == "filter"
+    assert normalize.normalize_roast_type("Prekvapkávaná") == "filter"
 
 
 def test_normalize_roast_type_pour_over_slovak_text():
     # "Zalievaná" (pour-over) and "kvapkovú" (drip) — common values in a
     # WooCommerce "recommended preparation method" attribute list.
-    assert scrape.normalize_roast_type("Zalievaná") == "filter"
-    assert scrape.normalize_roast_type("kvapkovú kávu") == "filter"
+    assert normalize.normalize_roast_type("Zalievaná") == "filter"
+    assert normalize.normalize_roast_type("kvapkovú kávu") == "filter"
 
 
 def test_normalize_roast_type_espresso_wins_in_multi_method_list():
     # "Espresso, Moka, Zalievaná" — a real WooCommerce recommended-method
     # list — must resolve to espresso, not filter.
-    assert scrape.normalize_roast_type("Espresso, Moka, Zalievaná") == "espresso"
+    assert normalize.normalize_roast_type("Espresso, Moka, Zalievaná") == "espresso"
 
 
 def test_normalize_roast_type_nespresso_not_swallowed_by_espresso():
     # "nespresso" contains "espresso" as a substring — the capsule check must
     # run before the espresso one or every capsule misclassifies as espresso.
-    assert scrape.normalize_roast_type("Nespresso") == "nespresso"
-    assert scrape.normalize_roast_type(None, None, "Ethiopia — Nespresso kompatibilné kapsule") == "nespresso"
+    assert normalize.normalize_roast_type("Nespresso") == "nespresso"
+    assert normalize.normalize_roast_type(None, None, "Ethiopia — Nespresso kompatibilné kapsule") == "nespresso"
 
 
 def test_normalize_roast_type_capsule_keywords():
-    assert scrape.normalize_roast_type("Kávové kapsule") == "nespresso"
-    assert scrape.normalize_roast_type(None, None, "Brazil coffee capsules 10 ks") == "nespresso"
+    assert normalize.normalize_roast_type("Kávové kapsule") == "nespresso"
+    assert normalize.normalize_roast_type(None, None, "Brazil coffee capsules 10 ks") == "nespresso"
 
 
 def test_normalize_roast_type_drip_bag():
-    assert scrape.normalize_roast_type("Drip bag") == "drip-bag"
-    assert scrape.normalize_roast_type(None, None, "Kolumbia dripbag 12 g") == "drip-bag"
+    assert normalize.normalize_roast_type("Drip bag") == "drip-bag"
+    assert normalize.normalize_roast_type(None, None, "Kolumbia dripbag 12 g") == "drip-bag"
 
 
 def test_normalize_roast_type_dripper_equipment_is_not_drip_bag():
     # Bare "drip" must not match — "Hario V60 dripper" is brewing equipment.
-    assert scrape.normalize_roast_type(None, None, "Hario V60 dripper") is None
+    assert normalize.normalize_roast_type(None, None, "Hario V60 dripper") is None
 
 
 def test_normalize_roast_type_category_hint_is_last_resort():
     # Only used when the page itself states nothing at all.
-    assert scrape.normalize_roast_type(None, None, "Some Coffee", category_hint="filter") == "filter"
-    assert scrape.normalize_roast_type(None, None, "Some Coffee", category_hint="nespresso") == "nespresso"
-    assert scrape.normalize_roast_type(None, None, "Some Coffee", category_hint="drip-bag") == "drip-bag"
+    assert normalize.normalize_roast_type(None, None, "Some Coffee", category_hint="filter") == "filter"
+    assert normalize.normalize_roast_type(None, None, "Some Coffee", category_hint="nespresso") == "nespresso"
+    assert normalize.normalize_roast_type(None, None, "Some Coffee", category_hint="drip-bag") == "drip-bag"
 
 
 def test_normalize_roast_type_page_text_wins_over_category_hint():
     # A category hint must not override what the page actually states.
-    assert scrape.normalize_roast_type("Espresso", None, None, category_hint="filter") == "espresso"
+    assert normalize.normalize_roast_type("Espresso", None, None, category_hint="filter") == "espresso"
 
 
 # --- extract_woocommerce_roast_type --------------------------------------------
@@ -768,7 +740,7 @@ def test_extract_woocommerce_roast_type_espresso_wins_in_multi_method_list():
         '<td><span class="wd-term-name">Espresso</span><span class="wd-term-sep">, </span>'
         '<span class="wd-term-name">Zalievaná</span></td></tr>'
     )
-    assert scrape.extract_woocommerce_roast_type(_soup(html)) == "espresso"
+    assert normalize.extract_woocommerce_roast_type(_soup(html)) == "espresso"
 
 
 def test_extract_woocommerce_roast_type_filter_only():
@@ -776,7 +748,7 @@ def test_extract_woocommerce_roast_type_filter_only():
         '<tr class="woocommerce-product-attributes-item--attribute_pa_odporucany-sposob-pripravy">'
         '<td><span class="wd-term-name">Zalievaná</span></td></tr>'
     )
-    assert scrape.extract_woocommerce_roast_type(_soup(html)) == "filter"
+    assert normalize.extract_woocommerce_roast_type(_soup(html)) == "filter"
 
 
 def test_extract_woocommerce_roast_type_ignores_unrelated_roast_degree_attribute():
@@ -786,11 +758,11 @@ def test_extract_woocommerce_roast_type_ignores_unrelated_roast_degree_attribute
         '<tr class="woocommerce-product-attributes-item--attribute_pa_stupen-prazenia">'
         '<td><span class="wd-term-name">Tmavé</span></td></tr>'
     )
-    assert scrape.extract_woocommerce_roast_type(_soup(html)) is None
+    assert normalize.extract_woocommerce_roast_type(_soup(html)) is None
 
 
 def test_extract_woocommerce_roast_type_absent_returns_none():
-    assert scrape.extract_woocommerce_roast_type(_soup("<html><body>nothing here</body></html>")) is None
+    assert normalize.extract_woocommerce_roast_type(_soup("<html><body>nothing here</body></html>")) is None
 
 
 # --- extract_woocommerce_weight -------------------------------------------------
@@ -801,7 +773,7 @@ def test_extract_woocommerce_weight_parses_core_field():
         '<tr class="woocommerce-product-attributes-item woocommerce-product-attributes-item--weight">'
         "<td>0,06 kg</td></tr>"
     )
-    assert scrape.extract_woocommerce_weight(_soup(html)) == 60
+    assert normalize.extract_woocommerce_weight(_soup(html)) == 60
 
 
 def test_extract_woocommerce_weight_ignores_custom_attribute_rows():
@@ -810,68 +782,68 @@ def test_extract_woocommerce_weight_ignores_custom_attribute_rows():
         '<tr class="woocommerce-product-attributes-item--attribute_pa_hmotnost">'
         "<td>250 g</td></tr>"
     )
-    assert scrape.extract_woocommerce_weight(_soup(html)) is None
+    assert normalize.extract_woocommerce_weight(_soup(html)) is None
 
 
 def test_extract_woocommerce_weight_absent_returns_none():
-    assert scrape.extract_woocommerce_weight(_soup("<html><body>nothing here</body></html>")) is None
+    assert normalize.extract_woocommerce_weight(_soup("<html><body>nothing here</body></html>")) is None
 
 
 def test_normalize_roast_type_none_when_unstated():
-    assert scrape.normalize_roast_type(None) is None
-    assert scrape.normalize_roast_type("") is None
+    assert normalize.normalize_roast_type(None) is None
+    assert normalize.normalize_roast_type("") is None
 
 
 # --- normalize_roast_type fallback chain --------------------------------------
 
 
 def test_normalize_roast_type_falls_back_to_process_text():
-    assert scrape.normalize_roast_type(None, "filter roast", "Some Blend") == "filter"
+    assert normalize.normalize_roast_type(None, "filter roast", "Some Blend") == "filter"
 
 
 def test_normalize_roast_type_falls_back_to_name():
-    assert scrape.normalize_roast_type(None, None, "Espresso Blend") == "espresso"
+    assert normalize.normalize_roast_type(None, None, "Espresso Blend") == "espresso"
 
 
 def test_normalize_roast_type_raw_wins_over_process_and_name():
-    assert scrape.normalize_roast_type("Espresso", "filter roast", "Filter Blend") == "espresso"
+    assert normalize.normalize_roast_type("Espresso", "filter roast", "Filter Blend") == "espresso"
 
 
 # --- normalize_origin ---------------------------------------------------------
 
 
 def test_normalize_origin_translates_slovak_text():
-    assert scrape.normalize_origin("Etiópia", "some name") == "Ethiopia"
+    assert normalize.normalize_origin("Etiópia", "some name") == "Ethiopia"
 
 
 def test_normalize_origin_falls_back_to_name_when_raw_missing():
-    assert scrape.normalize_origin(None, "brazil • doce citrus") == "Brazil"
+    assert normalize.normalize_origin(None, "brazil • doce citrus") == "Brazil"
 
 
 def test_normalize_origin_trusts_raw_over_name_when_both_present():
     # LLM origin wins as-is — no cross-check against a differing name mention.
-    assert scrape.normalize_origin("Colombia", "brazil • doce citrus") == "Colombia"
+    assert normalize.normalize_origin("Colombia", "brazil • doce citrus") == "Colombia"
 
 
 # --- normalize_origin diacritic-insensitive matching --------------------------
 
 
 def test_strip_diacritics_folds_accents_to_ascii():
-    assert scrape.strip_diacritics("Salvádor") == "Salvador"
-    assert scrape.strip_diacritics("Brazília") == "Brazilia"
+    assert normalize.strip_diacritics("Salvádor") == "Salvador"
+    assert normalize.strip_diacritics("Brazília") == "Brazilia"
 
 
 def test_normalize_origin_matches_alias_despite_stray_accent_in_name():
     # "Salvádor" (stray accent) must still match the "salvador" alias.
-    assert scrape.normalize_origin(None, "Salvádor El Borbollon") == "El Salvador"
+    assert normalize.normalize_origin(None, "Salvádor El Borbollon") == "El Salvador"
 
 
 def test_normalize_origin_matches_brasil_spelling():
-    assert scrape.normalize_origin(None, "Brasil Santos Mogiana") == "Brazil"
+    assert normalize.normalize_origin(None, "Brasil Santos Mogiana") == "Brazil"
 
 
 def test_normalize_origin_matches_costarica_no_space():
-    assert scrape.normalize_origin(None, "Costarica Palmichal Los Vindas") == "Costa Rica"
+    assert normalize.normalize_origin(None, "Costarica Palmichal Los Vindas") == "Costa Rica"
 
 
 def test_normalize_origin_discards_unmatched_raw_text_instead_of_keeping_it_verbatim():
@@ -880,22 +852,22 @@ def test_normalize_origin_discards_unmatched_raw_text_instead_of_keeping_it_verb
     # site's origin filter dropdown with one-off values. Note this does NOT
     # fall back to scanning `name` — raw, once present, is still never
     # cross-checked against name (same invariant as before).
-    assert scrape.normalize_origin("Fantasyland", None) is None
-    assert scrape.normalize_origin("Fantasyland", "Ethiopia Sidamo") is None
+    assert normalize.normalize_origin("Fantasyland", None) is None
+    assert normalize.normalize_origin("Fantasyland", "Ethiopia Sidamo") is None
 
 
 def test_normalize_origin_unmatched_raw_still_falls_back_to_blend_keyword_in_raw():
-    assert scrape.normalize_origin("Zmes rôznych krajín", None) == "Blend"
+    assert normalize.normalize_origin("Zmes rôznych krajín", None) == "Blend"
 
 
 def test_normalize_origin_none_when_nothing_matches():
-    assert scrape.normalize_origin(None, "Mystery Coffee") is None
-    assert scrape.normalize_origin("Mystery Coffee", None) is None
+    assert normalize.normalize_origin(None, "Mystery Coffee") is None
+    assert normalize.normalize_origin("Mystery Coffee", None) is None
 
 
 def test_normalize_origin_none_for_whitespace_only_raw():
     # A blank-but-truthy raw origin must not survive as "" (schema requires minLength 1).
-    assert scrape.normalize_origin("   ", "some name") is None
+    assert normalize.normalize_origin("   ", "some name") is None
 
 
 @pytest.mark.parametrize(
@@ -911,13 +883,13 @@ def test_normalize_origin_none_for_whitespace_only_raw():
     ],
 )
 def test_normalize_origin_heals_region_and_foreign_country_aliases(raw, expected):
-    assert scrape.normalize_origin(raw, None) == expected
+    assert normalize.normalize_origin(raw, None) == expected
 
 
 def test_normalize_origin_svet_world_is_not_a_country():
     # "Svet" (Slovak/Czech for "world") pins no source country — stays null
     # rather than leaking into the origin dropdown (issue #106).
-    assert scrape.normalize_origin("Svet", None) is None
+    assert normalize.normalize_origin("Svet", None) is None
 
 
 # --- normalize_origin blend fallback ------------------------------------------
@@ -930,16 +902,16 @@ def test_normalize_origin_svet_world_is_not_a_country():
 def test_normalize_origin_blend_name_falls_back_to_blend(name):
     # A multi-origin blend rarely states one source country — "Blend" is the
     # honest origin here, not a gap to keep chasing.
-    assert scrape.normalize_origin(None, name) == "Blend"
+    assert normalize.normalize_origin(None, name) == "Blend"
 
 
 def test_normalize_origin_single_country_name_beats_claimed_blend():
-    assert scrape.normalize_origin("Blend", "RWANDA - Kigali") == "Rwanda"
-    assert scrape.normalize_origin("Blend", "Rwanda House Blend") == "Blend"
+    assert normalize.normalize_origin("Blend", "RWANDA - Kigali") == "Rwanda"
+    assert normalize.normalize_origin("Blend", "Rwanda House Blend") == "Blend"
 
 
 def test_normalize_origin_country_alias_wins_over_blend_keyword():
-    assert scrape.normalize_origin(None, "Brazil Espresso Blend") == "Brazil"
+    assert normalize.normalize_origin(None, "Brazil Espresso Blend") == "Brazil"
 
 
 @pytest.mark.parametrize(
@@ -947,13 +919,13 @@ def test_normalize_origin_country_alias_wins_over_blend_keyword():
     ["Balíček VARIETY 3 x 200g", "Balíček DOBRODRUH 3x200g"],
 )
 def test_normalize_origin_variety_bundle_falls_back_to_blend(name):
-    assert scrape.normalize_origin(None, name) == "Blend"
+    assert normalize.normalize_origin(None, name) == "Blend"
 
 
 def test_normalize_origin_balicek_alone_without_multiplier_does_not_trigger_blend():
     # "balíček" alone is too generic (any packaged coffee) - only a
     # "balíček" + "N x" combination signals a multi-coffee variety pack.
-    assert scrape.normalize_origin(None, "Espresso balíček 250g") is None
+    assert normalize.normalize_origin(None, "Espresso balíček 250g") is None
 
 
 # --- extract_woocommerce_origin ------------------------------------------------
@@ -968,7 +940,7 @@ WOO_ORIGIN_ROW_HTML = (
 
 
 def test_extract_woocommerce_origin_multi_country_is_blend():
-    assert scrape.extract_woocommerce_origin(_soup(WOO_ORIGIN_ROW_HTML)) == "Blend"
+    assert normalize.extract_woocommerce_origin(_soup(WOO_ORIGIN_ROW_HTML)) == "Blend"
 
 
 def test_extract_woocommerce_origin_single_country():
@@ -976,11 +948,11 @@ def test_extract_woocommerce_origin_single_country():
         '<tr class="woocommerce-product-attributes-item--attribute_pa_krajina-povodu">'
         '<td><span class="wd-term-name">Etiópia</span></td></tr>'
     )
-    assert scrape.extract_woocommerce_origin(_soup(html)) == "Ethiopia"
+    assert normalize.extract_woocommerce_origin(_soup(html)) == "Ethiopia"
 
 
 def test_extract_woocommerce_origin_absent_returns_none():
-    assert scrape.extract_woocommerce_origin(_soup("<html><body>no attribute table</body></html>")) is None
+    assert normalize.extract_woocommerce_origin(_soup("<html><body>no attribute table</body></html>")) is None
 
 
 def test_extract_woocommerce_origin_unrecognized_text_returns_none():
@@ -988,7 +960,7 @@ def test_extract_woocommerce_origin_unrecognized_text_returns_none():
         '<tr class="woocommerce-product-attributes-item--attribute_pa_krajina-povodu">'
         '<td><span class="wd-term-name">Neznáma planéta</span></td></tr>'
     )
-    assert scrape.extract_woocommerce_origin(_soup(html)) is None
+    assert normalize.extract_woocommerce_origin(_soup(html)) is None
 
 
 # --- normalize_product --------------------------------------------------------
@@ -1005,7 +977,7 @@ def test_normalize_product_multi_weight_packaging():
             {"weight": "250 g", "price": "12,50 €"},
         ],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
+    result = normalize.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
     assert result["name"] == "RWANDA - Kigali"
     assert result["roast_type"] == "filter"
     assert result["status"] == "ok"
@@ -1016,73 +988,27 @@ def test_normalize_product_multi_weight_packaging():
     ]
 
 
-def test_normalize_product_keeps_distinct_same_weight_tiers_by_variant():
-    # Real-world shape (coffeeart.me): the same weight sold whole-bean and
-    # ground at different prices — both tiers must survive, each carrying
-    # its own variant label, not collide into one.
-    raw = {
-        "name": "9 Grams Coffee Ethiopia Yirgacheffe Grade 2 CO2 Decaf washed",
-        "origin": "Ethiopia",
-        "roast_type": "Filter",
-        "packaging": [
-            {"weight": "1000 g", "price": "34 €", "variant": "Whole bean"},
-            {"weight": "1000 g", "price": "48 €", "variant": "Ground"},
-        ],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/decaf/", "2026-07-04")
-    assert result["status"] == "ok"
-    assert result["packaging"] == [
-        {"weight_g": 1000, "price": 34.0, "variant": "Whole bean"},
-        {"weight_g": 1000, "price": 48.0, "variant": "Ground"},
-    ]
-
-
-def test_normalize_product_strips_and_omits_blank_variant():
-    raw = {
-        "name": "Kenya AA",
-        "origin": "Kenya",
-        "roast_type": "Filter",
-        "packaging": [
-            {"weight": "250 g", "price": "10 €", "variant": "  Whole bean  "},
-            {"weight": "500 g", "price": "18 €", "variant": ""},
-            {"weight": "1000 g", "price": "32 €", "variant": "   "},
-        ],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04")
-    assert result["packaging"] == [
-        {"weight_g": 250, "price": 10.0, "variant": "Whole bean"},
-        {"weight_g": 500, "price": 18.0},
-        {"weight_g": 1000, "price": 32.0},
-    ]
-
-
-def test_normalize_product_falls_back_to_weight_in_name():
-    raw = {"name": "Colombia Huila 200 g", "packaging": [{"weight": None, "price": "14,50 €"}]}
-    result = scrape.normalize_product(raw, "https://x.sk/colombia/", "2026-07-04")
-    assert result["packaging"] == [{"weight_g": 200, "price": 14.50}]
-
-
 def test_normalize_product_drops_tiers_with_no_price():
     raw = {
         "name": "Kenya AA",
         "packaging": [{"weight": "250 g", "price": "Vypredané"}, {"weight": "1 kg", "price": "30 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04")
+    result = normalize.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04")
     assert result["packaging"] == [{"weight_g": 1000, "price": 30.0}]
 
 
 def test_normalize_product_none_when_no_valid_packaging():
     raw = {"name": "Kenya AA", "packaging": [{"weight": "250 g", "price": "Vypredané"}]}
-    assert scrape.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04") is None
+    assert normalize.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04") is None
 
 
 def test_normalize_product_none_for_non_coffee_name():
     raw = {"name": "Darčeková poukážka", "packaging": [{"price": "20 €"}]}
-    assert scrape.normalize_product(raw, "https://x.sk/gift/", "2026-07-04") is None
+    assert normalize.normalize_product(raw, "https://x.sk/gift/", "2026-07-04") is None
 
 
 def test_normalize_product_none_when_claude_declined():
-    assert scrape.normalize_product(None, "https://x.sk/kava/", "2026-07-04") is None
+    assert normalize.normalize_product(None, "https://x.sk/kava/", "2026-07-04") is None
 
 
 def test_normalize_product_uses_variation_tiers_when_provided():
@@ -1096,7 +1022,7 @@ def test_normalize_product_uses_variation_tiers_when_provided():
         "packaging": [{"weight": "1 g", "price": "99,00 €"}],
     }
     tiers = [{"weight_g": 1000, "price": 34.0}, {"weight_g": 250, "price": 11.0}]
-    result = scrape.normalize_product(raw, "https://x.sk/mexico/", "2026-07-08", hints=scrape.Hints(variation_tiers=tiers))
+    result = normalize.normalize_product(raw, "https://x.sk/mexico/", "2026-07-08", hints=normalize.Hints(variation_tiers=tiers))
     assert result["status"] == "ok"
     assert result["packaging"] == tiers
 
@@ -1109,42 +1035,11 @@ def test_normalize_product_uses_roast_type_hint_when_page_states_nothing():
         "origin": "Brazil",
         "packaging": [{"weight": "250 g", "price": "12,00 €"}],
     }
-    result = scrape.normalize_product(
-        raw, "https://x.sk/some-coffee/", "2026-07-08", hints=scrape.Hints(category_roast_type="espresso")
+    result = normalize.normalize_product(
+        raw, "https://x.sk/some-coffee/", "2026-07-08", hints=normalize.Hints(category_roast_type="espresso")
     )
     assert result["status"] == "ok"
     assert result["roast_type"] == "espresso"
-
-
-def test_normalize_product_origin_hint_wins_over_llm_guess():
-    # LLM left origin null (multi-country list confused it) — the
-    # deterministic WooCommerce attribute-row hint fills it in.
-    raw = {
-        "name": "BUDÍČEK",
-        "roast_type": "Espresso",
-        "packaging": [{"weight": "250 g", "price": "8,00 €"}],
-    }
-    result = scrape.normalize_product(
-        raw, "https://x.sk/budicek/", "2026-07-08", hints=scrape.Hints(origin="Blend")
-    )
-    assert result["status"] == "ok"
-    assert result["origin"] == "Blend"
-
-
-def test_normalize_product_unrecognized_origin_hint_falls_through_to_llm():
-    # A hint source must never store raw text verbatim (issue #106): an
-    # unrecognized hint origin is discarded and the LLM's own (recognized)
-    # origin is used instead, rather than "Fantasyland" reaching products.yaml.
-    raw = {
-        "name": "Kolumbia Excelso",
-        "origin": "Colombia",
-        "roast_type": "Filter",
-        "packaging": [{"weight": "250 g", "price": "10,00 €"}],
-    }
-    result = scrape.normalize_product(
-        raw, "https://x.sk/kolumbia/", "2026-07-13", hints=scrape.Hints(origin="Fantasyland")
-    )
-    assert result["origin"] == "Colombia"
 
 
 def test_normalize_product_roast_type_attribute_hint_wins_over_llm_guess():
@@ -1155,58 +1050,20 @@ def test_normalize_product_roast_type_attribute_hint_wins_over_llm_guess():
         "origin": "Colombia",
         "packaging": [{"weight": "250 g", "price": "10,00 €"}],
     }
-    result = scrape.normalize_product(
-        raw, "https://x.sk/kolumbia/", "2026-07-08", hints=scrape.Hints(roast_type="filter")
+    result = normalize.normalize_product(
+        raw, "https://x.sk/kolumbia/", "2026-07-08", hints=normalize.Hints(roast_type="filter")
     )
     assert result["status"] == "ok"
     assert result["roast_type"] == "filter"
-
-
-def test_normalize_product_weight_hint_fills_single_tier_gap():
-    # Neither the tier text nor the name states a weight — the WooCommerce
-    # core Weight field fills it in as a last resort.
-    raw = {
-        "name": "SweetDrip x Kenya",
-        "origin": "Kenya",
-        "roast_type": "Filter",
-        "packaging": [{"price": "9,99 €", "weight": None}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/sweetdrip/", "2026-07-08", hints=scrape.Hints(weight_g=60))
-    assert result["status"] == "ok"
-    assert result["packaging"] == [{"weight_g": 60, "price": 9.99}]
-
-
-def test_normalize_product_name_weight_wins_over_weight_hint():
-    # An explicit weight in the name is more specific than the generic
-    # core-field fallback — it must not be overridden.
-    raw = {
-        "name": "Colombia Huila 200 g",
-        "origin": "Colombia",
-        "roast_type": "Filter",
-        "packaging": [{"price": "14,50 €", "weight": None}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/colombia/", "2026-07-08", hints=scrape.Hints(weight_g=999))
-    assert result["packaging"] == [{"weight_g": 200, "price": 14.50}]
 
 
 def test_normalize_product_variation_tiers_still_requires_a_name():
     # variation_tiers alone doesn't make a page a product — the model declining
     # (raw=None) or a non-coffee name must still return None.
     tiers = [{"weight_g": 250, "price": 11.0}]
-    assert scrape.normalize_product(None, "https://x.sk/mexico/", "2026-07-08", hints=scrape.Hints(variation_tiers=tiers)) is None
+    assert normalize.normalize_product(None, "https://x.sk/mexico/", "2026-07-08", hints=normalize.Hints(variation_tiers=tiers)) is None
     raw = {"name": "Darčeková poukážka", "packaging": []}
-    assert scrape.normalize_product(raw, "https://x.sk/gift/", "2026-07-08", hints=scrape.Hints(variation_tiers=tiers)) is None
-
-
-def test_normalize_product_variation_tiers_same_price_is_not_a_collision():
-    # The price_collision heuristic exists to catch the LLM hallucinating the
-    # same price across tiers — it doesn't apply to variation_tiers, where
-    # WooCommerce's own JSON can legitimately price two weights the same.
-    raw = {"name": "Guatemala Huehuetenango", "origin": "Guatemala", "roast_type": "filter"}
-    tiers = [{"weight_g": 250, "price": 12.0}, {"weight_g": 1000, "price": 12.0}]
-    result = scrape.normalize_product(raw, "https://x.sk/guatemala/", "2026-07-08", hints=scrape.Hints(variation_tiers=tiers))
-    assert result["status"] == "ok"
-    assert result["packaging"] == tiers
+    assert normalize.normalize_product(raw, "https://x.sk/gift/", "2026-07-08", hints=normalize.Hints(variation_tiers=tiers)) is None
 
 
 # --- normalize_product: blend flag + composition (issue #91) -------------------
@@ -1214,47 +1071,18 @@ def test_normalize_product_variation_tiers_same_price_is_not_a_collision():
 
 def test_normalize_product_stamps_blend_on_origin_sentinel():
     # Existing keyword path ("zmes" in the name) must now also carry the
-    # explicit flag, plus the normalized composition when the model lists it.
+    # explicit flag, plus the normalized composition when the page lists it.
     raw = {
         "name": "Ranná zmes",
         "roast_type": "Espresso",
-        "blend": True,
-        "blend_origins": ["Brazília", "Honduras", "India"],
+        "blend_origins": ["Brazil", "Honduras", "India"],
         "packaging": [{"weight": "250 g", "price": "12,00 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/ranna-zmes/", "2026-07-13")
+    result = normalize.normalize_product(raw, "https://x.sk/ranna-zmes/", "2026-07-13")
     assert result["status"] == "ok"
     assert result["origin"] == "Blend"
     assert result["blend"] is True
     assert result["blend_origins"] == ["Brazil", "Honduras", "India"]
-
-
-def test_normalize_product_llm_blend_flag_heals_missing_origin():
-    # A blend recognized only from description text (no keyword in the
-    # name, no origin attribute) used to land origin: null → incomplete.
-    raw = {
-        "name": "Morning Ritual",
-        "roast_type": "Espresso",
-        "blend": True,
-        "packaging": [{"weight": "250 g", "price": "12,00 €"}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/morning-ritual/", "2026-07-13")
-    assert result["status"] == "ok"
-    assert result["origin"] == "Blend"
-    assert result["blend"] is True
-    assert "blend_origins" not in result  # page listed no components
-
-
-def test_normalize_product_two_component_countries_imply_blend_without_flag():
-    raw = {
-        "name": "Duo",
-        "roast_type": "Filter",
-        "blend_origins": ["Brazília", "Nikaragua"],
-        "packaging": [{"weight": "250 g", "price": "12,00 €"}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/duo/", "2026-07-13")
-    assert result["origin"] == "Blend"
-    assert result["blend_origins"] == ["Brazil", "Nicaragua"]
 
 
 def test_normalize_product_single_origin_gets_no_blend_keys():
@@ -1265,50 +1093,10 @@ def test_normalize_product_single_origin_gets_no_blend_keys():
         "blend": False,
         "packaging": [{"weight": "250 g", "price": "12,00 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/colombia/", "2026-07-13")
+    result = normalize.normalize_product(raw, "https://x.sk/colombia/", "2026-07-13")
     assert result["origin"] == "Colombia"
     assert "blend" not in result
     assert "blend_origins" not in result
-
-
-def test_normalize_product_stated_country_wins_over_llm_blend_opinion():
-    # A stated origin (or WooCommerce hint) always beats the model's blend
-    # opinion — blend only ever FILLS a missing origin, never overrides.
-    raw = {
-        "name": "Fazenda Santa Ines",
-        "origin": "Brazília",
-        "roast_type": "Espresso",
-        "blend": True,  # model misfire
-        "blend_origins": ["Brazília"],
-        "packaging": [{"weight": "250 g", "price": "12,00 €"}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/fazenda/", "2026-07-13")
-    assert result["origin"] == "Brazil"
-    assert "blend" not in result
-    assert "blend_origins" not in result
-
-
-def test_normalize_product_single_listed_component_does_not_imply_blend():
-    # One known component + no flag + no keywords is not enough evidence —
-    # the entry stays incomplete on origin rather than guessing Blend.
-    raw = {
-        "name": "Mystery Series No. 4",
-        "roast_type": "Filter",
-        "blend_origins": ["Brazília"],
-        "packaging": [{"weight": "250 g", "price": "12,00 €"}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/mystery-4/", "2026-07-13")
-    assert result["status"] == "incomplete"
-    assert "origin" in result["missing_fields"]
-    assert "blend" not in result
-
-
-def test_normalize_blend_origins_dedupes_and_drops_unmatchable():
-    assert scrape.normalize_blend_origins(
-        ["Brazília", "brasil", "Fantasyland region", "Nikaragua", 42]
-    ) == ["Brazil", "Nicaragua"]
-    assert scrape.normalize_blend_origins(None) == []
-    assert scrape.normalize_blend_origins("Brazil") == []
 
 
 # --- normalize_product: incomplete status ------------------------------------
@@ -1320,126 +1108,9 @@ def test_normalize_product_incomplete_when_roast_type_unknown():
         "origin": "Brazil",
         "packaging": [{"weight": "250 g", "price": "12,00 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/house-blend/", "2026-07-04")
+    result = normalize.normalize_product(raw, "https://x.sk/house-blend/", "2026-07-04")
     assert result["status"] == "incomplete"
     assert result["missing_fields"] == ["roast_type"]
-    assert result["schema_version"] == scrape.SCHEMA_VERSION
-
-
-def test_normalize_product_incomplete_on_same_price_different_weights():
-    raw = {
-        "name": "brazil • doce citrus",
-        "origin": "Brazil",
-        "roast_type": "espresso",
-        "packaging": [
-            {"weight": "200 g", "price": "10,50 €"},
-            {"weight": "500 g", "price": "10,50 €"},
-            {"weight": "1000 g", "price": "10,50 €"},
-        ],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/brazil/", "2026-07-04")
-    assert result["status"] == "incomplete"
-    assert "price" in result["missing_fields"]
-    # tiers are kept (not silently dropped) so the bad data is visible for debugging
-    assert len(result["packaging"]) == 3
-
-
-def test_normalize_product_incomplete_when_price_decreases_with_weight():
-    # Real bug: a page shows only its cheapest tier's price as visible text
-    # (e.g. an Upgates "od X€" from-price) and the model fabricates a lower
-    # price for a larger tier — a smaller package costing more than a
-    # larger one is never legitimate, so the guessed price is untrustworthy.
-    raw = {
-        "name": "Colombia Ombligon sugarcane decaf",
-        "origin": "Colombia",
-        "roast_type": "filter",
-        "packaging": [
-            {"weight": "250 g", "price": "15,90 €"},
-            {"weight": "500 g", "price": "8,90 €"},
-        ],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/ombligon/", "2026-07-09")
-    assert result["status"] == "incomplete"
-    assert "price" in result["missing_fields"]
-    assert len(result["packaging"]) == 2
-
-
-def _tiers_with_stated_prices(page_text, *tiers):
-    raw = {
-        "name": "Brazil Almas",
-        "origin": "Brazil",
-        "roast_type": "espresso",
-        "packaging": [{"weight": w, "price": p} for w, p in tiers],
-    }
-    hints = scrape.Hints(stated_prices=scrape.extract_stated_prices(page_text))
-    entry = scrape.normalize_product(raw, "https://x.sk/almas/", "2026-12-24", hints=hints)
-    return entry["status"], [(t["weight_g"], t["price"]) for t in entry["packaging"]]
-
-
-def test_normalize_product_drops_prices_the_page_does_not_state():
-    guessed = [("250 g", "9,90 €"), ("500 g", "17,50 €"), ("1 kg", "32,00 €")]
-    assert _tiers_with_stated_prices("od **9,90 €** 250g 500g 1kg", *guessed) == ("ok", [(250, 9.9)])
-
-
-def test_normalize_product_gives_a_lone_price_to_the_smallest_size():
-    repeated = [("1 kg", "13.50 €"), ("200 g", "13.50 €"), ("500 g", "13.50 €")]
-    assert _tiers_with_stated_prices("#### 13.50 € s DPH", *repeated) == ("ok", [(200, 13.5)])
-
-
-def test_normalize_product_keeps_every_stated_price():
-    tiers = [("250 g", "11,40 €"), ("1 kg", "45,60 €")]
-    assert _tiers_with_stated_prices("250 g 11,40€ / 1 kg €45,60", *tiers) == ("ok", [(250, 11.4), (1000, 45.6)])
-
-
-def test_normalize_product_incomplete_when_no_price_is_on_the_page():
-    assert _tiers_with_stated_prices("Doprava zadarmo nad 40 €", ("250 g", "12,90 €"))[0] == "incomplete"
-
-
-def test_extract_stated_prices_skips_struck_through_prices():
-    assert scrape.extract_stated_prices("~~29,00 €~~**26,10 €** −10%") == {26.1}
-
-
-def test_normalize_product_ok_when_price_increases_with_weight():
-    raw = {
-        "name": "Colombia Huila",
-        "origin": "Colombia",
-        "roast_type": "filter",
-        "packaging": [
-            {"weight": "250 g", "price": "8,90 €"},
-            {"weight": "500 g", "price": "15,90 €"},
-        ],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/huila/", "2026-07-09")
-    assert result["status"] == "ok"
-
-
-def test_normalize_product_price_decreasing_skipped_for_variation_tiers():
-    # Deterministic WooCommerce/Shopify data is trusted as-is even if a
-    # smaller tier is genuinely priced higher (e.g. a promo) — this
-    # heuristic only guards against LLM guesswork.
-    raw = {"name": "Some Coffee", "origin": "Brazil", "roast_type": "filter", "packaging": []}
-    tiers = [{"weight_g": 250, "price": 15.90}, {"weight_g": 500, "price": 8.90}]
-    result = scrape.normalize_product(raw, "https://x.sk/some/", "2026-07-09", hints=scrape.Hints(variation_tiers=tiers))
-    assert result["status"] == "ok"
-
-
-def test_normalize_product_incomplete_when_multi_tier_weight_not_per_tier():
-    # Multi-tier product where the second tier states no weight of its own —
-    # must NOT fall back to a name-parsed weight for it (that would silently
-    # give every tier the same weight).
-    raw = {
-        "name": "Kenya AA",
-        "origin": "Kenya",
-        "roast_type": "filter",
-        "packaging": [
-            {"weight": "250 g", "price": "12,00 €"},
-            {"weight": None, "price": "20,00 €"},
-        ],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04")
-    assert result["status"] == "incomplete"
-    assert "weight_g" in result["missing_fields"]
-    assert result["packaging"][1]["weight_g"] is None
 
 
 def test_normalize_product_ok_when_all_required_fields_present():
@@ -1449,10 +1120,9 @@ def test_normalize_product_ok_when_all_required_fields_present():
         "roast_type": "Filter",
         "packaging": [{"weight": "250 g", "price": "12,50 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
+    result = normalize.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
     assert result["status"] == "ok"
     assert "missing_fields" not in result
-    assert result["schema_version"] == scrape.SCHEMA_VERSION
 
 
 # --- normalize_product: schema-invalid raw shapes (final-review regressions) --
@@ -1463,7 +1133,7 @@ def test_normalize_product_drops_tier_with_zero_price():
     # an unparseable price, or an ok-status 0.0 would fail the schema's
     # exclusiveMinimum: 0.
     raw = {"name": "Kenya AA", "packaging": [{"weight": "250 g", "price": "0,00 €"}]}
-    assert scrape.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04") is None
+    assert normalize.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04") is None
 
 
 def test_normalize_product_nulls_zero_weight_and_marks_incomplete():
@@ -1473,7 +1143,7 @@ def test_normalize_product_nulls_zero_weight_and_marks_incomplete():
         "roast_type": "filter",
         "packaging": [{"weight": "0 g", "price": "12,00 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04")
+    result = normalize.normalize_product(raw, "https://x.sk/kenya/", "2026-07-04")
     assert result["packaging"][0]["weight_g"] is None
     assert result["status"] == "incomplete"
     assert "weight_g" in result["missing_fields"]
@@ -1488,73 +1158,10 @@ def test_normalize_product_incomplete_when_origin_whitespace_only():
         "roast_type": "filter",
         "packaging": [{"weight": "250 g", "price": "12,00 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/house-blend/", "2026-07-04")
+    result = normalize.normalize_product(raw, "https://x.sk/house-blend/", "2026-07-04")
     assert result["status"] == "incomplete"
     assert "origin" in result["missing_fields"]
     assert result["origin"] is None
-    result["page_hash"] = "deadbeef"
-    scrape.validate_entry(result)
-
-
-def test_normalize_product_incomplete_on_weight_read_as_price():
-    # Real bug seen in production data ("Kostarika BACH"): the model read each
-    # tier's weight number as its price. price_collision alone misses this
-    # because the prices ARE distinct across tiers (200.0, 500.0).
-    raw = {
-        "name": "Kostarika BACH",
-        "origin": "Costa Rica",
-        "roast_type": "filter",
-        "packaging": [
-            {"weight": "200 g", "price": "200 €"},
-            {"weight": "500 g", "price": "500 €"},
-        ],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/kostarika-bach/", "2026-07-04")
-    assert result["status"] == "incomplete"
-    assert "price" in result["missing_fields"]
-    assert len(result["packaging"]) == 2
-    result["page_hash"] = "deadbeef"
-    scrape.validate_entry(result)
-
-
-def test_normalize_product_ok_does_not_false_positive_on_weight_as_price():
-    # Legitimate prices that don't equal their own tier's weight must not trip
-    # the new weight_as_price signal.
-    raw = {
-        "name": "Rwanda Kigali",
-        "origin": "Rwanda",
-        "roast_type": "filter",
-        "packaging": [
-            {"weight": "250 g", "price": "12,50 €"},
-            {"weight": "1000 g", "price": "40,00 €"},
-        ],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
-    assert result["status"] == "ok"
-    result["page_hash"] = "deadbeef"
-    scrape.validate_entry(result)
-
-
-# --- normalize_product: blend flag + composition (issue #91) -----------------
-
-
-def test_normalize_product_llm_blend_with_composition():
-    # Model flags the blend and lists its source countries — origin stays the
-    # canonical "Blend" filter key, composition is carried as display data.
-    raw = {
-        "name": "Espresso Zmes",
-        "origin": "Blend",
-        "roast_type": "espresso",
-        "blend": True,
-        "blend_origins": ["Brazília", "Honduras", "India", "Nikaragua"],
-        "packaging": [{"weight": "250 g", "price": "12,00 €"}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/espresso-zmes/", "2026-07-13")
-    assert result["status"] == "ok"
-    assert result["origin"] == "Blend"
-    assert result["blend"] is True
-    # Slovak aliases normalized to canonical English country names.
-    assert result["blend_origins"] == ["Brazil", "Honduras", "India", "Nicaragua"]
     result["page_hash"] = "deadbeef"
     scrape.validate_entry(result)
 
@@ -1567,56 +1174,9 @@ def test_normalize_product_keyword_fallback_sets_blend_without_llm_flag():
         "roast_type": "espresso",
         "packaging": [{"weight": "250 g", "price": "10,00 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/house-blend/", "2026-07-13")
+    result = normalize.normalize_product(raw, "https://x.sk/house-blend/", "2026-07-13")
     assert result["origin"] == "Blend"
     assert result["blend"] is True
-    assert "blend_origins" not in result
-
-
-def test_normalize_product_blend_origins_drops_unmatchable_and_dedupes():
-    raw = {
-        "name": "Zmes",
-        "origin": "Blend",
-        "roast_type": "filter",
-        "blend": True,
-        "blend_origins": ["Brazília", "Fantasyland", "brazil", "Etiópia"],
-        "packaging": [{"weight": "250 g", "price": "11,00 €"}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/zmes/", "2026-07-13")
-    # "Fantasyland" dropped (never stored raw, issue #14); "brazil" deduped.
-    assert result["blend_origins"] == ["Brazil", "Ethiopia"]
-
-
-def test_normalize_product_blend_flag_without_composition_uses_sentinel_origin():
-    # Model flags a blend but states no single country and no composition — the
-    # honest origin is the "Blend" sentinel rather than null.
-    raw = {
-        "name": "Mystery Espresso",
-        "roast_type": "espresso",
-        "blend": True,
-        "packaging": [{"weight": "250 g", "price": "9,00 €"}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/mystery/", "2026-07-13")
-    assert result["origin"] == "Blend"
-    assert result["blend"] is True
-    assert "blend_origins" not in result
-
-
-def test_normalize_product_single_country_wins_over_blend_flag():
-    # A blend of lots from ONE country (e.g. "Brazil espresso blend") is filed
-    # under that country — a resolved single origin beats the blend flag, so
-    # neither the sentinel origin nor the blend field is applied.
-    raw = {
-        "name": "Brazil Espresso Blend",
-        "origin": "Brazil",
-        "roast_type": "espresso",
-        "blend": True,
-        "blend_origins": ["Brazil"],
-        "packaging": [{"weight": "250 g", "price": "10,00 €"}],
-    }
-    result = scrape.normalize_product(raw, "https://x.sk/brazil-blend/", "2026-07-13")
-    assert result["origin"] == "Brazil"
-    assert "blend" not in result
     assert "blend_origins" not in result
 
 
@@ -1627,140 +1187,9 @@ def test_normalize_product_single_origin_has_no_blend_fields():
         "roast_type": "filter",
         "packaging": [{"weight": "250 g", "price": "13,00 €"}],
     }
-    result = scrape.normalize_product(raw, "https://x.sk/kenya/", "2026-07-13")
+    result = normalize.normalize_product(raw, "https://x.sk/kenya/", "2026-07-13")
     assert "blend" not in result
     assert "blend_origins" not in result
-
-
-# --- normalize_products (roast-type-axis packaging split) --------------------
-
-
-def test_normalize_products_splits_by_distinct_tier_roast_type():
-    # Suca Roastery (Upgates platform): a page's "Praženie a balenie" widget
-    # crosses roast type with weight as two independent selector axes — the
-    # LLM correctly reports all 4 tiers, tagged per-tier.
-    raw = {
-        "name": "Colombia Jesus Barahona Buenavista",
-        "origin": "Colombia",
-        "process": "natural",
-        "packaging": [
-            {"weight": "250 g", "price": "11 €", "roast_type": "Espresso"},
-            {"weight": "500 g", "price": "18 €", "roast_type": "Espresso"},
-            {"weight": "250 g", "price": "10,50 €", "roast_type": "Filter"},
-            {"weight": "500 g", "price": "17,50 €", "roast_type": "Filter"},
-        ],
-    }
-    result = scrape.normalize_products(raw, "https://x.sk/colombia/", "2026-07-04")
-    assert len(result) == 2
-    by_roast_type = {e["roast_type"]: e for e in result}
-    assert set(by_roast_type) == {"filter", "espresso"}
-    assert by_roast_type["espresso"]["packaging"] == [
-        {"weight_g": 250, "price": 11.0},
-        {"weight_g": 500, "price": 18.0},
-    ]
-    assert by_roast_type["filter"]["packaging"] == [
-        {"weight_g": 250, "price": 10.5},
-        {"weight_g": 500, "price": 17.5},
-    ]
-    assert by_roast_type["espresso"]["status"] == "ok"
-    assert by_roast_type["filter"]["status"] == "ok"
-
-
-def test_normalize_products_variant_survives_roast_type_split():
-    # A tier's `variant` label must come through untouched when
-    # normalize_products() regroups raw packaging tiers by roast_type and
-    # delegates to normalize_product() per group.
-    raw = {
-        "name": "Colombia Jesus Barahona Buenavista",
-        "origin": "Colombia",
-        "process": "natural",
-        "packaging": [
-            {"weight": "250 g", "price": "11 €", "roast_type": "Espresso", "variant": "Whole bean"},
-            {"weight": "250 g", "price": "13 €", "roast_type": "Espresso", "variant": "Ground"},
-            {"weight": "250 g", "price": "10,50 €", "roast_type": "Filter"},
-        ],
-    }
-    result = scrape.normalize_products(raw, "https://x.sk/colombia/", "2026-07-04")
-    by_roast_type = {e["roast_type"]: e for e in result}
-    assert by_roast_type["espresso"]["packaging"] == [
-        {"weight_g": 250, "price": 11.0, "variant": "Whole bean"},
-        {"weight_g": 250, "price": 13.0, "variant": "Ground"},
-    ]
-    assert by_roast_type["filter"]["packaging"] == [{"weight_g": 250, "price": 10.5}]
-
-
-def test_normalize_products_no_split_when_all_tiers_share_one_roast_type():
-    raw = {
-        "name": "Kenya Endebess natural",
-        "origin": "Kenya",
-        "packaging": [
-            {"weight": "250 g", "price": "9,80 €", "roast_type": "Filter"},
-            {"weight": "500 g", "price": "11,50 €", "roast_type": "Filter"},
-        ],
-    }
-    result = scrape.normalize_products(raw, "https://x.sk/kenya/", "2026-07-04")
-    assert len(result) == 1
-    assert result[0]["roast_type"] == "filter"
-    assert result[0]["packaging"] == [
-        {"weight_g": 250, "price": 9.80},
-        {"weight_g": 500, "price": 11.50},
-    ]
-
-
-def test_normalize_products_no_split_when_tiers_carry_no_roast_type_tags():
-    # Exact fixture from test_normalize_product_multi_weight_packaging — the
-    # common (no per-tier tagging at all) path must be byte-for-byte
-    # unaffected by normalize_products() existing.
-    raw = {
-        "name": "RWANDA - Kigali",
-        "origin": "Rwanda",
-        "process": "washed",
-        "roast_type": "Filter",
-        "packaging": [
-            {"weight": "1000 g", "price": "44 €"},
-            {"weight": "250 g", "price": "12,50 €"},
-        ],
-    }
-    direct = scrape.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
-    result = scrape.normalize_products(raw, "https://x.sk/rwanda/", "2026-07-04")
-    assert result == [direct]
-
-
-def test_normalize_products_drops_untagged_tier_when_split_triggered():
-    raw = {
-        "name": "Colombia Test",
-        "origin": "Colombia",
-        "packaging": [
-            {"weight": "250 g", "price": "11 €", "roast_type": "Filter"},
-            {"weight": "500 g", "price": "18 €", "roast_type": "Espresso"},
-            {"weight": "1000 g", "price": "30 €"},  # no roast_type tag at all
-        ],
-    }
-    result = scrape.normalize_products(raw, "https://x.sk/colombia/", "2026-07-04")
-    assert len(result) == 2
-    all_weights = {t["weight_g"] for e in result for t in e["packaging"]}
-    assert all_weights == {250, 500}  # the untagged 1000g tier is in neither
-
-
-def test_normalize_products_heuristics_scoped_per_split_group():
-    # Reproduces the live production bug shape: each roast type's own tiers
-    # are internally consistent (price rises with weight), even though the
-    # SAME price repeats across the two roast types at each weight — a
-    # whole-list check (pre-split) would flag this; grouped, neither should.
-    raw = {
-        "name": "Colombia Jesus Barahona Buenavista",
-        "origin": "Colombia",
-        "process": "natural",
-        "packaging": [
-            {"weight": "250 g", "price": "11 €", "roast_type": "Filter"},
-            {"weight": "500 g", "price": "18 €", "roast_type": "Filter"},
-            {"weight": "250 g", "price": "11 €", "roast_type": "Espresso"},
-            {"weight": "500 g", "price": "18 €", "roast_type": "Espresso"},
-        ],
-    }
-    result = scrape.normalize_products(raw, "https://x.sk/colombia/", "2026-07-04")
-    assert len(result) == 2
-    assert all(e["status"] == "ok" for e in result)
 
 
 @pytest.mark.parametrize(
@@ -1775,7 +1204,7 @@ def test_normalize_products_heuristics_scoped_per_split_group():
     ],
 )
 def test_extract_stated_roast_type_omni(text):
-    assert scrape.extract_stated_roast_type(_soup(f"<p>{text}</p>")) == "omni"
+    assert normalize.extract_stated_roast_type(_soup(f"<p>{text}</p>")) == "omni"
 
 
 @pytest.mark.parametrize(
@@ -1789,7 +1218,7 @@ def test_extract_stated_roast_type_omni(text):
     ],
 )
 def test_extract_stated_roast_type_not_omni(text, expected):
-    assert scrape.extract_stated_roast_type(_soup(f"<p>{text}</p>")) == expected
+    assert normalize.extract_stated_roast_type(_soup(f"<p>{text}</p>")) == expected
 
 
 OMNI_RAW = {"name": "Funky Filter", "origin": "Colombia", "packaging": [{"weight": "250 g", "price": "14 €"}]}
@@ -1798,35 +1227,28 @@ OMNI_RAW = {"name": "Funky Filter", "origin": "Colombia", "packaging": [{"weight
 @pytest.mark.parametrize(
     "raw, hints",
     [
-        (OMNI_RAW, scrape.Hints(roast_type="omni")),
+        (OMNI_RAW, normalize.Hints(roast_type="omni")),
         (dict(OMNI_RAW, roast_type="Omni roast"), None),
         (dict(OMNI_RAW, name="Humming Bird, omni roast"), None),
-        (OMNI_RAW, scrape.Hints(variation_tiers=[{"weight_g": 250, "price": 14.0, "variant": "Omni"}])),
+        (OMNI_RAW, normalize.Hints(variation_tiers=[{"weight_g": 250, "price": 14.0, "variant": "Omni"}])),
     ],
 )
 def test_normalize_products_lists_omni_as_filter_and_espresso(raw, hints):
-    result = scrape.normalize_products(raw, "https://x.sk/a/", "2026-12-24", hints)
+    result = normalize.normalize_products(raw, "https://x.sk/a/", "2026-12-24", hints)
     assert [(e["roast_type"], e["status"], len(e["packaging"])) for e in result] == [
         ("filter", "ok", 1),
         ("espresso", "ok", 1),
     ]
 
 
-def test_normalize_products_omni_entries_do_not_share_tiers():
-    # Shared dicts would be dumped as YAML anchors in products.yaml.
-    tiers = [{"weight_g": 250, "price": 14.0, "variant": "Omni"}]
-    a, b = scrape.normalize_products(OMNI_RAW, "https://x.sk/a/", "2026-12-24", scrape.Hints(variation_tiers=tiers))
-    assert a["packaging"] == b["packaging"] and a["packaging"][0] is not b["packaging"][0]
-
-
 def test_normalize_products_omni_capsules_stay_capsules():
     raw = dict(OMNI_RAW, name="Omni kapsule Nespresso")
-    result = scrape.normalize_products(raw, "https://x.sk/a/", "2026-12-24")
+    result = normalize.normalize_products(raw, "https://x.sk/a/", "2026-12-24")
     assert [e["roast_type"] for e in result] == ["nespresso"]
 
 
 def test_normalize_products_returns_empty_list_when_claude_declined():
-    assert scrape.normalize_products(None, "https://x.sk/kava/", "2026-07-04") == []
+    assert normalize.normalize_products(None, "https://x.sk/kava/", "2026-07-04") == []
 
 
 def test_normalize_products_variation_tiers_bypasses_split_logic():
@@ -1843,175 +1265,8 @@ def test_normalize_products_variation_tiers_bypasses_split_logic():
         ],
     }
     variation_tiers = [{"weight_g": 250, "price": 11.0}]
-    result = scrape.normalize_products(raw, "https://x.sk/colombia/", "2026-07-04", scrape.Hints(variation_tiers=variation_tiers))
+    result = normalize.normalize_products(raw, "https://x.sk/colombia/", "2026-07-04", normalize.Hints(variation_tiers=variation_tiers))
     assert len(result) == 1
-
-
-# --- extract_product (mocked OpenRouter/OpenAI client) -----------------------
-
-
-def test_extract_product_returns_tool_input():
-    fake_client = MagicMock()
-    fake_client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]})]
-    )
-
-    result = scrape.extract_product(fake_client, "https://x.sk/rwanda/", "markdown text")
-    assert result == {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]}
-
-
-def test_extract_product_returns_none_when_model_explicitly_declines(capsys):
-    fake_client = MagicMock()
-    fake_client.chat.completions.create.return_value = fake_completion(
-        content="This is a category listing page, not a single coffee product."
-    )
-
-    result = scrape.extract_product(fake_client, "https://x.sk/kava/", "markdown text")
-    assert result is None
-    # The reason is logged: a wrongly rejected coffee is invisible otherwise.
-    assert "declined: https://x.sk/kava/ — 'This is a category listing page" in capsys.readouterr().out
-
-
-def test_extract_product_raises_on_empty_response():
-    # No tool call AND no textual decline reason — ambiguous (could be
-    # truncation, a safety refusal, model laziness), so this must NOT be
-    # treated as a confident "not a product" the way a real decline is.
-    fake_client = MagicMock()
-    fake_client.chat.completions.create.return_value = fake_completion()
-
-    with pytest.raises(scrape.ExtractionFailed):
-        scrape.extract_product(fake_client, "https://x.sk/kava/", "markdown text")
-
-
-def test_extract_product_raises_on_truncated_response():
-    fake_client = MagicMock()
-    fake_client.chat.completions.create.return_value = fake_completion(finish_reason="length")
-
-    with pytest.raises(scrape.ExtractionFailed):
-        scrape.extract_product(fake_client, "https://x.sk/kava/", "markdown text")
-
-
-def test_extract_product_raises_on_malformed_tool_call_json():
-    fake_client = MagicMock()
-    bad_call = MagicMock()
-    bad_call.function.name = "extract_product"
-    bad_call.function.arguments = "{not valid json"
-    fake_client.chat.completions.create.return_value = fake_completion([bad_call])
-
-    with pytest.raises(scrape.ExtractionFailed):
-        scrape.extract_product(fake_client, "https://x.sk/kava/", "markdown text")
-
-
-def test_extract_product_truncates_markdown_before_sending():
-    fake_client = MagicMock()
-    fake_client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]})]
-    )
-    huge_markdown = "x" * (scrape.MAX_MARKDOWN_CHARS + 5000)
-
-    scrape.extract_product(fake_client, "https://x.sk/rwanda/", huge_markdown)
-
-    sent_messages = fake_client.chat.completions.create.call_args.kwargs["messages"]
-    user_content = sent_messages[-1]["content"]
-    assert len(user_content) <= scrape.MAX_MARKDOWN_CHARS + len("<page_content>\n\n</page_content>")
-
-
-def test_extract_product_omits_url_and_uses_system_message():
-    fake_client = MagicMock()
-    fake_client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]})]
-    )
-
-    scrape.extract_product(fake_client, "https://x.sk/rwanda-250g/", "markdown text")
-
-    kwargs = fake_client.chat.completions.create.call_args.kwargs
-    assert kwargs["temperature"] == 0
-    messages = kwargs["messages"]
-    assert messages[0]["role"] == "system"
-    assert messages[1]["role"] == "user"
-    assert "https://x.sk/rwanda-250g/" not in messages[0]["content"]
-    assert "https://x.sk/rwanda-250g/" not in messages[1]["content"]
-    assert "<page_content>" in messages[1]["content"]
-
-
-def test_extract_product_retries_on_transient_api_error(monkeypatch):
-    import httpx
-
-    monkeypatch.setattr(scrape.time, "sleep", lambda *_: None)
-    fake_client = MagicMock()
-    request = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
-    fake_client.chat.completions.create.side_effect = [
-        openai.APIConnectionError(request=request),
-        fake_completion([fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]})]),
-    ]
-
-    result = scrape.extract_product(fake_client, "https://x.sk/rwanda/", "markdown text")
-    assert result == {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]}
-    assert fake_client.chat.completions.create.call_count == 2
-
-
-def test_extract_product_raises_after_exhausting_retries_on_every_model(monkeypatch):
-    import httpx
-
-    monkeypatch.setattr(scrape.time, "sleep", lambda *_: None)
-    fake_client = MagicMock()
-    request = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
-    fake_client.chat.completions.create.side_effect = openai.APIConnectionError(request=request)
-
-    with pytest.raises(scrape.ExtractionFailed):
-        scrape.extract_product(fake_client, "https://x.sk/rwanda/", "markdown text")
-    # issue #42: a transient error burns its full retry budget on each
-    # configured model before the call is given up on entirely.
-    assert fake_client.chat.completions.create.call_count == scrape.EXTRACT_RETRY_ATTEMPTS * len(
-        scrape.MODELS
-    )
-
-
-# --- model fallback (issue #42) -------------------------------------------------
-
-
-def _model_error(cls):
-    import httpx
-
-    request = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
-    response = httpx.Response(
-        404 if cls is openai.NotFoundError else 400, request=request, json={"error": "nope"}
-    )
-    return cls("model error", response=response, body=None)
-
-
-def test_extract_product_falls_back_to_next_model_on_model_level_error(monkeypatch, capsys):
-    monkeypatch.setattr(scrape, "MODELS", ("dead/model", "live/model"))
-    fake_client = MagicMock()
-    fake_client.chat.completions.create.side_effect = [
-        _model_error(openai.NotFoundError),  # primary model deprecated/gone
-        fake_completion(
-            [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]})]
-        ),
-    ]
-
-    result = scrape.extract_product(fake_client, "https://x.sk/rwanda/", "markdown text")
-    assert result == {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]}
-    # a model-level rejection moves on immediately: no retries wasted on it
-    assert fake_client.chat.completions.create.call_count == 2
-    assert fake_client.chat.completions.create.call_args_list[0].kwargs["model"] == "dead/model"
-    assert fake_client.chat.completions.create.call_args_list[1].kwargs["model"] == "live/model"
-    assert "falling back to the next configured model" in capsys.readouterr().out
-
-
-def test_extract_product_reports_all_tried_models_when_everything_fails(monkeypatch):
-    monkeypatch.setattr(scrape, "MODELS", ("dead/model", "deader/model"))
-    fake_client = MagicMock()
-    fake_client.chat.completions.create.side_effect = _model_error(openai.NotFoundError)
-
-    with pytest.raises(scrape.ExtractionFailed, match="dead/model, deader/model"):
-        scrape.extract_product(fake_client, "https://x.sk/rwanda/", "markdown text")
-    assert fake_client.chat.completions.create.call_count == 2  # one shot per model, no retries
-
-
-def test_parse_models_splits_and_strips():
-    assert scrape._parse_models("a/x, b/y ,c/z,") == ("a/x", "b/y", "c/z")
-    assert scrape.MODELS == scrape._parse_models(scrape.DEFAULT_MODELS)  # no env override in tests
 
 
 # --- discover_product_urls (async, offline via FakeCrawler) ------------------
@@ -2333,81 +1588,6 @@ async def test_discover_roast_type_hints_failed_category_contributes_nothing():
     assert hints == {"https://x.sk/kenya/": "filter"}
 
 
-# --- extract_shopify_variations (async, offline via FakeCrawler) -------------
-
-
-SHOPIFY_MARKER_HTML = '<script src="https://cdn.shopify.com/s/files/theme.js"></script>'
-
-
-@pytest.mark.asyncio
-async def test_extract_shopify_variations_parses_variant_prices():
-    variants_json = json.dumps(
-        {
-            "variants": [
-                {"title": "250g", "price": 1150},
-                {"title": "1kg", "price": 3300},
-            ]
-        }
-    )
-    crawler = FakeCrawler({"https://x.sk/products/brazil.js": fake_result(html=variants_json)})
-    tiers = await scrape.extract_shopify_variations(crawler, SHOPIFY_MARKER_HTML, "https://x.sk/products/brazil")
-    assert tiers == [
-        {"weight_g": 250, "price": 11.50},
-        {"weight_g": 1000, "price": 33.0},
-    ]
-
-
-@pytest.mark.asyncio
-async def test_extract_shopify_variations_keeps_distinct_tiers_for_a_second_option_axis():
-    # Shopify joins multiple option axes with " / " in a variant's title
-    # (e.g. weight crossed with grind) — both same-weight tiers must
-    # survive, each tagged with its own variant label.
-    variants_json = json.dumps(
-        {
-            "variants": [
-                {"title": "250g / Whole Bean", "price": 1200},
-                {"title": "250g / Ground", "price": 1300},
-            ]
-        }
-    )
-    crawler = FakeCrawler({"https://x.sk/products/decaf.js": fake_result(html=variants_json)})
-    tiers = await scrape.extract_shopify_variations(crawler, SHOPIFY_MARKER_HTML, "https://x.sk/products/decaf")
-    assert tiers == [
-        {"weight_g": 250, "price": 12.0, "variant": "Whole Bean"},
-        {"weight_g": 250, "price": 13.0, "variant": "Ground"},
-    ]
-
-
-@pytest.mark.asyncio
-async def test_extract_shopify_variations_non_shopify_page_returns_empty_without_fetching():
-    crawler = FakeCrawler({})
-    tiers = await scrape.extract_shopify_variations(crawler, "<html>not shopify</html>", "https://x.sk/products/brazil")
-    assert tiers == []
-    assert crawler.calls == []  # no wasted fetch
-
-
-@pytest.mark.asyncio
-async def test_extract_shopify_variations_strips_query_string_from_endpoint_url():
-    variants_json = json.dumps({"variants": [{"title": "250g", "price": 1150}]})
-    crawler = FakeCrawler({"https://x.sk/products/brazil.js": fake_result(html=variants_json)})
-    await scrape.extract_shopify_variations(crawler, SHOPIFY_MARKER_HTML, "https://x.sk/products/brazil?variant=123")
-    assert crawler.calls == ["https://x.sk/products/brazil.js"]
-
-
-@pytest.mark.asyncio
-async def test_extract_shopify_variations_endpoint_failure_returns_empty():
-    crawler = FakeCrawler({})  # unreachable -> fake_result(success=False)
-    tiers = await scrape.extract_shopify_variations(crawler, SHOPIFY_MARKER_HTML, "https://x.sk/products/brazil")
-    assert tiers == []
-
-
-@pytest.mark.asyncio
-async def test_extract_shopify_variations_malformed_json_returns_empty():
-    crawler = FakeCrawler({"https://x.sk/products/brazil.js": fake_result(html="not json")})
-    tiers = await scrape.extract_shopify_variations(crawler, SHOPIFY_MARKER_HTML, "https://x.sk/products/brazil")
-    assert tiers == []
-
-
 # --- process_roaster (async, offline via FakeCrawler) ------------------------
 
 
@@ -2421,77 +1601,13 @@ def listing_result(product_urls):
 
 
 @pytest.mark.asyncio
-async def test_process_roaster_extracts_new_product():
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(LONG_TEXT + " 12,50 €")),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €", "weight": "250 g"}]})]
-    )
-
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
-    assert status == "ok"
-    assert len(entries) == 1
-    assert entries[0]["name"] == "Rwanda"
-    assert entries[0]["page_hash"]
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_parses_product_html_only_once(monkeypatch):
-    # issue #27: extract_woocommerce_variations/origin/roast_type/weight
-    # used to each build their own BeautifulSoup from result.html — up to
-    # 4 separate parses of the very same product page. process_roaster
-    # should now parse a given product page's HTML exactly once and hand
-    # every helper the same soup object.
-    product_html = (
-        '<form data-product_variations="'
-        "[{&quot;attributes&quot;:{&quot;attribute_pa_hmotnost&quot;:&quot;250-g&quot;},"
-        "&quot;display_price&quot;:11}]"
-        '"></form>'
-    )
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(html=product_html, markdown=fake_markdown(LONG_TEXT + " 12,50 €")),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €", "weight": "250 g"}]})]
-    )
-
-    parse_calls = []
-    real_beautifulsoup = scrape.BeautifulSoup
-
-    def counting_beautifulsoup(*args, **kwargs):
-        parse_calls.append(args[0] if args else kwargs.get("markup"))
-        return real_beautifulsoup(*args, **kwargs)
-
-    monkeypatch.setattr(scrape, "BeautifulSoup", counting_beautifulsoup)
-
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
-    assert status == "ok"
-    # Discovery's own listing-page parses (find_next_page_url,
-    # visible_html_text_length) are a separate, earlier phase and not what
-    # this test is about — filter down to parses of THIS product page's
-    # HTML specifically, which the four extraction helpers all used to
-    # parse independently.
-    product_page_parses = [c for c in parse_calls if c == product_html]
-    assert len(product_page_parses) == 1
-
-
-@pytest.mark.asyncio
 async def test_process_roaster_uses_roast_type_hint_when_page_never_states_it():
     # Site never states roast_type on the product page itself — only the
     # discovery category ("espresso/") it's linked from reveals it.
     crawler = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(LONG_TEXT + " 12,50 €")),
+            "https://x.sk/rwanda/": coffee_page(),
             "https://x.sk/espresso/": fake_result(
                 html=LONG_TEXT,
                 links={"internal": [{"href": "https://x.sk/rwanda/", "text": "Rwanda"}]},
@@ -2499,611 +1615,12 @@ async def test_process_roaster_uses_roast_type_hint_when_page_never_states_it():
             ),
         }
     )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {"name": "Rwanda", "origin": "Rwanda", "packaging": [{"price": "12,50 €", "weight": "250 g"}]},
-            )
-        ]
-    )
     roaster = dict(ROASTER, roast_type_urls={"espresso": "https://x.sk/espresso/"})
 
-    entries, status = await scrape.process_roaster(crawler, client, roaster, [], "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, roaster, [], "2026-07-04")
     assert status == "ok"
     assert entries[0]["roast_type"] == "espresso"
     assert entries[0]["status"] == "ok"
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_uses_variation_tiers_over_llm_packaging():
-    html = (
-        '<form data-product_variations="'
-        "[{&quot;attributes&quot;:{&quot;attribute_pa_hmotnost&quot;:&quot;1000-g&quot;},"
-        "&quot;display_price&quot;:34},"
-        "{&quot;attributes&quot;:{&quot;attribute_pa_hmotnost&quot;:&quot;250-g&quot;},"
-        "&quot;display_price&quot;:11}]"
-        '"></form>'
-    )
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/mexico/"]),
-            "https://x.sk/mexico/": fake_result(
-                html=html, markdown=fake_markdown(LONG_TEXT + " 11,00 €")
-            ),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {
-                    "name": "Mexico Santa Cruz",
-                    "origin": "Mexico",
-                    "roast_type": "Espresso",
-                    # Deliberately wrong/incomplete — the page's default
-                    # visible price only, no 1000g tier at all.
-                    "packaging": [{"price": "11,00 €", "weight": "250 g"}],
-                },
-            )
-        ]
-    )
-
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-08")
-    assert status == "ok"
-    assert entries[0]["packaging"] == [
-        {"weight_g": 1000, "price": 34.0},
-        {"weight_g": 250, "price": 11.0},
-    ]
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_falls_back_to_shopify_variations_when_no_woocommerce_data():
-    variants_json = json.dumps(
-        {"variants": [{"title": "250g", "price": 1150}, {"title": "1kg", "price": 3300}]}
-    )
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/brazil/"]),
-            "https://x.sk/brazil/": fake_result(
-                html=SHOPIFY_MARKER_HTML, markdown=fake_markdown(LONG_TEXT + " 11,50 €")
-            ),
-            "https://x.sk/brazil.js": fake_result(html=variants_json),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                # Deliberately wrong/incomplete — only the visible default price.
-                {"name": "Brazil", "origin": "Brazil", "roast_type": "Filter", "packaging": [{"price": "11,50 €"}]},
-            )
-        ]
-    )
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-08")
-    assert status == "ok"
-    assert entries[0]["packaging"] == [
-        {"weight_g": 250, "price": 11.50},
-        {"weight_g": 1000, "price": 33.0},
-    ]
-
-
-def suca_tool_call(price_filter_250=11.0, price_filter_500=18.0, price_espresso_250=11.0, price_espresso_500=18.0):
-    return fake_tool_call(
-        "extract_product",
-        {
-            "name": "Colombia Jesus Barahona Buenavista",
-            "origin": "Colombia",
-            "packaging": [
-                {"weight": "250 g", "price": f"{price_filter_250} €", "roast_type": "Filter"},
-                {"weight": "500 g", "price": f"{price_filter_500} €", "roast_type": "Filter"},
-                {"weight": "250 g", "price": f"{price_espresso_250} €", "roast_type": "Espresso"},
-                {"weight": "500 g", "price": f"{price_espresso_500} €", "roast_type": "Espresso"},
-            ],
-        },
-    )
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_splits_two_roast_types_from_one_url():
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " 11,00 € 18,00 €")),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion([suca_tool_call()])
-
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-08")
-    assert status == "ok"
-    assert len(entries) == 2
-    assert {e["roast_type"] for e in entries} == {"filter", "espresso"}
-    assert all(e["url"] == "https://x.sk/colombia/" for e in entries)
-    assert entries[0]["page_hash"] == entries[1]["page_hash"]
-    for e in entries:
-        assert e["packaging"] == [
-            {"weight_g": 250, "price": 11.0},
-            {"weight_g": 500, "price": 18.0},
-        ]
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_hash_gate_matches_both_split_entries_on_second_run():
-    markdown_text = LONG_TEXT + " 11,00 € 18,00 €"
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion([suca_tool_call()])
-
-    crawler_v1 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    entries_v1, _ = await scrape.process_roaster(crawler_v1, client, ROASTER, [], "2026-07-08")
-    assert len(entries_v1) == 2
-    assert client.chat.completions.create.call_count == 1
-
-    crawler_v2 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    entries_v2, _ = await scrape.process_roaster(crawler_v2, client, ROASTER, entries_v1, "2026-07-09")
-    assert client.chat.completions.create.call_count == 1  # not called again — both entries gated together
-    assert len(entries_v2) == 2
-    assert {e["roast_type"] for e in entries_v2} == {"filter", "espresso"}
-    assert all(e["last_seen"] == "2026-07-09" for e in entries_v2)
-    # No cross-matching: each entry's packaging still belongs to its own roast_type.
-    for e in entries_v2:
-        assert e["packaging"] == [
-            {"weight_g": 250, "price": 11.0},
-            {"weight_g": 500, "price": 18.0},
-        ]
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_reextracts_both_split_entries_when_page_changes():
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion([suca_tool_call()])
-
-    crawler_v1 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " 11,00 € 18,00 €")),
-        }
-    )
-    entries_v1, _ = await scrape.process_roaster(crawler_v1, client, ROASTER, [], "2026-07-08")
-    assert client.chat.completions.create.call_count == 1
-
-    client.chat.completions.create.return_value = fake_completion(
-        [suca_tool_call(price_filter_500=19.0, price_espresso_500=19.0)]
-    )
-    crawler_v2 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(LONG_TEXT + " changed 11,00 € 19,00 €")),
-        }
-    )
-    entries_v2, _ = await scrape.process_roaster(crawler_v2, client, ROASTER, entries_v1, "2026-07-09")
-    assert client.chat.completions.create.call_count == 2  # re-extracted, not hash-gated away
-    assert len(entries_v2) == 2
-    for e in entries_v2:
-        assert e["packaging"][1] == {"weight_g": 500, "price": 19.0}
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_schema_version_bump_forces_resplit_of_legacy_single_entry():
-    # Mirrors the real production bug shape: one legacy entry, stale/missing
-    # schema_version, packaging with the duplicate-pair signature.
-    markdown_text = LONG_TEXT + " 11,00 € 18,00 €"
-    page_hash = scrape.compute_page_hash(markdown_text)
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/colombia/"]),
-            "https://x.sk/colombia/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion([suca_tool_call()])
-    existing = [
-        {
-            "name": "Colombia Jesus Barahona Buenavista",
-            "url": "https://x.sk/colombia/",
-            "origin": "Colombia",
-            "roast_type": "filter",
-            "status": "ok",
-            "last_seen": "2026-07-01",
-            "page_hash": page_hash,  # page content unchanged
-            "packaging": [
-                {"weight_g": 250, "price": 11.0},
-                {"weight_g": 250, "price": 11.0},
-                {"weight_g": 500, "price": 18.0},
-                {"weight_g": 500, "price": 18.0},
-            ],
-            # no schema_version key — a legacy entry predating this migration
-        }
-    ]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
-    assert status == "ok"
-    client.chat.completions.create.assert_called_once()  # re-extracted despite unchanged hash
-    assert len(entries) == 2
-    assert {e["roast_type"] for e in entries} == {"filter", "espresso"}
-    for e in entries:
-        assert e["schema_version"] == scrape.SCHEMA_VERSION
-        assert e["packaging"] == [
-            {"weight_g": 250, "price": 11.0},
-            {"weight_g": 500, "price": 18.0},
-        ]
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_hash_gate_catches_price_only_variation_change():
-    # Same markdown both runs (visible text only ever shows the default
-    # variant) but the 1000g variation price changes from 34 to 36 — the
-    # hash must still change, or this price update would never be picked up.
-    markdown_text = LONG_TEXT + " 11,00 €"
-    html_v1 = (
-        '<form data-product_variations="'
-        "[{&quot;attributes&quot;:{&quot;attribute_pa_hmotnost&quot;:&quot;1000-g&quot;},"
-        "&quot;display_price&quot;:34}]"
-        '"></form>'
-    )
-    html_v2 = (
-        '<form data-product_variations="'
-        "[{&quot;attributes&quot;:{&quot;attribute_pa_hmotnost&quot;:&quot;1000-g&quot;},"
-        "&quot;display_price&quot;:36}]"
-        '"></form>'
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Mexico Santa Cruz", "packaging": []})]
-    )
-
-    crawler_v1 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/mexico/"]),
-            "https://x.sk/mexico/": fake_result(html=html_v1, markdown=fake_markdown(markdown_text)),
-        }
-    )
-    entries_v1, _ = await scrape.process_roaster(crawler_v1, client, ROASTER, [], "2026-07-08")
-    assert entries_v1[0]["packaging"] == [{"weight_g": 1000, "price": 34.0}]
-
-    crawler_v2 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/mexico/"]),
-            "https://x.sk/mexico/": fake_result(html=html_v2, markdown=fake_markdown(markdown_text)),
-        }
-    )
-    entries_v2, _ = await scrape.process_roaster(crawler_v2, client, ROASTER, entries_v1, "2026-07-09")
-    assert entries_v2[0]["packaging"] == [{"weight_g": 1000, "price": 36.0}]
-    assert client.chat.completions.create.call_count == 2  # re-extracted, not hash-gated away
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_hash_gate_still_skips_when_nothing_changed():
-    # Regression guard: identical markdown AND identical (or absent)
-    # variations JSON across two runs must still hit the hash-gate.
-    # The extraction is deliberately complete (`ok`) — an incomplete entry
-    # now intentionally bypasses the gate for a few runs (issue #36), which
-    # is not what this test is about.
-    markdown_text = LONG_TEXT + " 12,50 €"
-    crawler_v1 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {
-                    "name": "Rwanda",
-                    "roast_type": "Filter",
-                    "packaging": [{"price": "12,50 €", "weight": "250 g"}],
-                },
-            )
-        ]
-    )
-    entries_v1, _ = await scrape.process_roaster(crawler_v1, client, ROASTER, [], "2026-07-08")
-    assert client.chat.completions.create.call_count == 1
-
-    crawler_v2 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    entries_v2, _ = await scrape.process_roaster(crawler_v2, client, ROASTER, entries_v1, "2026-07-09")
-    assert client.chat.completions.create.call_count == 1  # not called again
-    assert entries_v2[0]["last_seen"] == "2026-07-09"
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_skips_claude_when_hash_unchanged():
-    markdown_text = LONG_TEXT + " 12,50 €"
-    page_hash = scrape.compute_page_hash(markdown_text)
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    client = MagicMock()
-    existing = [
-        {
-            "name": "Rwanda",
-            "url": "https://x.sk/rwanda/",
-            "status": "ok",
-            "last_seen": "2026-07-01",
-            "page_hash": page_hash,
-            "packaging": [{"weight_g": 250, "price": 12.5}],
-            "schema_version": scrape.SCHEMA_VERSION,
-        }
-    ]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
-    assert status == "ok"
-    client.chat.completions.create.assert_not_called()
-    assert entries[0]["last_seen"] == "2026-07-04"  # bumped even though unchanged
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_forces_reextraction_when_schema_version_stale():
-    markdown_text = LONG_TEXT + " 12,50 €"
-    page_hash = scrape.compute_page_hash(markdown_text)
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {
-                    "name": "Rwanda",
-                    "origin": "Rwanda",
-                    "roast_type": "Filter",
-                    "packaging": [{"price": "12,50 €", "weight": "250 g"}],
-                },
-            )
-        ]
-    )
-    existing = [
-        {
-            "name": "Rwanda",
-            "url": "https://x.sk/rwanda/",
-            "status": "ok",
-            "last_seen": "2026-07-01",
-            "page_hash": page_hash,  # page content unchanged
-            "packaging": [{"weight_g": 250, "price": 12.5}],
-            # no schema_version key — a legacy entry predating this migration
-        }
-    ]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
-    assert status == "ok"
-    client.chat.completions.create.assert_called_once()  # re-extracted despite unchanged hash
-    assert entries[0]["schema_version"] == scrape.SCHEMA_VERSION
-
-
-# --- incomplete re-extraction budget (issue #36) -------------------------------
-
-
-def _incomplete_prior(page_hash, **overrides):
-    entry = {
-        "name": "Mystery Coffee",
-        "url": "https://x.sk/mystery/",
-        "status": "incomplete",
-        "missing_fields": ["origin", "roast_type"],
-        "last_seen": "2026-07-01",
-        "page_hash": page_hash,
-        "packaging": [{"weight_g": 250, "price": 12.5}],
-        "schema_version": scrape.SCHEMA_VERSION,
-    }
-    entry.update(overrides)
-    return entry
-
-
-def _mystery_crawler(markdown_text):
-    return FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/mystery/"]),
-            "https://x.sk/mystery/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_reextracts_incomplete_despite_unchanged_hash():
-    # issue #36: an incomplete entry used to hash-gate exactly like an ok
-    # one, so a flaky extraction (model missed a field the page states)
-    # could never self-heal until the roaster edited the page.
-    markdown_text = LONG_TEXT + " 12,50 €"
-    page_hash = scrape.compute_page_hash(markdown_text)
-    crawler = _mystery_crawler(markdown_text)
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {
-                    "name": "Mystery Coffee",
-                    "origin": "Rwanda",
-                    "roast_type": "Filter",
-                    "packaging": [{"price": "12,50 €", "weight": "250 g"}],
-                },
-            )
-        ]
-    )
-
-    entries, status = await scrape.process_roaster(
-        crawler, client, ROASTER, [_incomplete_prior(page_hash)], "2026-07-04"
-    )
-    assert status == "ok"
-    client.chat.completions.create.assert_called_once()  # gate bypassed
-    assert entries[0]["status"] == "ok"  # healed
-    assert "reextract_attempts" not in entries[0]  # counter only exists while incomplete
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_increments_reextract_attempts_when_still_incomplete():
-    markdown_text = LONG_TEXT + " 12,50 €"
-    page_hash = scrape.compute_page_hash(markdown_text)
-    crawler = _mystery_crawler(markdown_text)
-    client = MagicMock()
-    # Model still can't find origin/roast_type — page genuinely omits them.
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {"name": "Mystery Coffee", "packaging": [{"price": "12,50 €", "weight": "250 g"}]},
-            )
-        ]
-    )
-
-    entries, status = await scrape.process_roaster(
-        crawler, client, ROASTER, [_incomplete_prior(page_hash, reextract_attempts=1)], "2026-07-04"
-    )
-    assert status == "ok"
-    client.chat.completions.create.assert_called_once()  # 1 < budget, so retried
-    assert entries[0]["status"] == "incomplete"
-    assert entries[0]["reextract_attempts"] == 2
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_gates_incomplete_once_retry_budget_spent():
-    markdown_text = LONG_TEXT + " 12,50 €"
-    page_hash = scrape.compute_page_hash(markdown_text)
-    crawler = _mystery_crawler(markdown_text)
-    client = MagicMock()
-
-    prior = _incomplete_prior(
-        page_hash, reextract_attempts=scrape.MAX_INCOMPLETE_REEXTRACTIONS
-    )
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [prior], "2026-07-04")
-    assert status == "ok"
-    client.chat.completions.create.assert_not_called()  # budget spent — gated again
-    assert entries[0]["status"] == "incomplete"
-    assert entries[0]["last_seen"] == "2026-07-04"  # still bumped like any gated entry
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_resets_reextract_counter_when_page_changes():
-    # A changed page is a fresh start: the counter must not carry over from
-    # the old page's spent budget, or a roaster who reworks a product page
-    # (still without stating origin) would never get its retry chances back.
-    new_markdown = LONG_TEXT + " now with new description 12,50 €"
-    crawler = _mystery_crawler(new_markdown)
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {"name": "Mystery Coffee", "packaging": [{"price": "12,50 €", "weight": "250 g"}]},
-            )
-        ]
-    )
-
-    prior = _incomplete_prior(
-        scrape.compute_page_hash(LONG_TEXT + " 12,50 €"),  # old page's hash
-        reextract_attempts=scrape.MAX_INCOMPLETE_REEXTRACTIONS,
-    )
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [prior], "2026-07-04")
-    assert status == "ok"
-    client.chat.completions.create.assert_called_once()  # hash mismatch re-extracts as before
-    assert entries[0]["status"] == "incomplete"
-    assert "reextract_attempts" not in entries[0]  # fresh page, fresh budget
-
-
-# --- compute_page_hash (issue #13: hash-gate leaks on dynamic page chrome) -----
-
-
-def test_compute_page_hash_deterministic_for_identical_content():
-    text = "Rwanda Kigali, washed, 12,50 € " * 50
-    assert scrape.compute_page_hash(text) == scrape.compute_page_hash(text)
-
-
-def test_compute_page_hash_ignores_dynamic_chrome_beyond_truncation_window():
-    # A real product's identifying content (title/price/description) fills
-    # the whole MAX_MARKDOWN_CHARS window that gets hashed (same window sent
-    # to the LLM). A "5 people are viewing this" stock-urgency widget, a
-    # rotating testimonial, or a "customers also bought" carousel tacked on
-    # past that window — the kind of dynamic chrome that changes between two
-    # fetches of an otherwise-unchanged page — must not flip the hash.
-    base = "Rwanda Kigali, washed, filter roast, 12,50 € for 250 g. " * 400
-    assert len(base) > scrape.MAX_MARKDOWN_CHARS
-    dynamic_chrome = (
-        "5 people are viewing this product right now! "
-        "Customers also bought: Ethiopia Yirgacheffe, Kenya Nyeri. "
-        "In stock: 3 left. " * 100
-    )
-    assert scrape.compute_page_hash(base) == scrape.compute_page_hash(base + dynamic_chrome)
-
-
-def test_compute_page_hash_changes_when_content_inside_window_changes():
-    # A genuine product change (price, name, description) sitting inside the
-    # hashed window must still reliably change the hash.
-    base = "Rwanda Kigali, washed, filter roast, 12,50 € for 250 g. " * 400
-    price_changed = base.replace("12,50 €", "14,90 €")
-    assert scrape.compute_page_hash(base) != scrape.compute_page_hash(price_changed)
-
-
-def test_compute_page_hash_folds_in_variations_raw():
-    assert scrape.compute_page_hash("same markdown", "v1") != scrape.compute_page_hash("same markdown", "v2")
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_hash_gate_survives_dynamic_chrome_appended_between_runs():
-    # End-to-end regression for issue #13: appending plausible dynamic page
-    # chrome between two fetches of an otherwise-unchanged product must not
-    # force a fresh (paid, nondeterministic) re-extraction.
-    base_markdown = "Rwanda Kigali, washed, filter roast, 12,50 € for 250 g. " * 400
-    assert len(base_markdown) > scrape.MAX_MARKDOWN_CHARS
-    client = MagicMock()
-    # Complete (`ok`) extraction on purpose — an incomplete entry now
-    # bypasses the gate for a few runs (issue #36), which would mask the
-    # dynamic-chrome regression this test guards.
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {
-                    "name": "Rwanda",
-                    "roast_type": "Filter",
-                    "packaging": [{"price": "12,50 €", "weight": "250 g"}],
-                },
-            )
-        ]
-    )
-    crawler_v1 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(base_markdown)),
-        }
-    )
-    entries_v1, _ = await scrape.process_roaster(crawler_v1, client, ROASTER, [], "2026-07-08")
-    assert client.chat.completions.create.call_count == 1
-
-    dynamic_markdown = base_markdown + (
-        "5 people are viewing this product right now! In stock: 3 left. " * 50
-    )
-    crawler_v2 = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(dynamic_markdown)),
-        }
-    )
-    entries_v2, _ = await scrape.process_roaster(crawler_v2, client, ROASTER, entries_v1, "2026-07-09")
-    assert client.chat.completions.create.call_count == 1  # not re-called: chrome fell outside the window
-    assert entries_v2[0]["last_seen"] == "2026-07-09"
 
 
 @pytest.mark.asyncio
@@ -3113,12 +1630,8 @@ async def test_process_roaster_removes_delisted_product():
     crawler = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/still-here/"]),
-            "https://x.sk/still-here/": fake_result(markdown=fake_markdown(LONG_TEXT + " 9,00 €")),
+            "https://x.sk/still-here/": coffee_page(),
         }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Still Here", "packaging": [{"price": "9,00 €"}]})]
     )
 
     existing = [
@@ -3127,11 +1640,10 @@ async def test_process_roaster_removes_delisted_product():
             "url": "https://x.sk/old-coffee/",
             "status": "ok",
             "last_seen": "2026-07-01",
-            "page_hash": "deadbeef",
             "packaging": [{"weight_g": 250, "price": 9.0}],
         }
     ]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, ROASTER, existing, "2026-07-04")
     assert status == "ok"
     assert [e["url"] for e in entries] == ["https://x.sk/still-here/"]
 
@@ -3145,9 +1657,7 @@ def _ok_prior_entry(url, name="Old Coffee"):
         "url": url,
         "status": "ok",
         "last_seen": "2026-07-01",
-        "page_hash": "deadbeef",
         "packaging": [{"weight_g": 250, "price": 9.0}],
-        "schema_version": scrape.SCHEMA_VERSION,
     }
 
 
@@ -3155,27 +1665,9 @@ def _single_product_crawler():
     return FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/new-one/"]),
-            "https://x.sk/new-one/": fake_result(markdown=fake_markdown(LONG_TEXT + " 12,50 €")),
+            "https://x.sk/new-one/": coffee_page(),
         }
     )
-
-
-def _ok_extraction_client():
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product",
-                {
-                    "name": "New One",
-                    "origin": "Rwanda",
-                    "roast_type": "Filter",
-                    "packaging": [{"price": "12,50 €", "weight": "250 g"}],
-                },
-            )
-        ]
-    )
-    return client
 
 
 @pytest.mark.asyncio
@@ -3186,7 +1678,7 @@ async def test_process_roaster_mass_delist_guard_preserves_entries_and_reports_s
     existing = [_ok_prior_entry(f"https://x.sk/old-{i}/", f"Old {i}") for i in range(4)]
 
     entries, status = await scrape.process_roaster(
-        _single_product_crawler(), _ok_extraction_client(), ROASTER, existing, "2026-07-04"
+        _single_product_crawler(), ROASTER, existing, "2026-07-04"
     )
     assert status == "suspect"
     assert "suspect" in scrape.ROASTER_STATUS_NOTES  # warns in summary/annotations
@@ -3209,13 +1701,12 @@ async def test_process_roaster_mass_delist_guard_ignores_not_a_product_drops():
             "url": f"https://x.sk/kategoria-{i}/",
             "status": "not_a_product",
             "last_seen": "2026-07-01",
-            "page_hash": "deadbeef",
         }
         for i in range(6)
     ]
 
     entries, status = await scrape.process_roaster(
-        _single_product_crawler(), _ok_extraction_client(), ROASTER, existing, "2026-07-04"
+        _single_product_crawler(), ROASTER, existing, "2026-07-04"
     )
     assert status == "ok"
     assert [e["url"] for e in entries] == ["https://x.sk/new-one/"]  # noise really dropped
@@ -3226,27 +1717,22 @@ async def test_process_roaster_mass_delist_guard_floor_lets_small_real_delisting
     # 2 of 3 products delisted clears the fraction but not the
     # MASS_DELIST_GUARD_MIN_DROPPED floor — a tiny catalogue shrinking is
     # ordinary churn, and the drop must go through as a plain "ok" run.
-    markdown_text = LONG_TEXT + " 12,50 €"
-    page_hash = scrape.compute_page_hash(markdown_text)
     crawler = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/keeper/"]),
-            "https://x.sk/keeper/": fake_result(markdown=fake_markdown(markdown_text)),
+            "https://x.sk/keeper/": coffee_page(),
         }
     )
     keeper = _ok_prior_entry("https://x.sk/keeper/", "Keeper")
-    keeper["page_hash"] = page_hash  # hash-gates, no LLM call needed
     existing = [
         keeper,
         _ok_prior_entry("https://x.sk/old-1/", "Old 1"),
         _ok_prior_entry("https://x.sk/old-2/", "Old 2"),
     ]
 
-    client = MagicMock()
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, ROASTER, existing, "2026-07-04")
     assert status == "ok"
     assert [e["url"] for e in entries] == ["https://x.sk/keeper/"]
-    client.chat.completions.create.assert_not_called()
 
 
 # --- politeness delay (issue #27) --------------------------------------------
@@ -3301,20 +1787,12 @@ async def test_process_roaster_delays_between_same_domain_fetches_but_not_the_fi
     crawler = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/rwanda/", "https://x.sk/kenya/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(LONG_TEXT + " 12,50 €")),
-            "https://x.sk/kenya/": fake_result(markdown=fake_markdown(LONG_TEXT + " 13,50 €")),
+            "https://x.sk/rwanda/": coffee_page(),
+            "https://x.sk/kenya/": coffee_page(),
         }
     )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product", {"name": "Coffee", "packaging": [{"price": "12,50 €", "weight": "250 g"}]}
-            )
-        ]
-    )
 
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, ROASTER, [], "2026-07-04")
     assert status == "ok"
     assert len(entries) == 2
     assert sleep_calls == [scrape.POLITENESS_DELAY_SECONDS, scrape.POLITENESS_DELAY_SECONDS]
@@ -3337,7 +1815,7 @@ async def test_process_roaster_shares_throttle_across_discovery_hints_and_produc
     crawler = FakeCrawler(
         {
             "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(LONG_TEXT + " 12,50 €")),
+            "https://x.sk/rwanda/": coffee_page(),
             "https://x.sk/espresso/": fake_result(
                 html=LONG_TEXT,
                 links={"internal": [{"href": "https://x.sk/rwanda/", "text": "Rwanda"}]},
@@ -3345,17 +1823,9 @@ async def test_process_roaster_shares_throttle_across_discovery_hints_and_produc
             ),
         }
     )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [
-            fake_tool_call(
-                "extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €", "weight": "250 g"}]}
-            )
-        ]
-    )
     roaster = dict(ROASTER, roast_type_urls={"espresso": "https://x.sk/espresso/"})
 
-    entries, status = await scrape.process_roaster(crawler, client, roaster, [], "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, roaster, [], "2026-07-04")
     assert status == "ok"
     assert len(sleep_calls) == 2
 
@@ -3379,12 +1849,8 @@ async def test_process_roaster_partial_mid_pagination_failure_preserves_undiscov
     crawler = FakeCrawler(
         {
             "https://x.sk/shop": page1,  # page 2 deliberately absent -> fetch fails
-            "https://x.sk/still-here/": fake_result(markdown=fake_markdown(LONG_TEXT + " 9,00 €")),
+            "https://x.sk/still-here/": coffee_page(),
         }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Still Here", "packaging": [{"price": "9,00 €"}]})]
     )
     roaster = dict(ROASTER, scrape_url="https://x.sk/shop")
     existing = [
@@ -3393,11 +1859,10 @@ async def test_process_roaster_partial_mid_pagination_failure_preserves_undiscov
             "url": "https://x.sk/old-coffee/",
             "status": "ok",
             "last_seen": "2026-07-01",
-            "page_hash": "deadbeef",
             "packaging": [{"weight_g": 250, "price": 9.0}],
         }
     ]
-    entries, status = await scrape.process_roaster(crawler, client, roaster, existing, "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, roaster, existing, "2026-07-04")
     assert status == "partial"
     urls = {e["url"] for e in entries}
     assert urls == {"https://x.sk/old-coffee/", "https://x.sk/still-here/"}
@@ -3406,7 +1871,6 @@ async def test_process_roaster_partial_mid_pagination_failure_preserves_undiscov
     # disturbed, so a later successful run still re-extracts it if the page
     # actually changed rather than treating it as freshly confirmed.
     assert old["last_seen"] == "2026-07-01"
-    assert old["page_hash"] == "deadbeef"
 
 
 @pytest.mark.asyncio
@@ -3425,12 +1889,8 @@ async def test_process_roaster_max_pages_cap_reports_partial_and_preserves_entri
         {
             "https://x.sk/shop": page1,
             "https://x.sk/shop?page=2": page2,
-            "https://x.sk/still-here/": fake_result(markdown=fake_markdown(LONG_TEXT + " 9,00 €")),
+            "https://x.sk/still-here/": coffee_page(),
         }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Still Here", "packaging": [{"price": "9,00 €"}]})]
     )
     roaster = dict(ROASTER, scrape_url="https://x.sk/shop")
     existing = [
@@ -3439,12 +1899,11 @@ async def test_process_roaster_max_pages_cap_reports_partial_and_preserves_entri
             "url": "https://x.sk/old-coffee/",  # would only ever appear on the unreached page 3
             "status": "ok",
             "last_seen": "2026-07-01",
-            "page_hash": "deadbeef",
             "packaging": [{"weight_g": 250, "price": 9.0}],
         }
     ]
     entries, status = await scrape.process_roaster(
-        crawler, client, roaster, existing, "2026-07-04", max_pages=2
+        crawler, roaster, existing, "2026-07-04", max_pages=2
     )
     assert status == "partial"
     urls = {e["url"] for e in entries}
@@ -3471,15 +1930,10 @@ async def test_process_roaster_full_natural_pagination_still_drops_delisted_and_
         {
             "https://x.sk/shop": page1,
             "https://x.sk/shop?page=2": page2,
-            "https://x.sk/still-here/": fake_result(markdown=fake_markdown(LONG_TEXT + " 9,00 €")),
-            "https://x.sk/also-here/": fake_result(markdown=fake_markdown(LONG_TEXT + " 10,00 €")),
+            "https://x.sk/still-here/": coffee_page(),
+            "https://x.sk/also-here/": coffee_page(),
         }
     )
-    client = MagicMock()
-    client.chat.completions.create.side_effect = [
-        fake_completion([fake_tool_call("extract_product", {"name": "Still Here", "packaging": [{"price": "9,00 €"}]})]),
-        fake_completion([fake_tool_call("extract_product", {"name": "Also Here", "packaging": [{"price": "10,00 €"}]})]),
-    ]
     roaster = dict(ROASTER, scrape_url="https://x.sk/shop")
     existing = [
         {
@@ -3487,11 +1941,10 @@ async def test_process_roaster_full_natural_pagination_still_drops_delisted_and_
             "url": "https://x.sk/old-coffee/",
             "status": "ok",
             "last_seen": "2026-07-01",
-            "page_hash": "deadbeef",
             "packaging": [{"weight_g": 250, "price": 9.0}],
         }
     ]
-    entries, status = await scrape.process_roaster(crawler, client, roaster, existing, "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, roaster, existing, "2026-07-04")
     assert status == "ok"
     assert {e["url"] for e in entries} == {"https://x.sk/still-here/", "https://x.sk/also-here/"}
 
@@ -3499,163 +1952,17 @@ async def test_process_roaster_full_natural_pagination_still_drops_delisted_and_
 @pytest.mark.asyncio
 async def test_process_roaster_keeps_existing_entries_on_listing_failure():
     crawler = FakeCrawler({})  # listing fetch fails
-    client = MagicMock()
     existing = [{"name": "Old Coffee", "url": "https://x.sk/old-coffee/"}]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, ROASTER, existing, "2026-07-04")
     assert status == "failed"
     assert entries == existing
-    client.chat.completions.create.assert_not_called()
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_keeps_good_product_when_extraction_declines():
-    # A previously-good product whose page still hashes differently, but the model
-    # declines this time — must not clobber the known-good data.
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(LONG_TEXT + " changed")),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        content="This page no longer shows a specific coffee product."
-    )  # explicit decline, no tool call
-    existing = [
-        {
-            "name": "Rwanda",
-            "url": "https://x.sk/rwanda/",
-            "status": "ok",
-            "last_seen": "2026-07-01",
-            "page_hash": "old-hash-does-not-match",
-            "packaging": [{"weight_g": 250, "price": 12.5}],
-        }
-    ]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
-    assert status == "ok"
-    assert entries == existing  # untouched, not downgraded
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_keeps_good_product_when_extraction_fails_ambiguously():
-    # No tool call AND no textual decline reason — extract_product raises
-    # ExtractionFailed rather than being treated as a confident decline.
-    # Same protection as a real decline: a previously-good product must not
-    # be clobbered by an ambiguous/failed extraction.
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/rwanda/"]),
-            "https://x.sk/rwanda/": fake_result(markdown=fake_markdown(LONG_TEXT + " changed")),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion()  # empty, ambiguous
-    existing = [
-        {
-            "name": "Rwanda",
-            "url": "https://x.sk/rwanda/",
-            "status": "ok",
-            "last_seen": "2026-07-01",
-            "page_hash": "old-hash-does-not-match",
-            "packaging": [{"weight_g": 250, "price": 12.5}],
-        }
-    ]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
-    assert status == "ok"
-    assert entries == existing  # untouched, not downgraded, not cached as not_a_product
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_does_not_cache_not_a_product_on_ambiguous_failure():
-    # Without an existing prior, an ambiguous/failed extraction must not
-    # produce a not_a_product cache entry either — it should simply yield no
-    # entry for the url, leaving it eligible for retry on the next run.
-    markdown_text = LONG_TEXT + " some page"
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/mystery/"]),
-            "https://x.sk/mystery/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion()  # empty, ambiguous
-
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
-    assert status == "ok"
-    assert entries == []
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_reclassifies_stale_incomplete_when_confidently_not_coffee():
-    # The model DID extract a name this run (unlike a bare decline) — our own
-    # is_coffee() rejects it. That's a confident, deterministic
-    # classification (e.g. a NON_COFFEE_KEYWORDS addition catching a gift
-    # set that slipped through before) and must reclassify the stale
-    # incomplete entry to not_a_product, not protect it forever.
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/tasting-set/"]),
-            "https://x.sk/tasting-set/": fake_result(markdown=fake_markdown(LONG_TEXT + " changed")),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Degustačný balíček", "packaging": [{"price": "32,90 €"}]})]
-    )
-    existing = [
-        {
-            "name": "Degustačný balíček",
-            "url": "https://x.sk/tasting-set/",
-            "status": "incomplete",
-            "missing_fields": ["origin", "roast_type"],
-            "last_seen": "2026-07-01",
-            "page_hash": "old-hash-does-not-match",
-            "packaging": [{"weight_g": None, "price": 32.9}],
-            "schema_version": scrape.SCHEMA_VERSION,
-        }
-    ]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
-    assert status == "ok"
-    assert entries[0]["status"] == "not_a_product"
-    assert entries[0]["last_seen"] == "2026-07-04"
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_caches_not_a_product_to_avoid_repeat_calls():
-    markdown_text = LONG_TEXT + " category page"
-    crawler = FakeCrawler(
-        {
-            "https://x.sk/": listing_result(["https://x.sk/kava/"]),
-            "https://x.sk/kava/": fake_result(markdown=fake_markdown(markdown_text)),
-        }
-    )
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        content="This is a category/listing page, not a single coffee product."
-    )  # explicit decline
-
-    entries, _ = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
-    assert entries[0]["status"] == "not_a_product"
-    assert client.chat.completions.create.call_count == 1
-
-    # Second run, page unchanged: must not call the model again.
-    entries2, _ = await scrape.process_roaster(crawler, client, ROASTER, entries, "2026-07-05")
-    assert client.chat.completions.create.call_count == 1
-    assert entries2[0]["last_seen"] == "2026-07-05"
-
-    # A rejection from an older schema version is re-checked once.
-    del entries2[0]["schema_version"]
-    entries3, _ = await scrape.process_roaster(crawler, client, ROASTER, entries2, "2026-07-06")
-    assert client.chat.completions.create.call_count == 2
-    assert entries3[0]["schema_version"] == scrape.SCHEMA_VERSION
 
 
 @pytest.mark.asyncio
 async def test_process_roaster_zero_discovered_with_existing_is_needs_js_not_wipeout():
     crawler = FakeCrawler({"https://x.sk/": listing_result([])})
-    client = MagicMock()
     existing = [{"name": "Old Coffee", "url": "https://x.sk/old-coffee/"}]
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, existing, "2026-07-04")
+    entries, status = await scrape.process_roaster(crawler, ROASTER, existing, "2026-07-04")
     assert status == "needs_js"
     assert entries == existing
 
@@ -3672,9 +1979,7 @@ def test_validate_entry_accepts_ok_product():
         "roast_type": "filter",
         "status": "ok",
         "last_seen": "2026-07-04",
-        "page_hash": "abc123",
         "packaging": [{"weight_g": 250, "price": 12.5}],
-        "schema_version": scrape.SCHEMA_VERSION,
     }
     scrape.validate_entry(entry)  # must not raise
 
@@ -3689,9 +1994,7 @@ def test_validate_entry_accepts_incomplete_product():
         "status": "incomplete",
         "missing_fields": ["origin", "roast_type"],
         "last_seen": "2026-07-04",
-        "page_hash": "abc123",
         "packaging": [{"weight_g": 250, "price": 12.5}],
-        "schema_version": scrape.SCHEMA_VERSION,
     }
     scrape.validate_entry(entry)  # must not raise
 
@@ -3701,7 +2004,6 @@ def test_validate_entry_accepts_not_a_product():
         "url": "https://x.sk/kosik/",
         "status": "not_a_product",
         "last_seen": "2026-07-04",
-        "page_hash": "abc123",
     }
     scrape.validate_entry(entry)  # must not raise
 
@@ -3715,9 +2017,7 @@ def test_validate_entry_rejects_bad_roast_type():
         "roast_type": "cappuccino",  # not a valid enum value
         "status": "ok",
         "last_seen": "2026-07-04",
-        "page_hash": "abc123",
         "packaging": [{"weight_g": 250, "price": 12.5}],
-        "schema_version": scrape.SCHEMA_VERSION,
     }
     with pytest.raises(Exception):
         scrape.validate_entry(entry)
@@ -3745,7 +2045,7 @@ def test_validate_entry_rejects_bad_roast_type():
     ],
 )
 def test_normalize_process(raw, expected):
-    assert scrape.normalize_process(raw) == expected
+    assert normalize.normalize_process(raw) == expected
 
 
 # --- run() (checkpointing / per-roaster error isolation, issue #23) ---------
@@ -3783,14 +2083,13 @@ def write_roasters_yaml(path, roasters):
 
 @pytest.mark.asyncio
 async def test_run_checkpoints_save_products_after_each_roaster(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = three_roasters()
     roasters_path = tmp_path / "roasters.yaml"
     write_roasters_yaml(roasters_path, roasters)
     products_path = tmp_path / "products.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         return [{"name": roaster["name"], "url": roaster["url"] + "p"}], "ok"
 
     monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
@@ -3819,14 +2118,13 @@ async def test_run_checkpoints_save_products_after_each_roaster(monkeypatch, tmp
 
 @pytest.mark.asyncio
 async def test_run_isolates_roaster_exception_and_continues(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = three_roasters()
     roasters_path = tmp_path / "roasters.yaml"
     write_roasters_yaml(roasters_path, roasters)
     products_path = tmp_path / "products.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         if roaster["slug"] == "roaster-two":
             raise ValueError("boom: simulated bug processing roaster two")
         return [{"name": roaster["name"], "url": roaster["url"] + "p"}], "ok"
@@ -3847,14 +2145,13 @@ async def test_run_isolates_roaster_exception_and_continues(monkeypatch, tmp_pat
 
 @pytest.mark.asyncio
 async def test_run_records_failed_status_for_roaster_that_raised(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = three_roasters()
     roasters_path = tmp_path / "roasters.yaml"
     write_roasters_yaml(roasters_path, roasters)
     products_path = tmp_path / "products.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         if roaster["slug"] == "roaster-two":
             raise RuntimeError("simulated failure")
         return [], "ok"
@@ -3879,7 +2176,6 @@ async def test_run_preserves_prior_roaster_entries_when_it_later_raises(monkeypa
     # A roaster that previously had good data, and this run's process_roaster
     # call blows up before returning anything: the crash must not wipe out
     # that roaster's existing products.yaml entries.
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = [
         {"name": "Roaster Two", "slug": "roaster-two", "url": "https://b.sk/", "scrape_url": "https://b.sk/", "metadata": {"city": "Bratislava"}},
@@ -3895,13 +2191,11 @@ async def test_run_preserves_prior_roaster_entries_when_it_later_raises(monkeypa
         "roast_type": "filter",
         "status": "ok",
         "last_seen": "2026-07-01",
-        "page_hash": "abc123",
         "packaging": [{"weight_g": 250, "price": 12.5}],
-        "schema_version": scrape.SCHEMA_VERSION,
     }
     scrape.save_products({"roaster-two": [prior_entry]}, products_path)
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         raise ValueError("boom")
 
     monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
@@ -3919,14 +2213,13 @@ async def test_run_checkpointing_survives_later_fatal_crash(monkeypatch, tmp_pat
     # the run — the whole point of per-roaster checkpointing (issue #23) is
     # that the roasters processed before the crash are already durably on
     # disk, not just held in memory.
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = three_roasters()
     roasters_path = tmp_path / "roasters.yaml"
     write_roasters_yaml(roasters_path, roasters)
     products_path = tmp_path / "products.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         return [{"name": roaster["name"], "url": roaster["url"] + "p"}], "ok"
 
     monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
@@ -3961,7 +2254,6 @@ async def test_run_processes_roasters_concurrently_not_sequentially(monkeypatch,
     # interleave them. A strictly sequential run() would produce
     # start/end/start/end/start/end; true concurrency produces every
     # "start" before any "end" (all 3 roasters overlap).
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     # This test needs asyncio.sleep(0) to genuinely yield control (to prove
     # real interleaving) — undo the autouse fixture's no-op stub, which
@@ -3978,7 +2270,7 @@ async def test_run_processes_roasters_concurrently_not_sequentially(monkeypatch,
     events = []
     in_flight = {"current": 0, "peak": 0}
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         events.append(("start", roaster["slug"]))
         in_flight["current"] += 1
         in_flight["peak"] = max(in_flight["peak"], in_flight["current"])
@@ -4009,7 +2301,6 @@ async def test_run_processes_roasters_concurrently_not_sequentially(monkeypatch,
 
 @pytest.mark.asyncio
 async def test_run_times_out_a_stuck_roaster_and_keeps_its_entries(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     monkeypatch.setattr(scrape, "ROASTER_TIMEOUT_SECONDS", 0.05)
     roasters = [
@@ -4023,7 +2314,7 @@ async def test_run_times_out_a_stuck_roaster_and_keeps_its_entries(monkeypatch, 
     scrape.save_products({"stuck": [prior]}, products_path)
     status_path = tmp_path / "scrape_status.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         if roaster["slug"] == "stuck":
             await asyncio.Event().wait()
         return [], "ok"
@@ -4049,7 +2340,6 @@ async def test_fetch_product_pages_pairs_each_url_with_its_own_page():
 async def test_run_respects_cross_roaster_concurrency_limit(monkeypatch, tmp_path):
     # More roasters than CROSS_ROASTER_CONCURRENCY — peak concurrent
     # in-flight processing must never exceed the semaphore's limit.
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     # See test_run_processes_roasters_concurrently_not_sequentially: restore
     # real asyncio.sleep so this test's own sleep(0) actually yields.
@@ -4064,7 +2354,7 @@ async def test_run_respects_cross_roaster_concurrency_limit(monkeypatch, tmp_pat
 
     in_flight = {"current": 0, "peak": 0}
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         in_flight["current"] += 1
         in_flight["peak"] = max(in_flight["peak"], in_flight["current"])
         await asyncio.sleep(0)
@@ -4084,7 +2374,6 @@ async def test_run_isolates_roaster_exception_under_real_concurrency(monkeypatch
     # but with a real await point in each fake process_roaster so the
     # roasters genuinely overlap — a raise inside one concurrently-running
     # task must not cancel or otherwise disturb the others.
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     # See test_run_processes_roasters_concurrently_not_sequentially: restore
     # real asyncio.sleep so this test's own sleep(0) actually yields.
@@ -4094,7 +2383,7 @@ async def test_run_isolates_roaster_exception_under_real_concurrency(monkeypatch
     write_roasters_yaml(roasters_path, roasters)
     products_path = tmp_path / "products.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         await asyncio.sleep(0)
         if roaster["slug"] == "roaster-two":
             raise ValueError("boom: simulated bug processing roaster two")
@@ -4118,7 +2407,6 @@ async def test_run_checkpoint_lock_serializes_concurrent_saves(monkeypatch, tmp_
     # Every roaster's checkpoint save dumps the WHOLE products dict —
     # instrument save_products to detect any overlap between two
     # concurrent calls (which would indicate a torn/interleaved write).
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     # See test_run_processes_roasters_concurrently_not_sequentially: restore
     # real asyncio.sleep so this test's own sleep(0) actually yields.
@@ -4128,7 +2416,7 @@ async def test_run_checkpoint_lock_serializes_concurrent_saves(monkeypatch, tmp_
     write_roasters_yaml(roasters_path, roasters)
     products_path = tmp_path / "products.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         await asyncio.sleep(0)
         return [{"name": roaster["name"], "url": roaster["url"] + "p"}], "ok"
 
@@ -4152,49 +2440,6 @@ async def test_run_checkpoint_lock_serializes_concurrent_saves(monkeypatch, tmp_
     assert concurrent_calls["max_overlap"] == 1
     on_disk = scrape.load_products(products_path)
     assert set(on_disk.keys()) == {"roaster-one", "roaster-two", "roaster-three"}
-
-
-# --- _require_openrouter_api_key ---------------------------------------------
-
-
-def test_require_openrouter_api_key_missing_raises_clear_error(monkeypatch):
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
-        scrape._require_openrouter_api_key()
-
-
-def test_require_openrouter_api_key_empty_raises_clear_error(monkeypatch):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "")
-    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
-        scrape._require_openrouter_api_key()
-
-
-def test_require_openrouter_api_key_present_returns_it(monkeypatch):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test-123")
-    assert scrape._require_openrouter_api_key() == "sk-test-123"
-
-
-@pytest.mark.asyncio
-async def test_run_raises_fast_on_missing_api_key_before_processing_any_roaster(monkeypatch, tmp_path):
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
-    roasters = three_roasters()
-    roasters_path = tmp_path / "roasters.yaml"
-    write_roasters_yaml(roasters_path, roasters)
-    products_path = tmp_path / "products.yaml"
-
-    calls = []
-
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
-        calls.append(roaster["slug"])
-        return [], "ok"
-
-    monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
-
-    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
-        await scrape.run(roasters_path=roasters_path, products_path=products_path, status_path=tmp_path / "scrape_status.yaml", history_path=tmp_path / "price_history.csv")
-
-    assert calls == []
 
 
 # --- Observability (issue #28): GITHUB_STEP_SUMMARY, ::warning:: annotations,
@@ -4435,7 +2680,6 @@ def test_escalate_repeated_failures_respects_custom_threshold(capsys):
 
 @pytest.mark.asyncio
 async def test_run_persists_scrape_status_with_consecutive_non_ok_tracking(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = [
         {"name": "Broken Roaster", "slug": "broken-roaster", "url": "https://b.sk/", "scrape_url": "https://b.sk/", "metadata": {"city": "Bratislava"}},
@@ -4446,7 +2690,7 @@ async def test_run_persists_scrape_status_with_consecutive_non_ok_tracking(monke
     products_path = tmp_path / "products.yaml"
     status_path = tmp_path / "scrape_status.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         if roaster["slug"] == "broken-roaster":
             return existing_entries, "failed"
         return [{"name": roaster["name"], "url": roaster["url"] + "p"}], "ok"
@@ -4472,7 +2716,6 @@ async def test_run_persists_scrape_status_with_consecutive_non_ok_tracking(monke
 
 @pytest.mark.asyncio
 async def test_run_resets_consecutive_non_ok_when_roaster_recovers(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = [
         {"name": "Flaky Roaster", "slug": "flaky-roaster", "url": "https://f.sk/", "scrape_url": "https://f.sk/", "metadata": {"city": "Bratislava"}},
@@ -4484,7 +2727,7 @@ async def test_run_resets_consecutive_non_ok_when_roaster_recovers(monkeypatch, 
 
     call_count = {"n": 0}
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         call_count["n"] += 1
         if call_count["n"] == 1:
             return existing_entries, "failed"
@@ -4504,7 +2747,6 @@ async def test_run_resets_consecutive_non_ok_when_roaster_recovers(monkeypatch, 
 
 @pytest.mark.asyncio
 async def test_run_emits_warning_and_writes_step_summary_for_non_ok_roaster(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "step_summary.md"))
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = [
@@ -4515,7 +2757,7 @@ async def test_run_emits_warning_and_writes_step_summary_for_non_ok_roaster(monk
     products_path = tmp_path / "products.yaml"
     status_path = tmp_path / "scrape_status.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         return existing_entries, "failed"
 
     monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
@@ -4532,7 +2774,6 @@ async def test_run_emits_warning_and_writes_step_summary_for_non_ok_roaster(monk
 
 @pytest.mark.asyncio
 async def test_run_escalates_after_three_consecutive_non_ok_runs(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = [
         {"name": "Broken Roaster", "slug": "broken-roaster", "url": "https://b.sk/", "scrape_url": "https://b.sk/", "metadata": {"city": "Bratislava"}},
@@ -4542,7 +2783,7 @@ async def test_run_escalates_after_three_consecutive_non_ok_runs(monkeypatch, tm
     products_path = tmp_path / "products.yaml"
     status_path = tmp_path / "scrape_status.yaml"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         return existing_entries, "failed"
 
     monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
@@ -4632,7 +2873,7 @@ def test_price_history_round_trip_last_wins(tmp_path):
         ],
         path,
     )
-    assert path.read_text().splitlines()[0] == "date,roaster,url,weight_g,price,name,variant,roast_type"  # header once
+    assert path.read_text().splitlines()[0] == "date,roaster,url,weight_g,price,name,variant,roast_type,correction"  # header once
     last = scrape.load_last_known_prices(path)
     assert last == {("r", "https://a.sk/x/", 250, "", ""): 11.0}
 
@@ -4761,7 +3002,6 @@ def test_price_history_keeps_roast_types_of_one_url_apart(tmp_path):
 
 @pytest.mark.asyncio
 async def test_run_appends_price_history_for_ok_products(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = [
         {"name": "Roaster A", "slug": "roaster-a", "url": "https://a.sk/", "scrape_url": "https://a.sk/", "metadata": {"city": "Bratislava"}},
@@ -4770,16 +3010,14 @@ async def test_run_appends_price_history_for_ok_products(monkeypatch, tmp_path):
     write_roasters_yaml(roasters_path, roasters)
     history_path = tmp_path / "price_history.csv"
 
-    async def fake_process_roaster(crawler, client, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=scrape.MAX_PAGES):
         return [
             {
                 "name": "Rwanda",
                 "url": "https://a.sk/rwanda/",
                 "status": "ok",
                 "last_seen": today,
-                "page_hash": "h",
                 "packaging": [{"weight_g": 250, "price": 12.5}],
-                "schema_version": scrape.SCHEMA_VERSION,
             }
         ], "ok"
 
@@ -4794,83 +3032,6 @@ async def test_run_appends_price_history_for_ok_products(monkeypatch, tmp_path):
     assert len(history_path.read_text().splitlines()) == 2
 
 
-# --- LLM usage tracking + canary (issue #62) ------------------------------------
-
-
-def _usage_response(prompt=100, completion=20):
-    resp = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]})]
-    )
-    resp.usage = SimpleNamespace(prompt_tokens=prompt, completion_tokens=completion)
-    return resp
-
-
-def test_record_usage_accumulates_and_reports(tmp_path):
-    scrape._reset_usage()
-    client = MagicMock()
-    client.chat.completions.create.return_value = _usage_response(100, 20)
-    scrape.extract_product(client, "https://x.sk/a/", "markdown")
-    scrape.extract_product(client, "https://x.sk/b/", "markdown")
-    assert scrape.LLM_USAGE == {"calls": 2, "prompt_tokens": 200, "completion_tokens": 40}
-
-    summary = tmp_path / "summary.md"
-    scrape.report_llm_usage(summary_path=str(summary))
-    assert "2 call(s), 200 prompt / 40 completion tokens" in summary.read_text()
-    scrape._reset_usage()
-
-
-def test_record_usage_tolerates_missing_or_mock_usage():
-    scrape._reset_usage()
-    client = MagicMock()
-    # MagicMock auto-attributes are not ints — must count the call but add 0.
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "1 €"}]})]
-    )
-    scrape.extract_product(client, "https://x.sk/a/", "markdown")
-    assert scrape.LLM_USAGE["calls"] == 1
-    assert scrape.LLM_USAGE["prompt_tokens"] == 0
-    scrape._reset_usage()
-
-
-def _canary_client(arguments):
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(
-        [fake_tool_call("extract_product", arguments)]
-    )
-    return client
-
-
-CANARY_GOOD_ARGS = {
-    "name": "Colombia El Canario",
-    "origin": "Kolumbia",
-    "process": "natural",
-    "roast_type": "filter",
-    "packaging": [{"price": "12,50 €", "weight": "250 g"}],
-}
-
-
-def test_run_canary_passes_on_expected_extraction(capsys):
-    assert scrape.run_canary(_canary_client(CANARY_GOOD_ARGS)) is True
-    out = capsys.readouterr().out
-    assert "LLM canary: ok" in out
-    assert "::error::" not in out
-
-
-def test_run_canary_errors_on_field_drift(capsys):
-    args = dict(CANARY_GOOD_ARGS, origin="Brazil")  # wrong on purpose
-    assert scrape.run_canary(_canary_client(args)) is False
-    out = capsys.readouterr().out
-    assert "::error::LLM canary: extraction drift" in out
-    assert "origin" in out
-
-
-def test_run_canary_errors_on_decline(capsys):
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(content="not a product page")
-    assert scrape.run_canary(client) is False
-    assert "::error::LLM canary: model declined" in capsys.readouterr().out
-
-
 # ── Data integrity: stored origins stay canonical (see also issue #14) ──────
 # normalize_origin() gates new extractions through coffee_origins.yaml, but
 # entries written before that gating existed kept raw LLM text forever
@@ -4882,7 +3043,7 @@ def test_run_canary_errors_on_decline(capsys):
 
 def test_products_yaml_origins_are_canonical():
     products = scrape.load_products()
-    canonical = set(scrape.load_country_aliases().values()) | {"Blend"}
+    canonical = set(normalize.load_country_aliases().values()) | {"Blend"}
     bad = [
         (slug, entry.get("name"), value)
         for slug, entries in products.items()
@@ -4899,8 +3060,8 @@ def test_products_yaml_origins_are_canonical():
 def test_non_coffee_keywords_include_tea_and_accessories():
     # Keywords are matched diacritic-free, so only the stripped forms are listed.
     for word in ("cajik", "zavaralo", "termoska", "pouzite", "second hand", "setkacka", "kaviar", "kavica"):
-        assert word in scrape.NON_COFFEE_KEYWORDS
-    assert "caj" in scrape.NON_COFFEE_FOOD_WORDS
+        assert word in normalize.NON_COFFEE_KEYWORDS
+    assert "caj" in normalize.NON_COFFEE_FOOD_WORDS
 
 
 def test_is_non_coffee_url_detects_teapots():
@@ -4947,7 +3108,7 @@ def test_deduplicate_packaging_preserves_different_weights():
         {"weight_g": 250, "price": 8.90, "variant": "Whole bean"},
         {"weight_g": 500, "price": 15.90, "variant": "Ground"},
     ]
-    result = scrape._deduplicate_packaging(packaging)
+    result = normalize._deduplicate_packaging(packaging)
     assert len(result) == 2
 
 
@@ -4956,7 +3117,7 @@ def test_deduplicate_packaging_removes_exact_duplicates():
         {"weight_g": 250, "price": 8.90, "variant": "Whole bean"},
         {"weight_g": 250, "price": 8.90, "variant": "Ground"},  # different variant → both kept
     ]
-    result = scrape._deduplicate_packaging(packaging)
+    result = normalize._deduplicate_packaging(packaging)
     assert len(result) == 2
 
 
@@ -4965,7 +3126,7 @@ def test_deduplicate_packaging_removes_identical_tiers():
         {"weight_g": 250, "price": 8.90},
         {"weight_g": 250, "price": 8.90},  # exact duplicate
     ]
-    result = scrape._deduplicate_packaging(packaging)
+    result = normalize._deduplicate_packaging(packaging)
     assert len(result) == 1
 
 
@@ -4974,17 +3135,17 @@ def test_deduplicate_packaging_different_prices_different_weights():
         {"weight_g": 250, "price": 8.90},
         {"weight_g": 250, "price": 9.50},  # same weight, diff price → different triplet → both kept
     ]
-    result = scrape._deduplicate_packaging(packaging)
+    result = normalize._deduplicate_packaging(packaging)
     assert len(result) == 2
 
 
 def test_deduplicate_packaging_empty():
-    result = scrape._deduplicate_packaging([])
+    result = normalize._deduplicate_packaging([])
     assert result == []
 
 
 def test_deduplicate_packaging_single_entry():
-    result = scrape._deduplicate_packaging([{"weight_g": 250, "price": 8.90}])
+    result = normalize._deduplicate_packaging([{"weight_g": 250, "price": 8.90}])
     assert len(result) == 1
 
 
@@ -4993,105 +3154,8 @@ def test_deduplicate_packaging_null_weights():
         {"weight_g": None, "price": 5.00},
         {"weight_g": None, "price": 5.00},  # both null → same key → dedup
     ]
-    result = scrape._deduplicate_packaging(packaging)
+    result = normalize._deduplicate_packaging(packaging)
     assert len(result) == 1
-
-
-# ── Issue #145: infer missing process from origin/name ──────────────────────
-
-
-def test_infer_process_from_origin():
-    assert scrape._infer_process("Test Coffee", "brazil") == "natural"
-    assert scrape._infer_process("Test Coffee", "colombia") == "washed"
-    assert scrape._infer_process("Test Coffee", "indonesia") == "wet-hulled"
-    assert scrape._infer_process("Test Coffee", "kenya") == "washed"
-    assert scrape._infer_process("Test Coffee", "costa-rica") == "honey"
-
-
-def test_infer_process_from_name():
-    assert scrape._infer_process("Natural Process Ethiopia 250g", "colombia") == "natural"
-    assert scrape._infer_process("Anaerobic Washed Arabica", "colombia") == "anaerobic"
-    assert scrape._infer_process("Washed Filter Coffee", "kenya") == "washed"
-    assert scrape._infer_process("Honey Process Brazil", "brazil") == "honey"
-
-
-def test_infer_process_name_takes_precedence():
-    # When both name and origin hint, name pattern should win
-    assert scrape._infer_process("Washed Ethiopian Coffee", "brazil") == "washed"
-
-
-def test_infer_process_returns_null_no_match():
-    assert scrape._infer_process("Random Product", "somalia") is None
-
-
-def test_infer_process_empty_name_or_origin():
-    assert scrape._infer_process("", "brazil") is None
-    assert scrape._infer_process("Some Product", None) is None
-
-
-def test_infer_process_slovak_patterns():
-    assert scrape._infer_process("Káva spracovaná 250g", "brazil") == "washed"
-# ── Schema v22: new optional fields ──────────────────────────────────────────
-
-
-def test_normalize_product_new_optional_fields():
-    raw = {
-        "name": "Test Decaf",
-        "origin": "colombia",
-        "roast_type": "decaf",
-        "packaging": [{"price": "8,90 €", "weight": "250 g"}],
-        "is_decaffeinated": True,
-        "tasting_notes": "chocolate, caramel",
-        "brewing_recommendations": "filter, French press",
-        "sweetness": 7,
-        "acidity": 4,
-        "body": 6,
-        "bitterness": 2,
-        "stock_status": "in-stock",
-        "price_from": 8.90,
-        "price_to": 12.50,
-        "quantity": 50,
-    }
-    product = scrape.normalize_product(raw, "https://x.sk/decaf/", "2026-07-04")
-    assert product["is_decaffeinated"] is True
-    assert product["tasting_notes"] == "chocolate, caramel"
-    assert product["brewing_recommendations"] == "filter, French press"
-    assert product["sweetness"] == 7
-    assert product["acidity"] == 4
-    assert product["body"] == 6
-    assert product["bitterness"] == 2
-    assert product["stock_status"] == "in-stock"
-    assert product["price_from"] == 8.90
-    assert product["price_to"] == 12.50
-    assert product["quantity"] == 50
-
-
-def test_normalize_product_clamps_ratings():
-    raw = {
-        "name": "Test",
-        "origin": "brazil",
-        "roast_type": "filter",
-        "packaging": [{"price": "8,90 €", "weight": "250 g"}],
-        "sweetness": 15,
-        "acidity": -2,
-        "body": 0,
-    }
-    product = scrape.normalize_product(raw, "https://x.sk/test/", "2026-07-04")
-    assert product["sweetness"] == 10  # clamped to max
-    assert product["acidity"] == 0     # clamped to min
-    assert product["body"] == 0
-
-
-def test_normalize_product_optional_fields_absent():
-    raw = {
-        "name": "Test",
-        "origin": "brazil",
-        "roast_type": "filter",
-        "packaging": [{"price": "8,90 €", "weight": "250 g"}],
-    }
-    product = scrape.normalize_product(raw, "https://x.sk/test/", "2026-07-04")
-    assert product.get("is_decaffeinated") is None
-    assert product.get("tasting_notes") is None
 
 
 # --- extra listings, variant URLs, listing retry, accepted delistings ---------
@@ -5223,7 +3287,7 @@ async def test_process_roaster_variant_id_change_is_not_a_delisting():
     prior = [_ok_prior_entry(f"https://x.sk/kava/{i}-1-c{i}.html") for i in range(4)]
     urls = [f"https://x.sk/kava/{i}-2-c{i}.html" for i in range(4)]
     crawler = FakeCrawler({"https://x.sk/": listing_result(urls)})
-    kept, status = await scrape.process_roaster(crawler, None, ROASTER, prior, "2026-07-04")
+    kept, status = await scrape.process_roaster(crawler, ROASTER, prior, "2026-07-04")
     assert status == "ok"
     assert {e["url"] for e in kept} == {e["url"] for e in prior}
 
@@ -5233,7 +3297,7 @@ async def test_accept_delist_before_drops_only_entries_last_seen_before_it():
     prior = [_ok_prior_entry(f"https://x.sk/old-{i}/") for i in range(4)]
     roaster = dict(ROASTER, accept_delist_before="2026-07-02")
     kept, status = await scrape.process_roaster(
-        _single_product_crawler(), _ok_extraction_client(), roaster, prior, "2026-07-04"
+        _single_product_crawler(), roaster, prior, "2026-07-04"
     )
     assert status == "ok"
     assert [e["url"] for e in kept] == ["https://x.sk/new-one/"]
@@ -5241,7 +3305,7 @@ async def test_accept_delist_before_drops_only_entries_last_seen_before_it():
     # Seen on or after the date: the guard still protects them.
     roaster = dict(ROASTER, accept_delist_before="2026-07-01")
     kept, status = await scrape.process_roaster(
-        _single_product_crawler(), _ok_extraction_client(), roaster, prior, "2026-07-04"
+        _single_product_crawler(), roaster, prior, "2026-07-04"
     )
     assert status == "suspect"
     assert len(kept) == 5
@@ -5258,345 +3322,6 @@ def test_roaster_schema_accepts_new_keys_and_rejects_bad_ones():
     for bad in ({"extra_scrape_urls": []}, {"accept_delist_before": "yesterday"}):
         with pytest.raises(scrape.jsonschema.ValidationError):
             scrape.jsonschema.validate(dict(roaster, **bad), scrape.ROASTERS_SCHEMA)
-
-
-# ── LLM request/response contract and broken-run handling ───────────────────
-
-
-def _status_error(cls, status):
-    import httpx
-
-    request = httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
-    return cls("refused", response=httpx.Response(status, request=request), body=None)
-
-
-def _raw_call(arguments, name="extract_product"):
-    call = fake_tool_call(name, {})
-    call.function.arguments = arguments
-    return call
-
-
-def test_extract_product_request_and_parser_use_the_same_format():
-    # Issue #244 switched the request to JSON mode while the parser kept
-    # reading tool calls, and every test still passed because the fakes
-    # returned tool calls regardless of what was asked for. This fake answers
-    # in whatever format the request actually asked for, like a real model.
-    product = {"name": "Rwanda", "packaging": [{"price": "12,50 €"}]}
-
-    def model(**kwargs):
-        if kwargs.get("tools"):
-            return fake_completion(
-                [fake_tool_call(kwargs["tools"][0]["function"]["name"], product)], finish_reason="tool_calls"
-            )
-        return fake_completion(content=json.dumps(product))
-
-    client = MagicMock()
-    client.chat.completions.create.side_effect = model
-    assert scrape.extract_product(client, "https://x.sk/rwanda/", "markdown") == product
-
-    kwargs = client.chat.completions.create.call_args.kwargs
-    assert kwargs["tools"] == [scrape.EXTRACT_PRODUCT_TOOL]
-    assert "response_format" not in kwargs
-    assert kwargs.get("tool_choice", "auto") == "auto"  # the model must be able to decline
-    assert "extract_product tool" in kwargs["messages"][0]["content"]
-
-
-@pytest.mark.parametrize(
-    "response",
-    [
-        fake_completion([_raw_call("{}")]),
-        fake_completion([_raw_call("[]")]),
-        fake_completion([_raw_call("null")]),
-        fake_completion([_raw_call('{"packaging": []}')]),
-        fake_completion([_raw_call('{"name": " "}')]),
-        fake_completion([_raw_call('{"name": 5}')]),
-        fake_completion([_raw_call('{"name": "Rwanda"}', name="other_tool")], content="text"),
-        fake_completion([_raw_call('{"name": "Rwanda"}')], finish_reason="length"),
-        fake_completion(content='{"name": "Rwanda", "packaging": []}'),
-        fake_completion(content='```json\n{"name": "Rwanda"}\n```'),
-        fake_completion(content="This page is", finish_reason="length"),
-        fake_completion(content="blocked", finish_reason="content_filter"),
-        MagicMock(choices=None),
-        MagicMock(choices=[]),
-        MagicMock(choices=[MagicMock(message=None, finish_reason="stop")]),
-    ],
-)
-def test_extract_product_raises_on_ambiguous_response(response):
-    client = MagicMock()
-    client.chat.completions.create.return_value = response
-    with pytest.raises(scrape.ExtractionFailed):
-        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
-
-
-@pytest.mark.parametrize(
-    "cls,status",
-    [(openai.AuthenticationError, 401), (openai.APIStatusError, 402)],
-)
-def test_extract_product_does_not_retry_refused_access(monkeypatch, cls, status):
-    monkeypatch.setattr(scrape.time, "sleep", lambda *_: pytest.fail("must not back off"))
-    client = MagicMock()
-    client.chat.completions.create.side_effect = _status_error(cls, status)
-    with pytest.raises(scrape.LLMAccessError, match=str(status)):
-        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
-    assert client.chat.completions.create.call_count == 1
-
-
-def _refusing_client(status, error):
-    """The real SDK over a canned HTTP error, so the body shape is the SDK's own."""
-    import httpx
-
-    transport = httpx.MockTransport(
-        lambda _: httpx.Response(status, json={"error": error, "user_id": "user_secret"})
-    )
-    return openai.OpenAI(
-        api_key="k", base_url="https://llm.invalid/v1", max_retries=0,
-        http_client=httpx.Client(transport=transport),
-    )
-
-
-def test_refused_access_logs_the_providers_reason_without_identifiers():
-    client = _refusing_client(403, {
-        "code": 403,
-        "message": "Key limit exceeded\n::error::x sk-or-v1-abc123",
-        "metadata": {"limit_source": "openrouter_key_limit", "limit_usd": 5, "scope": "hidden"},
-    })
-    with pytest.raises(scrape.LLMAccessError) as info:
-        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
-    text = str(info.value)
-    assert "HTTP 403" in text and "Key limit exceeded" in text
-    assert "limit_source=openrouter_key_limit" in text and "limit_usd=5" in text
-    assert "https://x.sk/rwanda/" in text
-    assert "other metadata fields: scope" in text
-    assert "\n" not in text
-    for leaked in ("abc123", "hidden", "user_secret"):
-        assert leaked not in text
-
-
-@pytest.mark.parametrize(
-    "metadata",
-    [
-        {"reasons": ["violence"], "flagged_input": "..."},
-        {"patterns": ["ignore previous instructions"]},
-        {"error_type": "content_policy_violation"},
-        {"undocumented": "shape"},
-        None,
-    ],
-)
-def test_forbidden_page_fails_only_that_page(metadata):
-    client = _refusing_client(403, {"code": 403, "message": "blocked", "metadata": metadata})
-    with pytest.raises(scrape.ExtractionFailed, match="page refused"):
-        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
-
-
-@pytest.mark.parametrize(
-    "status,metadata",
-    [
-        (401, None),
-        (403, {"limit_source": "openrouter_key_limit", "reasons": ["budget"]}),
-        (402, {"reasons": ["credit"]}),
-    ],
-)
-def test_key_and_budget_refusals_abort_the_run(status, metadata):
-    client = _refusing_client(status, {"code": status, "message": "no", "metadata": metadata})
-    with pytest.raises(scrape.LLMAccessError):
-        scrape.extract_product(client, "https://x.sk/rwanda/", "markdown")
-
-
-@pytest.mark.asyncio
-async def test_run_logs_why_a_page_failed_and_continues(monkeypatch, tmp_path, capsys):
-    client = _refusing_client(
-        403, {"code": 403, "message": "flagged", "metadata": {"reasons": ["violence"]}}
-    )
-    await scrape.run(**_run_setup(monkeypatch, tmp_path, client))
-    out = capsys.readouterr().out
-    assert out.count("WARNING: extraction failed") == 3
-    assert "reasons=['violence']" in out
-
-
-def _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=1):
-    """Real run() + process_roaster() over three offline roasters."""
-    responses = {}
-    for r in three_roasters():
-        urls = [f"{r['url']}coffee-{i}/" for i in range(pages_per_roaster)]
-        responses[r["url"]] = listing_result(urls)
-        responses[r["url"]].url = r["url"]  # discovery only follows same-host links
-        responses.update({u: fake_result(markdown=fake_markdown(LONG_TEXT + u)) for u in urls})
-
-    class OfflineCrawler(FakeWebCrawler, FakeCrawler):
-        def __init__(self, *args, **kwargs):
-            FakeCrawler.__init__(self, responses)
-
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
-    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
-    monkeypatch.setattr(scrape, "AsyncWebCrawler", OfflineCrawler)
-    monkeypatch.setattr(scrape, "OpenAI", lambda **kwargs: client)
-    paths = {
-        "roasters_path": tmp_path / "roasters.yaml",
-        "products_path": tmp_path / "products.yaml",
-        "status_path": tmp_path / "scrape_status.yaml",
-        "history_path": tmp_path / "price_history.csv",
-    }
-    write_roasters_yaml(paths["roasters_path"], three_roasters())
-    return paths
-
-
-@pytest.mark.asyncio
-async def test_run_aborts_on_refused_access_and_keeps_prior_data(monkeypatch, tmp_path):
-    client = MagicMock()
-    client.chat.completions.create.side_effect = _status_error(openai.AuthenticationError, 401)
-    paths = _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=100)
-    prior = {
-        r["slug"]: [
-            {
-                "name": "Known",
-                "url": f"{r['url']}coffee-0/",
-                "status": "ok",
-                "last_seen": "2026-07-01",
-                "page_hash": "old",
-                "packaging": [{"weight_g": 250, "price": 12.5}],
-            }
-        ]
-        for r in three_roasters()
-    }
-    scrape.save_products(prior, paths["products_path"])
-
-    with pytest.raises(scrape.LLMAccessError):
-        await scrape.run(**paths)
-
-    # Calls in flight when the first refusal lands, plus the few that grab a
-    # freed slot before cancellation reaches them; not one per page (300).
-    assert client.chat.completions.create.call_count <= 4 * 3 * scrape.LLM_CONCURRENCY
-    assert scrape.load_products(paths["products_path"]) == prior
-    assert not paths["status_path"].exists()
-    assert not paths["history_path"].exists()
-
-
-@pytest.mark.asyncio
-async def test_run_raises_when_most_extractions_fail(monkeypatch, tmp_path):
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion()  # empty reply
-    paths = _run_setup(monkeypatch, tmp_path, client, pages_per_roaster=4)
-    with pytest.raises(scrape.ScrapeAborted, match="12 of 12"):
-        await scrape.run(**paths)
-    assert not paths["history_path"].exists()
-
-
-@pytest.mark.parametrize("attempted,failed,aborts", [(9, 9, False), (10, 5, False), (10, 6, True), (0, 0, False)])
-def test_check_extraction_failure_rate_thresholds(monkeypatch, attempted, failed, aborts):
-    monkeypatch.setattr(scrape, "EXTRACTION_STATS", {"attempted": attempted, "failed": failed})
-    if aborts:
-        with pytest.raises(scrape.ScrapeAborted):
-            scrape.check_extraction_failure_rate()
-    else:
-        scrape.check_extraction_failure_rate()
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_llm_calls_overlap_and_leave_the_event_loop_free():
-    # The barrier only opens once LLM_CONCURRENCY calls are inside create()
-    # simultaneously. Calls made on the event loop run one at a time, so the
-    # barrier would time out and every extraction fail.
-    import threading
-
-    barrier = threading.Barrier(scrape.LLM_CONCURRENCY, timeout=5)
-
-    def create(**kwargs):
-        barrier.wait()
-        return fake_completion(
-            [fake_tool_call("extract_product", {"name": "Rwanda", "packaging": [{"price": "9 €", "weight": "250 g"}]})]
-        )
-
-    urls = [f"https://x.sk/coffee-{i}/" for i in range(scrape.LLM_CONCURRENCY)]
-    crawler = FakeCrawler(
-        {"https://x.sk/": listing_result(urls)} | {u: fake_result(markdown=fake_markdown(LONG_TEXT)) for u in urls}
-    )
-    client = MagicMock()
-    client.chat.completions.create.side_effect = create
-    entries, _ = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
-    assert {e["url"] for e in entries} == set(urls)
-
-
-@pytest.mark.asyncio
-async def test_process_roaster_unusable_extraction_costs_only_that_product(monkeypatch):
-    urls = ["https://x.sk/bad/", "https://x.sk/good/"]
-    crawler = FakeCrawler(
-        {"https://x.sk/": listing_result(urls)} | {u: fake_result(markdown=fake_markdown(LONG_TEXT + u)) for u in urls}
-    )
-
-    def create(**kwargs):
-        bad = "https://x.sk/bad/" in kwargs["messages"][1]["content"]
-        packaging = 5 if bad else [{"price": "9 €", "weight": "250 g"}]
-        return fake_completion([fake_tool_call("extract_product", {"name": "Rwanda", "packaging": packaging})])
-
-    client = MagicMock()
-    client.chat.completions.create.side_effect = create
-    monkeypatch.setattr(scrape, "EXTRACTION_STATS", {"attempted": 0, "failed": 0})
-    entries, status = await scrape.process_roaster(crawler, client, ROASTER, [], "2026-07-04")
-    assert status == "ok"
-    assert [e["url"] for e in entries] == ["https://x.sk/good/"]
-    assert scrape.EXTRACTION_STATS == {"attempted": 2, "failed": 1}
-
-
-def test_normalize_product_nulls_schema_invalid_optional_fields():
-    raw = {
-        "name": "Rwanda",
-        "origin": "Rwanda",
-        "roast_type": "filter",
-        "packaging": [{"price": 12.5, "weight": "250 g"}],  # bare number, not a string
-        "is_decaffeinated": "no",
-        "price_from": 0,
-        "price_to": "15,90 €",
-        "quantity": -1,
-        "tasting_notes": ["plum"],
-        "stock_status": "Skladom",
-    }
-    entry = scrape.normalize_product(raw, "https://x.sk/rwanda/", "2026-07-04")
-    entry["page_hash"] = "h"
-    scrape.validate_entry(entry)
-    assert entry["packaging"] == [{"weight_g": 250, "price": 12.5}]
-    assert entry["price_to"] == 15.9
-    for field in ("is_decaffeinated", "price_from", "quantity", "tasting_notes", "stock_status"):
-        assert entry[field] is None
-
-
-@pytest.mark.parametrize("passed,code", [(True, 0), (False, 1)])
-def test_main_canary_exit_code(monkeypatch, passed, code):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
-    monkeypatch.setattr("sys.argv", ["scrape.py", "--canary"])
-    monkeypatch.setattr(scrape, "run_canary", lambda client: passed)
-    with pytest.raises(SystemExit) as exc:
-        scrape.main()
-    assert exc.value.code == code
-
-
-def test_main_exits_non_zero_on_aborted_run(monkeypatch, capsys):
-    async def aborted(only=None):
-        raise scrape.LLMAccessError("HTTP 401")
-
-    monkeypatch.setattr("sys.argv", ["scrape.py"])
-    monkeypatch.setattr(scrape, "run", aborted)
-    with pytest.raises(SystemExit) as exc:
-        scrape.main()
-    assert exc.value.code == 1
-    assert "::error::Scrape aborted: HTTP 401" in capsys.readouterr().out
-
-
-def test_run_canary_fails_cleanly_on_refused_access(capsys):
-    client = MagicMock()
-    client.chat.completions.create.side_effect = _status_error(openai.AuthenticationError, 401)
-    assert scrape.run_canary(client) is False
-    assert "::error::LLM canary" in capsys.readouterr().out
-
-
-def test_scrape_workflow_canary_gates_the_scrape_with_identical_llm_config():
-    workflow = yaml.safe_load((scrape.ROOT / ".github/workflows/scrape.yml").read_text())
-    job = workflow["jobs"]["scrape"]
-    steps = [s for s in job["steps"] if "scrape.py" in s.get("run", "")]
-    assert ["--canary" in s["run"] for s in steps] == [True, False]
-    assert steps[0]["env"] == steps[1]["env"] == {"OPENROUTER_API_KEY": "${{ secrets.OPENROUTER_API_KEY }}"}
-    assert job["env"]["OPENROUTER_MODELS"] == scrape.DEFAULT_MODELS
-    # A failed canary or scrape must stop the commit step too.
-    assert not any("if" in s or s.get("continue-on-error") for s in job["steps"])
 
 
 # --- content classification (2026-12-24) -------------------------------------
@@ -5616,7 +3341,7 @@ def test_scrape_workflow_canary_gates_the_scrape_with_identical_llm_config():
     ],
 )
 def test_is_coffee_keeps_coffees_with_tasting_note_words(name):
-    assert scrape.is_coffee(name) is True
+    assert normalize.is_coffee(name) is True
 
 
 @pytest.mark.parametrize(
@@ -5633,7 +3358,7 @@ def test_is_coffee_keeps_coffees_with_tasting_note_words(name):
     ],
 )
 def test_is_coffee_drops_drinks_and_gear(name):
-    assert scrape.is_coffee(name) is False
+    assert normalize.is_coffee(name) is False
 
 
 @pytest.mark.parametrize(
@@ -5641,24 +3366,24 @@ def test_is_coffee_drops_drinks_and_gear(name):
     [("3 x 200g", 600), ("3x200g", 600), ("4x250 g", 1000), ("2 × 1 kg", 2000), ("V60 200g", 200)],
 )
 def test_parse_weight_multipack(text, expected):
-    assert scrape.parse_weight(text) == expected
+    assert normalize.parse_weight(text) == expected
 
 
 def test_normalize_product_multipack_name_scales_the_single_pack_weight():
     raw = {"name": "Balíček DOBRODRUH 3 x 200g", "packaging": [{"weight": "200 g", "price": "30 €"}]}
-    result = scrape.normalize_product(raw, "https://x.sk/b/", "2026-12-24")
+    result = normalize.normalize_product(raw, "https://x.sk/b/", "2026-12-24")
     assert result["packaging"][0]["weight_g"] == 600
 
 
 def test_normalize_origin_alias_only_at_word_start():
-    assert scrape.normalize_origin(None, "Chinchiná Colombia") == "Colombia"
-    assert scrape.normalize_origin(None, "Chinchiná") is None
+    assert normalize.normalize_origin(None, "Chinchiná Colombia") == "Colombia"
+    assert normalize.normalize_origin(None, "Chinchiná") is None
 
 
 def test_normalize_origin_multi_country_blend():
-    assert scrape.normalize_origin("Brazil", "Espresso Blend Brazil / India") == "Blend"
-    assert scrape.normalize_origin("Brazília, India", "Dom") == "Blend"
-    assert scrape.normalize_origin("Colombia", "Colombia Huila") == "Colombia"
+    assert normalize.normalize_origin("Brazil", "Espresso Blend Brazil / India") == "Blend"
+    assert normalize.normalize_origin("Brazília, India", "Dom") == "Blend"
+    assert normalize.normalize_origin("Colombia", "Colombia Huila") == "Colombia"
 
 
 @pytest.mark.parametrize(
@@ -5675,7 +3400,7 @@ def test_normalize_origin_multi_country_blend():
 )
 def test_normalize_product_roast_type_precedence(name, model, hint, expected):
     raw = {"name": name, "roast_type": model, "packaging": [{"weight": "250 g", "price": "9 €"}]}
-    result = scrape.normalize_product(raw, "https://x.sk/a/", "2026-12-24", scrape.Hints(roast_type=hint))
+    result = normalize.normalize_product(raw, "https://x.sk/a/", "2026-12-24", normalize.Hints(roast_type=hint))
     assert result["roast_type"] == expected
 
 
@@ -5695,7 +3420,7 @@ def test_normalize_product_roast_type_precedence(name, model, hint, expected):
     ],
 )
 def test_extract_stated_roast_type(html, expected):
-    assert scrape.extract_stated_roast_type(_soup(html)) == expected
+    assert normalize.extract_stated_roast_type(_soup(html)) == expected
 
 
 def test_normalize_products_splits_structured_tiers_by_roast_type():
@@ -5705,8 +3430,8 @@ def test_normalize_products_splits_structured_tiers_by_roast_type():
         {"weight_g": 1000, "price": 30.0, "variant": "espresso tmave"},
     ]
     raw = {"name": "Kenya", "packaging": []}
-    hints = scrape.Hints(variation_tiers=tiers, roast_type="filter")
-    result = scrape.normalize_products(raw, "https://x.sk/k/", "2026-12-24", hints)
+    hints = normalize.Hints(variation_tiers=tiers, roast_type="filter")
+    result = normalize.normalize_products(raw, "https://x.sk/k/", "2026-12-24", hints)
     assert [(e["roast_type"], e["packaging"]) for e in result] == [
         ("filter", [{"weight_g": 250, "price": 9.0}]),
         ("espresso", [{"weight_g": 250, "price": 10.0}, {"weight_g": 1000, "price": 30.0}]),
@@ -5719,8 +3444,8 @@ def test_normalize_products_does_not_split_on_grind_options():
         {"weight_g": 250, "price": 9.0, "variant": "Espresso"},
         {"weight_g": 250, "price": 9.0, "variant": "Zrnková"},
     ]
-    result = scrape.normalize_products(
-        {"name": "Kenya"}, "https://x.sk/k/", "2026-12-24", scrape.Hints(variation_tiers=tiers, roast_type="filter")
+    result = normalize.normalize_products(
+        {"name": "Kenya"}, "https://x.sk/k/", "2026-12-24", normalize.Hints(variation_tiers=tiers, roast_type="filter")
     )
     assert len(result) == 1
     assert result[0]["roast_type"] == "filter"
@@ -5739,7 +3464,7 @@ def test_extract_woocommerce_variations_expands_any_prazenie_from_the_select():
         "<select name='attribute_pa_prazenie'><option value=''>Vyberte</option>"
         "<option value='espresso-tmave'>E</option><option value='filter-svetle'>F</option></select></form>"
     )
-    _, tiers = scrape.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html))
     assert [t["variant"] for t in tiers] == ["espresso tmave", "filter svetle"]
 
 
@@ -5762,16 +3487,14 @@ async def test_process_roaster_purges_non_coffee_priors(listing_ok):
     if listing_ok:
         pages = {
             "https://x.sk/": listing_result([url]),
-            url: fake_result(markdown=fake_markdown(LONG_TEXT)),
+            url: coffee_page("Horúca čokoláda"),
         }
-    client = MagicMock()
-    client.chat.completions.create.return_value = fake_completion(content="Not coffee.")
     prior = {
         "name": "Horúca čokoláda", "url": url, "status": "ok", "last_seen": "2026-07-01",
-        "page_hash": "stale", "packaging": [{"weight_g": 250, "price": 5.0}],
+        "packaging": [{"weight_g": 250, "price": 5.0}],
     }
     entries, _ = await scrape.process_roaster(
-        FakeCrawler(pages), client, ROASTER, [prior, dict(prior)], "2026-12-24"
+        FakeCrawler(pages), ROASTER, [prior, dict(prior)], "2026-12-24"
     )
     assert [e["status"] for e in entries] == ["not_a_product"]
     assert entries[0]["url"] == url
@@ -5781,7 +3504,7 @@ async def test_process_roaster_purges_non_coffee_priors(listing_ok):
     "name", ["Kostarika Bach – nepražená", "Zelená káva čistá", "Green Coffee Brazil", "Limitovaná edícia tričiek"]
 )
 def test_unroasted_beans_and_shirts_are_not_coffee(name):
-    assert not scrape.is_coffee(name)
+    assert not normalize.is_coffee(name)
 
 
 # --- extract_upgates_variations ----------------------------------------------
@@ -5796,7 +3519,7 @@ def _upgates_html(labels, prices, currency="EUR", selects=1):
 
 
 def test_extract_upgates_variations_pairs_labels_with_prices_in_page_order():
-    raw, tiers = scrape.extract_upgates_variations(
+    tiers = normalize.extract_upgates_variations(
         _soup(_upgates_html(["omni 250g", "omni 1kg", "omni 100g"], [16.9, 59, 9]))
     )
     assert tiers == [
@@ -5804,7 +3527,6 @@ def test_extract_upgates_variations_pairs_labels_with_prices_in_page_order():
         {"weight_g": 1000, "price": 59.0, "variant": "omni"},
         {"weight_g": 100, "price": 9.0, "variant": "omni"},
     ]
-    assert "16.9" in raw  # a price-only change must bust the page hash
 
 
 @pytest.mark.parametrize(
@@ -5819,15 +3541,15 @@ def test_extract_upgates_variations_pairs_labels_with_prices_in_page_order():
     ],
 )
 def test_extract_upgates_variations_gives_up_when_it_cannot_pair(html):
-    assert scrape.extract_upgates_variations(_soup(html)) == ("", [])
+    assert normalize.extract_upgates_variations(_soup(html)) == []
 
 
 def test_upgates_tiers_split_into_one_entry_per_roast():
-    _, tiers = scrape.extract_upgates_variations(
+    tiers = normalize.extract_upgates_variations(
         _soup(_upgates_html(["espresso 250g", "filter 250g", "espresso 500g", "filter 500g"], [11.5, 11.5, 18.6, 20.7]))
     )
     raw = {"name": "Sumatra Gayo", "origin": "Indonesia", "packaging": [{"price": "11,50 €", "weight": "250 g"}]}
-    entries = scrape.normalize_products(raw, "https://x.sk/s/", "2026-12-25", scrape.Hints(variation_tiers=tiers))
+    entries = normalize.normalize_products(raw, "https://x.sk/s/", "2026-12-25", normalize.Hints(variation_tiers=tiers))
     got = {e["roast_type"]: [(p["weight_g"], p["price"]) for p in e["packaging"]] for e in entries}
     assert got == {"espresso": [(250, 11.5), (500, 18.6)], "filter": [(250, 11.5), (500, 20.7)]}
     assert {e["status"] for e in entries} == {"ok"}

@@ -6,9 +6,11 @@
     "preview": "astro preview",
     "scrape": "uv run --directory scraper python scrape.py",
     "scrape:setup": "uv run --directory scraper crawl4ai-setup",
-    "test": "uv run --directory scraper pytest test_scrape.py -v",
+    "typecheck": "astro check",
+    "test": "uv run --directory scraper pytest",
     "test:unit": "playwright test -c playwright.unit.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check": "pnpm typecheck && pnpm test:unit && pnpm test && pnpm build"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
@@ -31,6 +33,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
@@ -46,6 +49,7 @@
     "tailwindcss": "^4.3.5",
     "topojson-client": "^3.1.0",
     "tw-animate-css": "^1.5.0",
+    "typescript": "^6.0.3",
     "world-atlas": "^2.0.2"
   },
   "pnpm": {

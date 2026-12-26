@@ -285,19 +285,27 @@ footer. React is available only as the runtime for shadcn/ui components
   `src/components/ui/<name>.tsx`. Those files are ours to edit (shadcn's
   model): local changes so far are the Badge process variants
   (`washed`/`honey`/`natural`/`process`, drawn as trail marks), display-face CardTitle/SheetTitle, `text-link` on the `link` variants, and
-  `containerClassName` props on Table and NativeSelect. Upstream components
+  `containerClassName` props on Table and NativeSelect, no checkbox-cell padding rule on Table. Upstream components
   import `cn` from the `cn` npm package (shadcn's clsx + tailwind-merge
   replacement); `src/lib/utils.ts` re-exports it. Icons are `lucide-react`.
   - **Static by default**: a shadcn component used in an `.astro` file
     without a `client:*` directive renders to plain HTML and ships no JS.
-    Three islands hydrate: `SiteHeader` (every page),
-    `CoffeeTableIsland` (the table pages) and `RidgeWalk` (homepage,
-    `client:visible`).
+    Four islands hydrate: `SiteHeader` (every page),
+    `CoffeeTableIsland` (the table pages), `RidgeWalk` (homepage,
+    `client:visible`) and `BrewTimer` (brew pages, `client:visible`).
   - **`asChild` doesn't cross the Astro→React boundary**: Astro wraps
     slotted children in its own element, so Radix `Slot` never reaches the
     `<a>`. In `.astro` files style links with
     `class={cn(buttonVariants({...}), ...)}` instead of
     `<Button asChild><a/></Button>`; `asChild` is fine inside `.tsx`.
+  - **Shared pieces of our own**, used instead of repeating their classes:
+    `Signpost.astro` (every link plate; `tone`, `direction`, `size`),
+    `SignpostPole.astro` (the pole plates hang on), `TextLink.tsx` (every
+    link in running text; adds the new-tab attributes for other sites) and
+    the `full-bleed` utility in `tailwind.css` (a band as wide as the screen).
+  - **From 21st.dev**, adapted: `ui/comparison-table.tsx` and the histogram in
+    `PriceRuler.tsx`. The filters, search, timer and sparkline follow 21st
+    designs but are built from shadcn parts.
   - **Composite components that need JSX logic** (e.g. a mapped table) go
     in their own `.tsx` file (`DigestTable.tsx`, `mdxComponents.tsx`):
     `.astro` frontmatter can't contain JSX.
@@ -323,8 +331,11 @@ footer. React is available only as the runtime for shadcn/ui components
     `selectCoffees()` (`src/lib/coffees.ts`).
   - `drinks/[slug].astro`: `DrinkPage.astro`, data in `src/lib/drinks.ts`.
   - `brew-methods/[method].astro`: `BrewPage.astro`, data in
-    `src/lib/recipes.ts`.
-  - `this-week.astro` (`WeeklyDigest.astro`): when no shop was read inside the
+    `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
+    cold brew).
+  - `this-week.astro` (`WeeklyDigest.astro`): price changes on one signpost,
+    one plate per coffee (`changesByCoffee()` in `src/lib/digest.ts` joins its
+    bag sizes; a coffee sold in both roasts counts once). When no shop was read inside the
     window it says so and shows the last week that was checked.
   - `stats.astro` (`StatsView.astro`), `ai-coffee.astro` (`AiPicker.astro`),
     `map.astro`, `origins/index.astro`.
@@ -360,7 +371,12 @@ footer. React is available only as the runtime for shadcn/ui components
   automatically by Starlight before; now explicit), and `@astrojs/react`
   (shadcn/ui components).
 - **UI**: filterable/sortable table (`CoffeeTableIsland.tsx`)
-  - Search (diacritics-folded) + one NativeSelect per filter in the toolbar: roaster,
+  - Header search (`SearchMenu.tsx`, ⌘K / Ctrl+K, every page): its code and
+    `search.json` / `sk/search.json` (`src/lib/search.ts`) load on first open
+  - Compare: tick up to 3 rows (`CompareTray.tsx`), then a sheet shows them
+    side by side with price history from `price_history.csv`
+  - Search (diacritics-folded) + one `MultiSelect.tsx` (Popover + Command, any
+    number of choices) per filter in the toolbar: roaster,
     origin, process, and roast (hidden on the roast-type pages; the decaf
     page, `decaf` prop (#306), keeps it since decafs come in every roast)
   - The "Decaf" badge (`.ct-decaf-tag`, the e2e hook) shows whether or not
@@ -433,7 +449,7 @@ footer. React is available only as the runtime for shadcn/ui components
     time and passes `lang` to the island. Only the
     *rendered* text changes with language — every
     `data-origin`/`data-process`/`data-roast` attribute (and the filter
-    `<select>` option **values**) stays the stable English key from
+    filter option **values**) stays the stable English key from
     `products.yaml`, so switching language never changes which rows match a
     filter. Coffee `name` and `roaster` are never translated — they're
     scraped proper nouns linking out to the roaster's own untranslated page.

@@ -1,15 +1,18 @@
 ---
-// "This week" digest view (issue #55): renders buildDigest()'s new
-// arrivals / price drops / price rises. Strings are kept local rather than
+// "This week" digest view (issue #55): price changes as one signpost, cheaper
+// coffees pointing right and dearer ones left, then the new arrivals. Strings are kept local rather than
 // in lib/i18n.ts — this component owns them and nothing else shares them.
-import { buildDigest } from '../lib/digest';
+import { buildDigest, changeRatio, changesByCoffee, type PriceChange } from '../lib/digest';
 import Comments from './Comments.astro';
 import { RssIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { buttonVariants } from './ui/button';
 import DigestTable from './DigestTable';
-import { UI, formatDate, type Lang } from '../lib/i18n';
-import { flattenProducts } from '../lib/coffees';
+import Signpost from './Signpost.astro';
+import SignpostPole from './SignpostPole.astro';
+import { TextLink } from './TextLink';
+import { UI, formatDate, formatEur, type Lang } from '../lib/i18n';
+import { flattenProducts, safeUrl } from '../lib/coffees';
 
 interface Props {
   lang: Lang;
@@ -38,12 +41,12 @@ const T = {
     still: 'Nothing moved',
     moved: (down: number, up: number, fresh: number) =>
       [down && `${down} cheaper`, up && `${up} dearer`, fresh && `${fresh} new`].filter(Boolean).join(', '),
-    change: 'Change',
     table: 'All coffees',
     newHeading: 'New coffees',
-    dropsHeading: 'Price drops',
-    risesHeading: 'Price rises',
-    before: 'Before',
+    dropsHeading: 'Cheaper',
+    risesHeading: 'Dearer',
+    was: (price: string) => `was ${price}`,
+    now: (price: string) => `now ${price}`,
     rss: 'Subscribe via RSS',
     tip: 'Did a price drop save you money this week? Consider tipping the difference to keep the map running →',
     tipLink: 'Buy us a coffee on Ko-fi',
@@ -60,23 +63,33 @@ const T = {
     still: 'Nič sa nepohlo',
     moved: (down: number, up: number, fresh: number) =>
       [down && `Zlacnené: ${down}`, up && `zdražené: ${up}`, fresh && `nové: ${fresh}`].filter(Boolean).join(', '),
-    change: 'Zmena',
     table: 'Všetky kávy',
     newHeading: 'Nové kávy',
-    dropsHeading: 'Zlacnené kávy',
-    risesHeading: 'Zdražené kávy',
-    before: 'Predtým',
+    dropsHeading: 'Zlacnené',
+    risesHeading: 'Zdražené',
+    was: (price: string) => `predtým ${price}`,
+    now: (price: string) => `teraz ${price}`,
     rss: 'Odoberať cez RSS',
     tip: 'Ušetrili ste tento týždeň vďaka zľave? Zvážte, či rozdiel nepošlete ako tip na chod mapy →',
     tipLink: 'Kúpte nám kávu na Ko-fi',
   },
 }[lang];
 
-const labels = { coffee: ui.coffee, roaster: ui.roaster, weight: ui.weight, price: ui.price, before: T.before, change: T.change };
-const moved = T.moved(digest.drops.length, digest.rises.length, digest.newCoffees.length);
+const labels = { coffee: ui.coffee, roaster: ui.roaster, weight: ui.weight, price: ui.price };
+const drops = changesByCoffee(digest.drops);
+const rises = changesByCoffee(digest.rises);
+const moved = T.moved(drops.length, rises.length, digest.newCoffees.length);
 const root = `${base}${lang === 'sk' ? '/sk' : ''}`;
 const headline = !digest.hasHistory ? T.title : unchecked ? T.unchecked(formatDate(lastChecked, lang)) : moved || T.still;
 
+const eur = (n: number) => formatEur(n, lang);
+const percent = (c: PriceChange) =>
+  `${changeRatio(c) > 0 ? '+' : '−'}${Math.max(1, Math.round(Math.abs(changeRatio(c)) * 100))} %`;
+const bag = ({ row }: PriceChange) => `${row.weight_g} g${row.variant ? `, ${row.variant}` : ''}`;
+const sides = [
+  { id: 'cheaper', heading: T.dropsHeading, coffees: drops, right: true },
+  { id: 'dearer', heading: T.risesHeading, coffees: rises, right: false },
+].filter((side) => side.coffees.length > 0);
 ---
 
 <p class="m-0 text-lg font-medium text-muted-foreground">{T.title}</p>
@@ -94,38 +107,74 @@ const headline = !digest.hasHistory ? T.title : unchecked ? T.unchecked(formatDa
   )
 }
 
+{/* On wide screens the two directions share the pole; on phones they follow
+    each other down it. */}
 {
-  [
-    { heading: T.dropsHeading, rows: digest.drops },
-    { heading: T.risesHeading, rows: digest.rises },
-    { heading: T.newHeading, rows: digest.newCoffees.map(({ row }) => ({ row, prevPrice: null })) },
-  ]
-    .filter((section) => section.rows.length > 0)
-    .map((section) => (
-      <section class="mt-12">
-        <h2 class="m-0 mb-4">{section.heading}</h2>
-        <DigestTable rows={section.rows} lang={lang} labels={labels} />
-      </section>
-    ))
+  sides.length > 0 && (
+    <SignpostPole class="mt-12 grid gap-x-3 gap-y-12 pb-12 md:grid-cols-2">
+      {sides.map(({ id, heading, coffees, right }) => (
+        <section aria-labelledby={id} class:list={['relative min-w-0 md:row-start-1', right ? 'md:col-start-2' : 'md:col-start-1']}>
+          <h2 id={id} class:list={['m-0 bg-background px-6 pb-4', !right && 'text-right']}>
+            {heading}
+          </h2>
+          <ul class="m-0 flex list-none flex-col gap-3 p-0">
+            {coffees.map(([main, ...others], i) => {
+              const biggest = right && i === 0;
+              return (
+                <li>
+                  <Signpost
+                    href={safeUrl(main.row.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    direction={right ? 'right' : 'left'}
+                    tone={right ? 'yellow' : 'muted'}
+                    size="lg"
+                    class={cn('h-auto min-h-18 py-2', biggest && 'md:min-h-28', !right && 'flex-row-reverse text-right')}
+                  >
+                    <span class="min-w-0">
+                      <span class:list={['block font-display leading-none font-extrabold', biggest ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl']}>
+                        {main.row.name}
+                      </span>
+                      <span class="mt-1 block text-sm leading-snug">
+                        {[`${main.row.roaster} · ${bag(main)}, ${T.was(eur(main.prevPrice))}`, ...others.map((o) => `${bag(o)} ${T.now(eur(o.row.price))}`)].join(' · ')}
+                      </span>
+                      <span class="sr-only"> {ui.opensNewTab}</span>
+                    </span>
+                    <span class:list={['shrink-0 tabular-nums', right ? 'text-right' : 'text-left']}>
+                      <span class:list={['block font-display leading-none font-extrabold', biggest ? 'text-4xl md:text-6xl' : 'text-3xl']}>
+                        {percent(main)}
+                      </span>
+                      <span class="block text-sm font-semibold">{eur(main.row.price)}</span>
+                    </span>
+                  </Signpost>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </SignpostPole>
+  )
+}
+{
+  digest.newCoffees.length > 0 && (
+    <section class="mt-12">
+      <h2 class="m-0 mb-4">{T.newHeading}</h2>
+      <DigestTable rows={digest.newCoffees.map(({ row }) => row)} lang={lang} labels={labels} />
+    </section>
+  )
 }
 {
   !unchecked && digest.drops.length > 0 && (
     <p class="mt-6 text-sm text-muted-foreground">
       {T.tip}{' '}
-      <a href="https://ko-fi.com/slovakcoffeemap" target="_blank" rel="noopener noreferrer" class="text-link underline underline-offset-4">
-        {T.tipLink}
-      </a>
+      <TextLink href="https://ko-fi.com/slovakcoffeemap">{T.tipLink}</TextLink>
     </p>
   )
 }
 
 <p class="mt-12 mb-0 flex flex-wrap items-center gap-4">
-  <a
-    href={`${root}/coffees/`}
-    class="signpost inline-flex h-14 items-center bg-signpost pl-6 font-display text-2xl font-bold text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce"
-  >
-    {T.table}
-  </a>
+  <Signpost href={`${root}/coffees/`}>{T.table}</Signpost>
   <a href={`${base}/digest.xml`} class={cn(buttonVariants({ variant: 'outline' }), 'h-14 px-6 text-base')}>
     <RssIcon aria-hidden="true" />
     {T.rss}

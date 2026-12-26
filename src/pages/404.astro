@@ -6,6 +6,8 @@
 // single 404.html, so the body carries EN + SK together and a tiny inline
 // script flips which one leads when the missed path was under /sk/.
 import Layout from '../layouts/Layout.astro';
+import Signpost from '../components/Signpost.astro';
+import SignpostPole from '../components/SignpostPole.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -26,23 +28,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <span data-lang-sk hidden>Na tejto adrese nič nie je. Stránka sa mohla presunúť alebo jej káva zmizla z ponuky.</span>
       </p>
     </div>
-    <div class="nf-actions relative flex flex-col gap-3 pt-6 pb-24">
-      <span aria-hidden="true" class="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 bg-foreground"></span>
-      <a
-        href={`${base}/coffees/`}
-        class="signpost relative flex h-24 w-[88%] items-center self-end bg-signpost pl-6 font-display text-4xl font-extrabold text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost sm:text-5xl dark:hover:bg-white dark:hover:text-spruce"
-      >
+    <SignpostPole class="nf-actions flex flex-col gap-3 pt-6 pb-24">
+      <Signpost href={`${base}/coffees/`} size="lg" class="w-[88%] self-end font-display text-4xl font-extrabold sm:text-5xl">
         <span data-lang-en>All coffees</span>
         <span data-lang-sk hidden>Všetky kávy</span>
-      </a>
-      <a
-        href={`${base}/`}
-        class="signpost-left relative flex h-24 w-[88%] items-center self-start bg-signpost pr-6 font-display text-4xl font-extrabold text-spruce no-underline t-hover hover:bg-spruce hover:text-signpost sm:text-5xl dark:hover:bg-white dark:hover:text-spruce"
-      >
+      </Signpost>
+      <Signpost href={`${base}/`} size="lg" direction="left" class="w-[88%] self-start font-display text-4xl font-extrabold sm:text-5xl">
         <span data-lang-en>Homepage</span>
         <span data-lang-sk hidden>Úvod</span>
-      </a>
-    </div>
+      </Signpost>
+    </SignpostPole>
   </div>
 
   <script is:inline>

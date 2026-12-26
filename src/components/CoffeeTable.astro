@@ -13,6 +13,7 @@ import {
   type CoffeeRow,
   type RoastType,
 } from '../lib/coffees';
+import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
 import { localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
 import CoffeeKinds from './CoffeeKinds.astro';
@@ -65,6 +66,14 @@ const variantLabel = (v?: string) => {
 
 const PROCESS_VARIANTS = new Set(['washed', 'natural', 'honey']);
 
+const priceHistory = loadPriceHistory();
+const historyOf = (c: CoffeeRow): TableRowData['history'] => {
+  const series = seriesFor(priceHistory, c);
+  if (series.length === 0) return null;
+  const moved = series.some((p) => p.price !== series[0].price);
+  return { first: series[0].price, since: series[0].date, points: moved ? sparklinePoints(series) : null };
+};
+
 const rows: TableRowData[] = coffees.map((c, i) => {
   const per100g = c.weight_g ? (c.price / c.weight_g) * 100 : null;
   return {
@@ -89,6 +98,7 @@ const rows: TableRowData[] = coffees.map((c, i) => {
     price: c.price,
     per100g,
     lastSeen: c.last_seen ?? '',
+    history: historyOf(c),
     priceUnclear: isSuspect(c),
     best: per100g !== null && bestPer100g !== null && !isSuspect(c) && per100g <= bestPer100g + 0.001,
   };
@@ -98,7 +108,7 @@ const rows: TableRowData[] = coffees.map((c, i) => {
 // than bags of beans, so they only appear on their own pages, where they
 // stretch the ruler.
 const isBag = (r: CoffeeRow) => r.roast_type === 'filter' || r.roast_type === 'espresso';
-// One tick per coffee, even when it is sold in both roasts.
+// Counted once per coffee, even when it is sold in both roasts.
 const oncePerCoffee = (r: CoffeeRow, i: number, all: CoffeeRow[]) => all.findIndex((o) => o.url === r.url) === i;
 const byPrice = coffeesByPrice();
 const selected = selectCoffees(byPrice, { roastType, origin, blend, decaf });

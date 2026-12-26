@@ -1,0 +1,31 @@
+---
+// A signpost plate: a link that leads somewhere (Design.md, "Shape").
+// Yellow by default; `muted` is for the lesser of two directions on one post,
+// `spruce` for a plate on yellow ground.
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from 'cn';
+import type { HTMLAttributes } from 'astro/types';
+
+const signpostVariants = cva('relative items-center no-underline', {
+  variants: {
+    tone: {
+      yellow: 't-hover bg-signpost text-spruce hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce',
+      muted: 't-hover bg-muted text-foreground hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce',
+      spruce: 't-press bg-spruce text-signpost',
+    },
+    direction: { right: 'signpost pl-6', left: 'signpost-left pr-6' },
+    size: {
+      default: 'inline-flex h-14 font-display text-2xl font-bold',
+      lg: 'flex h-24 justify-between gap-4',
+    },
+  },
+  defaultVariants: { tone: 'yellow', direction: 'right', size: 'default' },
+});
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class'>, VariantProps<typeof signpostVariants> {
+  class?: string;
+}
+const { tone, direction, size, class: className, ...rest } = Astro.props;
+---
+
+<a class={cn(signpostVariants({ tone, direction, size }), className)} {...rest}><slot /></a>

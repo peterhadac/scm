@@ -6,6 +6,7 @@ import '../styles/custom.css';
 import '../styles/tailwind.css';
 import SiteHeader, { type HeaderEntry } from '../components/SiteHeader';
 import { Separator } from '../components/ui/separator';
+import { TextLink } from '../components/TextLink';
 import FreshnessBadge from '../components/FreshnessBadge.astro';
 import { NAV, isNavGroup } from '../lib/nav';
 import { langFromPath, localePath } from '../lib/lang';
@@ -30,6 +31,7 @@ const T = {
     github: 'GitHub',
     switchTo: 'Slovensky',
     support: 'Support us on Ko-fi',
+    search: 'Search',
     theme: 'Theme',
     menu: 'Menu',
     menuDescription: 'Site navigation',
@@ -39,6 +41,7 @@ const T = {
     github: 'GitHub',
     switchTo: 'English',
     support: 'Podporte nás na Ko-fi',
+    search: 'Hľadať',
     theme: 'Téma',
     menu: 'Menu',
     menuDescription: 'Navigácia webu',
@@ -173,8 +176,10 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       homeHref={`${base}${lang === 'sk' ? '/sk/' : '/'}`}
       currentPath={pathname}
       otherLangHref={otherLangHref}
+      lang={lang}
       otherLang={otherLang}
-      labels={{ switchTo: T.switchTo, theme: T.theme, menu: T.menu, menuDescription: T.menuDescription }}
+      searchIndexHref={`${base}${localePath('/search.json', lang)}`}
+      labels={{ search: T.search, switchTo: T.switchTo, theme: T.theme, menu: T.menu, menuDescription: T.menuDescription }}
     />
     <main id="content" class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
       <slot />
@@ -183,18 +188,8 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       <Separator />
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-4 text-xs text-muted-foreground">
         <FreshnessBadge lang={lang} />
-        <a
-          class="ml-auto underline-offset-4 hover:text-foreground hover:underline"
-          href="https://ko-fi.com/slovakcoffeemap"
-          target="_blank"
-          rel="noopener noreferrer">{T.support}</a
-        >
-        <a
-          class="underline-offset-4 hover:text-foreground hover:underline"
-          href="https://github.com/peterhadac/scm"
-          target="_blank"
-          rel="noopener noreferrer">{T.github}</a
-        >
+        <TextLink variant="quiet" className="ml-auto hover:text-foreground" href="https://ko-fi.com/slovakcoffeemap">{T.support}</TextLink>
+        <TextLink variant="quiet" className="hover:text-foreground" href="https://github.com/peterhadac/scm">{T.github}</TextLink>
       </div>
     </footer>
 

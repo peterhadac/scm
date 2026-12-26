@@ -2,6 +2,7 @@
 // World choropleth of coffee counts per origin country (issue #87) —
 // pure build-time SVG: countries link to their origin landing page,
 // shade deepens with the number of coffees currently listed.
+import { TextLink } from './TextLink';
 import { buildChoropleth } from '../lib/originsMap';
 import { localizedOrigin, UI, type Lang } from '../lib/i18n';
 
@@ -47,7 +48,7 @@ const displayName = (originKey: string | null, atlasName: string) =>
   originKey ? localizedOrigin(originKey, lang) ?? originKey : atlasName;
 ---
 
-<figure class="relative left-1/2 mx-0 mt-10 mb-12 w-screen -translate-x-1/2">
+<figure class="full-bleed mx-0 mt-10 mb-12">
   <div role="group" aria-label={T.label} class="grid gap-1 bg-background md:grid-cols-3 md:gap-0">
     {strips.map((strip) => (
       <div class="relative overflow-hidden bg-spruce md:-mr-px">
@@ -108,9 +109,7 @@ const displayName = (originKey: string | null, atlasName: string) =>
       {unmatched.map((o, i) => (
         <>
           {i > 0 && ', '}
-          <a href={`${base}${lang === 'sk' ? '/sk' : ''}/origins/${o.slug}/`} class="text-link underline underline-offset-4">
-            {localizedOrigin(o.origin, lang) ?? o.origin}
-          </a>
+          <TextLink href={`${base}${lang === 'sk' ? '/sk' : ''}/origins/${o.slug}/`}>{localizedOrigin(o.origin, lang) ?? o.origin}</TextLink>
         </>
       ))}
     </p>

@@ -1,6 +1,7 @@
 ---
 // The homepage, both languages (src/pages/index.astro, src/pages/sk/index.astro).
 import Layout from '../layouts/Layout.astro';
+import { TextLink } from './TextLink';
 import HomeHero from './HomeHero.astro';
 import PriceSigns from './PriceSigns.astro';
 import RidgeWalk from './RidgeWalk';
@@ -66,7 +67,6 @@ const ridge = coffeesByPrice()
     weight: r.weight_g,
     per100g: per100g(r),
   }));
-const link = 'font-medium text-link underline underline-offset-4';
 ---
 
 <Layout title={T.title} description={T.description}>
@@ -85,16 +85,16 @@ const link = 'font-medium text-link underline underline-offset-4';
       <h2 id="guides-heading" class="m-0">{T.guides}</h2>
       <p class="mt-4 mb-4 max-w-[48ch]">{T.guidesBody}</p>
       <ul class="m-0 mb-4 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
-        {brews.map((b) => <li><a href={`${root}/brew-methods/${b.href}/`} class={link}>{b.label}</a></li>)}
+        {brews.map((b) => <li><TextLink href={`${root}/brew-methods/${b.href}/`} className="font-medium">{b.label}</TextLink></li>)}
       </ul>
-      <a href={`${root}/ai-coffee/`} class={link}>{T.ai}</a>
+      <TextLink href={`${root}/ai-coffee/`} className="font-medium">{T.ai}</TextLink>
     </section>
     <section aria-labelledby="how-heading">
       <h2 id="how-heading" class="m-0">{T.how}</h2>
       <p class="mt-4 mb-4 max-w-[48ch]">{T.howBody}</p>
       <p class="m-0 flex flex-wrap gap-x-6 gap-y-2">
-        <a href={`${root}/about-data/`} class={link}>{T.about}</a>
-        <a href={`${root}/this-week/`} class={link}>{T.week}</a>
+        <TextLink href={`${root}/about-data/`} className="font-medium">{T.about}</TextLink>
+        <TextLink href={`${root}/this-week/`} className="font-medium">{T.week}</TextLink>
       </p>
     </section>
   </div>

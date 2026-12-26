@@ -6,10 +6,10 @@ export function Wordmark({ href }: { href: string }) {
   return (
     <a
       href={href}
-      className="mr-2 flex min-w-0 shrink-0 items-center gap-2 rounded-md whitespace-nowrap no-underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="flex min-w-0 shrink-0 items-center gap-2 rounded-md whitespace-nowrap no-underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <LogoIcon size={32} />
-      <span className="font-display text-2xl leading-none font-extrabold text-foreground">Slovak Coffee Map</span>
+      <span className="font-display text-xl leading-none min-[360px]:text-2xl font-extrabold text-foreground">Slovak Coffee Map</span>
     </a>
   );
 }

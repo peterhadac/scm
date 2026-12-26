@@ -1,0 +1,13 @@
+---
+// The pole that Signpost plates hang on, down the middle of its container.
+import { cn } from 'cn';
+
+interface Props {
+  class?: string;
+}
+---
+
+<div class={cn('relative', Astro.props.class)}>
+  <span aria-hidden="true" class="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 bg-foreground"></span>
+  <slot />
+</div>

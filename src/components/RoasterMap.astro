@@ -3,6 +3,7 @@
 // lists that city's roasters with product counts. Data is computed at
 // build time and handed to the client script via a JSON script tag —
 // define:vars scripts are unprocessed and couldn't `import 'leaflet'`.
+import { TextLink } from './TextLink';
 import { buildMapData, townSlug } from '../lib/mapData';
 import { slovakiaFeature } from '../lib/slovakia';
 import { safeUrl } from '../lib/coffees';
@@ -46,7 +47,7 @@ const payload = {
 
 <div
   id="roaster-map"
-  class="roaster-map relative left-1/2 z-0 mt-8 h-72 md:h-[max(26rem,70svh)] w-screen -translate-x-1/2 overflow-hidden border-y bg-muted"
+  class="full-bleed roaster-map z-0 mt-8 h-72 md:h-[max(26rem,70svh)] overflow-hidden border-y bg-muted"
 >
   <div role="status" aria-live="polite" class="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground">
     <Spinner />
@@ -68,9 +69,7 @@ const payload = {
       <ul class="m-0 mt-1 list-none p-0">
         {m.roasters.map((r) => (
           <li class="flex items-baseline justify-between gap-4 border-b py-2">
-            <a href={safeUrl(r.url)} target="_blank" rel="noopener noreferrer" class="font-medium underline-offset-4 hover:underline">
-              {r.name}
-            </a>
+            <TextLink variant="quiet" href={safeUrl(r.url)} className="font-medium">{r.name}</TextLink>
             <span class="shrink-0 text-sm text-muted-foreground tabular-nums">{UI[lang].coffeeCount(r.coffeeCount)}</span>
           </li>
         ))}
@@ -85,9 +84,7 @@ const payload = {
     {unmapped.map((r, i) => (
       <>
         {i > 0 && ', '}
-        <a href={safeUrl(r.url)} target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-foreground">
-          {r.name}
-        </a>
+        <TextLink variant="muted" href={safeUrl(r.url)}>{r.name}</TextLink>
       </>
     ))}
   </p>

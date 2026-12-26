@@ -1,4 +1,4 @@
-"""Keep one open GitHub issue per roaster that needs attention (issues #28, #338).
+"""Keep one open GitHub issue per roaster that needs attention (issues #28, #338, #341).
 
     uv run --directory scraper python roaster_health.py [--dry-run]
 
@@ -17,6 +17,8 @@ from typing import NamedTuple
 
 import yaml
 
+from data_quality import DROP_WINDOW_DAYS, FACTS, find_drop, load_history
+
 ROOT = Path(__file__).resolve().parent.parent
 TITLE_PREFIX = "Roaster health: "
 LABELS = ("bug", "scraper")
@@ -33,10 +35,12 @@ class Action(NamedTuple):
     text: str  # the issue body, or the closing comment
 
 
-def describe_problem(name, record, entries):
-    """The issue body for a roaster that needs attention, else None."""
+def describe_problem(name, record, entries, history):
+    """The issue body for a roaster that needs attention, else None. `history` is its quality_history.csv rows."""
     status, streak = record["status"], record["consecutive_non_ok"]
     counts = Counter(entry.get("status") for entry in entries)
+    drop = find_drop(history, entries, record["last_run"]) if status == "ok" and history else None
+    closes = "when the roaster reads `ok` and has published coffees"
     if streak >= NON_OK_THRESHOLD:
         problem = (
             f"Roaster **{name}** has been non-ok for {streak} scrape runs in a row (last status: `{status}`). "
@@ -59,16 +63,27 @@ def describe_problem(name, record, entries):
         problem += "."
         if counts["unclear"]:
             problem += f" Unclear entries: {counts['unclear']}."
+    elif drop:
+        now, high, day = drop
+        missing = Counter({fact: now[f"missing_{fact}"] for fact in FACTS if now[f"missing_{fact}"]})
+        problem = (
+            f"Roaster **{name}** was read without errors (last status: `ok`), but the coffees that could be "
+            f"read in full are down to {now['read']}. There were {high} until {day}. "
+        )
+        if missing:
+            problem += f"Most often missing: {', '.join(f'`{f}` {n}×' for f, n in missing.most_common(3))}."
+        else:
+            problem += "No page is missing a fact, so pages may not have loaded or coffees may be gone from the shop."
+        closes = f"when the number recovers, or the higher one is more than {DROP_WINDOW_DAYS} days old"
     else:
         return None
     return (
         f"{problem}\n\nSee `data/scrape_status.yaml` and `data/products.yaml`. "
-        "This text is updated after each scrape, and the issue is closed "
-        "when the roaster reads `ok` and has published coffees."
+        f"This text is updated after each scrape, and the issue is closed {closes}."
     )
 
 
-def plan(roasters, status, products, issues):
+def plan(roasters, status, products, issues, history=()):
     """Compare the data with the open issues and return the list of Actions."""
     issues = [i for i in issues if i["title"].startswith(TITLE_PREFIX) and i["author"]["login"] == BOT_LOGIN]
     actions = []
@@ -79,7 +94,7 @@ def plan(roasters, status, products, issues):
             continue
         title = TITLE_PREFIX + name
         entries = products.get(slug) or []
-        body = describe_problem(name, record, entries)
+        body = describe_problem(name, record, entries, [row for row in history if row["roaster"] == slug])
         existing = [i for i in issues if i["title"] == title]
         if body and not existing:
             actions.append(Action("create", None, title, body))
@@ -134,7 +149,8 @@ def main():
         yaml.safe_load((ROOT / path).read_text())
         for path in ("roasters.yaml", "data/scrape_status.yaml", "data/products.yaml")
     )
-    actions = plan(roasters["roasters"], status, products, fetch_open_issues())
+    history = load_history(ROOT / "data" / "quality_history.csv")
+    actions = plan(roasters["roasters"], status, products, fetch_open_issues(), history)
     for action in actions:
         number = f"#{action.number} " if action.number else ""
         print(f"{action.kind} {number}{action.title}\n{action.text}\n", flush=True)

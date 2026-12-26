@@ -24,7 +24,7 @@ export function searchIndex(lang: Lang): SearchIndex {
       hint: count(o.coffeeCount),
       href: `${root}/origins/${o.slug}/`,
     })),
-    roasters: buildMapData().markers.flatMap((m) =>
+    roasters: buildMapData({ all: true }).markers.flatMap((m) =>
       m.roasters.map((r) => ({ label: r.name, hint: m.city, href: `${root}/map/#${townSlug(m.city)}` })),
     ),
     coffees: [...coffees.values()].sort((a, b) => a.label.localeCompare(b.label, lang)),

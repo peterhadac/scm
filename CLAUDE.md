@@ -153,7 +153,7 @@ Full design in [`Architecture.md`](./Architecture.md). Summary:
 
 ### Scrape status values (per product, in `data/products.yaml`)
 - `ok` — extracted a name and ≥1 valid price/weight tier
-- `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model every run)
+- `not_a_product` — discovered link wasn't actually a single coffee product page (cached so it isn't re-sent to the model until the page or `SCHEMA_VERSION` changes; the model's reason is logged as `declined:`)
 - A stored `ok`/`incomplete` entry whose name fails `is_coffee()` (chocolate, tea, cascara, equipment) becomes `not_a_product` at the start of each roaster run, even if the model declines. Names that only mention a flavour (e.g. "s čokoládou") are kept.
 - A fetch failure or JS-rendered-looking page leaves the existing entry untouched (no status overwrite, `last_seen` doesn't advance)
 
@@ -200,7 +200,7 @@ happened.
    for each one.
 
 ### LLM extraction (OpenRouter)
-One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-2.5-flash-lite` with fallback to `google/gemini-3.1-flash-lite` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page. The request and the response parser must use the same format: a JSON object written as reply text is an `ExtractionFailed`, never a decline.
+One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-3.1-flash-lite` with fallback to `google/gemini-2.5-flash-lite` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page. The request and the response parser must use the same format: a JSON object written as reply text is an `ExtractionFailed`, never a decline.
 
 Failures are handled at three levels:
 - **One page** (`ExtractionFailed`): empty, truncated, malformed or nameless reply, the provider refusing that page (an HTTP 403 that doesn't name a spent budget), or the API call failing after retries. Prior entries are kept and nothing is cached.
@@ -285,19 +285,27 @@ footer. React is available only as the runtime for shadcn/ui components
   `src/components/ui/<name>.tsx`. Those files are ours to edit (shadcn's
   model): local changes so far are the Badge process variants
   (`washed`/`honey`/`natural`/`process`, drawn as trail marks), display-face CardTitle/SheetTitle, `text-link` on the `link` variants, and
-  `containerClassName` props on Table and NativeSelect. Upstream components
+  `containerClassName` props on Table and NativeSelect, no checkbox-cell padding rule on Table. Upstream components
   import `cn` from the `cn` npm package (shadcn's clsx + tailwind-merge
   replacement); `src/lib/utils.ts` re-exports it. Icons are `lucide-react`.
   - **Static by default**: a shadcn component used in an `.astro` file
     without a `client:*` directive renders to plain HTML and ships no JS.
-    Three islands hydrate: `SiteHeader` (every page),
-    `CoffeeTableIsland` (the table pages) and `RidgeWalk` (homepage,
-    `client:visible`).
+    Four islands hydrate: `SiteHeader` (every page),
+    `CoffeeTableIsland` (the table pages), `RidgeWalk` (homepage,
+    `client:visible`) and `BrewTimer` (brew pages, `client:visible`).
   - **`asChild` doesn't cross the Astro→React boundary**: Astro wraps
     slotted children in its own element, so Radix `Slot` never reaches the
     `<a>`. In `.astro` files style links with
     `class={cn(buttonVariants({...}), ...)}` instead of
     `<Button asChild><a/></Button>`; `asChild` is fine inside `.tsx`.
+  - **Shared pieces of our own**, used instead of repeating their classes:
+    `Signpost.astro` (every link plate; `tone`, `direction`, `size`),
+    `SignpostPole.astro` (the pole plates hang on), `TextLink.tsx` (every
+    link in running text; adds the new-tab attributes for other sites) and
+    the `full-bleed` utility in `tailwind.css` (a band as wide as the screen).
+  - **From 21st.dev**, adapted: `ui/comparison-table.tsx` and the histogram in
+    `PriceRuler.tsx`. The filters, search, timer and sparkline follow 21st
+    designs but are built from shadcn parts.
   - **Composite components that need JSX logic** (e.g. a mapped table) go
     in their own `.tsx` file (`DigestTable.tsx`, `mdxComponents.tsx`):
     `.astro` frontmatter can't contain JSX.
@@ -323,8 +331,11 @@ footer. React is available only as the runtime for shadcn/ui components
     `selectCoffees()` (`src/lib/coffees.ts`).
   - `drinks/[slug].astro`: `DrinkPage.astro`, data in `src/lib/drinks.ts`.
   - `brew-methods/[method].astro`: `BrewPage.astro`, data in
-    `src/lib/recipes.ts`.
-  - `this-week.astro` (`WeeklyDigest.astro`): when no shop was read inside the
+    `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
+    cold brew).
+  - `this-week.astro` (`WeeklyDigest.astro`): price changes on one signpost,
+    one plate per coffee (`changesByCoffee()` in `src/lib/digest.ts` joins its
+    bag sizes; a coffee sold in both roasts counts once). When no shop was read inside the
     window it says so and shows the last week that was checked.
   - `stats.astro` (`StatsView.astro`), `ai-coffee.astro` (`AiPicker.astro`),
     `map.astro`, `origins/index.astro`.
@@ -366,7 +377,12 @@ footer. React is available only as the runtime for shadcn/ui components
     matches the filters. `CoffeeTable.astro` still ships one entry per pack;
     `groupByCoffee()` in the island groups them after filtering, and the
     price limit applies to the cheapest pack
-  - Search (diacritics-folded) + one NativeSelect per filter in the toolbar: roaster,
+  - Header search (`SearchMenu.tsx`, ⌘K / Ctrl+K, every page): its code and
+    `search.json` / `sk/search.json` (`src/lib/search.ts`) load on first open
+  - Compare: tick up to 3 rows (`CompareTray.tsx`), then a sheet shows them,
+    each at the pack its row shows, side by side with price history from `price_history.csv`
+  - Search (diacritics-folded) + one `MultiSelect.tsx` (Popover + Command, any
+    number of choices) per filter in the toolbar: roaster,
     origin, process, and roast (hidden on the roast-type pages; the decaf
     page, `decaf` prop (#306), keeps it since decafs come in every roast)
   - The "Decaf" badge (`.ct-decaf-tag`, the e2e hook) shows whether or not
@@ -439,7 +455,7 @@ footer. React is available only as the runtime for shadcn/ui components
     time and passes `lang` to the island. Only the
     *rendered* text changes with language — every
     `data-origin`/`data-process`/`data-roast` attribute (and the filter
-    `<select>` option **values**) stays the stable English key from
+    filter option **values**) stays the stable English key from
     `products.yaml`, so switching language never changes which rows match a
     filter. Coffee `name` and `roaster` are never translated — they're
     scraped proper nouns linking out to the roaster's own untranslated page.
@@ -540,7 +556,7 @@ workflow, a new site section).
 
 ## Environment Variables / Secrets
 
-- `OPENROUTER_API_KEY` — required by scraper (OpenRouter, models `google/gemini-2.5-flash-lite` → `google/gemini-3.1-flash-lite` fallback), stored as GitHub Actions secret
+- `OPENROUTER_API_KEY` — required by scraper (OpenRouter, models `google/gemini-3.1-flash-lite` → `google/gemini-2.5-flash-lite` fallback), stored as GitHub Actions secret
 - `OPENROUTER_MODELS` — optional comma-separated ordered override of the extraction model list (issue #42)
 - `GOATCOUNTER_CODE` — optional GoatCounter site code (issue #56), stored as a GitHub Actions **repository variable** (not a secret) and passed to `pnpm build` by `pages.yml`. When unset (local dev, forks) the analytics scripts are simply not emitted. Enables pageviews + `out:<host><path>` outbound-click events on roaster links — the numbers behind referral conversations.
 

@@ -68,7 +68,8 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
 - **UI is built only from shadcn/ui components** (binding, set by the owner
   2026-12-24). Every UI element uses a shadcn component (upstream, installed with the
   shadcn CLI into `src/components/ui/`), and no bespoke one-off widgets are added
-  alongside them. shadcn sets the component set and structure; `Design.md` still sets
+  alongside them. Components from 21st.dev may be added the same way when they are built on shadcn, adapted to this
+  project's tokens, motion and strings. shadcn sets the component set and structure; `Design.md` still sets
   every visual value. React (`@astrojs/react`) is the runtime for those components;
   pages stay static, and only the site header, the coffee table and the homepage ridge hydrate in the
   browser. Custom-drawn exceptions, which have no shadcn equivalent: the Leaflet roaster

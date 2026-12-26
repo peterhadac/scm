@@ -2,10 +2,10 @@ import * as React from 'react';
 import { Slider } from '@/components/ui/slider';
 import { UI, formatEur, type Lang } from '@/lib/i18n';
 
-// "What should this cost?", and the answer to "what will I pay?": one tick
-// per coffee by price per 100 g, with a handle that sets the most you'd pay.
-// The ruler starts at zero and has the same length on every page, so the
-// ticks visibly move between, say, espresso and decaf.
+// "What should this cost?", and the answer to "what will I pay?": how
+// many coffees cost what per 100 g, with a handle that sets the most you'd
+// pay. The ruler starts at zero and has the same length on every page, so the
+// bars visibly move between, say, espresso and decaf.
 export interface RulerData {
   // €/100 g, cheapest first: this page's coffees, and every bag we list.
   prices: number[];
@@ -23,17 +23,29 @@ interface Props extends RulerData {
 // One or two coffees aren't worth narrowing down.
 const MIN_FOR_HANDLE = 3;
 
-const Ticks = React.memo(function Ticks({ prices, others, max }: RulerData) {
-  const at = (price: number) => `${((price / max) * 100).toFixed(2)}%`;
+// Bars of €0.50, after Range Histogram (https://21st.dev/@tinkerers-labs).
+const BINS_PER_EURO = 2;
+
+// This page's coffees in front of every bag we list, on one scale.
+const Bars = React.memo(function Bars({ prices, others, max }: RulerData) {
+  const count = (values: number[]) => {
+    const bins = new Array<number>(max * BINS_PER_EURO).fill(0);
+    for (const v of values) bins[Math.min(Math.floor(v * BINS_PER_EURO), bins.length - 1)]++;
+    return bins;
+  };
+  const own = count(prices);
+  const all = count(others);
+  const tallest = Math.max(...own, ...all);
+  const height = (n: number) => (n === 0 ? 0 : `max(3px, ${((n / tallest) * 100).toFixed(1)}%)`);
   return (
-    <>
-      {others.map((p, i) => (
-        <span key={`o${i}`} className="absolute bottom-0 h-3 w-px bg-input" style={{ left: at(p) }} />
+    <div className="flex h-full gap-px">
+      {own.map((n, i) => (
+        <span key={i} className="relative flex-1">
+          <span className="absolute inset-x-0 bottom-0 bg-input/40" style={{ height: height(all[i]) }} />
+          <span className="absolute inset-x-0 bottom-0 bg-foreground" style={{ height: height(n) }} />
+        </span>
       ))}
-      {prices.map((p, i) => (
-        <span key={`p${i}`} className="absolute bottom-0 h-7 w-[2px] -translate-x-px bg-foreground" style={{ left: at(p) }} />
-      ))}
-    </>
+    </div>
   );
 });
 
@@ -62,7 +74,7 @@ export function PriceRuler({ lang, prices, others, max, limit, onLimitChange }: 
 
       <div className="relative mt-2 h-11 border-b-2 border-foreground">
         <div aria-hidden="true" className="absolute inset-0">
-          <Ticks prices={prices} others={others} max={max} />
+          <Bars prices={prices} others={others} max={max} />
           {limit !== null && (
             <span className="absolute inset-y-0 right-0 bg-background/80" style={{ left: `${(limit / max) * 100}%` }} />
           )}

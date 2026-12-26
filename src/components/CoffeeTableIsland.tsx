@@ -11,12 +11,13 @@ import {
   XIcon,
 } from 'lucide-react';
 import { cn } from 'cn';
+import { TextLink } from '@/components/TextLink';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Sheet,
@@ -36,7 +37,10 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { CompareTray, COMPARE_MAX } from './CompareTray';
+import { MultiSelect } from './MultiSelect';
 import { PriceRuler, type RulerData } from './PriceRuler';
+import { fold } from '@/lib/fold';
 import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
 
 // One pack of one coffee.
@@ -60,6 +64,8 @@ export interface TableRowData {
   price: number;
   per100g: number | null;
   lastSeen: string;
+  // First price recorded, and the sparkline if it has moved since.
+  history: { first: number; since: string; points: string | null } | null;
   // Same price listed for several weights: a probable scrape error. The
   // row still shows, flagged, and sorts with the rows lacking a value.
   priceUnclear: boolean;
@@ -142,7 +148,7 @@ function PriceUnclearBadge({ label, explanation }: { label: string; explanation:
 }
 
 // "4 options": every pack this coffee is sold in.
-function PackOptions({ coffee, lang }: { coffee: CoffeeGroup; lang: Lang }) {
+const PackOptions = React.memo(function PackOptions({ coffee, lang }: { coffee: CoffeeGroup; lang: Lang }) {
   const t = UI[lang];
   const label = t.optionCount(coffee.options.length);
   const mixedRoasts = new Set(coffee.options.map((o) => o.roast)).size > 1;
@@ -198,7 +204,34 @@ function PackOptions({ coffee, lang }: { coffee: CoffeeGroup; lang: Lang }) {
       </PopoverContent>
     </Popover>
   );
-}
+});
+
+// Memoized: with 600+ rows, redrawing every tick on each keystroke in the
+// search field is slow enough to feel.
+const CompareTick = React.memo(function CompareTick({
+  id,
+  checked,
+  disabled,
+  label,
+  onToggle,
+}: {
+  id: string;
+  checked: boolean;
+  disabled: boolean;
+  label: string;
+  onToggle: (id: string, on: boolean) => void;
+}) {
+  return (
+    <Checkbox
+      checked={checked}
+      disabled={disabled}
+      onCheckedChange={(on) => onToggle(id, on)}
+      aria-label={label}
+      // Drawn small, pressed large.
+      className="relative mt-0.5 size-5 bg-background after:absolute after:-inset-2.5"
+    />
+  );
+});
 
 // Quiet per-row "not confirmed lately" marker. The page-level alert above
 // the table is its legend; the sr-only text carries the date.
@@ -214,9 +247,9 @@ function StaleMarker({ title, label }: { title: string; label: string }) {
 type SortKey = 'name' | 'roaster' | 'origin' | 'process' | 'weight' | 'price' | 'per100g';
 type FilterKey = 'roaster' | 'origin' | 'process' | 'roast';
 
-// Slovak names carry diacritics (ž, á, ň…) that people often skip when
-// typing; fold both sides so "kava" still matches "Žltá Káva Pražiareň".
-const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const NO_FILTERS: Record<FilterKey, string[]> = { roaster: [], origin: [], process: [], roast: [] };
+// Nothing chosen means anything goes.
+const allows = (chosen: string[], value: string) => chosen.length === 0 || chosen.includes(value);
 
 // null = the cell shows "—". Such rows stay at the bottom in either sort
 // direction, so flipping a sort never surfaces a screenful of dashes first.
@@ -247,8 +280,10 @@ const trustedPer100g = (r: TableRowData) => (r.priceUnclear ? null : r.per100g) 
 function groupByCoffee(packs: TableRowData[]): CoffeeGroup[] {
   const byUrl = new Map<string, TableRowData[]>();
   for (const p of packs) byUrl.set(p.url, [...(byUrl.get(p.url) ?? []), p]);
-  return [...byUrl.values()].map((group) => ({
+  return [...byUrl].map(([url, group]) => ({
     ...group.reduce((best, p) => (trustedPer100g(p) < trustedPer100g(best) ? p : best)),
+    // The coffee's own id: filters can change which pack leads the row.
+    id: url,
     roastLabel: [...new Set(group.map((p) => p.roastLabel).filter(Boolean))].join(' / '),
     options: group.sort((a, b) => (a.weight ?? 0) - (b.weight ?? 0) || a.price - b.price),
   }));
@@ -279,12 +314,14 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
   // freeze at "fresh". Starts at build time so server and client HTML match.
   const [now, setNow] = React.useState(summary.builtAt);
   const [query, setQuery] = React.useState('');
-  const [filters, setFilters] = React.useState<Record<FilterKey, string>>({
-    roaster: '',
-    origin: '',
-    process: '',
-    roast: '',
-  });
+  const [filters, setFilters] = React.useState(NO_FILTERS);
+  // Coffees ticked for comparison, in the order they were ticked.
+  const [compared, setCompared] = React.useState<string[]>([]);
+  const toggleCompared = React.useCallback(
+    (id: string, on: boolean) =>
+      setCompared((ids) => (on ? [...ids, id].slice(0, COMPARE_MAX) : ids.filter((x) => x !== id))),
+    [],
+  );
   const [sort, setSort] = React.useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'per100g', dir: 'asc' });
   const searchRef = React.useRef<HTMLInputElement>(null);
   const toolbarRef = React.useRef<HTMLDivElement>(null);
@@ -334,15 +371,18 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
     [rows, lang],
   );
 
+  // A ticked coffee stays in the comparison when the filters hide its row.
+  const allCoffees = React.useMemo(() => groupByCoffee(rows), [rows]);
+
   const visible = React.useMemo(() => {
     const q = fold(deferredQuery.trim());
     const matched = rows.filter(
       (r) =>
         (!q || fold(`${r.name} ${r.roaster}`).includes(q)) &&
-        (!filters.roaster || r.roaster === filters.roaster) &&
-        (!filters.origin || r.origin === filters.origin) &&
-        (!filters.process || r.process === filters.process) &&
-        (!filters.roast || r.roast === filters.roast),
+        allows(filters.roaster, r.roaster) &&
+        allows(filters.origin, r.origin) &&
+        allows(filters.process, r.process) &&
+        allows(filters.roast, r.roast),
     );
     // The limit applies to the coffee's cheapest pack, so its options stay
     // complete. An unclear price can't be shown to be within the limit.
@@ -387,12 +427,12 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
     });
   }, [sort]);
 
-  const activeFilterCount = Object.values(filters).filter(Boolean).length;
+  const activeFilterCount = Object.values(filters).filter((f) => f.length > 0).length;
   const anyActive = activeFilterCount > 0 || limit !== null || query.trim() !== '';
 
-  function setFilter(key: FilterKey, value: string) {
+  function setFilter(key: FilterKey, value: string[]) {
     setFilters((f) => ({ ...f, [key]: value }));
-    if (value) setLastFilters((f) => ({ ...f, [key]: value }));
+    if (value.length) setLastFilters((f) => ({ ...f, [key]: value }));
   }
 
   function changeLimit(value: number | null) {
@@ -403,7 +443,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
   function clearAll() {
     setQuery('');
     setLimit(null);
-    setFilters({ roaster: '', origin: '', process: '', roast: '' });
+    setFilters(NO_FILTERS);
     searchRef.current?.focus();
   }
 
@@ -424,7 +464,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
   const columns: { key: SortKey; label: string; numeric?: boolean; className?: string; mobileKey?: SortKey; mobileLabel?: string }[] = [
     { key: 'name', label: t.coffee },
     { key: 'roaster', label: t.roaster, className: 'max-lg:hidden' },
-    { key: 'origin', label: t.origin, className: 'max-[480px]:hidden' },
+    { key: 'origin', label: t.origin, className: 'max-[520px]:hidden' },
     { key: 'process', label: t.process, className: 'max-lg:hidden' },
     { key: 'weight', label: t.weight, numeric: true, className: 'max-lg:hidden' },
     { key: 'price', label: t.price, numeric: true, mobileKey: 'per100g', mobileLabel: t.per100g },
@@ -449,20 +489,18 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
       >
         {f.label}
       </Label>
-      <NativeSelect
+      <MultiSelect
         id={`filter-${f.key}`}
+        label={f.label}
+        placeholder={t.all}
+        searchPlaceholder={t.findOption}
+        emptyText={t.noOption}
+        options={f.opts}
         value={filters[f.key]}
-        onChange={(e) => setFilter(f.key, e.target.value)}
-        containerClassName="w-full"
-        className="h-11 w-full text-base lg:h-10 lg:text-sm"
-      >
-        <NativeSelectOption value="">{t.all}</NativeSelectOption>
-        {f.opts.map((o) => (
-          <NativeSelectOption key={o.value} value={o.value}>
-            {o.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        onChange={(value) => setFilter(f.key, value)}
+        inSheet
+        className="h-11 w-full text-base font-normal"
+      />
     </div>
   ));
   const dataAgeDays = summary.lastUpdated ? daysSince(summary.lastUpdated, now) : 0;
@@ -495,12 +533,12 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
       remove: () => setLimit(null),
     },
     ...(isDesktop ? [] : filterFields).map((f) => {
-      const value = filters[f.key] || lastFilters[f.key];
+      const value = filters[f.key].length ? filters[f.key] : lastFilters[f.key];
       return {
         key: f.key,
-        open: Boolean(filters[f.key]),
-        label: `${f.label}: ${f.opts.find((o) => o.value === value)?.label ?? value}`,
-        remove: () => setFilter(f.key, ''),
+        open: filters[f.key].length > 0,
+        label: `${f.label}: ${f.opts.filter((o) => value.includes(o.value)).map((o) => o.label).join(', ')}`,
+        remove: () => setFilter(f.key, []),
       };
     }),
   ];
@@ -599,25 +637,18 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
           {isDesktop ? (
             <div role="group" aria-label={t.filters} className="flex min-w-0 flex-1 gap-2 max-lg:hidden">
               {filterFields.map((f) => (
-                <NativeSelect
+                <MultiSelect
                   key={f.key}
                   id={`filter-${f.key}`}
-                  aria-label={f.label}
+                  label={f.label}
+                  placeholder={f.label}
+                  searchPlaceholder={t.findOption}
+                  emptyText={t.noOption}
+                  options={f.opts}
                   value={filters[f.key]}
-                  onChange={(e) => setFilter(f.key, e.target.value)}
-                  containerClassName="min-w-0 max-w-40 flex-1"
-                  className={cn(
-                    'h-10 cursor-pointer truncate bg-card pr-8 font-medium hover:bg-accent',
-                    filters[f.key] && 'border-foreground bg-secondary',
-                  )}
-                >
-                  <NativeSelectOption value="">{f.label}</NativeSelectOption>
-                  {f.opts.map((o) => (
-                    <NativeSelectOption key={o.value} value={o.value}>
-                      {o.label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                  onChange={(value) => setFilter(f.key, value)}
+                  className="max-w-40 min-w-0 flex-1"
+                />
               ))}
             </div>
           ) : (
@@ -736,12 +767,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                     aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
                     className={cn('h-11 px-3 whitespace-normal lg:px-4 shadow-[inset_0_-1px_0_var(--border)]', col.numeric && 'text-right', col.className)}
                   >
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
                       data-sort={key}
                       onClick={() => toggleSort(key)}
                       className={cn(
-                        't-hover inline-flex min-h-11 items-center gap-1 rounded-sm text-left text-sm font-medium outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                        'h-auto min-h-11 shrink gap-1 rounded-sm p-0 text-left whitespace-normal hover:bg-transparent hover:text-foreground dark:hover:bg-transparent',
                         col.numeric && 'flex-row-reverse',
                         active ? 'font-bold text-foreground' : 'text-muted-foreground',
                       )}
@@ -754,7 +786,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                           className={cn('size-3.5', active && sort.dir === 'desc' && 'rotate-180')}
                         />
                       </span>
-                    </button>
+                    </Button>
                   </TableHead>
                 );
               })}
@@ -763,7 +795,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
           <TableBody ref={bodyRef}>
             {visible.map((r) => (
               <TableRow
-                key={r.url}
+                key={r.id}
                 data-name={r.name}
                 data-roaster={r.roaster}
                 data-origin={r.origin}
@@ -777,24 +809,6 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                 className="data-[best]:bg-muted/60 data-[best]:hover:bg-muted"
               >
                 <TableCell className="relative px-3 py-3 whitespace-normal lg:pr-10 lg:pl-4">
-                  <a
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group/link rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  >
-                    {nameHead(r.name)}
-                    {/* The arrow stays glued to the last word, never alone
-                        on its own line. */}
-                    <span className="whitespace-nowrap">
-                      {nameTail(r.name)}
-                      <ArrowUpRightIcon
-                        aria-hidden="true"
-                        className="t-learn-arrow ml-1 inline size-3 align-baseline text-muted-foreground group-hover/link:text-foreground"
-                      />
-                    </span>
-                    <span className="sr-only"> {t.opensNewTab}</span>
-                  </a>
                   {/* One-click "this row is wrong" report (issue #85), prefilled
                       GitHub issue form. Quiet at rest: a correction
                       affordance, not a feature to advertise. */}
@@ -818,22 +832,51 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                       <FlagIcon aria-hidden="true" />
                     </a>
                   </Button>
-                  {/* Secondary line. Desktop: the roast type (unless the
-                      page is locked to one), so capsules and drip bags never
-                      pass for bags of beans. Mobile: also the roaster and
-                      process, whose columns are hidden there. */}
-                  {!roastLocked && r.roastLabel && (
-                    <span className="mt-0.5 block text-xs text-muted-foreground max-lg:hidden">{r.roastLabel}</span>
-                  )}
-                  <span className="mt-0.5 block text-xs text-muted-foreground lg:hidden">
-                    {[r.roaster, !roastLocked && r.roastLabel, r.processLabel, r.decaf && 'Decaf']
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                  {r.options.length > 1 && <PackOptions coffee={r} lang={lang} />}
+                  <div className="flex items-start gap-3">
+                    <CompareTick
+                      id={r.id}
+                      checked={compared.includes(r.id)}
+                      disabled={compared.length >= COMPARE_MAX && !compared.includes(r.id)}
+                      label={t.compareRow(r.name, [r.weight !== null && `${r.weight} g`, r.variant].filter(Boolean).join(', '))}
+                      onToggle={toggleCompared}
+                    />
+                    <div className="min-w-0">
+                      <a
+                        href={r.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group/link rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                      >
+                        {nameHead(r.name)}
+                        {/* The arrow stays glued to the last word, never alone
+                            on its own line. */}
+                        <span className="whitespace-nowrap">
+                          {nameTail(r.name)}
+                          <ArrowUpRightIcon
+                            aria-hidden="true"
+                            className="t-learn-arrow ml-1 inline size-3 align-baseline text-muted-foreground group-hover/link:text-foreground"
+                          />
+                        </span>
+                        <span className="sr-only"> {t.opensNewTab}</span>
+                      </a>
+                      {/* Secondary line. Desktop: the roast type (unless the
+                          page is locked to one), so capsules and drip bags never
+                          pass for bags of beans. Mobile: also the roaster and
+                          process, whose columns are hidden there. */}
+                      {!roastLocked && r.roastLabel && (
+                        <span className="mt-0.5 block text-xs text-muted-foreground max-lg:hidden">{r.roastLabel}</span>
+                      )}
+                      <span className="mt-0.5 block text-xs text-muted-foreground lg:hidden">
+                        {[r.roaster, !roastLocked && r.roastLabel, r.processLabel, r.decaf && 'Decaf']
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                      {r.options.length > 1 && <PackOptions coffee={r} lang={lang} />}
+                    </div>
+                  </div>
                 </TableCell>
                 <TableCell className="px-4 py-3 whitespace-normal max-lg:hidden">{r.roaster}</TableCell>
-                <TableCell className="px-4 py-3 whitespace-normal text-muted-foreground max-[480px]:hidden">
+                <TableCell className="px-4 py-3 whitespace-normal text-muted-foreground max-[520px]:hidden">
                   {r.originLabel ?? '—'}
                   {r.blendComposition && <span className="ml-1 text-xs">({r.blendComposition})</span>}
                 </TableCell>
@@ -841,7 +884,11 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                   {/* Decaf shows whether or not the process is known (#306). */}
                   <span className="inline-flex flex-wrap items-center gap-1">
                     {r.process ? (
-                      <Badge variant={r.processVariant} title={r.processLabel ?? undefined}>
+                      <Badge
+                        variant={r.processVariant}
+                        title={r.processLabel ?? undefined}
+                        className="shrink whitespace-normal"
+                      >
                         {r.processLabel}
                       </Badge>
                     ) : (
@@ -868,10 +915,10 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                       this cell carries all three, value first. */}
                   <span className="flex flex-col items-end gap-0.5 lg:hidden">
                     {/* The unit wraps under the amount only on very narrow
-                        screens (<360px), instead of widening the table. */}
+                        screens (<400px), instead of widening the table. */}
                     <span
                       className={cn(
-                        'flex items-center justify-end gap-x-1 text-base font-bold max-[359px]:flex-wrap',
+                        'flex items-center justify-end gap-x-1 text-base font-bold max-[399px]:flex-wrap',
                         r.priceUnclear ? 'text-muted-foreground' : 'text-foreground',
                       )}
                     >
@@ -927,16 +974,16 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
         </p>
       )}
 
+      <CompareTray
+        lang={lang}
+        coffees={compared.map((id) => (visible.find((c) => c.id === id) ?? allCoffees.find((c) => c.id === id))!)}
+        onRemove={(id) => toggleCompared(id, false)}
+        onClear={() => setCompared([])}
+      />
+
       <p className="m-0 text-xs text-muted-foreground">
         {t.tipNudge}{' '}
-        <a
-          href="https://ko-fi.com/slovakcoffeemap"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-link underline underline-offset-2"
-        >
-          {t.tipNudgeLink}
-        </a>
+        <TextLink href="https://ko-fi.com/slovakcoffeemap">{t.tipNudgeLink}</TextLink>
       </p>
     </div>
   );

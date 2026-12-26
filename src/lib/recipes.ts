@@ -8,6 +8,13 @@
 // gospel.
 import type { Lang } from './i18n';
 
+// When to do what, in seconds from the first pour. Taken from the steps.
+export interface BrewTimes {
+  total: number;
+  steps: { at: number; text: Record<Lang, string> }[];
+  done: Record<Lang, string>;
+}
+
 export interface Recipe {
   title: Record<Lang, string>;
   description: Record<Lang, string>;
@@ -27,6 +34,8 @@ export interface Recipe {
   c40: string;
   c2: string;
   steps: Record<Lang, string[]>;
+  // Absent when nobody would stand and wait (cold brew).
+  times?: BrewTimes;
   basedOn: { label: Record<Lang, string>; href: string };
 }
 
@@ -81,6 +90,19 @@ export const RECIPES: Record<string, Recipe> = {
         'Pretečenie má skončiť okolo 3:00–3:30. Kyslé → jemnejšie, horké → hrubšie.',
       ],
     },
+    times: {
+      total: 210,
+      steps: [
+        { at: 0, text: { en: 'Pour 30 g of water and swirl', sk: 'Zalejte 30 g vody a zakrúžte' } },
+        { at: 45, text: { en: 'Pour slowly to 150 g', sk: 'Pomaly dolejte na 150 g' } },
+        { at: 75, text: { en: 'Top up to 250 g', sk: 'Dolejte na 250 g' } },
+        { at: 105, text: { en: 'Stir once, swirl, let it drain', sk: 'Raz premiešajte, zakrúžte a nechajte pretiecť' } },
+      ],
+      done: {
+        en: 'It should be through by now. Still dripping? Grind coarser next time.',
+        sk: 'Teraz má byť pretečená. Ešte kvapká? Nabudúce meľte hrubšie.',
+      },
+    },
     basedOn: {
       label: { en: "James Hoffmann's Ultimate V60 Technique", sk: 'Ultimate V60 Technique Jamesa Hoffmanna' },
       href: 'https://www.youtube.com/watch?v=AI4ynXzkSQo',
@@ -127,6 +149,15 @@ export const RECIPES: Record<string, Recipe> = {
         'Trikrát jemne premiešajte, nasaďte piest, lúhujte do 2:00.',
         'Tlačte pomaly ~30 s a zastavte pri zasyčaní.',
       ],
+    },
+    times: {
+      total: 150,
+      steps: [
+        { at: 0, text: { en: 'Pour all 200 g of water', sk: 'Zalejte všetkých 200 g vody' } },
+        { at: 15, text: { en: 'Stir 3 times, cap on, let it steep', sk: 'Trikrát premiešajte, nasaďte piest a lúhujte' } },
+        { at: 120, text: { en: 'Press slowly, stop at the hiss', sk: 'Tlačte pomaly a zastavte pri zasyčaní' } },
+      ],
+      done: { en: 'Done. Enjoy your coffee.', sk: 'Hotovo. Dobrú chuť.' },
     },
     basedOn: {
       label: { en: 'World AeroPress Championship recipes', sk: 'recepty World AeroPress Championship' },
@@ -180,6 +211,17 @@ export const RECIPES: Record<string, Recipe> = {
         'Nechajte ešte 5–8 minút odstáť, aby jemné častice klesli.',
         'Piest zatlačte len po hladinu — nepretláčajte — a nalievajte opatrne.',
       ],
+    },
+    times: {
+      total: 540,
+      steps: [
+        { at: 0, text: { en: 'Pour all the water, let it steep', sk: 'Zalejte všetkou vodou a lúhujte' } },
+        { at: 240, text: { en: 'Stir the crust, scoop off the foam, let it rest', sk: 'Premiešajte kôrku, zoberte penu a nechajte odstáť' } },
+      ],
+      done: {
+        en: 'Ready to pour. Up to 3 minutes more makes it clearer.',
+        sk: 'Môžete nalievať. Ešte do 3 minút odstátia a bude čistejšia.',
+      },
     },
     basedOn: {
       label: { en: "James Hoffmann's French press method", sk: 'French press metóda Jamesa Hoffmanna' },

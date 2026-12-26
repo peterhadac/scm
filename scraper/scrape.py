@@ -52,10 +52,12 @@ except ImportError:
 
 # WooCommerce attribute-key substrings roasters use for a coffee's package
 # weight ("hmotnosť"/"váha" are plain Slovak for "weight", "balenie" is
-# Slovak for "packaging"; "weight" covers sites that keep the English
+# Slovak for "packaging", "balíček" for "package", "gramáž" for "grammage" and
+# "veľkosť" for "size"; "weight" covers sites that keep the English
 # WooCommerce taxonomy slug untranslated — sites pick whichever taxonomy
 # name they set up; ponytail: extend if a roaster uses yet another term).
-WEIGHT_ATTRIBUTE_KEYWORDS = ("hmotnost", "vaha", "weight", "balenie", "velkost-balenia")
+# A size that isn't a weight (a T-shirt's "XL") doesn't parse and is skipped.
+WEIGHT_ATTRIBUTE_KEYWORDS = ("hmotnost", "vaha", "weight", "balenie", "balicek", "gramaz", "velkost")
 
 # Bump whenever normalize_product's rules change in a way that would alter
 # the output for already-scraped pages — this forces process_roaster's
@@ -75,7 +77,10 @@ WEIGHT_ATTRIBUTE_KEYWORDS = ("hmotnost", "vaha", "weight", "balenie", "velkost-b
 # weight_g (e.g. whole bean vs ground) instead of colliding into one.
 # v23: non-coffee rules, stated roast type over model, roast-split tiers,
 #   multipack weights, multi-country blends.
-SCHEMA_VERSION = 23
+# v24: gemini-3.1-flash-lite first; 2.5 called real coffee pages listings and
+#   repeated one price across weights. Rejections are versioned from here on.
+# v25: more WooCommerce size attributes read, prices the page doesn't state dropped.
+SCHEMA_VERSION = 25
 
 # Default processing methods per origin (issue #145):
 # When model extraction returns null/missing process, use the country's
@@ -131,7 +136,7 @@ _PROCESS_NAME_PATTERNS: list[tuple[str, str]] = [
 # OpenRouter model ids) — read once at import, like every other constant
 # here. Every model listed must support OpenAI-style function calling.
 # Keep in sync with OPENROUTER_MODELS in .github/workflows/scrape.yml.
-DEFAULT_MODELS = "google/gemini-2.5-flash-lite,google/gemini-3.1-flash-lite"
+DEFAULT_MODELS = "google/gemini-3.1-flash-lite,google/gemini-2.5-flash-lite"
 
 
 def _parse_models(value):
@@ -322,6 +327,7 @@ NON_COFFEE_KEYWORDS = (
     "odvapnovac",
     "descaler",
     "tricko",
+    "triciek",
     "t-shirt",
     "nalepka",
     "sticker",
@@ -332,6 +338,11 @@ NON_COFFEE_KEYWORDS = (
     "cascara",
     "matcha",
     "rooibos",
+    # unroasted beans
+    "neprazen",
+    "zelena kava",
+    "green coffee",
+    "unroasted",
     "natierk",
     "zavaralo",
     "termoska",
@@ -1067,15 +1078,15 @@ def looks_like_product_link(href):
     a single product page?
 
     Exact-segment matching against NON_PRODUCT_PATH_SEGMENTS (see its
-    comment for why not substrings, issue #37). A bare site root is never a
-    product page — 28 homepage self-links were cached as not_a_product
-    before this check existed. Shopify nests real product pages under a
-    collection (`/collections/<c>/products/<p>`), so "collections" only
+    comment for why not substrings, issue #37). A bare site root (or its
+    /sk, /en language version) is never a product page — 28 homepage
+    self-links were cached as not_a_product before this check existed.
+    Shopify nests real product pages under a collection (`/collections/<c>/products/<p>`), so "collections" only
     disqualifies a link when no "products" segment follows it.
     """
     path = urlparse(href).path.lower()
     segments = [s for s in path.split("/") if s]
-    if not segments or path.endswith(NON_PAGE_EXTENSIONS):
+    if not segments or segments in (["sk"], ["en"]) or path.endswith(NON_PAGE_EXTENSIONS):
         return False
     blocked = set(segments) & NON_PRODUCT_PATH_SEGMENTS
     if blocked == {"collections"} and "products" in segments:
@@ -1173,7 +1184,11 @@ def extract_woocommerce_variations(soup):
                 ),
                 None,
             )
-            weight_g = parse_weight((weight_slug or "").replace("-", " "))
+            weight_text = (weight_slug or "").replace("-", " ")
+            # "gramaz" options can be bare numbers ("250"), which are grams.
+            if weight_text.isdigit() and any("gramaz" in k.lower() for k in attributes):
+                weight_text += " g"
+            weight_g = parse_weight(weight_text)
             # Any other attribute value (the weight one already consumed
             # above) is the second variant axis, if the page has one — e.g.
             # a grind/type attribute alongside the weight one.
@@ -1205,7 +1220,8 @@ def extract_woocommerce_variations(soup):
             if not is_valid_tier(weight_g, price) or tier_key in seen_tiers:
                 continue
             seen_tiers.add(tier_key)
-            tier = {"weight_g": weight_g, "price": float(price)}
+            # Net prices plus VAT come out as e.g. 11.500001.
+            tier = {"weight_g": weight_g, "price": round(float(price), 2)}
             if label:
                 tier["variant"] = label
             tiers.append(tier)
@@ -1285,6 +1301,46 @@ def extract_shoptet_variations(soup):
         tiers.append(tier)
     raw_projection = json.dumps(sorted(pairs), ensure_ascii=False) if pairs else ""
     return raw_projection, tiers
+
+
+def extract_upgates_variations(soup):
+    """Parse an Upgates product page's (e.g. sucaroastery.sk) variant prices.
+
+    The page shows only the selected variant's price, so the model repeats it
+    for every weight. The `var upgates = {...}` script has every price but no
+    labels; the labels are the `select.variantsObject` options, in the same
+    order. That order is the only link between them, so anything that doesn't
+    line up (several selects, different counts) returns no tiers.
+
+    Same contract as `extract_shoptet_variations()`.
+    """
+    select = soup.select("select.variantsObject")
+    script = soup.find("script", string=re.compile(r"var upgates = \{"))
+    if len(select) != 1 or not script:
+        return "", []
+    text = script.string
+    try:
+        data, _ = json.JSONDecoder().raw_decode(text, text.index("var upgates = ") + len("var upgates = "))
+        prices = [float(o["price"]["withVat"]) for o in data["product"]["options"]]
+    except (ValueError, KeyError, TypeError):
+        return "", []
+    labels = [o.get_text(" ", strip=True) for o in select[0].find_all("option") if o.get("value") != "--"]
+    if data.get("currency") != "EUR" or len(labels) != len(prices):
+        return "", []
+
+    tiers = []
+    seen_tiers = set()
+    for label, price in zip(labels, prices):
+        weight_g = parse_weight(label)
+        variant = " ".join(re.sub(r"\d+(?:[.,]\d+)?\s*k?g\b", " ", label, flags=re.I).split())
+        if not is_valid_tier(weight_g, price) or (weight_g, variant) in seen_tiers:
+            continue
+        seen_tiers.add((weight_g, variant))
+        tier = {"weight_g": weight_g, "price": price}
+        if variant:
+            tier["variant"] = variant
+        tiers.append(tier)
+    return json.dumps(sorted(zip(labels, prices)), ensure_ascii=False), tiers
 
 
 async def _politeness_wait(throttle, delay=None):
@@ -1811,6 +1867,15 @@ def extract_stated_roast_type(soup):
     return None
 
 
+STATED_PRICE_RE = re.compile(r"(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur\b)|€\s*(\d+(?:[.,]\d{1,2})?)", re.IGNORECASE)
+
+
+def extract_stated_prices(markdown):
+    """Every euro amount in the part of the page the model sees, except struck-through old prices."""
+    text = re.sub(r"~~.*?~~", " ", markdown[:MAX_MARKDOWN_CHARS]).replace("*", "")
+    return {normalize_price(before or after) for before, after in STATED_PRICE_RE.findall(text)}
+
+
 def extract_woocommerce_weight(soup):
     """Parse a WooCommerce product's built-in core "Weight" shipping field.
 
@@ -2253,6 +2318,7 @@ def extract_product(client, url, markdown):
     # reading it as a decline would cache a real coffee as not_a_product.
     if content.lstrip().startswith(("{", "[", "```")):
         raise ExtractionFailed(f"JSON text instead of a tool call for {url}")
+    print(f"  declined: {url} — {content.strip()[:200]!r}")
     return None
 
 
@@ -2290,6 +2356,9 @@ class Hints:
     fallback used only for a single packaging tier whose weight is still
     unknown after the name fallback — a multi-tier product's per-tier
     weights must come from their own tier text, never this one overall value.
+
+    `stated_prices`, from `extract_stated_prices()`, is every price the model
+    could have read. A guessed tier price that isn't among them is dropped.
     """
 
     variation_tiers: list | None = None
@@ -2297,6 +2366,7 @@ class Hints:
     roast_type: str | None = None
     category_roast_type: str | None = None
     weight_g: int | None = None
+    stated_prices: set | None = None
 
 
 def _deduplicate_packaging(packaging: list[dict]) -> list[dict]:
@@ -2436,6 +2506,18 @@ def normalize_product(raw, url, today, hints=None, group_roast_type=None):
     if not packaging:
         return None
 
+    # Many shops show several sizes but one price ("od 9,90 €"), and the model
+    # then repeats that price or makes up the others. Keep what the page states;
+    # a lone price is the smallest size's.
+    price_unstated = False
+    if hints.stated_prices and not hints.variation_tiers:
+        stated = [t for t in packaging if t["price"] in hints.stated_prices]
+        price_unstated = not stated
+        packaging = stated or packaging
+        weights = {t["weight_g"] for t in packaging}
+        if None not in weights and len({t["price"] for t in packaging}) == 1:
+            packaging = [t for t in packaging if t["weight_g"] == min(weights)]
+
     # "3 x 200g" in the name with a 200 g tier: the price buys all three.
     multipack = parse_multipack(name)
     if multipack:
@@ -2523,7 +2605,7 @@ def normalize_product(raw, url, today, hints=None, group_roast_type=None):
         missing_fields.append("roast_type")
     if any(t["weight_g"] is None for t in packaging):
         missing_fields.append("weight_g")
-    if price_collision or weight_as_price or price_decreasing:
+    if price_collision or weight_as_price or price_decreasing or price_unstated:
         missing_fields.append("price")
 
     packaging = _deduplicate_packaging(packaging)
@@ -2762,12 +2844,15 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
         shoptet_raw, shoptet_tiers = extract_shoptet_variations(soup)
         if not variation_tiers:
             variation_tiers = shoptet_tiers
+        upgates_raw, upgates_tiers = extract_upgates_variations(soup)
+        if not variation_tiers:
+            variation_tiers = upgates_tiers
 
-        page_hash = compute_page_hash(markdown, variations_raw + shoptet_raw)
+        page_hash = compute_page_hash(markdown, variations_raw + shoptet_raw + upgates_raw)
         hash_gate_ok = bool(group_priors) and all(
             p.get("page_hash") == page_hash
             and p.get("status") in ("ok", "incomplete", "not_a_product")
-            and (p.get("status") == "not_a_product" or p.get("schema_version") == SCHEMA_VERSION)
+            and p.get("schema_version") == SCHEMA_VERSION
             and (
                 p.get("status") != "incomplete"
                 or p.get("reextract_attempts", 0) >= MAX_INCOMPLETE_REEXTRACTIONS
@@ -2837,6 +2922,7 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
                 "status": "not_a_product",
                 "last_seen": today,
                 "page_hash": page_hash,
+                "schema_version": SCHEMA_VERSION,
             }
             validate_entry(not_a_product_entry)
             kept.append(not_a_product_entry)
@@ -2848,6 +2934,7 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
             roast_type=extract_stated_roast_type(soup),
             category_roast_type=r_hints.get(url),
             weight_g=extract_woocommerce_weight(soup),
+            stated_prices=extract_stated_prices(md),
         )
         prior_incomplete_attempts = [
             p.get("reextract_attempts", 0)
@@ -2882,6 +2969,7 @@ async def process_roaster(crawler, client, roaster, existing_entries, today, max
                 "status": "not_a_product",
                 "last_seen": today,
                 "page_hash": page_hash,
+                "schema_version": SCHEMA_VERSION,
             }
             validate_entry(not_a_product_entry)
             kept.append(not_a_product_entry)

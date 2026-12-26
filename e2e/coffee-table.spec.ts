@@ -22,6 +22,20 @@ async function gotoTable(page: Page, path: string) {
   await expect(page.locator('#result-count')).not.toHaveText('');
 }
 
+// Opens one filter's list and ticks the options with these English keys, or
+// the first one. Returns the keys.
+async function choose(page: Page, filter: string, ...keys: string[]) {
+  await page.locator(`#filter-${filter}`).click();
+  const options = page.locator('[data-slot="popover-content"][data-state="open"] [role="option"]');
+  await expect(options.first()).toBeVisible();
+  if (keys.length === 0) keys = [(await options.first().getAttribute('data-value'))!];
+  for (const key of keys) await options.and(page.locator(`[data-value="${key}"]`)).click();
+  await page.keyboard.press('Escape');
+  // Gone, not just closing: reopened mid-animation, the list keeps no focus.
+  await expect(page.locator('[data-slot="popover-content"]')).toHaveCount(0);
+  return keys;
+}
+
 test('table renders rows from products.yaml', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
   await expect(page.locator('#coffee-table')).toBeVisible();
@@ -31,14 +45,8 @@ test('table renders rows from products.yaml', async ({ page }) => {
 test('origin filter narrows rows to the selected origin only', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
   const total = await visibleRows(page).count();
-  const originSelect = page.locator('#filter-origin');
   // Option values are the rows' canonical data-origin keys.
-  const firstOrigin = await originSelect
-    .locator('option:not([value=""])')
-    .first()
-    .getAttribute('value');
-  expect(firstOrigin).toBeTruthy();
-  await originSelect.selectOption(firstOrigin!);
+  const [firstOrigin] = await choose(page, 'origin');
 
   const rows = visibleRows(page);
   const filtered = await rows.count();
@@ -82,13 +90,7 @@ test('Slovak locale renders the table and filters still match on English keys', 
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
 
-  const originSelect = page.locator('#filter-origin');
-  const firstOrigin = await originSelect
-    .locator('option:not([value=""])')
-    .first()
-    .getAttribute('value');
-  expect(firstOrigin).toBeTruthy();
-  await originSelect.selectOption(firstOrigin!);
+  const [firstOrigin] = await choose(page, 'origin');
 
   const rows = visibleRows(page);
   expect(await rows.count()).toBeGreaterThan(0);
@@ -102,15 +104,50 @@ test('Slovak locale renders the table and filters still match on English keys', 
 test('each filter button shows its choice, and Clear resets them all', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
   const total = await visibleRows(page).count();
-  const roast = page.getByRole('combobox', { name: 'Roast', exact: true });
-  await roast.selectOption('filter');
-  await page.getByRole('combobox', { name: 'Origin' }).selectOption('Colombia');
-  await expect(roast.locator('option:checked')).toHaveText('Filter');
+  const roast = page.locator('#filter-roast');
+  await choose(page, 'roast', 'filter');
+  await choose(page, 'origin', 'Colombia');
+  await expect(roast).toHaveText('Filter');
   expect(await visibleRows(page).count()).toBeLessThan(total);
   await page.locator('#clear-filters').click();
-  await expect(roast.locator('option:checked')).toHaveText('Roast');
+  await expect(roast).toHaveText('Roast');
   await expect(visibleRows(page)).toHaveCount(total);
 });
+
+test('a filter takes several choices, found without diacritics', async ({ page }) => {
+  await gotoTable(page, '/scm/sk/coffees/');
+  await choose(page, 'origin', 'Colombia', 'Ethiopia');
+  await expect(page.locator('#filter-origin')).toContainText('+1');
+  const origins = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.origin));
+  expect([...new Set(origins)].sort()).toEqual(['Colombia', 'Ethiopia']);
+
+  await page.locator('#filter-origin').click();
+  await page.keyboard.type('brazilia');
+  await expect(page.getByRole('option')).toHaveText(['Brazília']);
+});
+
+for (const [name, width] of [['desktop', 1280], ['phone', 390]] as const) {
+  test(`ticked coffees compare side by side: ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoTable(page, '/scm/coffees/');
+    const ticks = visibleRows(page).getByRole('checkbox');
+    const compare = page.getByRole('button', { name: 'Compare', exact: true });
+    await ticks.nth(0).click();
+    await expect(compare).toBeDisabled();
+    await ticks.nth(1).click();
+    await ticks.nth(4).click();
+    // Three is the most that fits, so the rest can't be ticked.
+    await expect(ticks.nth(2)).toBeDisabled();
+    await compare.click();
+
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.locator('thead a')).toHaveCount(3);
+    await expect(sheet.getByText('Lowest', { exact: true })).not.toHaveCount(0);
+    for (let left = 3; left > 0; left--) await sheet.getByRole('button', { name: /^Remove/ }).first().click();
+    await expect(sheet).toHaveCount(0);
+    await expect(ticks.nth(2)).toBeEnabled();
+  });
+}
 
 // All the buttons, Clear and the count stay on one line.
 for (const [width, path] of [
@@ -120,7 +157,7 @@ for (const [width, path] of [
   test(`the filter row stays on one line at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await gotoTable(page, path);
-    await page.locator('#filter-origin').selectOption('Dominican Republic');
+    await choose(page, 'origin', 'Dominican Republic');
     const middle = async (id: string) => {
       const box = (await page.locator(id).boundingBox())!;
       return box.y + box.height / 2;
@@ -137,10 +174,8 @@ test('applied filters show as chips that remove their filter', async ({ page }) 
   await gotoTable(page, '/scm/coffees/');
   const total = await visibleRows(page).count();
   await openFilters(page);
-  const originSelect = page.locator('#filter-origin');
-  const firstOrigin = await originSelect.locator('option:not([value=""])').first().getAttribute('value');
-  await originSelect.selectOption(firstOrigin!);
-  await page.keyboard.press('Escape');
+  await choose(page, 'origin');
+  await page.keyboard.press('Escape'); // the sheet
 
   const chips = page.getByRole('list', { name: 'Active filters' }).getByRole('button');
   await expect(chips).toHaveCount(1);
@@ -309,9 +344,21 @@ test('each coffee is one row, at its cheapest pack, with the rest under options'
 
 test('options follow the roast filter', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
-  await page.locator('#filter-roast').selectOption('espresso');
+  await choose(page, 'roast', 'espresso');
   const roasts = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.roast));
   expect(roasts.length).toBeGreaterThan(0);
   expect(roasts.every((r) => r === 'espresso')).toBe(true);
   await expect(visibleRows(page).filter({ hasText: 'Filter / Espresso' })).toHaveCount(0);
+});
+
+test('a coffee sold in both roasts stays ticked for comparison when a filter changes its pack', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/');
+  const both = visibleRows(page).filter({ hasText: /Filter \/ Espresso|Espresso \/ Filter/ }).first();
+  const name = (await both.getAttribute('data-name'))!;
+  await both.getByRole('checkbox').click();
+  for (const roast of ['filter', 'espresso']) {
+    await choose(page, 'roast', roast);
+    await expect(page.locator(`#coffee-table tr[data-name="${name}"]`).getByRole('checkbox', { checked: true })).toHaveCount(1);
+    await page.locator('#clear-filters').click();
+  }
 });

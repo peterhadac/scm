@@ -3,8 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # GITHUB_TOKEN-authenticated pushes (like scrape.yml's data commits) don't
-  # trigger on:push workflows — this workflow_run trigger closes that gap.
+  # scrape.yml's data commits say [skip ci], so on:push ignores them. This
+  # trigger deploys the new data instead.
   workflow_run:
     workflows: ["Scrape coffee data"]
     types: [completed]

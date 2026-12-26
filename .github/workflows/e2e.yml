@@ -4,8 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Issue #228: scrape.yml's data commits don't trigger on:push (GITHUB_TOKEN),
-  # so test the site against each new scrape's data here.
+  # Issue #228: scrape.yml's data commits say [skip ci], so on:push ignores
+  # them. Test the site against each new scrape's data here.
   workflow_run:
     workflows: ["Scrape coffee data"]
     types: [completed]

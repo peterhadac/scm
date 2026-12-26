@@ -14,6 +14,13 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
   },
+  // Without a graphics card (CI) each 3D frame costs a processor core about
+  // 0.2 s, enough to make a test running beside it time out. So the recipes
+  // come last, alone. Only them: `--project=recipes --no-deps`.
+  projects: [
+    { name: 'site', testIgnore: 'recipes.spec.ts' },
+    { name: 'recipes', testMatch: 'recipes.spec.ts', dependencies: ['site'] },
+  ],
   webServer: {
     command: `npm run preview -- --port ${port}`,
     url: `http://localhost:${port}/scm/`,

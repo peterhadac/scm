@@ -303,16 +303,18 @@ export const RECIPES: Record<string, Recipe> = {
     grindBand: [0.8, 1.0],
     c40: '35–40',
     c2: '30–34',
-    labels: ['70 g : 1 l', '12–24 h', '', ''],
+    labels: ['70 g', '1000 g', '12–24 h', '', ''],
     steps: {
       en: [
-        'Combine coffee and cold water in a jar, stir until wetted.',
+        'Add {coffee} g of coffee to a jar.',
+        'Pour in {1000} g of cold water, stir until all the coffee is wet.',
         'Steep 12–24 h in the fridge (longer = stronger and heavier).',
         'Strain through a paper filter or fine sieve.',
         'Serve over ice; dilute with water or milk to taste.',
       ],
       sk: [
-        'Zmiešajte kávu so studenou vodou v nádobe a premiešajte, kým nie je celá zmáčaná.',
+        'Nasypte do nádoby {coffee} g kávy.',
+        'Zalejte {1000} g studenej vody a premiešajte, kým nie je káva celá zmáčaná.',
         'Lúhujte 12–24 h v chladničke (dlhšie = silnejšie a plnšie).',
         'Preceďte cez papierový filter alebo jemné sitko.',
         'Podávajte na ľade; podľa chuti zrieďte vodou alebo mliekom.',

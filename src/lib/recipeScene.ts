@@ -171,8 +171,8 @@ function kit() {
   }
 
   // The dry coffee on the bottom, piling up as the grounds land.
-  function bed(step: number, of: Vessel, from: number, to: number) {
-    const pile = mesh(new THREE.CylinderGeometry(1, 1, 1, 48).translate(0, 0.5, 0), solid('#3b2217', { roughness: 0.9 }), [0, of.y + 0.13, 0]);
+  function bed(step: number, of: Vessel, from: number, to: number, parent?: THREE.Object3D) {
+    const pile = mesh(new THREE.CylinderGeometry(1, 1, 1, 48).translate(0, 0.5, 0), solid('#3b2217', { roughness: 0.9 }), [0, of.y + 0.13, 0], parent);
     updates.push((f) => {
       const height = 0.3 * ramp(f.t(step), from, to);
       pile.visible = height > 0;
@@ -276,12 +276,14 @@ function kit() {
 
   // Weighs a recipe's own amounts: the coffee in step `coffee`, landing
   // between `lands`, then from zero again the water. Off during a rinse before
-  // that, and once `press` begins: a plunger and a hand would weigh in too.
-  function weigh(slug: string, coffee: number, { lands = [0.25, 0.78], press }: { lands?: [number, number]; press?: [step: number, from: number] } = {}) {
-    const { dose, times } = RECIPES[slug];
-    const water = track(0, [...Array<number>(coffee + 1).fill(0), ...times!.pours.map((p) => p.grams)]);
+  // that, and from `off` on: a plunger and a hand would weigh in too, and a
+  // jar goes to the fridge.
+  function weigh(slug: string, coffee: number, { lands = [0.25, 0.78], off }: { lands?: [number, number]; off?: [step: number, from: number] } = {}) {
+    const { dose, water: allWater, times } = RECIPES[slug];
+    const pours = times?.pours.map((p) => p.grams) ?? [parseInt(allWater, 10)];
+    const water = track(0, [...Array<number>(coffee + 1).fill(0), ...pours]);
     scale((f) => {
-      if ((coffee > 0 && f.t(coffee) < 0.15) || (press && f.t(press[0]) > press[1])) return undefined;
+      if ((coffee > 0 && f.t(coffee) < 0.15) || (off && f.t(off[0]) > off[1])) return undefined;
       return f.t(coffee + 1) > 0.1 ? water(f) : parseInt(dose, 10) * ramp(f.t(coffee), ...lands);
     });
   }
@@ -415,7 +417,7 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
       k.mesh(tube([[1.1, 4.25], [1.5, 4.25], [1.62, 3.85], [1.2, 3.45], [0.66, 3.42]], 0.07), k.ceramic);
     },
     aeropress: (k) => {
-      k.weigh('aeropress', 1, { lands: [0.68, 0.92], press: [3, 0.82] });
+      k.weigh('aeropress', 1, { lands: [0.68, 0.92], off: [3, 0.82] });
       k.rinse(MUG, 4.8, 2.5);
       k.disc(0.6, 0.03, k.solid(MILK), [0, 2.57, 0], k.fall(0, 0));
       k.stream(4, 2.2, 0.14, CREMA, { r: 0.03 });
@@ -439,7 +441,7 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
     },
     'french-press': (k) => {
       k.mesh(tube([[1.03, 3.2], [1.6, 3.2], [1.75, 2.0], [1.6, 0.8], [1.03, 0.8]], 0.09), k.black);
-      k.weigh('french-press', 0, { press: [4, 0.25] });
+      k.weigh('french-press', 0, { off: [4, 0.25] });
       k.grounds(0, 0.2);
       k.bed(0, BEAKER, 0.2, 0.7);
       k.kettle(1, 5.4, 0.14);
@@ -454,26 +456,28 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
       k.vessel(BEAKER);
     },
     'cold-brew': (k) => {
+      k.weigh('cold-brew', 0, { off: [2, 0.1] });
       const jar = k.group((g, f) => {
-        const gone = ramp(f.t(2), 0, 0.2);
+        const gone = ramp(f.t(3), 0, 0.2);
         g.position.y = gone * 9;
         g.visible = gone < 1;
       });
       k.grounds(0, 0.2, { parent: jar });
-      k.liquid(BEAKER, [0.84, 0.84], LATTE, { surface: CREMA, turnsTo: COFFEE, during: 1, parent: jar });
+      k.bed(0, BEAKER, 0.2, 0.7, jar);
+      k.liquid(BEAKER, [0, 0.84], LATTE, { surface: CREMA, turnsTo: COFFEE, during: 2, parent: jar });
       k.vessel(BEAKER, jar);
-      k.jug(0, TONIC);
-      k.clock(1);
+      k.jug(1, TONIC);
+      k.clock(2);
       const glass = k.group((g, f) => {
-        const here = ramp(f.t(2), 0, 0.2);
+        const here = ramp(f.t(3), 0, 0.2);
         g.position.y = (here - 1) * 9;
         g.visible = here > 0;
       });
       k.vessel(GLASS, glass);
-      k.jug(2, COFFEE);
-      k.liquid(GLASS, [0, 0, 0.58, 0.7], COFFEE, { surface: '#4a2f22' });
-      k.cubes(3, { afloat: 0.4, ice: true });
-      const sieve = k.tool(2, 3.45);
+      k.jug(3, COFFEE);
+      k.liquid(GLASS, [0, 0, 0, 0.58, 0.7], COFFEE, { surface: '#4a2f22' });
+      k.cubes(4, { afloat: 0.4, ice: true });
+      const sieve = k.tool(3, 3.45);
       const net = k.clear('#8d9994', 0.75);
       net.side = THREE.DoubleSide;
       k.mesh(new THREE.SphereGeometry(0.9, 48, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.6, 1), net, [0, 0, 0], sieve);

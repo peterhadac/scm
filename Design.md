@@ -49,8 +49,8 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 |---|---|
 | Coffee tables, single origins | One short band with a price ruler from €0, drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
 | Origins | The coffee belt, cropped just past the tropics; on phones it folds into three strips |
-| Drinks | The page is the glass: ingredients as full-width layers in pouring order |
-| Brew methods | Coffee and water drawn to true scale; a timer that counts up along the recipe's own steps while the poured water rises through it |
+| Drinks | One glass stays in view and fills as you scroll: each step pours its ingredient, and the finished drink points to the beans |
+| Brew methods | Coffee and water drawn to true scale; the method as a brewer that works through its steps as you scroll; a timer that counts up along the recipe's own steps while the poured water rises through it |
 | Filter recipe finder | A trail of three forks (taste, roast, process); the way taken is thick, the ways still open are thin, and each number in the recipe names the choices that moved it |
 | This week | The answer as one sentence, then a signpost: cheaper coffees point right, dearer ones left, the biggest move on top; never claim "nothing changed" when no shop was read |
 | Catalogue stats | Full-width bands cut in proportion |
@@ -105,7 +105,9 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Recipe finder: water down the trail | Animated beam (21st.dev, chosen by the owner) | `t-beam`, `t-beam-stop`; one pass per choice, never looping |
 | Recipe finder: pours | Card resize | `t-resize` |
 
-One exception, chosen by the owner from 21st.dev: the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
+Two exceptions, chosen by the owner. The first, from 21st.dev, is the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
+
+The second, after [motionsites.ai's Cherry Float](https://motionsites.ai/design/cherry-float-build), is the recipe that makes itself (`RecipeBuild.astro`, three.js drawings in `src/lib/recipeScene.ts`) on drink and brew pages. Glass is drawn as its edges in the text colour, so it shows on both themes. The V60 stands on a scale that shows the recipe's own grams as they are poured. The drawing and its camera move only with the scroll and run backwards when you scroll back; nothing plays on its own. Under `prefers-reduced-motion` no tool or camera moves and each step is simply done or not done. Without JavaScript or WebGL the drawing is left out and the written steps remain.
 
 Never animated: focus rings, table rows while filtering, content on first load (the hero excepted), the ridge and price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
 

@@ -1,0 +1,109 @@
+---
+// A recipe that makes itself as you scroll: the glass stays put, the steps
+// pass beside it (on phones, below it) and each one pours its ingredient.
+// After motionsites.ai's "Cherry Float", chosen by the owner.
+// The drawing is three.js (src/lib/recipeScene.ts), loaded after the page.
+// Slots: `intro` before the first step, default after the last.
+interface Props {
+  kind: 'drinks' | 'brew';
+  slug: string;
+  // `label` is the figure that points at the glass during the step.
+  steps: { text: string; heading?: string; note?: string; label?: string }[];
+}
+const { kind, slug, steps } = Astro.props;
+---
+
+<div data-build data-kind={kind} data-slug={slug} class="md:grid md:grid-cols-2 md:gap-x-12">
+  <div
+    data-stage
+    class="sticky top-[var(--site-header-h,4rem)] z-10 h-[46svh] overflow-hidden bg-background md:order-last md:h-[calc(100svh-var(--site-header-h,4rem))] md:self-start short:top-0 md:short:h-svh"
+  >
+    <canvas aria-hidden="true" class="block size-full"></canvas>
+    <svg aria-hidden="true" viewBox="0 0 600 740" class="pointer-events-none absolute inset-0 size-full">
+      {
+        steps.map(({ label }, i) => label && (
+          <g style={`opacity: calc(clamp(0, (var(--t${i}, 0) - 0.08) * 8, 1) - clamp(0, (var(--t${i}, 0) - 0.86) * 10, 1))`}>
+            <text x="0" y="300" fill="currentColor" class="font-display text-[46px] font-extrabold">{label}</text>
+            <path d="M20 316C40 356 90 366 150 350M150 350L132 340M150 350L138 367" fill="none" stroke="currentColor" stroke-width="3" />
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  <div>
+    {Astro.slots.has('intro') && (
+      <div class="flex flex-col justify-center py-6 md:min-h-[calc(85svh-var(--site-header-h,4rem))]"><slot name="intro" /></div>
+    )}
+    <ol class="m-0 list-none p-0">
+      {
+        steps.map((s, i) => (
+          <li class="flex min-h-[52svh] flex-col justify-center py-8 md:min-h-[85svh]">
+            {s.heading && <h2 class="m-0 text-[clamp(2.75rem,6vw,5rem)] leading-[0.9]">{s.heading}</h2>}
+            {s.note && <p class="mt-3 mb-0 text-lg text-muted-foreground">{s.note}</p>}
+            <p class:list={['m-0 flex items-baseline gap-4 text-xl leading-snug sm:text-2xl', s.heading && 'mt-6']}>
+              <span class="shrink-0 font-display text-5xl leading-none font-extrabold sm:text-6xl">{i + 1}</span>
+              {s.text}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="flex min-h-[40svh] flex-col justify-center py-8"><slot /></div>
+  </div>
+</div>
+
+<noscript><style>[data-stage] { display: none; }</style></noscript>
+
+<script>
+  const build = document.querySelector<HTMLElement>('[data-build]')!;
+  const stage = build.querySelector<HTMLElement>('[data-stage]')!;
+  const labels = stage.querySelector('svg')!;
+  const steps = [...build.querySelectorAll('li')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const wide = matchMedia('(min-width: 48rem)');
+  let paint: ((steps: number[], turn: number) => void) | undefined;
+  let queued = false;
+
+  function draw() {
+    queued = false;
+    // A step runs from its text entering at the bottom to it nearing the
+    // top of the free space: the window, or on phones what the stage leaves.
+    const top = wide.matches ? 0 : parseFloat(getComputedStyle(stage).top) + stage.offsetHeight;
+    const from = innerHeight * 0.97;
+    const to = top + (innerHeight - top) * 0.34;
+    const progress = steps.map((step) => {
+      const box = step.getBoundingClientRect();
+      const t = Math.min(1, Math.max(0, (from - box.top - box.height / 2) / (from - to)));
+      // Reduced motion: no tools, each step is simply done or not.
+      return still.matches ? Math.round(t) : t;
+    });
+    progress.forEach((t, i) => labels.style.setProperty(`--t${i}`, t.toFixed(4)));
+    const done = progress.reduce((sum, t) => sum + t, 0) / steps.length;
+    // Off screen, e.g. down at the brew timer, 3D would be work for nothing.
+    const { top: above, bottom } = stage.getBoundingClientRect();
+    if (bottom > 0 && above < innerHeight) paint?.(progress, still.matches ? 0 : done * 2 - 1);
+  }
+  function queue() {
+    if (!queued) requestAnimationFrame(draw);
+    queued = true;
+  }
+
+  addEventListener('scroll', queue, { passive: true });
+  new ResizeObserver(queue).observe(stage);
+  still.addEventListener('change', queue);
+  // The glass is drawn in the text colour.
+  dark.addEventListener('change', queue);
+  new MutationObserver(queue).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+
+  import('../lib/recipeScene')
+    .then(({ createRecipeScene }) => {
+      paint = createRecipeScene(stage.querySelector('canvas')!, build.dataset.kind as 'drinks' | 'brew', build.dataset.slug!);
+      queue();
+    })
+    .catch((error) => {
+      // No WebGL, or the file didn't load: the written steps are the recipe.
+      console.error(error);
+      stage.style.display = 'none';
+    });
+</script>

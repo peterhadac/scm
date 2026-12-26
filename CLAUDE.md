@@ -562,7 +562,7 @@ scores in [`.lighthouserc.json`](./.lighthouserc.json):
 - **CI reports:** the job log links to each report on Lighthouse's public temporary
   storage, which deletes it after a few days.
 - **Running it locally:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and
-  `npx @lhci/cli@0.15.x assert`. Reports go to `.lighthouseci/` (not gitignored, so don't commit them). `autorun` also
+  `npx @lhci/cli@0.15.x assert`. Reports go to `.lighthouseci/` (gitignored). `autorun` also
   uploads the report publicly.
 
 ## Larger-feature planning (`docs/superpowers/`)

@@ -47,14 +47,15 @@ const lastUpdated = coffees.reduce((max, c) => (c.last_seen && c.last_seen > max
 // Such tiers still show, but never count as "best value".
 const isSuspect = priceSuspects(flattenProducts());
 
-// Lowest €/100g gets the "Best value" label. Suppressed below 3 rows: best
+// Lowest €/100g gets the "Best value" label. Suppressed below 3 coffees: best
 // out of one or two isn't a comparison.
-const MIN_ROWS_FOR_BEST_VALUE = 3;
+const MIN_COFFEES_FOR_BEST_VALUE = 3;
+const coffeeCount = new Set(coffees.map((c) => c.url)).size;
 const trustedPer100g = coffees
   .filter((c) => c.weight_g && !isSuspect(c))
   .map((c) => (c.price / c.weight_g) * 100);
 const lowestPer100g = trustedPer100g.length ? Math.min(...trustedPer100g) : null;
-const bestPer100g = coffees.length >= MIN_ROWS_FOR_BEST_VALUE ? lowestPer100g : null;
+const bestPer100g = coffeeCount >= MIN_COFFEES_FOR_BEST_VALUE ? lowestPer100g : null;
 
 // Packaging variants are raw shop option strings ("Zomlieť kávu?: Zrnková
 // káva"); the table shows only the chosen value ("Zrnková káva"). A variant
@@ -74,6 +75,7 @@ const historyOf = (c: CoffeeRow): TableRowData['history'] => {
   return { first: series[0].price, since: series[0].date, points: moved ? sparklinePoints(series) : null };
 };
 
+// One entry per pack; the island groups them into one row per coffee.
 const rows: TableRowData[] = coffees.map((c, i) => {
   const per100g = c.weight_g ? (c.price / c.weight_g) * 100 : null;
   return {
@@ -123,7 +125,7 @@ const roastOptions = (['filter', 'espresso', 'nespresso', 'drip-bag'] as const).
 }));
 
 const summary = {
-  coffees: new Set(coffees.map((c) => c.url)).size,
+  coffees: coffeeCount,
   roasters: new Set(coffees.map((c) => c.roaster)).size,
   lastUpdated,
   // The island's initial "now", so server and client render identically

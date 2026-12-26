@@ -320,3 +320,58 @@ test('the Ko-fi button makes way for an open sheet', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(widget).toBeVisible();
 });
+
+test('each coffee is one row, at its cheapest pack, with the rest under options', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/');
+  const urls = await visibleRows(page)
+    .locator('td:first-child a[target="_blank"]:not([aria-label])')
+    .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
+  expect(urls.length).toBe(await visibleRows(page).count());
+  expect(new Set(urls).size).toBe(urls.length);
+
+  const row = visibleRows(page).filter({ hasText: /from\s*€/ }).first();
+  const shown = Number(await row.getAttribute('data-per100g'));
+  const button = row.getByRole('button', { name: /^\d+ options/ });
+  const count = parseInt((await button.textContent())!, 10);
+  await button.click();
+  const options = page.getByRole('dialog').locator('tbody tr');
+  await expect(options).toHaveCount(count);
+  const prices = (await options.locator('td:last-child').allTextContents())
+    .filter((text) => text.startsWith('€'))
+    .map((text) => Number(text.slice(1)));
+  expect(Math.min(...prices)).toBeCloseTo(shown, 1);
+});
+
+test('options follow the roast filter', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/');
+  await choose(page, 'roast', 'espresso');
+  const roasts = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.roast));
+  expect(roasts.length).toBeGreaterThan(0);
+  expect(roasts.every((r) => r === 'espresso')).toBe(true);
+  await expect(visibleRows(page).filter({ hasText: 'Filter / Espresso' })).toHaveCount(0);
+});
+
+test('a coffee sold in both roasts stays ticked for comparison when a filter changes its pack', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/');
+  const both = visibleRows(page).filter({ hasText: /Filter \/ Espresso|Espresso \/ Filter/ }).first();
+  const name = (await both.getAttribute('data-name'))!;
+  await both.getByRole('checkbox').click();
+  for (const roast of ['filter', 'espresso']) {
+    await choose(page, 'roast', roast);
+    await expect(page.locator(`#coffee-table tr[data-name="${name}"]`).getByRole('checkbox', { checked: true })).toHaveCount(1);
+    await page.locator('#clear-filters').click();
+  }
+});
+
+test('the options button sits under the name, also where no roast line separates them', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/espresso/');
+  const beside = await visibleRows(page).evaluateAll((trs) =>
+    trs.filter((tr) => {
+      const button = tr.querySelector('button[aria-haspopup="dialog"][aria-label]');
+      const link = tr.querySelector('a[target="_blank"]:not([aria-label])')!;
+      return button && button.getBoundingClientRect().top < link.getBoundingClientRect().bottom;
+    }).length,
+  );
+  expect(await visibleRows(page).getByRole('button', { name: /^\d+ options/ }).count()).toBeGreaterThan(0);
+  expect(beside).toBe(0);
+});

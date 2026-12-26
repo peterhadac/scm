@@ -22,7 +22,7 @@ test('the roaster map opens with every town in view on a phone', async ({ page }
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/scm/map/');
   const map = (await page.locator('#roaster-map').boundingBox())!;
-  const markers = page.locator('.leaflet-interactive');
+  const markers = page.locator('#roaster-map [data-town]');
   await expect(markers.first()).toBeVisible();
   for (const marker of await markers.all()) {
     const box = (await marker.boundingBox())!;
@@ -78,7 +78,7 @@ test('this week counts each coffee once, and its headline matches the signpost',
   }
 });
 
-test('the header fits narrow phones and the narrowest full menu', async ({ page }) => {
+test('the header fits phones and laptops', async ({ page }) => {
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     for (const path of ['/scm/stats/', '/scm/sk/stats/']) {
@@ -123,16 +123,73 @@ test('the brew timer follows the recipe, pauses and finishes', async ({ page }) 
   const timer = page.locator('section[aria-labelledby="timer"]');
   await timer.scrollIntoViewIfNeeded();
   await expect(page.locator('astro-island', { has: timer })).not.toHaveAttribute('ssr', '');
+  const current = timer.locator('[aria-current="step"]');
+  await timer.getByRole('button', { name: '2', exact: true }).click();
+  await expect(timer).toContainText('18 g coffee, 300 g water');
+  await expect(current).toContainText('add 18 g of coffee');
   await timer.getByRole('button', { name: 'Start timer' }).click();
+  await expect(timer.getByRole('button', { name: '1', exact: true })).toBeDisabled();
   await page.clock.runFor(50_000);
   await expect(timer.getByRole('timer')).toHaveText('0:50');
-  await expect(timer.getByRole('status')).toHaveText('Pour slowly to 150 g');
+  await expect(timer.getByRole('status')).toHaveText('Pour slowly to 180 g');
+  await expect(current).toContainText('(180 g) in slow circles');
+  // 36 g from the bloom, plus 5 s of the 30 s pour up to 180 g.
+  await expect(timer).toContainText('Water: 60 / 300 g');
   await timer.getByRole('button', { name: 'Pause' }).click();
   await page.clock.runFor(60_000);
   await expect(timer.getByRole('timer')).toHaveText('0:50');
   await timer.getByRole('button', { name: 'Resume' }).click();
   await page.clock.runFor(200_000);
   await expect(timer.getByRole('timer')).toHaveText('3:30');
+  const water = timer.locator('[data-water]');
+  await expect(timer).toContainText('Water: 300 / 300 g');
+  await expect(water).toHaveCSS('clip-path', 'inset(10% 0px 0px)');
   await timer.getByRole('button', { name: 'Reset' }).click();
   await expect(timer.getByRole('timer')).toHaveText('0:00');
+  await expect(water).toHaveCSS('clip-path', 'inset(100% 0px 0px)');
+});
+
+for (const [path, name, trail, hrefs] of [
+  ['/scm/origins/colombia/', 'Breadcrumb', ['Home', 'Roasted coffee', 'By origin', 'Colombia'], ['/scm/', '/scm/coffees/', '/scm/origins/']],
+  ['/scm/sk/coffees/filter/', 'Omrvinková navigácia', ['Úvod', 'Pražená káva', 'Filter kávy'], ['/scm/sk/', '/scm/sk/coffees/']],
+  ['/scm/brew-methods/v60/', 'Breadcrumb', ['Home', 'Brew Methods', 'V60'], ['/scm/']],
+  ['/scm/coffees/', 'Breadcrumb', ['Home', 'Roasted coffee'], ['/scm/']],
+  ['/scm/stats/', 'Breadcrumb', ['Home', 'What’s in the catalogue'], ['/scm/']],
+] as [string, string, string[], string[]][]) {
+  test(`the breadcrumb leads back up from ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const crumbs = page.getByRole('navigation', { name });
+    await expect(crumbs.getByRole('listitem')).toHaveText(trail);
+    expect(await crumbs.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(hrefs);
+    await expect(crumbs.locator('[aria-current="page"]')).toHaveText(trail.at(-1)!);
+  });
+}
+
+test('the footer links to every page in the menu', async ({ page }) => {
+  await page.goto('/scm/sk/');
+  await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
+  const hrefs = (nav: import('@playwright/test').Locator) =>
+    nav.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')).sort());
+  const footer = await hrefs(page.locator('footer nav'));
+  await page.locator('header').getByRole('button', { name: 'Menu' }).click();
+  expect(footer).toEqual(await hrefs(page.getByRole('navigation', { name: 'Menu' })));
+});
+
+test('the filter recipe follows the three choices', async ({ page }) => {
+  await page.goto('/scm/filter-recipe/');
+  const recipe = page.getByRole('region', { name: 'Your V60 recipe' });
+  await expect(recipe.getByRole('status')).toHaveText('95 °C, 660 µm, 15 g : 240 g');
+  await expect(page.locator('astro-island', { has: recipe })).not.toHaveAttribute('ssr', '');
+  await page.getByRole('radio', { name: /^Full/ }).click();
+  await page.getByRole('radio', { name: /^Dark/ }).click();
+  await page.getByRole('radio', { name: 'natural' }).click();
+  await expect(recipe.getByRole('status')).toHaveText('85 °C, 750 µm, 15 g : 225 g');
+  await expect(page.getByRole('heading', { name: 'Natural filter coffees' })).toBeVisible();
+  // The pours always add up to the water.
+  const pours = await recipe.getByRole('listitem').allTextContents();
+  expect(pours.reduce((sum, p) => sum + parseInt(p, 10), 0)).toBe(225);
+  // One fixed amount here, so the timer has steps but no cup choice.
+  const timer = page.getByRole('region', { name: 'Brew along' });
+  await expect(timer.locator('[aria-current="step"]')).toContainText('add 15 g of coffee');
+  await expect(timer.getByText('How many cups?')).toHaveCount(0);
 });

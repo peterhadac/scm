@@ -1,3 +1,5 @@
+import type { Lang } from './i18n';
+
 // Nav data mirroring the Starlight sidebar in astro.config.mjs (issue #121).
 // Kept here so both the old Starlight sidebar and the new Layout.astro nav
 // can eventually read from one source; for now only Layout.astro uses it.
@@ -10,6 +12,8 @@ export interface NavLink {
 export interface NavGroup {
   en: string;
   sk: string;
+  // The group's own page, for the breadcrumb; the other groups have none.
+  href?: string;
   items: NavLink[];
 }
 
@@ -26,6 +30,7 @@ export const NAV: NavEntry[] = [
   {
     en: 'Roasted coffee',
     sk: 'Pražená káva',
+    href: '/coffees/',
     items: [
       { en: 'All', sk: 'Všetky', href: '/coffees/' },
       { en: 'Filter coffees', sk: 'Kávy na filter', href: '/coffees/filter/' },
@@ -52,6 +57,7 @@ export const NAV: NavEntry[] = [
     en: 'Brew Methods',
     sk: 'Spôsoby prípravy',
     items: [
+      { en: 'Find a V60 recipe', sk: 'Nájsť recept na V60', href: '/filter-recipe/' },
       { en: 'V60', sk: 'V60', href: '/brew-methods/v60/' },
       { en: 'Aeropress', sk: 'Aeropress', href: '/brew-methods/aeropress/' },
       { en: 'French Press', sk: 'French Press', href: '/brew-methods/french-press/' },
@@ -60,3 +66,26 @@ export const NAV: NavEntry[] = [
   },
   { en: 'About the data', sk: 'O dátach', href: '/about-data/' },
 ];
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+// The trail to a page, below Home. `path` has neither the base nor /sk.
+// A page the nav doesn't list (one origin, the stats) ends in its own title.
+export function breadcrumbs(path: string, lang: Lang, title: string): Crumb[] {
+  for (const entry of NAV) {
+    if (!isNavGroup(entry)) {
+      if (entry.href === path) return [{ label: entry[lang] }];
+      continue;
+    }
+    const group = { label: entry[lang], href: entry.href };
+    if (entry.href === path) return [group];
+    const item = entry.items.find((i) => i.href === path);
+    if (item) return [group, { label: item[lang] }];
+    const parent = entry.items.find((i) => i.href !== entry.href && path.startsWith(i.href));
+    if (parent) return [group, { label: parent[lang], href: parent.href }, { label: title }];
+  }
+  return [{ label: title }];
+}

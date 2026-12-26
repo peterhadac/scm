@@ -29,7 +29,7 @@ const intro =
     : `Every coffee from ${label} currently available from Slovak specialty roasters — ${T.coffeeCount(summary.coffeeCount)}${packNote} from ${T.roasterCount(summary.roasterCount)}. We aim to refresh the data daily.`;
 ---
 
-<Layout title={title} description={intro}>
+<Layout title={title} description={intro} crumb={label}>
   <script type="application/ld+json" set:html={jsonLd} />
   <CoffeeTable lang="en" title={title} origin={summary.origin} />
 </Layout>

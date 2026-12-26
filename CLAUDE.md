@@ -8,6 +8,7 @@ Daily-scraped catalogue of coffees available on the Slovak market, scraped from 
 
 ```
 roasters.yaml          ← seed list of roasters + per-site scraper overrides + slug/metadata
+other-roasters.yaml    ← Slovak roasteries we don't scrape (name, city, optional url), only for the map page; the scraper never reads it
 scraper/
   scrape.py            ← main entrypoint: crawl4ai discover → hash-gate → AI extract → normalize/validate → products.yaml
   rules.py             ← reads a product page with fixed rules, no AI (not used by the scrape yet, see below)
@@ -24,7 +25,7 @@ src/
   pages/coffees.mdx      ← (removed) — coffees.mdx etc. now hand-written .astro pages, see "Astro Site" below
   content/docs/          ← MDX for about-data only
   components/ui/*.tsx    ← shadcn/ui components (installed by the shadcn CLI; ours to edit)
-  components/SiteHeader.tsx ← header island: NavigationMenu (desktop), Sheet (mobile), theme toggle
+  components/SiteHeader.tsx ← header island: search, theme toggle, main menu (a Sheet at every width)
   components/CoffeeTable.astro  ← build-time half of the table: selects rows, computes summary/best value, localizes labels
   components/CoffeeTableIsland.tsx ← hydrated table UI: search, filters, sorting, shadcn Table
   lib/coffees.ts       ← build-time data layer: reads data/products.yaml + roasters.yaml, flattens to table rows
@@ -302,8 +303,9 @@ footer. React is available only as the runtime for shadcn/ui components
   replacement); `src/lib/utils.ts` re-exports it. Icons are `lucide-react`.
   - **Static by default**: a shadcn component used in an `.astro` file
     without a `client:*` directive renders to plain HTML and ships no JS.
-    Four islands hydrate: `SiteHeader` (every page),
-    `CoffeeTableIsland` (the table pages), `RidgeWalk` (homepage,
+    Six islands hydrate: `SiteHeader` (every page),
+    `FilterRecipe` (the recipe finder), `CoffeeTableIsland` (the table pages),
+    `RoasterMapIsland` (map page), `RidgeWalk` (homepage,
     `client:visible`) and `BrewTimer` (brew pages, `client:visible`).
   - **`asChild` doesn't cross the Astro→React boundary**: Astro wraps
     slotted children in its own element, so Radix `Slot` never reaches the
@@ -315,8 +317,12 @@ footer. React is available only as the runtime for shadcn/ui components
     `SignpostPole.astro` (the pole plates hang on), `TextLink.tsx` (every
     link in running text; adds the new-tab attributes for other sites) and
     the `full-bleed` utility in `tailwind.css` (a band as wide as the screen).
-  - **From 21st.dev**, adapted: `ui/comparison-table.tsx` and the histogram in
-    `PriceRuler.tsx`. The filters, search, timer and sparkline follow 21st
+  - **Page shell** (`Layout.astro`, all from `NAV` in `src/lib/nav.ts`):
+    `Breadcrumbs.tsx` on every page but the homepage and 404 (trail from
+    `breadcrumbs()`; pass `crumb` to Layout when the title is too long for it)
+    and `SiteFooter.astro`, dark in both themes through `.spruce-ground`.
+  - **From 21st.dev**, adapted: `ui/map.tsx` (mapcn, on MapLibre), `ui/comparison-table.tsx` and the histogram in
+    `PriceRuler.tsx`. The filters, search, timer, sparkline, menu, breadcrumb and footer follow 21st
     designs but are built from shadcn parts.
   - **Composite components that need JSX logic** (e.g. a mapped table) go
     in their own `.tsx` file (`DigestTable.tsx`, `mdxComponents.tsx`):
@@ -344,13 +350,24 @@ footer. React is available only as the runtime for shadcn/ui components
   - `drinks/[slug].astro`: `DrinkPage.astro`, data in `src/lib/drinks.ts`.
   - `brew-methods/[method].astro`: `BrewPage.astro`, data in
     `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
-    cold brew).
+    cold brew), and its `pours` set how high the water stands.
+    The timer asks for the number of cups first (`servings` rows up to
+    `times.maxCups`), scales every amount to it, and shows the method's steps
+    beside the clock with the current one marked.
+  - `filter-recipe.astro`: `FilterRecipePage.astro` with the hydrated
+    `FilterRecipe.tsx`; every number and its source is in
+    `src/lib/filterRecipe.ts`, and it feeds `BrewTimer.tsx`.
   - `this-week.astro` (`WeeklyDigest.astro`): price changes on one signpost,
     one plate per coffee (`changesByCoffee()` in `src/lib/digest.ts` joins its
     bag sizes; a coffee sold in both roasts counts once). When no shop was read inside the
     window it says so and shows the last week that was checked.
   - `stats.astro` (`StatsView.astro`), `ai-coffee.astro` (`AiPicker.astro`),
-    `map.astro`, `origins/index.astro`.
+    `origins/index.astro`.
+  - `map.astro` (`RoasterMap.astro`): every roaster, scraped (`roasters.yaml`)
+    or not (`other-roasters.yaml`), as a list by town and as
+    `RoasterMapIsland.tsx`: one numbered dot per town (yellow if we scrape
+    anyone there) on [OpenFreeMap](https://openfreemap.org/) tiles, no key
+    needed. `src/lib/spread.ts` keeps dots from covering each other.
   - `about-data.astro` is the only page still written in MDX
     (`src/content/docs/**/about-data.mdx`, schema in `src/content.config.ts`),
     with `FieldSpecimen.astro` showing one real record.
@@ -383,10 +400,16 @@ footer. React is available only as the runtime for shadcn/ui components
   automatically by Starlight before; now explicit), and `@astrojs/react`
   (shadcn/ui components).
 - **UI**: filterable/sortable table (`CoffeeTableIsland.tsx`)
+  - One row per coffee (product URL), shown at its cheapest pack per 100 g
+    ("from €3.89"); weight, price and sorting all describe that pack. An
+    "N options" button under the name opens a Popover with every pack that
+    matches the filters. `CoffeeTable.astro` still ships one entry per pack;
+    `groupByCoffee()` in the island groups them after filtering, and the
+    price limit applies to the cheapest pack
   - Header search (`SearchMenu.tsx`, ⌘K / Ctrl+K, every page): its code and
     `search.json` / `sk/search.json` (`src/lib/search.ts`) load on first open
-  - Compare: tick up to 3 rows (`CompareTray.tsx`), then a sheet shows them
-    side by side with price history from `price_history.csv`
+  - Compare: tick up to 3 rows (`CompareTray.tsx`), then a sheet shows them,
+    each at the pack its row shows, side by side with price history from `price_history.csv`
   - Search (diacritics-folded) + one `MultiSelect.tsx` (Popover + Command, any
     number of choices) per filter in the toolbar: roaster,
     origin, process, and roast (hidden on the roast-type pages; the decaf
@@ -397,7 +420,7 @@ footer. React is available only as the runtime for shadcn/ui components
     product's core comparison); rows with no value for the sort column stay
     at the bottom either way
   - The row with the lowest €/100g carries a "Best value" badge and a light
-    muted tint (only with 3+ rows on the page); the price ruler above
+    muted tint (only with 3+ coffees on the page); the price ruler above
     the table uses the same figures
   - Probable scrape errors (one product listing the same price for
     several different weights) still show, but with a "Price unclear"
@@ -588,9 +611,17 @@ pnpm install
 pnpm dev             # astro dev server with live reload
 ```
 
+## Which roasters belong on the site
+
+Coffee roasted in Slovakia belongs on the site, whoever roasts it. A Slovak
+brand whose coffee is roasted by another company stays in (e.g. Habesh Coffee,
+roasted at Be:Café), placed in the brand's own town. Leave a brand out only when
+its coffee is roasted abroad, or it has closed. This holds for both
+`roasters.yaml` and `other-roasters.yaml`.
+
 ## Adding a New Roaster
 
-1. Add entry to `roasters.yaml` (`name`, `slug`, `url`, `scrape_url`, and `metadata.city` — the roastery's Slovak town, required by [`roasters.schema.yaml`](./roasters.schema.yaml) so the roaster shows up on the map)
+1. Add entry to `roasters.yaml`, and delete the roaster from `other-roasters.yaml` if it is there (`name`, `slug`, `url`, `scrape_url`, and `metadata.city` — the roastery's Slovak town, required by [`roasters.schema.yaml`](./roasters.schema.yaml) so the roaster shows up on the map)
 2. If `metadata.city` names a town not already in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there too
 3. Run scraper locally to verify extraction works — this also validates the new entry against `roasters.schema.yaml`
 4. If output is empty, add `scraper: playwright` and re-test

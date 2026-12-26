@@ -72,9 +72,9 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
   project's tokens, motion and strings. shadcn sets the component set and structure; `Design.md` still sets
   every visual value. React (`@astrojs/react`) is the runtime for those components;
   pages stay static, and only the site header, the coffee table and the homepage ridge hydrate in the
-  browser. Custom-drawn exceptions, which have no shadcn equivalent: the Leaflet roaster
+  browser. Custom-drawn exceptions, which have no shadcn equivalent: the MapLibre roaster
   map, the origins choropleth, the homepage map of
-  Slovakia, the price ridge, the signpost plates, the recipe grind scale, and the logo and wordmark.
+  Slovakia, the price ridge, the signpost plates, the recipe grind scale, the recipe finder's trail, and the logo and wordmark.
 
 ## Brand Commitments
 

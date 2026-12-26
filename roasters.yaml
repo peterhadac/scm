@@ -93,7 +93,8 @@ roasters:
   scrape_url: https://www.jungleroastery.sk/kava/
   slug: jungle-roastery
   url: https://thisisjungle.sk/
-- metadata:
+- accept_delist_before: "2026-12-24"  # moved from sweetbeans.coffee to sweetbeans.sk; remove after one good run
+  metadata:
     city: Bratislava
   name: Sweet Beans Coffee
   scrape_url: https://sweetbeans.sk/sk/coffee

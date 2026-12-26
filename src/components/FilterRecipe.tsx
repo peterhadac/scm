@@ -87,10 +87,23 @@ export interface MatchingCoffees {
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
 
+// `run` changes with every choice, which sends the beam down again; `step` is
+// the stop it leaves from.
+interface Beam {
+  step: number;
+  run: string;
+}
+const at = (step: number) => ({ '--i': step }) as React.CSSProperties;
+
+// Water, so it is the brew pages' blue: pale on the dark line, deep on the light one.
+function BeamStop({ step, run }: Beam) {
+  return <span key={run} aria-hidden="true" style={at(step)} className="t-beam-stop pointer-events-none absolute -inset-px rounded-md border-4 border-trail-blue" />;
+}
+
 // The way down from one choice to the next: every option still open is a thin
 // line, the one taken is thick. They turn only below the question, so it never
 // cuts a curve.
-function Route({ from, to, className, children }: { from: [number, number]; to: [number, number]; className?: string; children?: React.ReactNode }) {
+function Route({ from, to, step, run, className, children }: { from: [number, number]; to: [number, number]; className?: string; children?: React.ReactNode } & Beam) {
   const x = ([i, count]: [number, number]) => ((i + 0.5) / count) * 100;
   const line = (i: number) => `M${x(from)} 0V50C${x(from)} 80 ${x([i, to[1]])} 70 ${x([i, to[1]])} 100`;
   return (
@@ -101,18 +114,21 @@ function Route({ from, to, className, children }: { from: [number, number]; to: 
         ))}
         <path key={line(to[0])} d={line(to[0])} vectorEffect="non-scaling-stroke" className="t-route stroke-foreground" strokeWidth="5" />
       </svg>
+      <svg key={run} aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style={at(step)} className="t-beam absolute inset-0 size-full" fill="none">
+        <path d={line(to[0])} vectorEffect="non-scaling-stroke" className="stroke-[#8fc1f5] dark:stroke-trail-blue" strokeWidth="5" />
+      </svg>
       {children}
     </div>
   );
 }
 
-function Fork<V extends string>({ labelledBy, options, value, onChange, render }: {
+function Fork<V extends string>({ labelledBy, options, value, onChange, render, step, run }: {
   labelledBy: string;
   options: readonly V[];
   value: V;
   onChange: (value: V) => void;
   render: (option: V) => React.ReactNode;
-}) {
+} & Beam) {
   return (
     <RadioGroup
       aria-labelledby={labelledBy}
@@ -122,8 +138,9 @@ function Fork<V extends string>({ labelledBy, options, value, onChange, render }
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => (
-        <RadioGroupItem key={o} value={o} className="min-h-14 px-2 py-3 text-center sm:px-3">
+        <RadioGroupItem key={o} value={o} className="relative min-h-14 px-2 py-3 text-center sm:px-3">
           {render(o)}
+          {o === value && <BeamStop step={step} run={run} />}
         </RadioGroupItem>
       ))}
     </RadioGroup>
@@ -160,6 +177,7 @@ export default function FilterRecipe({ lang, coffees }: { lang: Lang; coffees: R
   const [choice, setChoice] = React.useState<Choice>({ taste: 'sweet', roast: 'light', process: 'washed' });
   const { taste, roast, process } = choice;
   const recipe = filterRecipe(choice);
+  const run = `${taste}${roast}${process}`;
   const matching = coffees[process];
   const ratio = (recipe.water / COFFEE_G).toLocaleString(lang, { maximumFractionDigits: 1 });
   const processLabel = (p: Choice['process']) => localizedProcess(p, lang) ?? p;
@@ -184,15 +202,17 @@ export default function FilterRecipe({ lang, coffees }: { lang: Lang; coffees: R
       <div className="grid items-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
           <h1 id="q-taste" className="m-0 mb-8 text-center">{t.taste}</h1>
-          <Fork labelledBy="q-taste" options={TASTES} value={taste} onChange={(v) => setChoice({ ...choice, taste: v })} render={card} />
-          <Route from={[TASTES.indexOf(taste), 3]} to={[ROASTS.indexOf(roast), 3]}>
+          <Fork step={0} run={run} labelledBy="q-taste" options={TASTES} value={taste} onChange={(v) => setChoice({ ...choice, taste: v })} render={card} />
+          <Route step={0} run={run} from={[TASTES.indexOf(taste), 3]} to={[ROASTS.indexOf(roast), 3]}>
             <h2 id="q-roast" className={question}>{t.roast}</h2>
           </Route>
-          <Fork labelledBy="q-roast" options={ROASTS} value={roast} onChange={(v) => setChoice({ ...choice, roast: v })} render={card} />
-          <Route from={[ROASTS.indexOf(roast), 3]} to={[PROCESSES.indexOf(process), 4]}>
+          <Fork step={1} run={run} labelledBy="q-roast" options={ROASTS} value={roast} onChange={(v) => setChoice({ ...choice, roast: v })} render={card} />
+          <Route step={1} run={run} from={[ROASTS.indexOf(roast), 3]} to={[PROCESSES.indexOf(process), 4]}>
             <h2 id="q-process" className={question}>{t.process}</h2>
           </Route>
           <Fork
+            step={2}
+            run={run}
             labelledBy="q-process"
             options={PROCESSES}
             value={process}
@@ -203,13 +223,14 @@ export default function FilterRecipe({ lang, coffees }: { lang: Lang; coffees: R
               </Badge>
             )}
           />
-          <Route from={[PROCESSES.indexOf(process), 4]} to={[0, 1]} className="h-20 lg:hidden">
+          <Route step={2} run={run} from={[PROCESSES.indexOf(process), 4]} to={[0, 1]} className="h-20 lg:hidden">
             <p className="relative m-0 bg-background px-2 text-sm text-muted-foreground">{t.unknown}</p>
           </Route>
           <p className="m-0 mt-4 text-center text-sm text-muted-foreground max-lg:hidden">{t.unknown}</p>
         </div>
 
-        <section aria-labelledby="recipe" className="rounded-md bg-spruce p-6 text-white lg:sticky lg:top-24 short:static dark:bg-muted">
+        <section aria-labelledby="recipe" className="relative rounded-md bg-spruce p-6 text-white lg:sticky lg:top-24 short:static dark:bg-muted">
+          <BeamStop step={3} run={run} />
           <h2 id="recipe" className="m-0 mb-4">{t.recipe}</h2>
           <p role="status" className="sr-only">
             {`${recipe.temp} °C, ${recipe.microns} µm, ${COFFEE_G} g : ${recipe.water} g`}

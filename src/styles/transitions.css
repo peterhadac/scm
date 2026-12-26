@@ -256,6 +256,20 @@
     animation: t-route 400ms var(--motion-ease) backwards;
   }
 
+  /* Animated beam (21st.dev, shadcnspace/animated-beam-06): a pulse runs down
+     the trail and each stop lights up as it passes. --i is the stop. A moving
+     mask instead of the original's dashes, which a stretched SVG distorts.
+     One pass per choice: looping motion would need a pause button. */
+  .t-beam {
+    mask: linear-gradient(transparent, #000 40% 60%, transparent) 0 -100% / 100% 50% no-repeat;
+    animation: t-beam 600ms linear calc(var(--i) * 700ms + 200ms);
+  }
+
+  .t-beam-stop {
+    opacity: 0;
+    animation: t-beam-stop 800ms ease-out calc(var(--i) * 700ms);
+  }
+
   /* Card resize, for the parts of a bar */
   .t-resize {
     transition: flex-grow 300ms var(--motion-ease);
@@ -346,6 +360,19 @@
     translate: 0 0.52em;
     scale: 0.7;
     filter: blur(2px);
+  }
+}
+
+@keyframes t-beam {
+  to {
+    mask-position: 0 200%;
+  }
+}
+
+@keyframes t-beam-stop {
+  20%,
+  60% {
+    opacity: 1;
   }
 }
 

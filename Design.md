@@ -102,6 +102,7 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Footer name lit around the cursor | Hover: 120 ms in, 200 ms out | `t-spotlight` |
 | Recipe finder: numbers | Number pop-in | `t-digit`, digits keyed by value |
 | Recipe finder: the way taken | Checkbox check (drawn stroke) | `t-route`, re-key to replay |
+| Recipe finder: water down the trail | Animated beam (21st.dev, chosen by the owner) | `t-beam`, `t-beam-stop`; one pass per choice, never looping |
 | Recipe finder: pours | Card resize | `t-resize` |
 
 One exception, chosen by the owner from 21st.dev: the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.

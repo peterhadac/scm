@@ -318,6 +318,13 @@ NON_COFFEE_KEYWORDS = (
     "eureka mignon",
     "bezzera",
     "rocket appartamento",
+    "rocket espresso",
+    "moccamaster",
+    "urnex",
+    "podstavec",
+    "ponozky",
+    "batoh",
+    "granola",
     # consumables / accessories that aren't coffee
     "filtracne papiere",
     "filter papers",
@@ -338,6 +345,8 @@ NON_COFFEE_KEYWORDS = (
     "cascara",
     "matcha",
     "rooibos",
+    "black tea",
+    "green tea",
     # unroasted beans
     "neprazen",
     "zelena kava",
@@ -1205,7 +1214,7 @@ def extract_woocommerce_variations(soup):
             labels = [variant_label]
             # The roast axis beats any other (grind) as the variant; "" means
             # WooCommerce "any", so every option of its <select> is on sale.
-            roast_key = next((k for k in attributes if "prazenie" in k.lower()), None)
+            roast_key = next((k for k in attributes if "prazeni" in k.lower()), None)
             if roast_key:
                 values = [attributes[roast_key]]
                 select = soup.find("select", attrs={"name": roast_key})
@@ -1661,8 +1670,13 @@ async def extract_shopify_variations(crawler, html, product_url, throttle=None):
         return []
     if not result or not result.success:
         return []
+    body = result.html or ""
+    if body.lstrip().startswith("<"):
+        # The browser crawler returns JSON wrapped in its viewer's <pre>.
+        pre = BeautifulSoup(body, HTML_PARSER).find("pre")
+        body = pre.get_text() if pre else ""
     try:
-        data = json.loads(result.html or "")
+        data = json.loads(body)
     except (ValueError, TypeError):
         return []
     if not isinstance(data, dict):
@@ -1738,8 +1752,8 @@ PROCESS_KEYWORDS = (
     ("carbonic-maceration", ("carbonic maceration", "karbonick")),
     ("wet-hulled", ("wet-hull", "wet hull", "giling basah")),
     ("honey", ("honey", "medov", "pulped natural", "semi-washed", "semi washed")),
-    ("washed", ("washed", "umyt", "mokr")),
-    ("natural", ("natural", "prírodn", "prirodn", "suchá", "sucha", "dry process")),
+    ("washed", ("washed", "umyt", "premyt", "mokr")),
+    ("natural", ("natural", "naturál", "prírodn", "prirodn", "suchá", "sucha", "suché", "suche", "suchý", "suchy", "dry process")),
 )
 
 

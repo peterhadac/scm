@@ -54,12 +54,19 @@ roasters:
     city: Bratislava
   name: Black.
   scrape_url: https://www.black.sk/sk/e-shop
+  selectors:
+    name: .ps-product__title
+    price: .ps-product__price .price
+    weight: .ps-variant--size.f-active
   slug: black
   url: https://black.sk/
 - metadata:
     city: Bratislava
   name: Blue Mondays Coffee
   scrape_url: https://bluemondays.sk/collections/all
+  roast_type_urls:
+    espresso: https://bluemondays.sk/collections/moderne-espresso
+    filter: https://bluemondays.sk/collections/kavy-na-filter
   slug: blue-mondays-coffee
   url: https://bluemondayscoffee.com/
 - metadata:
@@ -114,6 +121,9 @@ roasters:
     city: Liptovský Mikuláš
   name: Karma Coffee
   scrape_url: https://www.karmacoffee.sk/nasa-kava/
+  selectors:
+    name: .elementor-element-6754227
+    price: .elementor-element-459a65b
   slug: karma-coffee
   url: https://www.karmacoffee.sk/
 - metadata:

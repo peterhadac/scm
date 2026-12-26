@@ -2,6 +2,8 @@
 
 A per-product scraping pipeline: crawl4ai **discovers** product URLs on each roaster's listing page, then **fetches detail** for each one individually, skipping unchanged pages via a content hash. Implemented in `scraper/scrape.py`; verified end-to-end against a real roaster site (Jungle Roastery) — see [Open follow-up work](#open-follow-up-work) for what's still outstanding.
 
+> Extraction is moving from the LLM to fixed rules (`scraper/rules.py`): see [ADR 0001](./docs/adr/0001-no-ai-in-extraction.md). This document describes the LLM pipeline, which is still the one that runs.
+
 ## Overview
 
 The scraper used to be single-phase: one LLM call per roaster, fed the whole listing page's HTML. That couldn't tell "a product disappeared" from "the whole roaster failed to load," couldn't skip LLM calls for unchanged pages, and couldn't represent a coffee sold in more than one package size.

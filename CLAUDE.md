@@ -10,6 +10,9 @@ Daily-scraped catalogue of coffees available on the Slovak market, scraped from 
 roasters.yaml          ← seed list of roasters + per-site scraper overrides + slug/metadata
 scraper/
   scrape.py            ← main entrypoint: crawl4ai discover → hash-gate → AI extract → normalize/validate → products.yaml
+  rules.py             ← reads a product page with fixed rules, no AI (not used by the scrape yet, see below)
+  compare_rules.py     ← report: what rules.py reads vs what data/products.yaml stores
+  fixtures/            ← trimmed real shop pages for test_rules.py
   pyproject.toml       ← uv project: runtime deps + pytest dev dep
   uv.lock              ← pinned lockfile
 data/
@@ -136,8 +139,9 @@ roasters:
 
 Every entry is validated against [`roasters.schema.yaml`](./roasters.schema.yaml) (via `jsonschema.validate` in `load_roasters()`, `scraper/scrape.py`) — a malformed entry raises immediately rather than being scraped with bad config. `slug` is the stable key `data/products.yaml` is keyed on (lowercase-kebab of the name). `url` is the roaster's canonical site link; `scrape_url` is the discovery entry point the scraper crawls for product links — usually the same page, but point it at the actual shop/listing page when the homepage doesn't link to every product. `metadata.city` (the roaster's Slovak town/city) is **required** — it's not read by the scraper itself, but the roaster map (`src/components/RoasterMap.astro` / `src/lib/mapData.ts`) needs it to place every roaster; a roaster missing it used to silently fall into the map's "not on the map yet" list instead of failing the scrape run (issue: `roasters.yaml` accumulated 16 such roasters before the schema made it required). If the city isn't already in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there too. Add `scraper: playwright` to any roaster that requires JavaScript rendering (selects crawl4ai's browser-backed crawler instead of the HTTP one). `roast_type_urls` (optional, mapping of `roast_type` value → category URL, e.g. `{espresso: <url>, filter: <url>}` — `nespresso`/`drip-bag` keys work too) is for sites (Shopify collections, Shoptet category pages) that only reveal a product's roast type through which category page links to it, never on the product page itself — the scraper crawls each configured category and uses it as a last-resort `roast_type` fallback (see `discover_roast_type_hints()` in `scraper/scrape.py`).
 
-Two more optional keys:
+More optional keys:
 
+- `selectors` (`name`, `price`, `weight`): CSS selectors for `scraper/rules.py`, for a shop no shared rule can read. Each must match the element holding only that fact.
 - `extra_scrape_urls` (list): further listing pages whose product links are unioned with `scrape_url`'s, for a site with no single page that lists every coffee. If any of them can't be read, the run is `partial`.
 - `accept_delist_before` (quoted `"YYYY-MM-DD"`): one-off acceptance of a real catalogue change that the mass-delist guard keeps reporting as `suspect`. Entries last seen before that date no longer count towards the guard, so they are dropped. First check that the old URLs are really gone and that discovery finds the current catalogue (Kaffa's `suspect` turned out to be a listing that showed only 12 products). Remove the key after one good run.
 
@@ -198,6 +202,14 @@ happened.
    `data/scrape_status.yaml` after the scraper runs and opens (or comments
    on, to avoid duplicate spam) a `gh issue` titled `Roaster health: <name>`
    for each one.
+
+### Extraction rules (`scraper/rules.py`, replacing the LLM)
+
+Extraction is moving off AI ([ADR 0001](./docs/adr/0001-no-ai-in-extraction.md); terms in [`GLOSSARY.md`](./GLOSSARY.md)). The scrape still uses the LLM below until the switch-over PR; the daily `scrape.yml` schedule is disabled on GitHub until then.
+
+- `read_page()` returns `coffee`, `not_a_product` or `unclear`, plus `gaps` (facts the page doesn't state). It never guesses a fact, and a page that contradicts itself (name says Colombia, origin row says Mexico) is a gap too. Normalizing is still `normalize_products()`.
+- Shared rules cover WooCommerce, Shoptet, Upgates, Shopify, PrestaShop, JSON-LD, microdata and "label: value" text. A shop none of them can read gets `selectors` in `roasters.yaml`.
+- **Changing a rule:** run `uv run --directory scraper python compare_rules.py --pages /tmp/pages --report /tmp/report.md` before and after (`--pages` reuses fetched HTML, `--only NAME` limits it to one roaster), and add the page that needed the rule to `scraper/fixtures/` and `test_rules.py`, trimmed, with facts checked by hand.
 
 ### LLM extraction (OpenRouter)
 One call per product page's markdown via [OpenRouter](https://openrouter.ai/)'s OpenAI-compatible `/chat/completions` endpoint (`openai` SDK pointed at `base_url="https://openrouter.ai/api/v1"`), model `google/gemini-3.1-flash-lite` with fallback to `google/gemini-2.5-flash-lite` (ordered `MODELS` list, issue #42 — a model-level 404/400 moves to the next model immediately, transient errors retry first; override via the `OPENROUTER_MODELS` env var, comma-separated). The `extract_product` tool (OpenAI function-calling shape: `{"type": "function", "function": {...}}`) is available but not forced — this lets the model decline (plain text reply, no tool call) when a discovered URL turns out to be a category page, the homepage, or something that isn't coffee, rather than fabricating a product from whatever's on the page. The request and the response parser must use the same format: a JSON object written as reply text is an `ExtractionFailed`, never a decline.
@@ -482,8 +494,10 @@ parsing, WooCommerce/Shopify variation extraction, pagination, etc.) — no netw
 access or `OPENROUTER_API_KEY` needed. Run it with:
 
 ```bash
-uv run --directory scraper pytest test_scrape.py -v
+uv run --directory scraper pytest
 ```
+
+`scraper/test_rules.py` covers the extraction rules against the pages in `scraper/fixtures/`.
 
 Site-side, `e2e/coffee-table.spec.ts` is a Playwright smoke suite (issue #43)
 covering the table island's client logic against the real built site: rows

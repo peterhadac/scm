@@ -254,6 +254,9 @@ export const ORIGIN_LABELS: Record<string, Record<Lang, string>> = {
   Myanmar: { en: 'Myanmar', sk: 'Mjanmarsko' },
   Laos: { en: 'Laos', sk: 'Laos' },
   'Timor-Leste': { en: 'Timor-Leste', sk: 'Východný Timor' },
+  Nepal: { en: 'Nepal', sk: 'Nepál' },
+  Venezuela: { en: 'Venezuela', sk: 'Venezuela' },
+  'Puerto Rico': { en: 'Puerto Rico', sk: 'Portoriko' },
   Blend: { en: 'Blend', sk: 'Zmes' },
 };
 

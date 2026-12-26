@@ -136,8 +136,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     <script is:inline>
       // Persists the visited locale (localStorage — no server for a cookie)
       // and redirects to the stored locale's mirror of the current path on
-      // load, same behavior as the old Starlight-era script (see
-      // docs/superpowers/specs). Every page has a 1:1 /sk/ counterpart.
+      // load. Every page has a 1:1 /sk/ counterpart.
       // Only writes localStorage on the very first visit or on an explicit
       // .lang-switch click (mirroring the old script's change-event-only
       // write) — writing on every load would make the switcher unusable

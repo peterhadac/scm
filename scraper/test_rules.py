@@ -9,8 +9,10 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
+from bs4 import BeautifulSoup
 
 import compare_rules
+import normalize
 import rules
 import scrape
 
@@ -69,7 +71,7 @@ def test_reads_every_fact_from_a_real_page(fixture, slug, name, expected):
     assert (reading.outcome, reading.name, reading.gaps) == (rules.COFFEE, name, [])
     assert facts(reading) == expected
     for entry in reading.entries:
-        scrape.validate_entry(dict(entry, page_hash="x"))
+        scrape.validate_entry(entry)
 
 
 @pytest.mark.parametrize(
@@ -105,7 +107,12 @@ def test_page_that_sells_nothing_is_not_a_coffee():
 
 
 def test_several_sizes_with_one_price_flag_the_weight():
-    reading = read(page("<p>Praženie: espresso</p><p>250 g</p><p>1 kg</p>"))
+    reading = read(page("<p>Praženie: espresso</p><p>Balenie: 250 g / 1 kg</p>"))
+    assert reading.gaps == ["weight_g"]
+
+
+def test_a_weight_without_a_label_is_not_the_bag():
+    reading = read(page("<p>Praženie: espresso</p><p>Doručenie do</p><p>15 kg</p>"))
     assert reading.gaps == ["weight_g"]
 
 
@@ -133,7 +140,7 @@ def test_name_is_the_heading_that_starts_the_title():
 
 
 def test_origin_can_come_from_the_page_title():
-    html = page("<p>ROAST</p><p>Praženie: filter</p><p>200 g</p>", name="EDILBERTO").replace("<title>", "<title>PERU ")
+    html = page("<p>ROAST</p><p>Praženie: filter</p><p>Balenie: 200 g</p>", name="EDILBERTO").replace("<title>", "<title>PERU ")
     assert facts(read(html))[0][0] == "Peru"
 
 
@@ -143,27 +150,34 @@ def test_origin_can_come_from_the_page_title():
      ("Raisin honey", "honey"), ("80", None)],
 )
 def test_process_labels(value, expected):
-    body = f"<p>Spracovanie:</p><p>{value}</p><p>Praženie: espresso</p><p>250 g</p>"
+    body = f"<p>Spracovanie:</p><p>{value}</p><p>Praženie: espresso</p><p>Balenie: 250 g</p>"
     assert facts(read(page(body)))[0][1] == expected
 
 
 def test_process_label_with_a_suffix():
-    body = "<p>Spôsob spracovania - metóda</p><p>:</p><p>Natural (suchá)</p><p>Praženie: espresso</p><p>250 g</p>"
+    body = "<p>Spôsob spracovania - metóda</p><p>:</p><p>Natural (suchá)</p><p>Praženie: espresso</p><p>Balenie: 250 g</p>"
     assert facts(read(page(body)))[0][1] == "natural"
 
 
-async def test_shopify_tiers_survive_the_browser_crawlers_json_viewer():
-    class Crawler:
-        async def arun(self, url, config=None):
-            body = '{"variants": [{"title": "200 g / Filter", "price": 1450}]}'
-            return SimpleNamespace(success=True, html=f"<html><body><pre>{body}</pre></body></html>")
+def shopify(variants, currency="EUR"):
+    meta = f'var meta = {{"product":{{"id":1,"variants":{variants}}},"page":{{}}}};'
+    return BeautifulSoup(f'<script>Shopify.currency = {{"active":"{currency}"}};</script><script>{meta}</script>', "lxml")
 
-    tiers = await scrape.extract_shopify_variations(Crawler(), "cdn.shopify.com", "https://shop.test/products/x", [True])
-    assert tiers == [{"weight_g": 200, "price": 14.5, "variant": "Filter"}]
+
+def test_shopify_tiers_come_from_the_page_itself():
+    variants = '[{"price":1450,"public_title":"Filter / 200g"},{"price":2900,"public_title":"500 g / Espresso"},{"price":100,"public_title":null}]'
+    assert normalize.extract_shopify_variations(shopify(variants)) == [
+        {"weight_g": 200, "price": 14.5, "variant": "Filter"},
+        {"weight_g": 500, "price": 29.0, "variant": "Espresso"},
+    ]
+
+
+def test_shopify_prices_in_another_currency_are_ignored():
+    assert normalize.extract_shopify_variations(shopify('[{"price":1450,"public_title":"200g"}]', "USD")) == []
 
 
 def test_a_page_that_recommends_both_methods_is_flagged():
-    body = "<p>Ideálna na espresso. Vhodná na filter.</p><p>250 g</p>"
+    body = "<p>Ideálna na espresso. Vhodná na filter.</p><p>Balenie: 250 g</p>"
     # The stated-label rule reads "vhodná na filter" first; plain advice for both settles nothing.
     assert read(page(body.replace("Vhodná", "Odporúčame ju"))).gaps == ["roast_type"]
 
@@ -204,8 +218,8 @@ async def test_comparison_survives_a_shop_whose_listing_fails(monkeypatch):
 
 
 def test_comparison_verdicts():
-    good = read(page("<p>Praženie: espresso</p><p>250 g</p>"))
-    bad = read(page("<p>250 g</p>"))
+    good = read(page("<p>Praženie: espresso</p><p>Balenie: 250 g</p>"))
+    bad = read(page("<p>Balenie: 250 g</p>"))
     stored = [dict(good.entries[0])]
     assert compare_rules.compare_url(stored, good) == ("same", [])
     assert compare_rules.compare_url([dict(stored[0], origin="Kenya")], good) == ("differs", ["origin"])

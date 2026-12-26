@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 import compare_rules
 import rules
@@ -53,6 +54,11 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
          [("Blend", "other", "filter", [(200, 16.2), (500, 35.1), (1000, 53.1)])]),
         ("microdata", "coffeein", "Káva 15 rokov COFFEEIN Espresso (200 g, zrnková káva)",
          [("Blend", None, "espresso", [(200, 8.49)])]),
+        ("roast_recommended", "two-hands", "Brazil Doce Diamntina",
+         [("Brazil", "natural", "espresso", [(200, 10.5), (500, 20.0), (1000, 32.0)])]),
+        # Sold once for automatic and once for espresso machines, at the same prices.
+        ("roast_automat", "diamonds-roastery", "Guatemala Molino - zrnková káva",
+         [("Guatemala", "washed", "espresso", [(250, 10.0), (500, 20.0), (1000, 38.0)] * 2)]),
         ("selectors_black", "black", "blend • juicy pussy", [("Blend", None, "filter", [(200, 13.5)])]),
         ("selectors_karma", "karma-coffee", "FUNKY FILTER",
          [("Colombia", "natural", "filter", [(250, 14.0)]), ("Colombia", "natural", "espresso", [(250, 14.0)])]),
@@ -141,6 +147,11 @@ def test_process_labels(value, expected):
     assert facts(read(page(body)))[0][1] == expected
 
 
+def test_process_label_with_a_suffix():
+    body = "<p>Spôsob spracovania - metóda</p><p>:</p><p>Natural (suchá)</p><p>Praženie: espresso</p><p>250 g</p>"
+    assert facts(read(page(body)))[0][1] == "natural"
+
+
 async def test_shopify_tiers_survive_the_browser_crawlers_json_viewer():
     class Crawler:
         async def arun(self, url, config=None):
@@ -151,6 +162,47 @@ async def test_shopify_tiers_survive_the_browser_crawlers_json_viewer():
     assert tiers == [{"weight_g": 200, "price": 14.5, "variant": "Filter"}]
 
 
+def test_a_page_that_recommends_both_methods_is_flagged():
+    body = "<p>Ideálna na espresso. Vhodná na filter.</p><p>250 g</p>"
+    # The stated-label rule reads "vhodná na filter" first; plain advice for both settles nothing.
+    assert read(page(body.replace("Vhodná", "Odporúčame ju"))).gaps == ["roast_type"]
+
+
+def test_duplicate_config_key_is_an_error(tmp_path):
+    config = tmp_path / "roasters.yaml"
+    config.write_text("roasters:\n- name: A\n  slug: a\n  slug: b\n")
+    with pytest.raises(yaml.YAMLError, match="slug"):
+        scrape.load_roasters(config)
+
+
+async def _fetched(statuses):
+    class Crawler:
+        async def arun(self, url, config=None):
+            code = statuses[int(url)]
+            return SimpleNamespace(success=code == 200, html="", error_message=f"HTTP {code}: Unexpected status code")
+
+    urls = [str(i) for i in range(len(statuses))]
+    return [url async for url, _ in compare_rules.fetch_pages(Crawler(), urls, [True])]
+
+
+async def test_comparison_leaves_a_refusing_shop_alone(monkeypatch):
+    monkeypatch.setattr(scrape, "POLITENESS_DELAY_SECONDS", 0)
+    assert len(await _fetched([503] * 9)) == compare_rules.MAX_REFUSALS
+    assert len(await _fetched([404] * 9)) == 9  # dead links, not a refusal
+
+
+async def test_comparison_survives_a_shop_whose_listing_fails(monkeypatch):
+    async def no_listing(*args):
+        return None, "failed"
+
+    async def no_hints(*args):
+        return {}
+
+    monkeypatch.setattr(scrape, "discover_product_urls", no_listing)
+    monkeypatch.setattr(scrape, "discover_roast_type_hints", no_hints)
+    assert await compare_rules.read_roaster(None, {"name": "Shop"}, [], TODAY, None, discover=True) == []
+
+
 def test_comparison_verdicts():
     good = read(page("<p>Praženie: espresso</p><p>250 g</p>"))
     bad = read(page("<p>250 g</p>"))
@@ -159,5 +211,5 @@ def test_comparison_verdicts():
     assert compare_rules.compare_url([dict(stored[0], origin="Kenya")], good) == ("differs", ["origin"])
     assert compare_rules.compare_url(stored, bad) == ("lost", ["roast_type"])
     assert compare_rules.compare_url([{"status": "not_a_product"}], good) == ("gained", [])
-    report = compare_rules.build_report({"Shop": [("u1", stored, good), ("u2", stored, bad), ("u3", stored, None)]})
+    report = compare_rules.build_report({"Shop": [("u1", stored, good), ("u2", stored, bad), ("u3", stored, None), ("u4", [], good)]})
     assert "**1 of 2** (50%)" in report

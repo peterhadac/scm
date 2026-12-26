@@ -44,7 +44,7 @@ COFFEE, NOT_COFFEE, UNCLEAR = "coffee", "not_a_product", "unclear"
 ORIGIN_LABELS = r"krajina(?: povodu)?|povod(?: kavy)?|origin|country(?: of origin)?|zem povodu"
 # A region or a composition resolves only through a country alias in it.
 ORIGIN_DETAIL_LABELS = r"region|oblast|farmar / oblast|zlozenie(?: blendu| zmesi)?|kava|arabica|arabika|farma"
-PROCESS_LABELS = r"(?:sposob |metoda )?spracovani[ea](?: kavy)?|process(?:ing)?(?: method)?"
+PROCESS_LABELS = r"(?:sposob |metoda )?spracovani[ea](?: kavy)?(?: - metoda)?|process(?:ing)?(?: method)?"
 WEIGHT_LABELS = r"hmotnost(?: produktu| balenia| kavy)?|vaha|gramaz|balenie|velkost(?: balenia)?|obsah(?: balenia)?|weight"
 
 # Headings of blocks that show other products.
@@ -64,6 +64,10 @@ DECAF_RE = re.compile(r"(?<![a-z])(?:decaf|bezkofein|bez kofeinu|decaffeinated)"
 WEIGHT_TOKEN_RE = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)?\s*(?:kg|gr|g)\b", re.I)
 # Not a country, so normalize_origin() leaves the origin missing.
 CONFLICT = "conflicting origins"
+# "ideálna voľba pre prípravu espressa": a recommendation in running text.
+RECOMMENDED_RE = re.compile(
+    r"(?:idealn\w+|odporucame ju|odporucame|vhodn\w+|hodi|volb\w+)\s+(?:\w+\s+){0,2}?(?:na|pre)\s+(?:pripravu\s+)?(espress|filt)"
+)
 PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
 UNIT_LINE_RE = re.compile(r"^(?:kg|gr|g)$", re.I)
 # Several bags sold together: one bag's weight isn't what the price buys.
@@ -308,7 +312,11 @@ def find_process(lines, name):
 def find_roast(soup, own, name):
     if OMNI_SENTENCE_RE.search(_fold(own.get_text(" "))):
         return "omni"
-    return extract_stated_roast_type(own) or _name_roast_type(_page_title(soup))
+    stated = extract_stated_roast_type(own) or _name_roast_type(_page_title(soup))
+    if stated:
+        return stated
+    advised = set(RECOMMENDED_RE.findall(_fold(own.get_text(" "))))
+    return {"espress": "espresso", "filt": "filter"}[advised.pop()] if len(advised) == 1 else None
 
 
 def find_category_roast(soup):

@@ -141,6 +141,8 @@ roasters:
   scrape_url: https://www.conceptcoffee.sk/espresso/
   extra_scrape_urls:
   - https://www.conceptcoffee.sk/filter/
+  # 2026-12-26: the 11 stored links missing from the shop's listing are 404
+  accept_delist_before: '2026-12-26'
   slug: concept-coffee-roasters
   url: https://www.conceptcoffee.sk/
 - metadata:
@@ -172,6 +174,9 @@ roasters:
     city: Kamanová
   name: Incuple
   scrape_url: https://incuple.sk/obchod/
+  roast_type_urls:
+    espresso: https://incuple.sk/kategoria-produktu/kava-na-espresso/
+    filter: https://incuple.sk/kategoria-produktu/kava/kava-na-filter/
   slug: incuple
   url: https://incuple.sk/
 - metadata:
@@ -198,6 +203,8 @@ roasters:
   - https://www.doraz.sk/limitky/
   - https://www.doraz.sk/edicia-takoj/
   - https://www.doraz.sk/vhodne-na-filter/
+  # 2026-12-26: new shop, every stored link but the front pages is 404
+  accept_delist_before: '2026-12-26'
   slug: doraz
   url: https://doraz.sk/
 - metadata:

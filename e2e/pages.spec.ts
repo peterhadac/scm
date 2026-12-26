@@ -123,12 +123,18 @@ test('the brew timer follows the recipe, pauses and finishes', async ({ page }) 
   const timer = page.locator('section[aria-labelledby="timer"]');
   await timer.scrollIntoViewIfNeeded();
   await expect(page.locator('astro-island', { has: timer })).not.toHaveAttribute('ssr', '');
+  const current = timer.locator('[aria-current="step"]');
+  await timer.getByRole('button', { name: '2', exact: true }).click();
+  await expect(timer).toContainText('18 g coffee, 300 g water');
+  await expect(current).toContainText('add 18 g of coffee');
   await timer.getByRole('button', { name: 'Start timer' }).click();
+  await expect(timer.getByRole('button', { name: '1', exact: true })).toBeDisabled();
   await page.clock.runFor(50_000);
   await expect(timer.getByRole('timer')).toHaveText('0:50');
-  await expect(timer.getByRole('status')).toHaveText('Pour slowly to 150 g');
-  // 30 g from the bloom, plus 5 s of the 30 s pour up to 150 g.
-  await expect(timer).toContainText('Water: 50 / 250 g');
+  await expect(timer.getByRole('status')).toHaveText('Pour slowly to 180 g');
+  await expect(current).toContainText('(180 g) in slow circles');
+  // 36 g from the bloom, plus 5 s of the 30 s pour up to 180 g.
+  await expect(timer).toContainText('Water: 60 / 300 g');
   await timer.getByRole('button', { name: 'Pause' }).click();
   await page.clock.runFor(60_000);
   await expect(timer.getByRole('timer')).toHaveText('0:50');
@@ -136,7 +142,7 @@ test('the brew timer follows the recipe, pauses and finishes', async ({ page }) 
   await page.clock.runFor(200_000);
   await expect(timer.getByRole('timer')).toHaveText('3:30');
   const water = timer.locator('[data-water]');
-  await expect(timer).toContainText('Water: 250 / 250 g');
+  await expect(timer).toContainText('Water: 300 / 300 g');
   await expect(water).toHaveCSS('clip-path', 'inset(10% 0px 0px)');
   await timer.getByRole('button', { name: 'Reset' }).click();
   await expect(timer.getByRole('timer')).toHaveText('0:00');

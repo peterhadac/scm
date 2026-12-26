@@ -338,6 +338,9 @@ footer. React is available only as the runtime for shadcn/ui components
   - `brew-methods/[method].astro`: `BrewPage.astro`, data in
     `src/lib/recipes.ts`; `times` there drives `BrewTimer.tsx` (absent for
     cold brew), and its `pours` set how high the water stands.
+    The timer asks for the number of cups first (`servings` rows up to
+    `times.maxCups`), scales every amount to it, and shows the method's steps
+    beside the clock with the current one marked.
   - `this-week.astro` (`WeeklyDigest.astro`): price changes on one signpost,
     one plate per coffee (`changesByCoffee()` in `src/lib/digest.ts` joins its
     bag sizes; a coffee sold in both roasts counts once). When no shop was read inside the

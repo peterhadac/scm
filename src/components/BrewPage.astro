@@ -25,7 +25,7 @@ const T = {
     ratio: 'Ratio',
     temp: 'Temperature',
     time: 'Time',
-    scale: 'The brown strip is the coffee’s real share of the weight.',
+    scale: 'The basic recipe. The brown strip is the coffee’s real share of the weight.',
     steps: 'Method',
     grind: 'Grind',
     fine: 'fine',
@@ -43,7 +43,7 @@ const T = {
     ratio: 'Pomer',
     temp: 'Teplota',
     time: 'Čas',
-    scale: 'Hnedý pás je skutočný podiel kávy na hmotnosti.',
+    scale: 'Základný recept. Hnedý pás je skutočný podiel kávy na hmotnosti.',
     steps: 'Postup',
     grind: 'Mletie',
     fine: 'jemné',
@@ -114,27 +114,37 @@ const beanScales = [
     </div>
   </section>
 
-  <section class="mt-16" aria-labelledby="steps">
-    <h2 id="steps" class="sr-only">{T.steps}</h2>
-    <ol class="m-0 list-none p-0">
-      {
-        recipe.steps[lang].map((step, i) => (
-          <li class="grid grid-cols-[3rem_1fr] items-baseline gap-4 border-b py-5 sm:grid-cols-[6rem_1fr]">
-            <span aria-hidden="true" class="font-display text-5xl leading-none font-extrabold sm:text-6xl">
-              {i + 1}
-            </span>
-            <span class="max-w-[44ch] text-xl leading-snug sm:text-2xl">{step}</span>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="mt-4 mb-0 text-sm text-muted-foreground">
-      {T.basedOn}{' '}
-      <TextLink href={recipe.basedOn.href}>{recipe.basedOn.label[lang]}</TextLink>
-    </p>
-  </section>
-
-  {recipe.times && <BrewTimer client:visible lang={lang} times={recipe.times} />}
+  {
+    recipe.times ? (
+      <BrewTimer
+        client:visible
+        lang={lang}
+        times={recipe.times}
+        method={recipe.steps[lang]}
+        servings={recipe.servings.rows.slice(0, recipe.times.maxCups)}
+      />
+    ) : (
+      <section class="mt-16" aria-labelledby="steps">
+        <h2 id="steps" class="sr-only">{T.steps}</h2>
+        <ol class="m-0 list-none p-0">
+          {
+            recipe.steps[lang].map((step, i) => (
+              <li class="grid grid-cols-[3rem_1fr] items-baseline gap-4 border-b py-5 sm:grid-cols-[6rem_1fr]">
+                <span aria-hidden="true" class="font-display text-5xl leading-none font-extrabold sm:text-6xl">
+                  {i + 1}
+                </span>
+                <span class="max-w-[44ch] text-xl leading-snug sm:text-2xl">{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    )
+  }
+  <p class="mt-4 mb-0 text-sm text-muted-foreground">
+    {T.basedOn}{' '}
+    <TextLink href={recipe.basedOn.href}>{recipe.basedOn.label[lang]}</TextLink>
+  </p>
 
   <section class="full-bleed mt-16 bg-spruce py-12 text-white dark:bg-muted" aria-labelledby="grind">
     <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-4 px-4 sm:px-6">

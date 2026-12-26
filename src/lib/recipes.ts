@@ -11,6 +11,8 @@ import type { Lang } from './i18n';
 // When to do what, in seconds from the first pour. Taken from the steps.
 export interface BrewTimes {
   total: number;
+  // The most cups these times still suit in one go.
+  maxCups: number;
   steps: { at: number; text: Record<Lang, string> }[];
   // Each pour, and what the scale reads (g) when it ends. Where the recipe
   // doesn't say how long a pour takes (V60 bloom, French press), `to` is a
@@ -37,6 +39,10 @@ export interface Recipe {
   grindBand: [number, number];
   c40: string;
   c2: string;
+  // With `times`, the first step is the preparation and the next ones match
+  // `times.steps` one to one; a step after those is for when time is up.
+  // Texts there hold amounts as `{coffee}` or `{150}` (g of water in the
+  // recipe as published); `scaleText` turns them into the chosen cups'.
   steps: Record<Lang, string[]>;
   // Absent when nobody would stand and wait (cold brew).
   times?: BrewTimes;
@@ -52,6 +58,9 @@ export function pouredAt(pours: BrewTimes['pours'], elapsed: number): number {
   }
   return before;
 }
+
+export const scaleText = (text: string, coffee: number, scale: number) =>
+  text.replace(/\{(\w+)\}/g, (_, amount) => String(amount === 'coffee' ? coffee : Math.round(Number(amount) * scale)));
 
 export const RECIPES: Record<string, Recipe> = {
   v60: {
@@ -90,27 +99,28 @@ export const RECIPES: Record<string, Recipe> = {
     c2: '17–19',
     steps: {
       en: [
-        'Rinse the paper filter, add coffee, make a well in the middle.',
-        'Bloom: pour 2× the coffee weight (30 g) of water, swirl, wait 45 s.',
-        'Pour to 60 % of total (150 g) in slow circles by ~1:15.',
-        'Top up to 250 g by ~1:45, stir once, swirl gently.',
+        'Rinse the paper filter, add {coffee} g of coffee, make a well in the middle.',
+        'Bloom: pour 2× the coffee weight ({30} g) of water, swirl, wait 45 s.',
+        'Pour to 60 % of total ({150} g) in slow circles by ~1:15.',
+        'Top up to {250} g by ~1:45, stir once, swirl gently.',
         'Drawdown should finish around 3:00–3:30. Finer if sour, coarser if bitter.',
       ],
       sk: [
-        'Prepláchnite papierový filter, nasypte kávu, urobte v strede jamku.',
-        'Bloom: zalejte 2× hmotnosť kávy (30 g) vody, zakrúžte, počkajte 45 s.',
-        'Do ~1:15 dolejte pomalými kruhmi na 60 % celku (150 g).',
-        'Do ~1:45 dolejte na 250 g, raz premiešajte, jemne zakrúžte.',
+        'Prepláchnite papierový filter, nasypte {coffee} g kávy, urobte v strede jamku.',
+        'Bloom: zalejte 2× hmotnosť kávy ({30} g) vody, zakrúžte, počkajte 45 s.',
+        'Do ~1:15 dolejte pomalými kruhmi na 60 % celku ({150} g).',
+        'Do ~1:45 dolejte na {250} g, raz premiešajte, jemne zakrúžte.',
         'Pretečenie má skončiť okolo 3:00–3:30. Kyslé → jemnejšie, horké → hrubšie.',
       ],
     },
     times: {
       total: 210,
+      maxCups: 4,
       pours: [{ from: 0, to: 10, grams: 30 }, { from: 45, to: 75, grams: 150 }, { from: 75, to: 105, grams: 250 }],
       steps: [
-        { at: 0, text: { en: 'Pour 30 g of water and swirl', sk: 'Zalejte 30 g vody a zakrúžte' } },
-        { at: 45, text: { en: 'Pour slowly to 150 g', sk: 'Pomaly dolejte na 150 g' } },
-        { at: 75, text: { en: 'Top up to 250 g', sk: 'Dolejte na 250 g' } },
+        { at: 0, text: { en: 'Pour {30} g of water and swirl', sk: 'Zalejte {30} g vody a zakrúžte' } },
+        { at: 45, text: { en: 'Pour slowly to {150} g', sk: 'Pomaly dolejte na {150} g' } },
+        { at: 75, text: { en: 'Top up to {250} g', sk: 'Dolejte na {250} g' } },
         { at: 105, text: { en: 'Stir once, swirl, let it drain', sk: 'Raz premiešajte, zakrúžte a nechajte pretiecť' } },
       ],
       done: {
@@ -153,23 +163,24 @@ export const RECIPES: Record<string, Recipe> = {
     c2: '14–16',
     steps: {
       en: [
-        'Standard (upright) position, rinsed paper filter.',
-        'Add coffee, pour all 200 g of water within ~15 s.',
+        'Standard (upright) position, rinsed paper filter, {coffee} g of coffee. Two cups need the Aeropress XL.',
+        'Pour all {200} g of water within ~15 s.',
         'Stir 3× gently, cap on, steep to 2:00.',
         'Press slowly for ~30 s, stopping at the hiss.',
       ],
       sk: [
-        'Štandardná (vzpriamená) poloha, prepláchnutý papierový filter.',
-        'Nasypte kávu a do ~15 s zalejte všetkých 200 g vody.',
+        'Štandardná (vzpriamená) poloha, prepláchnutý papierový filter, {coffee} g kávy. Na dve šálky treba Aeropress XL.',
+        'Do ~15 s zalejte všetkých {200} g vody.',
         'Trikrát jemne premiešajte, nasaďte piest, lúhujte do 2:00.',
         'Tlačte pomaly ~30 s a zastavte pri zasyčaní.',
       ],
     },
     times: {
       total: 150,
+      maxCups: 2,
       pours: [{ from: 0, to: 15, grams: 200 }],
       steps: [
-        { at: 0, text: { en: 'Pour all 200 g of water', sk: 'Zalejte všetkých 200 g vody' } },
+        { at: 0, text: { en: 'Pour all {200} g of water', sk: 'Zalejte všetkých {200} g vody' } },
         { at: 15, text: { en: 'Stir 3 times, cap on, let it steep', sk: 'Trikrát premiešajte, nasaďte piest a lúhujte' } },
         { at: 120, text: { en: 'Press slowly, stop at the hiss', sk: 'Tlačte pomaly a zastavte pri zasyčaní' } },
       ],
@@ -216,13 +227,15 @@ export const RECIPES: Record<string, Recipe> = {
     c2: '26–29',
     steps: {
       en: [
-        'Add coffee, pour all the water, steep 4 minutes.',
+        'Add {coffee} g of coffee to the press.',
+        'Pour all {500} g of water, steep 4 minutes.',
         'Stir the crust, scoop off the foam and floating grounds.',
         'Rest another 5–8 minutes so fines settle.',
         'Press the plunger only to the surface — don\'t plunge through — and pour gently.',
       ],
       sk: [
-        'Nasypte kávu, zalejte všetkou vodou a lúhujte 4 minúty.',
+        'Nasypte do french pressu {coffee} g kávy.',
+        'Zalejte všetkých {500} g vody a lúhujte 4 minúty.',
         'Premiešajte kôrku a zoberte penu s plávajúcimi časticami.',
         'Nechajte ešte 5–8 minút odstáť, aby jemné častice klesli.',
         'Piest zatlačte len po hladinu — nepretláčajte — a nalievajte opatrne.',
@@ -230,10 +243,12 @@ export const RECIPES: Record<string, Recipe> = {
     },
     times: {
       total: 540,
+      maxCups: 6,
       pours: [{ from: 0, to: 30, grams: 500 }],
       steps: [
-        { at: 0, text: { en: 'Pour all the water, let it steep', sk: 'Zalejte všetkou vodou a lúhujte' } },
-        { at: 240, text: { en: 'Stir the crust, scoop off the foam, let it rest', sk: 'Premiešajte kôrku, zoberte penu a nechajte odstáť' } },
+        { at: 0, text: { en: 'Pour all {500} g of water, let it steep', sk: 'Zalejte všetkých {500} g vody a lúhujte' } },
+        { at: 240, text: { en: 'Stir the crust, scoop off the foam', sk: 'Premiešajte kôrku a zoberte penu' } },
+        { at: 300, text: { en: 'Let it rest', sk: 'Nechajte odstáť' } },
       ],
       done: {
         en: 'Ready to pour. Up to 3 minutes more makes it clearer.',

@@ -3,7 +3,7 @@ import { PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import type { Lang } from '@/lib/i18n';
-import { pouredAt, scaleText, type BrewTimes } from '@/lib/recipes';
+import { clock, pouredAt, scaleText, type BrewTimes } from '@/lib/recipes';
 
 const T = {
   en: { heading: 'Brew along', start: 'Start timer', pause: 'Pause', resume: 'Resume', reset: 'Reset', water: 'Water', cups: 'How many cups?', amounts: (c: number, w: number) => `${c} g coffee, ${w} g water`, locked: 'Reset the timer to change it.' },
@@ -11,7 +11,6 @@ const T = {
 };
 
 const TICKS = 60;
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 // Counts up, because recipes say when to pour ("by 1:15"), not how long is left.
 export default function BrewTimer({ lang, times, method, servings }: {

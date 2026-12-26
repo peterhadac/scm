@@ -44,24 +44,27 @@ test('every recipe has a drawing', async ({ page }) => {
   }
 });
 
-// Off ('') while a filter is rinsed, once a plunger goes in and in the fridge.
+// [grams, time] after each step. Both '' while the scale is off: during a
+// rinse and in the fridge. No weight once a plunger goes in. The times are the
+// brew timer's; cold brew has none.
 for (const [method, readings] of [
-  ['v60', ['', 15, 30, 150, 250, 250]],
-  ['aeropress', ['', 14, 200, '', '']],
-  ['french-press', [30, 500, 500, 500, '']],
-  ['cold-brew', [70, 1000, '', '', '']],
+  ['v60', [['', ''], ['15', '0:00'], ['30', '0:45'], ['150', '1:15'], ['250', '1:45'], ['250', '3:30']]],
+  ['aeropress', [['', ''], ['14', '0:00'], ['200', '0:15'], ['', '2:00'], ['', '2:30']]],
+  ['french-press', [['30', '0:00'], ['500', '4:00'], ['500', '5:00'], ['500', '9:00'], ['', '9:00']]],
+  ['cold-brew', [['70', '0:00'], ['1000', '0:00'], ['', ''], ['', ''], ['', '']]],
 ] as const) {
-  test(`the scale weighs the coffee, then the water of each pour: ${method}`, async ({ page }) => {
+  test(`the scale weighs the coffee, then weighs and times each pour: ${method}`, async ({ page }) => {
     await page.goto(`/scm/brew-methods/${method}/`);
     const canvas = page.locator('[data-stage] canvas');
     await expect(canvas).toHaveAttribute('data-grams', /^0?$/, IN_3D);
-    for (const [i, grams] of readings.entries()) {
+    for (const [i, [grams, time]] of readings.entries()) {
       // The step's text a third of the way down: poured, the next not begun.
       await page.locator('[data-build] li').nth(i).evaluate((li) => {
         const box = li.getBoundingClientRect();
         scrollBy(0, box.top + box.height / 2 - innerHeight * 0.34);
       });
-      await expect(canvas, `step ${i + 1}`).toHaveAttribute('data-grams', String(grams), IN_3D);
+      await expect(canvas, `step ${i + 1}`).toHaveAttribute('data-grams', grams, IN_3D);
+      await expect(canvas, `step ${i + 1}`).toHaveAttribute('data-time', time, IN_3D);
     }
   });
 }

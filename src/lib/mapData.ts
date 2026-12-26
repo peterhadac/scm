@@ -64,6 +64,7 @@ export const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
   Sereď: { lat: 48.2889, lng: 17.7309 },
   Skalica: { lat: 48.8461, lng: 17.2288 },
   'Spišská Nová Ves': { lat: 48.9435, lng: 20.563 },
+  'Štefanov nad Oravou': { lat: 49.3619, lng: 19.5428 },
   Šurany: { lat: 48.0861, lng: 18.1868 },
   'Stará Ľubovňa': { lat: 49.3002, lng: 20.6889 },
   'Svätý Anton': { lat: 48.4222, lng: 18.9415 },

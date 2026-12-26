@@ -2349,7 +2349,6 @@ dependencies = [
     { name = "crawl4ai" },
     { name = "jsonschema" },
     { name = "lxml" },
-    { name = "openai" },
     { name = "pyyaml" },
 ]
 
@@ -2365,7 +2364,6 @@ requires-dist = [
     { name = "crawl4ai", specifier = "==0.9.6" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "lxml", specifier = "==6.2.1" },
-    { name = "openai", specifier = "==3.74.1" },
     { name = "pyyaml", specifier = "==6.0.5" },
 ]
 

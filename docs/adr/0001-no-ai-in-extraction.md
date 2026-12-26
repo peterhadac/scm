@@ -9,5 +9,5 @@ Every product page used to be read by a language model through OpenRouter. We de
 
 ## Consequences
 
-- A fact the page doesn't state is never guessed. The coffee is flagged as incomplete and stays off the site until a rule finds the fact, so some coffees the model used to publish disappear.
+- A fact the page doesn't state is never guessed. The coffee is flagged as incomplete and stays off the site until a rule finds the fact, so some coffees the model used to publish disappear. One that was published keeps its last good facts for 21 days first.
 - Tasting notes, brewing recommendations and the taste ratings are dropped: they are free text that fixed rules can't read reliably.

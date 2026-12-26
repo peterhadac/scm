@@ -14,13 +14,11 @@ flowchart TD
     W --> L
 
     subgraph scrape["scrape.yml — daily cron (8:00 UTC)"]
-        R[("roasters.yaml<br/>seed list + per-site overrides")] --> D["Discover product URLs<br/>(crawl4ai, no LLM)"]
-        D --> H{"Page hash changed<br/>since last run?"}
-        H -- "no" --> S["Skip — keep existing entry"]
-        H -- "yes" --> L["LLM extraction<br/>(OpenRouter · gemini-3.1-flash-lite)"]
+        R[("roasters.yaml<br/>seed list + per-site overrides")] --> D["Discover product URLs<br/>(crawl4ai)"]
+        D --> L["Read each page with fixed rules<br/>(rules.py, no AI)"]
         L --> N["Normalize + validate<br/>origin, process, roast_type, packaging"]
-        N --> P[("data/products.yaml<br/>ok / incomplete / not_a_product")]
-        S --> P
+        N --> P[("data/products.yaml<br/>ok / incomplete / unclear / not_a_product")]
+        L -- "a fact is missing" --> I["Flagged coffees issue"]
         P --> C["Commit + push to main"]
     end
 
@@ -52,7 +50,7 @@ type via category pages, are in [`CLAUDE.md`](./CLAUDE.md#adding-a-new-roaster).
 # Scraper (uv)
 uv sync --directory scraper
 uv run --directory scraper crawl4ai-setup   # installs the browsers crawl4ai needs
-OPENROUTER_API_KEY=... uv run --directory scraper python scrape.py
+uv run --directory scraper python scrape.py
 
 # Site (pnpm)
 pnpm install

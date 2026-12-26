@@ -80,9 +80,12 @@ export function buildDigest(now = new Date()): Digest {
   const counted = new Set<string>();
   const drops: PriceChange[] = [];
   const rises: PriceChange[] = [];
+  // First recorded on a corrected reading: on sale before, just not readable.
+  const wasOnSale = new Set(tracked.filter(({ series }) => series[0].corrected).map(({ row }) => row.url));
   for (const { row, series } of tracked) {
     const first = firstSeen.get(row.url)!;
     if (first >= from) {
+      if (wasOnSale.has(row.url)) continue;
       // One tier is enough — don't list a three-tier product three times.
       if (!newByUrl.has(row.url)) newByUrl.set(row.url, { row, date: first });
       continue;

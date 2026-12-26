@@ -274,6 +274,18 @@ function kit() {
     });
   }
 
+  // Weighs a recipe's own amounts: the coffee in step `coffee`, landing
+  // between `lands`, then from zero again the water. Off during a rinse before
+  // that, and once `press` begins: a plunger and a hand would weigh in too.
+  function weigh(slug: string, coffee: number, { lands = [0.25, 0.78], press }: { lands?: [number, number]; press?: [step: number, from: number] } = {}) {
+    const { dose, times } = RECIPES[slug];
+    const water = track(0, [...Array<number>(coffee + 1).fill(0), ...times!.pours.map((p) => p.grams)]);
+    scale((f) => {
+      if ((coffee > 0 && f.t(coffee) < 0.15) || (press && f.t(press[0]) > press[1])) return undefined;
+      return f.t(coffee + 1) > 0.1 ? water(f) : parseInt(dose, 10) * ramp(f.t(coffee), ...lands);
+    });
+  }
+
   // The filter is rinsed into the empty vessel in step 0; the water is tipped
   // out as step 1 begins.
   function rinse(of: Vessel, y: number, filter: number) {
@@ -309,7 +321,7 @@ function kit() {
     for (let i = 0; i < count; i++) mesh(new THREE.SphereGeometry(0.03 + (i % 4) * 0.018, 12, 8), material, place(i), g);
   }
 
-  return { root, updates, view, scale, rinse, ink, inked, solid, clear, steel, black, ceramic, glass, mesh, disc, group, vessel, liquid, stream, tool, fall, grounds, bed, cubes, kettle, plunger, jugShape, jug, clock, spoon, bubbles };
+  return { root, updates, view, weigh, rinse, ink, inked, solid, clear, steel, black, ceramic, glass, mesh, disc, group, vessel, liquid, stream, tool, fall, grounds, bed, cubes, kettle, plunger, jugShape, jug, clock, spoon, bubbles };
 }
 type Kit = ReturnType<typeof kit>;
 
@@ -397,16 +409,13 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
       for (const step of [2, 3, 4, 5]) k.stream(step, 2.7, 0.14, CREMA, { r: 0.03 });
       k.liquid(CARAFE, [0, 0, 0.08, 0.32, 0.55, 0.82], COFFEE, { surface: '#4a2f22' });
       k.vessel(CARAFE);
-      // Off for the rinse. Then the coffee is weighed, the scale set back to
-      // zero, and the water weighed.
-      const { dose, times } = RECIPES.v60;
-      const water = track(0, [0, 0, ...times!.pours.map((p) => p.grams)]);
-      k.scale((f) => (f.t(1) < 0.15 ? undefined : f.t(2) > 0.1 ? water(f) : parseInt(dose, 10) * f.r(1)));
+      k.weigh('v60', 1);
       k.mesh(lathe([[0.27, 2.86], [1.14, 4.4], [1.17, 4.43], [1.2, 4.4], [0.34, 2.86]]), k.glass);
       k.mesh(lathe([[0.27, 2.77], [1.05, 2.77], [1.08, 2.81], [1.05, 2.85], [0.42, 2.88], [0.27, 2.88]]), k.ceramic);
       k.mesh(tube([[1.1, 4.25], [1.5, 4.25], [1.62, 3.85], [1.2, 3.45], [0.66, 3.42]], 0.07), k.ceramic);
     },
     aeropress: (k) => {
+      k.weigh('aeropress', 1, { lands: [0.68, 0.92], press: [3, 0.82] });
       k.rinse(MUG, 4.8, 2.5);
       k.disc(0.6, 0.03, k.solid(MILK), [0, 2.57, 0], k.fall(0, 0));
       k.stream(4, 2.2, 0.14, CREMA, { r: 0.03 });
@@ -430,6 +439,7 @@ const SCENES: Record<'drinks' | 'brew', Record<string, (k: Kit) => void>> = {
     },
     'french-press': (k) => {
       k.mesh(tube([[1.03, 3.2], [1.6, 3.2], [1.75, 2.0], [1.6, 0.8], [1.03, 0.8]], 0.09), k.black);
+      k.weigh('french-press', 0, { press: [4, 0.25] });
       k.grounds(0, 0.2);
       k.bed(0, BEAKER, 0.2, 0.7);
       k.kettle(1, 5.4, 0.14);

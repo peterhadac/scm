@@ -94,11 +94,15 @@ pnpm check
 | `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
 | `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
 
-- **The scrape's own push starts no workflow:** GitHub ignores pushes made with the default
-  `GITHUB_TOKEN`. So `pages.yml` and `e2e.yml` wait for the workflow named "Scrape coffee data" to
-  finish. Rename it in all three files, or new data no longer reaches the site.
-- **Nothing blocks a merge or a deploy.** `main` requires no checks, and `pages.yml` doesn't wait for
-  the others, so look at the checks before you merge.
+- **`main` takes only PRs** whose `site-build`, `scraper-tests` and `e2e` pass and that are up to date
+  with `main` (ruleset "Protect main" in the repo settings). Behind? `gh pr update-branch`, then wait
+  for the checks again. Lighthouse isn't required, so look at it yourself. Rename one of those jobs
+  and the ruleset has to change too, or no PR can merge.
+- **The daily scrape is the one exception.** It pushes with a deploy key (`SCRAPE_DEPLOY_KEY`) that the
+  ruleset lets through. Never use that key for anything else.
+- **The scrape's own push starts no workflow:** its commit says `[skip ci]`. So `pages.yml` and
+  `e2e.yml` wait for the workflow named "Scrape coffee data" to finish. Rename it in all three files,
+  or new data no longer reaches the site.
 - **Alerts are issues:** "Site deploy failing" and "E2E tests failing after scrape", next to the
   scraper's own ("Health and quality checks" in `scraper/CLAUDE.md`).
 
@@ -137,8 +141,12 @@ feature becomes a short record in `docs/adr/`.
 
 ## Secrets and variables
 
-The scrape needs no secret. These repository variables are optional: `pages.yml` passes them to the
-build, and without them (local builds, forks) the feature is left out.
+- `SCRAPE_DEPLOY_KEY` (Actions secret): the private half of the deploy key "Daily scrape: push data to
+  main". Without it the scrape can't check out the repo. To replace it, make a new key pair, add the
+  public half as a deploy key with write access, and store the private half here.
+
+These repository variables are optional: `pages.yml` passes them to the build, and without them (local
+builds, forks) the feature is left out.
 
 - `GOATCOUNTER_CODE`: visitor statistics, including clicks on links to roasters. They are what we show
   roasters about the traffic we send them.

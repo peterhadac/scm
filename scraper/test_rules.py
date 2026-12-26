@@ -4,6 +4,7 @@ Each fixture's expected facts were compared with the page by hand. When a rule
 changes to read a new page, add that page here so no other shop breaks unseen.
 """
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -260,3 +261,36 @@ def test_comparison_verdicts():
     assert compare_rules.compare_url([{"status": "not_a_product"}], good) == ("gained", [])
     report = compare_rules.build_report({"Shop": [("u1", stored, good), ("u2", stored, bad), ("u3", stored, None), ("u4", [], good)]})
     assert "**1 of 2** (50%)" in report
+
+
+def _stock_page(*availabilities, all_versions=None):
+    offers = [
+        {"@type": "Offer", "price": "10.00", **({"availability": f"https://schema.org/{a}"} if a else {})}
+        for a in availabilities
+    ]
+    data = json.dumps({"@type": "Product", "name": "Colombia Huila", "offers": offers})
+    options = json.dumps({"quantity_all_versions": all_versions})
+    return page(
+        f"<div data-product='{options}'></div><p>Praženie: filter</p><p>Hmotnosť: 250 g</p>",
+        head=f'<script type="application/ld+json">{data}</script>',
+    )
+
+
+@pytest.mark.parametrize(
+    "availabilities, all_versions, expected",
+    [
+        (["InStock"], None, "in-stock"),
+        (["OutOfStock"], None, "out-of-stock"),
+        (["PreOrder"], None, "pre-order"),
+        ([None], None, None),
+        # One size sold out, another on sale.
+        (["OutOfStock", "InStock"], None, "in-stock"),
+        (["OutOfStock", None], None, None),
+        # Alternativ Coffee: the option the page opens on is sold out, others aren't.
+        (["OutOfStock"], 125, "in-stock"),
+        (["OutOfStock"], 0, "out-of-stock"),
+    ],
+)
+def test_a_coffee_is_sold_out_only_when_every_option_is(availabilities, all_versions, expected):
+    reading = read(_stock_page(*availabilities, all_versions=all_versions))
+    assert [e["stock_status"] for e in reading.entries] == [expected]

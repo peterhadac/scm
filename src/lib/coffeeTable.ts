@@ -17,6 +17,8 @@ export interface TableRowData {
   processLabel: string | null;
   processVariant: 'washed' | 'honey' | 'natural' | 'process';
   decaf: boolean;
+  // "Pre-order", or null for a coffee on sale now.
+  stockLabel: string | null;
   roast: string;
   roastLabel: string;
   variant: string;

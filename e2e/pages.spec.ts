@@ -8,6 +8,8 @@ const drawn = (page: Page, message: string) =>
 
 // Every page the header links to exists in both languages and fits a phone.
 test('all pages in the menu load and fit a phone screen', async ({ page }) => {
+  // Some 18 of them draw in 3D, which CI does in software.
+  test.slow();
   await page.setViewportSize({ width: 390, height: 800 });
   for (const home of ['/scm/', '/scm/sk/']) {
     await page.goto(home);

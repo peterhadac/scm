@@ -39,6 +39,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { PriceRuler, type RulerData } from './PriceRuler';
 import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
 
+// One pack of one coffee.
 export interface TableRowData {
   id: string;
   name: string;
@@ -63,6 +64,11 @@ export interface TableRowData {
   // row still shows, flagged, and sorts with the rows lacking a value.
   priceUnclear: boolean;
   best: boolean;
+}
+
+// One table row: a coffee, shown at its cheapest pack per 100 g.
+interface CoffeeGroup extends TableRowData {
+  options: TableRowData[];
 }
 
 interface Props {
@@ -135,6 +141,65 @@ function PriceUnclearBadge({ label, explanation }: { label: string; explanation:
   );
 }
 
+// "4 options": every pack this coffee is sold in.
+function PackOptions({ coffee, lang }: { coffee: CoffeeGroup; lang: Lang }) {
+  const t = UI[lang];
+  const label = t.optionCount(coffee.options.length);
+  const mixedRoasts = new Set(coffee.options.map((o) => o.roast)).size > 1;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          className="mt-1.5 rounded-full text-link max-lg:h-8 max-lg:px-3"
+          aria-label={`${label}: ${coffee.name}`}
+        >
+          {label}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        aria-label={`${label}: ${coffee.name}`}
+        className="max-h-(--radix-popover-content-available-height) w-auto max-w-[calc(100vw-1rem)] overflow-y-auto p-2"
+      >
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>{t.weight}</TableHead>
+              <TableHead className="text-right">{t.price}</TableHead>
+              <TableHead className="text-right">{t.per100g}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {coffee.options.map((o) => (
+              <TableRow key={o.id}>
+                <TableCell className="whitespace-normal tabular-nums">
+                  {o.weight !== null ? `${o.weight} g` : '—'}
+                  <span className="block max-w-44 text-xs text-muted-foreground">
+                    {[mixedRoasts && o.roastLabel, o.variant].filter(Boolean).join(' · ')}
+                  </span>
+                </TableCell>
+                <TableCell className="text-right tabular-nums">{formatEur(o.price, lang)}</TableCell>
+                <TableCell className="text-right font-bold tabular-nums">
+                  {o.priceUnclear ? (
+                    <span className="text-xs font-normal text-destructive">{t.priceUnclear}</span>
+                  ) : o.per100g !== null ? (
+                    formatEur(o.per100g, lang)
+                  ) : (
+                    '—'
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 // Quiet per-row "not confirmed lately" marker. The page-level alert above
 // the table is its legend; the sr-only text carries the date.
 function StaleMarker({ title, label }: { title: string; label: string }) {
@@ -174,6 +239,19 @@ function sortValue(row: TableRowData, key: SortKey): number | string | null {
     case 'per100g':
       return row.priceUnclear ? null : row.per100g;
   }
+}
+
+const trustedPer100g = (r: TableRowData) => (r.priceUnclear ? null : r.per100g) ?? Infinity;
+
+// One row per coffee: its product page is what identifies it.
+function groupByCoffee(packs: TableRowData[]): CoffeeGroup[] {
+  const byUrl = new Map<string, TableRowData[]>();
+  for (const p of packs) byUrl.set(p.url, [...(byUrl.get(p.url) ?? []), p]);
+  return [...byUrl.values()].map((group) => ({
+    ...group.reduce((best, p) => (trustedPer100g(p) < trustedPer100g(best) ? p : best)),
+    roastLabel: [...new Set(group.map((p) => p.roastLabel).filter(Boolean))].join(' / '),
+    options: group.sort((a, b) => (a.weight ?? 0) - (b.weight ?? 0) || a.price - b.price),
+  }));
 }
 
 const topOf = (el: Element) => el.getBoundingClientRect().top;
@@ -264,12 +342,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
         (!filters.roaster || r.roaster === filters.roaster) &&
         (!filters.origin || r.origin === filters.origin) &&
         (!filters.process || r.process === filters.process) &&
-        (!filters.roast || r.roast === filters.roast) &&
-        // An unclear price can't be shown to be within the limit.
-        (deferredLimit === null || (!r.priceUnclear && r.per100g !== null && r.per100g <= deferredLimit)),
+        (!filters.roast || r.roast === filters.roast),
     );
+    // The limit applies to the coffee's cheapest pack, so its options stay
+    // complete. An unclear price can't be shown to be within the limit.
+    const coffees = groupByCoffee(matched).filter((c) => deferredLimit === null || trustedPer100g(c) <= deferredLimit);
     const factor = sort.dir === 'asc' ? 1 : -1;
-    return matched.sort((a, b) => {
+    return coffees.sort((a, b) => {
       const va = sortValue(a, sort.key);
       const vb = sortValue(b, sort.key);
       if (va === null && vb === null) return 0;
@@ -399,6 +478,12 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
       <StaleMarker title={t.staleTitle(formatDate(r.lastSeen, lang))} label={t.staleAriaLabel(formatDate(r.lastSeen, lang))} />
     ) : null;
 
+  // "from" only where another pack really costs more per 100 g.
+  const fromLabel = (c: CoffeeGroup) =>
+    c.options.some((o) => !o.priceUnclear && o.per100g !== null && o.per100g > trustedPer100g(c)) ? (
+      <span className="text-xs font-normal text-muted-foreground">{t.from}</span>
+    ) : null;
+
   const trimmedQuery = query.trim();
   // On desktop the filter buttons show their own value, so only the price
   // limit, set further up, needs a chip.
@@ -446,7 +531,6 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
       {/* Each "·" belongs to the item after it, so a wrapped line never
           ends on a dangling separator. */}
       <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-        {/* A row is one pack size, so say how many coffees that makes. */}
         <strong className="font-medium text-foreground">{t.coffeeCount(summary.coffees)}</strong>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true">·</span>
@@ -570,7 +654,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
             >
               {ready && (
                 <span key={visible.length} className="t-soft inline-block">
-                  {t.packCount(visible.length)}
+                  {t.coffeeCount(visible.length)}
                 </span>
               )}
             </span>
@@ -679,7 +763,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
           <TableBody ref={bodyRef}>
             {visible.map((r) => (
               <TableRow
-                key={r.id}
+                key={r.url}
                 data-name={r.name}
                 data-roaster={r.roaster}
                 data-origin={r.origin}
@@ -746,6 +830,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
+                  {r.options.length > 1 && <PackOptions coffee={r} lang={lang} />}
                 </TableCell>
                 <TableCell className="px-4 py-3 whitespace-normal max-lg:hidden">{r.roaster}</TableCell>
                 <TableCell className="px-4 py-3 whitespace-normal text-muted-foreground max-[480px]:hidden">
@@ -792,6 +877,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                     >
                       <span className="inline-flex items-center gap-1 whitespace-nowrap">
                         {staleMarker(r)}
+                        {fromLabel(r)}
                         {r.per100g !== null ? eur(r.per100g) : eur(r.price)}
                       </span>
                       {r.per100g !== null && <span className="whitespace-nowrap">/ 100 g</span>}
@@ -815,6 +901,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, rows, r
                   <span className="flex flex-col items-end gap-1">
                     <span className="inline-flex items-center gap-2">
                       {staleMarker(r)}
+                      {fromLabel(r)}
                       <span className={cn(r.priceUnclear && 'text-muted-foreground line-through decoration-muted-foreground/60')}>
                         {r.per100g !== null ? eur(r.per100g) : '—'}
                       </span>

@@ -360,6 +360,12 @@ footer. React is available only as the runtime for shadcn/ui components
   automatically by Starlight before; now explicit), and `@astrojs/react`
   (shadcn/ui components).
 - **UI**: filterable/sortable table (`CoffeeTableIsland.tsx`)
+  - One row per coffee (product URL), shown at its cheapest pack per 100 g
+    ("from €3.89"); weight, price and sorting all describe that pack. An
+    "N options" button under the name opens a Popover with every pack that
+    matches the filters. `CoffeeTable.astro` still ships one entry per pack;
+    `groupByCoffee()` in the island groups them after filtering, and the
+    price limit applies to the cheapest pack
   - Search (diacritics-folded) + one NativeSelect per filter in the toolbar: roaster,
     origin, process, and roast (hidden on the roast-type pages; the decaf
     page, `decaf` prop (#306), keeps it since decafs come in every roast)
@@ -369,7 +375,7 @@ footer. React is available only as the runtime for shadcn/ui components
     product's core comparison); rows with no value for the sort column stay
     at the bottom either way
   - The row with the lowest €/100g carries a "Best value" badge and a light
-    muted tint (only with 3+ rows on the page); the price ruler above
+    muted tint (only with 3+ coffees on the page); the price ruler above
     the table uses the same figures
   - Probable scrape errors (one product listing the same price for
     several different weights) still show, but with a "Price unclear"

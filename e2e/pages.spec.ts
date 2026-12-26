@@ -195,11 +195,12 @@ test('every recipe has a drawing', async ({ page }) => {
   }
 });
 
-// Off ('') while a filter is rinsed and once a plunger goes in.
+// Off ('') while a filter is rinsed, once a plunger goes in and in the fridge.
 for (const [method, readings] of [
   ['v60', ['', 15, 30, 150, 250, 250]],
   ['aeropress', ['', 14, 200, '', '']],
   ['french-press', [30, 500, 500, 500, '']],
+  ['cold-brew', [70, 1000, '', '', '']],
 ] as const) {
   test(`the scale weighs the coffee, then the water of each pour: ${method}`, async ({ page }) => {
     await page.goto(`/scm/brew-methods/${method}/`);

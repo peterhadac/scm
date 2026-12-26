@@ -57,8 +57,6 @@ interface Roaster {
   name: string;
   slug: string;
   url: string;
-  discount_code?: string;
-  referral_url?: string;
 }
 
 export interface CoffeeRow {
@@ -133,8 +131,6 @@ export function flattenProducts(): CoffeeRow[] {
             ...(product.blend_origins?.length && { blend_origins: product.blend_origins }),
           }),
           ...(isDecaf(product) && { is_decaffeinated: true }),
-          discount_code: roasterBySlug.get(slug)?.discount_code,
-          referral_url: roasterBySlug.get(slug)?.referral_url,
         });
       }
     }

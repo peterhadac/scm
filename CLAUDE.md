@@ -497,6 +497,10 @@ See [`Design.md`](./Design.md) — logo, colour palette, typography, motion, and
 
 ## Testing
 
+Run `pnpm check` before opening a PR: it type-checks the site (`astro check`), runs the
+whole scraper test suite and builds the site, stopping at the first failure. It doesn't run the
+Playwright e2e tests below.
+
 `scraper/test_scrape.py` is a pytest suite covering the pure-function/parsing logic
 (`normalize_product`, weight/price
 parsing, WooCommerce/Shopify variation extraction, pagination, etc.) — no network

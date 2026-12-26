@@ -19,7 +19,8 @@ async function gotoTable(page: Page, path: string) {
   await page.goto(path);
   // #result-count is filled only once the island has hydrated: clicking or
   // selecting before that would hit server HTML with no handlers yet.
-  await expect(page.locator('#result-count')).not.toHaveText('');
+  // Hundreds of rows: a slow CI machine can need more than the usual 5 s.
+  await expect(page.locator('#result-count')).not.toHaveText('', { timeout: 15_000 });
 }
 
 // Opens one filter's list and ticks the options with these English keys, or

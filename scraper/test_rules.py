@@ -5,6 +5,7 @@ changes to read a new page, add that page here so no other shop breaks unseen.
 """
 
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -320,9 +321,29 @@ def test_reads_stock_from_a_real_page(fixture, expected):
     assert reading.entries and {e["stock_status"] for e in reading.entries} == {expected}
 
 
-def test_a_sold_out_size_on_upgates_says_nothing_about_the_others():
+@pytest.mark.parametrize("with_weights", [True, False])
+def test_a_sold_out_option_on_upgates_says_nothing_about_the_others(with_weights):
     html = (FIXTURES / "upgates.html").read_text().replace("schema.org/InStock", "schema.org/OutOfStock")
+    if not with_weights:  # options such as "zrnková" and "mletá"
+        html = re.sub(r"(<option[^>]*>\w+) \d+g", r"\1", html)
     assert {e["stock_status"] for e in read(html).entries} == {None}
+
+
+@pytest.mark.parametrize(
+    "body_class, block_class, expected",
+    [
+        ("postid-1", "type-product post-1 instock", "in-stock"),
+        ("", "type-product post-1 instock", "in-stock"),
+        ("postid-1", "", None),
+        # Nothing says whose variations they are.
+        ("", "", None),
+    ],
+)
+def test_variations_of_a_related_product_are_not_this_coffees_stock(body_class, block_class, expected):
+    related = """<form data-product_id="2" data-product_variations='[{"is_in_stock": false}]'></form>"""
+    html = page(f"<p>Praženie: filter</p><p>Hmotnosť: 250 g</p>{related}")
+    html = html.replace("<body><main>", f'<body class="{body_class}"><main class="{block_class}">')
+    assert [e["stock_status"] for e in read(html).entries] == [expected]
 
 
 def test_microdata_of_another_product_is_not_this_coffees_stock():

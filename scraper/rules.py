@@ -419,22 +419,24 @@ def find_weight(soup, product, own, lines, name, selectors=None):
     return stated.pop() if len(stated) == 1 else None
 
 
-def _woocommerce_stock(soup):
+def _woocommerce_stock(soup, title):
     """Stock of every option, or of the coffee itself when it has none."""
-    options = [STOCK_BY_WOOCOMMERCE.get(v.get("is_in_stock")) for v in woocommerce_variations(soup)]
-    if options:
-        return options
-    # The page's own product carries the page's id; related products carry theirs.
-    page_id = re.search(r"\bpostid-(\d+)", " ".join(soup.body.get("class", []) if soup.body else []))
-    own = soup.select_one(f".type-product.post-{page_id[1]}") if page_id else None
-    return [STOCK_BY_WOOCOMMERCE[c] for c in own["class"] if c in STOCK_BY_WOOCOMMERCE] if own else []
+    # The coffee's id is on the page, or else on the product block around its name. Related products carry theirs.
+    block = title.find_parent(class_="type-product") if title else None
+    classes = [*(soup.body.get("class", []) if soup.body else []), *(block["class"] if block else [])]
+    own_id = next((m[1] for c in classes if (m := re.fullmatch(r"post(?:id)?-(\d+)", c))), None)
+    if not own_id:
+        return []
+    form = soup.find(attrs={"data-product_variations": True, "data-product_id": own_id})
+    options = [STOCK_BY_WOOCOMMERCE.get(v.get("is_in_stock")) for v in woocommerce_variations(form)]
+    own = soup.select_one(f".type-product.post-{own_id}")
+    return options or [STOCK_BY_WOOCOMMERCE[c] for c in (own["class"] if own else []) if c in STOCK_BY_WOOCOMMERCE]
 
 
-def _schema_stock(soup, product, selectors):
+def _schema_stock(product, title):
     """Stock of every offer in the page's JSON-LD, else in the microdata around the coffee's name."""
     items = [product or {}, *((product or {}).get("hasVariant") or [])]
     stated = [o.get("availability") for item in items if isinstance(item, dict) for o in _offers(item)]
-    title = _name_node(soup, selectors)
     scope = title.find_parent(itemtype=SCHEMA_PRODUCT_RE) if title else None
     if not stated and scope:
         stated = [t.get("href") or t.get("content") for t in scope.select("[itemprop=availability]")
@@ -447,11 +449,13 @@ def find_stock(soup, product, tiers, selectors=None):
     # PrestaShop's offer covers only the option the page opens on.
     if (_prestashop_product(soup).get("quantity_all_versions") or 0) > 0:
         return "in-stock"
-    stated = _woocommerce_stock(soup)
+    title = _name_node(soup, selectors)
+    stated = _woocommerce_stock(soup, title)
     if not stated:
-        stated = _schema_stock(soup, product, selectors)
+        stated = _schema_stock(product, title)
         # Upgates' one offer doesn't cover every option either: the others are unstated.
-        stated += [None] * (len(tiers) - len(stated))
+        options = [o for o in soup.select("select.variantsObject option") if o.get("value") != "--"]
+        stated += [None] * (max(len(options), len(tiers)) - len(stated))
     # An option that states nothing could be on sale, so it rules out "sold out".
     return next((s for s in ("in-stock", "pre-order", None, "out-of-stock") if s in stated), None)
 

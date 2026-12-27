@@ -307,9 +307,8 @@ def is_valid_tier(weight_g, price):
     )
 
 
-def woocommerce_variations(soup):
-    """Records of a WooCommerce variable product's `data-product_variations` JSON, one per option."""
-    form = soup.find(attrs={"data-product_variations": True})
+def woocommerce_variations(form):
+    """Records of a WooCommerce form's `data-product_variations` JSON, one per option."""
     try:
         variations = json.loads(form["data-product_variations"]) if form else []
     except (ValueError, TypeError):
@@ -327,7 +326,7 @@ def extract_woocommerce_variations(soup):
     """
     tiers = []
     seen_tiers = set()
-    for variation in woocommerce_variations(soup):
+    for variation in woocommerce_variations(soup.find(attrs={"data-product_variations": True})):
         # Any malformed nested field here (non-dict attributes, a non-string
         # weight slug, ...) makes this one variation unusable — skip it
         # rather than adding another narrow isinstance check per field; this

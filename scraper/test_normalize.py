@@ -1200,6 +1200,8 @@ def test_is_coffee_keeps_coffees_with_tasting_note_words(name):
         "CASCARA COSTA-RICA HACIENDA SONORA",
         "Ecm Classika Pid",
         "NITRO COLD BREW TONIC",
+        "Raw tyčinka Lesná zmes s prírodným jódom SET 10x25g",
+        "SUŠENÉ thajské baby banány, 90g",
     ],
 )
 def test_is_coffee_drops_drinks_and_gear(name):

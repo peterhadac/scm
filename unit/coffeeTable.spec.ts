@@ -6,8 +6,10 @@ import {
   isDataStale,
   isRowStale,
   packRows,
+  searchFromView,
   uniqueOptions,
   unpackRows,
+  viewFromSearch,
   visibleCoffees,
   type TableRowData,
 } from '@/lib/coffeeTable';
@@ -182,4 +184,18 @@ test('a price is stale after three weeks, or when it missed the last update of a
   // Nothing checked for two months: only the row that was already behind is marked.
   expect(isRowStale(seen('2026-03-10'), '2026-03-10', on('2026-05-10'))).toBe(false);
   expect(isRowStale(seen('2026-03-01'), '2026-03-10', on('2026-05-10'))).toBe(true);
+});
+
+test('a filtered table survives the trip through its address', () => {
+  const rows = [pack('a', { roaster: 'Pražiareň Rýdze' }), pack('b', { origin: 'Peru' })];
+  const view = { query: 'geša & co', filters: { ...NO_FILTERS, roaster: ['Pražiareň Rýdze'], origin: ['Kenya', 'Peru'] }, limit: 6.5 };
+  expect(viewFromSearch(searchFromView(view), rows)).toEqual(view);
+  expect(searchFromView({ query: ' ', filters: NO_FILTERS, limit: null })).toBe('');
+  // Someone else's parameters stay, old filters don't.
+  expect(searchFromView({ query: '', filters: NO_FILTERS, limit: null }, '?utm_source=x&roaster=Old')).toBe('?utm_source=x');
+});
+
+test('an address with unknown or broken values filters by nothing', () => {
+  expect(viewFromSearch('?roaster=Closed&process=&max=abc', [pack('a')])).toEqual({ query: '', filters: NO_FILTERS, limit: null });
+  expect(viewFromSearch('?max=-1', [pack('a')]).limit).toBeNull();
 });

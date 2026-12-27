@@ -5,7 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { TextLink } from './TextLink';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { roasterCoffeesHref } from '@/lib/roasterHref';
 import { trustedPer100g, type CoffeeGroup } from '@/lib/coffeeTable';
 import { UI, formatDate, formatEur, type Lang } from '@/lib/i18n';
 
@@ -150,6 +152,7 @@ interface Props {
 export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, rowIndex, lang, roastLocked, stale, ticked, tickDisabled, onToggle }: Props) {
   const t = UI[lang];
   const eur = (n: number) => formatEur(n, lang);
+  const roaster = <TextLink variant="quiet" href={roasterCoffeesHref(r.roaster, lang)}>{r.roaster}</TextLink>;
   const staleMarker = stale ? (
     <StaleMarker title={t.staleTitle(formatDate(r.lastSeen, lang))} label={t.staleAriaLabel(formatDate(r.lastSeen, lang))} />
   ) : null;
@@ -191,7 +194,7 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, ro
             aria-label={t.reportRowTitle(r.name)}
             // Out of the tab order: one per row would add ~440 tab
             // stops. Screen readers still reach it; keyboard users
-            // have the footer's "Report a problem" link.
+            // have the footer's "Report wrong data" link.
             tabIndex={-1}
           >
             <FlagIcon aria-hidden="true" />
@@ -232,9 +235,10 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, ro
               <span className="mt-0.5 block text-xs text-muted-foreground max-lg:hidden">{r.roastLabel}</span>
             )}
             <span className="mt-0.5 block text-xs text-muted-foreground lg:hidden">
-              {[r.roaster, !roastLocked && r.roastLabel, r.processLabel, r.decaf && t.decaf]
+              {roaster}
+              {[!roastLocked && r.roastLabel, r.processLabel, r.decaf && t.decaf]
                 .filter(Boolean)
-                .join(' · ')}
+                .map((part) => ` · ${part}`)}
             </span>
             {r.stockLabel && (
               <Badge variant="outline" className="mt-1.5 flex">
@@ -245,7 +249,7 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, ro
           </div>
         </div>
       </TableCell>
-      <TableCell className="px-4 py-3 whitespace-normal max-lg:hidden">{r.roaster}</TableCell>
+      <TableCell className="px-4 py-3 whitespace-normal max-lg:hidden">{roaster}</TableCell>
       <TableCell className="px-4 py-3 whitespace-normal text-muted-foreground max-[520px]:hidden">
         {r.originLabel ?? '—'}
         {r.blendComposition && <span className="ml-1 text-xs">({r.blendComposition})</span>}

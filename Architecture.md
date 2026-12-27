@@ -33,7 +33,7 @@ Each roaster's run ends with one status. Only `ok` drops coffees, because only t
 | `partial` | A later listing page or an extra listing couldn't be read, or a listing has more than `MAX_PAGES` (30) pages | Kept |
 | `suspect` | The listing looked fine, but more than half of the roaster's coffees, and at least 3, are missing from it. That is more likely a redesign than a real change. `accept_delist_before` accepts a real one | Kept |
 | `needs_js` | The listing has almost no text, so it is probably built with JavaScript, or it suddenly has no products | All kept, no page is read |
-| `failed` | The listing couldn't be fetched, or the roaster's run crashed or took over 25 minutes | All kept, nothing from this run is used |
+| `failed` | The listing couldn't be fetched, or the roaster's run crashed or took over 15 minutes | All kept, nothing from this run is used |
 
 ## Reading a page
 
@@ -85,4 +85,4 @@ Every page is read on every run, so a better rule takes effect on the next one. 
 
 The scraper calls itself `SlovakCoffeeMap` with a link to the site (`USER_AGENT` in `discovery.py`), so shops can recognise it. Keep it that way: shops are asked to allow it by that name.
 
-Up to 6 roasters run at once. One roaster's pages are fetched one at a time, 1 s apart (0.3 s for listings), one request per product. A roaster that takes over 25 minutes is `failed` and keeps its data. Roasters that end up `failed` get one second try after all the others, because most were throttled early in the run. Shoptet shops sometimes answer GitHub's servers with HTTP 403; nothing in the scraper can fix that.
+Up to 8 roasters run at once. One roaster's pages are fetched one at a time, 1 s apart (0.3 s for listings; longer where the shop's robots.txt asks for it, `crawl_delay`), one request per product. A roaster that takes over 15 minutes is `failed` and keeps its data. Roasters that end up `failed` get one second try after all the others, because most were throttled early in the run. Shoptet shops sometimes answer GitHub's servers with HTTP 403; nothing in the scraper can fix that.

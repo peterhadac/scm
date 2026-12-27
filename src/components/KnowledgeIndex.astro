@@ -1,0 +1,51 @@
+---
+// The knowledge base's front page: every guide in the order coffee travels,
+// from the plant to the cup.
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { GUIDES } from '../lib/nav';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const T = {
+  en: {
+    title: 'Everything about coffee',
+    crumb: 'Knowledge base',
+    description: 'Short guides that follow coffee from the plant to the cup: processing, roasting, choosing, water, brewing, espresso and caffeine.',
+  },
+  sk: {
+    title: 'Všetko o káve',
+    crumb: 'Všetko o káve',
+    description: 'Krátke návody, ktoré sledujú kávu od kávovníka po šálku: spracovanie, praženie, výber, voda, príprava, espresso a kofeín.',
+  },
+}[lang];
+
+const guides = await Promise.all(
+  GUIDES.map(async (guide) => {
+    const id = `${lang === 'sk' ? 'sk/' : ''}knowledge/${guide.slug}`;
+    const entry = await getEntry('docs', id);
+    if (!entry) throw new Error(`Missing content entry: src/content/docs/${id}.mdx`);
+    return { href: `${root}${guide.href}`, title: guide[lang], description: entry.data.description };
+  }),
+);
+---
+
+<Layout title={T.title} crumb={T.crumb} description={T.description}>
+  <h1>{T.title}</h1>
+  <p class="text-lg text-muted-foreground">{T.description}</p>
+  <ol class="m-0 mt-12 list-none border-t p-0">
+    {guides.map(({ href, title, description }) => (
+      <li class="border-b">
+        <a href={href} class="t-hover -mx-2 grid items-baseline gap-x-8 gap-y-1 rounded-md px-2 py-5 hover:bg-accent sm:grid-cols-[2fr_3fr]">
+          <span class="font-display text-4xl leading-none font-extrabold">{title}</span>
+          <span class="text-muted-foreground">{description}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</Layout>

@@ -136,7 +136,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
         <div className="@container min-w-0">
           <div className="relative overflow-hidden rounded-lg border bg-card" style={{ '--level': level(poured) } as React.CSSProperties}>
             <div className={faceClass}>{face(false)}</div>
-            <div aria-hidden="true" data-water className={cn(faceClass, 't-pour absolute inset-0 bg-trail-blue text-white')}>
+            <div aria-hidden="true" data-water className={cn(faceClass, 't-pour absolute inset-0 bg-water text-white')}>
               {face(true)}
             </div>
           </div>

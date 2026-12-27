@@ -12,7 +12,7 @@ const CREMA = '#6b4a35';
 const LATTE = '#98705a';
 const MILK = '#fffdf8';
 const TONIC = '#cfe3f1';
-const WATER = '#6fa9dc';
+const WATER = '#7db5b1';
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ramp = (t: number, from: number, to: number) => clamp((t - from) / (to - from));

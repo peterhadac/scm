@@ -239,3 +239,433 @@ roasters:
   scrape_url: https://www.redfawn.sk/kava/
   slug: red-fawn-coffee-roasters
   url: https://www.redfawn.sk/
+- extra_scrape_urls:
+  - https://www.cipollacaffe.sk/bezkofeinova-kava
+  metadata:
+    city: Banská Bystrica
+  name: Cipolla Caffé
+  scrape_url: https://www.cipollacaffe.sk/kava
+  slug: cipolla-caffe
+  url: https://www.cipollacaffe.sk/
+- extra_scrape_urls:
+  - https://www.kavaondrejka.sk/kategoria-produktu/alternativne-sposoby/
+  metadata:
+    city: Banská Bystrica
+  name: Káva Ondrejka
+  roast_type_urls:
+    filter: https://www.kavaondrejka.sk/kategoria-produktu/alternativne-sposoby/
+    espresso: https://www.kavaondrejka.sk/kategoria-produktu/espresso/
+  scrape_url: https://www.kavaondrejka.sk/kategoria-produktu/espresso/
+  slug: kava-ondrejka
+  url: https://www.kavaondrejka.sk/
+- metadata:
+    city: Banská Bystrica
+  name: Ľúbezná káva
+  scrape_url: https://lubezna.sk/kategoria-produktu/kava/
+  slug: lubezna-kava
+  url: https://lubezna.sk/
+- metadata:
+    city: Banská Bystrica
+  name: Mlsnacava
+  scrape_url: https://mlsnacava.sk/obchod/
+  slug: mlsnacava
+  url: https://mlsnacava.sk/
+- metadata:
+    city: Banská Bystrica
+  crawl_delay: 10
+  # Webnode shows one price for all sizes, so only a coffee sold in one size is certain
+  name: The Fleck Coffee Roasters
+  scrape_url: https://www.thefleckcoffee.com/eshop/
+  selectors:
+    price: .b-e-d-c:not(:has(.prd-variants-group option:nth-of-type(3))) .wnd-product-price
+    weight: .prd-variants-group select:not(:has(option:nth-of-type(3))) option:nth-of-type(2)
+  slug: the-fleck-coffee-roasters
+  url: https://www.thefleckcoffee.com/
+- metadata:
+    city: Bardejov
+  name: Grand Roastery
+  roast_type_urls:
+    filter: https://www.grandroastery.sk/filter-alternativna-priprava
+    espresso: https://www.grandroastery.sk/espresso
+  scrape_url: https://www.grandroastery.sk/cerstvo-prazena-kava-1
+  slug: grand-roastery
+  url: https://www.grandroastery.sk/
+- extra_scrape_urls:
+  - https://www.kidogo.sk/filter/
+  metadata:
+    city: Bernolákovo
+  name: Kidogo
+  roast_type_urls:
+    espresso: https://www.kidogo.sk/espresso/
+    filter: https://www.kidogo.sk/filter/
+  scrape_url: https://www.kidogo.sk/espresso/
+  slug: kidogo
+  url: https://www.kidogo.sk/
+- metadata:
+    city: Bratislava
+  name: Dobrá káva
+  scrape_url: https://www.dobrakava.eu/kava/prazena
+  selectors:
+    name: .field--name-title
+    price: .product-variations-wrapper .form-check-label span
+    weight: .product-variations-wrapper .form-check-label
+  slug: dobra-kava
+  url: https://www.dobrakava.eu/
+- metadata:
+    city: Bratislava
+  name: Jolka
+  scrape_url: https://www.praziarenjolka.sk/eshop-kava/
+  slug: jolka
+  url: https://www.praziarenjolka.sk/
+- metadata:
+    city: Bratislava
+  name: LOT Roastery
+  scrape_url: https://www.lotroastery.com/kategoria-produktu/kava/
+  slug: lot-roastery
+  url: https://www.lotroastery.com/
+- metadata:
+    city: Bratislava
+  name: OST BLOCK
+  roast_type_urls:
+    espresso: https://ostblock.sk/collections/espresso-roasts
+    filter: https://ostblock.sk/collections/filter-roasts
+  scrape_url: https://ostblock.sk/collections/all
+  slug: ost-block
+  url: https://ostblock.sk/
+- metadata:
+    city: Bratislava
+  name: Urban Coffee
+  scrape_url: https://www.urbancoffee.sk/e-shop/
+  slug: urban-coffee
+  url: https://www.urbancoffee.sk/
+- metadata:
+    city: Detva
+  name: Frišná káva
+  scrape_url: https://frisnakava.sk/kategoria-produktu/prazena-kava/
+  slug: frisna-kava
+  url: https://frisnakava.sk/
+- metadata:
+    city: Dunajská Streda
+  name: Moritz Cafe
+  scrape_url: https://www.moritzcafe.sk/kategoria-produktu/kava/
+  slug: moritz-cafe
+  url: https://www.moritzcafe.sk/
+- metadata:
+    city: Dunajská Streda
+  name: Rye Island Roastery
+  scrape_url: https://ryeisland.com/produkty/kava
+  selectors:
+    price: .product-subpage-price .prices .price
+    weight: .product-subpage-price .price-for
+  slug: rye-island-roastery
+  url: https://ryeisland.com/
+- extra_scrape_urls:
+  - https://www.cafenoir.sk/eshop/co-fermented-microlots/c-2.xhtml
+  metadata:
+    city: Golianovo
+  name: Café Noir
+  scrape_url: https://www.cafenoir.sk/eshop/cerstvo-prazena-vyberova-kava/c-1.xhtml
+  slug: cafe-noir
+  url: https://www.cafenoir.sk/
+- metadata:
+    city: Hlohovec
+  crawl_delay: 2
+  name: Valéria Coffee
+  roast_type_urls:
+    espresso: https://www.valeriacoffee.sk/espresso
+    filter: https://www.valeriacoffee.sk/filter
+  scrape_url: https://www.valeriacoffee.sk/vsetky-kavy
+  slug: valeria-coffee
+  url: https://www.valeriacoffee.sk/
+- metadata:
+    city: Humenné
+  name: 2A Roastery
+  roast_type_urls:
+    filter: https://2aa.sk/collections/kavy-na-filter
+  scrape_url: https://2aa.sk/collections/kava
+  selectors:
+    price: .product-main .product-price span
+  slug: 2a-roastery
+  url: https://2aa.sk/
+- metadata:
+    city: Ivanka pri Dunaji
+  name: Zlaté Zrnko
+  scrape_url: https://zlatezrnko.sk/kategoria/kava/
+  slug: zlate-zrnko
+  url: https://zlatezrnko.sk/
+- metadata:
+    city: Komárno
+  name: Coffegarden
+  scrape_url: https://www.coffegarden.sk/kava/
+  slug: coffegarden
+  url: https://www.coffegarden.sk/
+- extra_scrape_urls:
+  - https://www.fabbricacafe.sk/kavove-zmesi
+  metadata:
+    city: Košice
+  name: Fabbrica Café
+  scrape_url: https://www.fabbricacafe.sk/jednodruhova-kava
+  slug: fabbrica-cafe
+  url: https://www.fabbricacafe.sk/
+- extra_scrape_urls:
+  - https://www.headbagroasters.com/filter
+  metadata:
+    city: Košice
+  crawl_delay: 2
+  name: Headbag Roasters
+  roast_type_urls:
+    espresso: https://www.headbagroasters.com/espresso
+    filter: https://www.headbagroasters.com/filter
+  scrape_url: https://www.headbagroasters.com/espresso
+  slug: headbag-roasters
+  url: https://www.headbagroasters.com/
+- metadata:
+    city: Košice
+  name: Melody Fine Roastery
+  scrape_url: https://www.melodyroastery.sk/kava/
+  slug: melody-fine-roastery
+  url: https://www.melodyroastery.sk/
+- extra_scrape_urls:
+  - https://www.ciernaperla.sk/znacka-produktu/prazena-kava/
+  metadata:
+    city: Kostolná pri Dunaji
+  name: Čierna Perla
+  scrape_url: https://www.ciernaperla.sk/kategoria-produktu/pure-arabica/
+  slug: cierna-perla
+  url: https://www.ciernaperla.sk/
+- metadata:
+    city: Levice
+  name: Poetry Coffee
+  scrape_url: https://poetrycoffee.sk/obchod
+  slug: poetry-coffee
+  url: https://poetrycoffee.sk/
+- metadata:
+    city: Lietavská Lúčka
+  name: Be:Café
+  roast_type_urls:
+    espresso: https://becafe.sk/kategoria/kava/kava-na-espresso/
+    filter: https://becafe.sk/kategoria/kava/kava-na-filter/
+  scrape_url: https://becafe.sk/kategoria/kava/
+  slug: be-cafe
+  url: https://becafe.sk/
+- metadata:
+    city: Liptovský Mikuláš
+  name: Aurelica Coffee
+  scrape_url: https://www.aurelica.coffee/product-category/kava/
+  slug: aurelica-coffee
+  url: https://www.aurelica.coffee/
+- metadata:
+    city: Malinovo
+  name: Čierny Peter
+  scrape_url: https://ciernypeter.sk/produkty/
+  slug: cierny-peter
+  url: https://ciernypeter.sk/
+- metadata:
+    city: Martin
+  name: Idylika
+  roast_type_urls:
+    espresso: https://idylika.megusta.sk/eshop/kategoria/117/vhodna-na-espresso/
+    filter: https://idylika.megusta.sk/eshop/kategoria/118/vhodna-na-filter/
+  scrape_url: https://idylika.megusta.sk/eshop/kategoria/116/kava/
+  selectors:
+    price: .sb-price-frame .sb-price
+    weight: .sb-price-frame .select-variant-wrapper h3
+  slug: idylika
+  url: https://idylika.megusta.sk/
+- metadata:
+    city: Martin
+  name: Pureway
+  scrape_url: https://www.pureway.sk/prazena-kava
+  slug: pureway
+  url: https://www.pureway.sk/
+- metadata:
+    city: Martin
+  name: TOKY Caffé
+  scrape_url: https://tokycaffe.sk/obchod/
+  slug: toky-caffe
+  url: https://tokycaffe.sk/
+- extra_scrape_urls:
+  - https://praziarenbonte.sk/kategoria-produktu/kava-na-filter/
+  metadata:
+    city: Nové Zámky
+  name: Bonté Coffee
+  roast_type_urls:
+    espresso: https://praziarenbonte.sk/kategoria-produktu/kava-na-espresso/
+    filter: https://praziarenbonte.sk/kategoria-produktu/kava-na-filter/
+  # /obchod/ lists most coffees a second time as "– 1 kg", without a roast
+  scrape_url: https://praziarenbonte.sk/kategoria-produktu/kava-na-espresso/
+  slug: bonte-coffee
+  url: https://praziarenbonte.sk/
+- metadata:
+    city: Partizánske
+  name: Stará Baťovka
+  scrape_url: https://starabatovka.sk/kategoria-produktu/cerstva-kava/
+  slug: stara-batovka
+  url: https://starabatovka.sk/
+- metadata:
+    city: Piešťany
+  name: Káva Magula
+  scrape_url: https://www.kavamagula.sk/prazena-kava
+  slug: kava-magula
+  url: https://www.kavamagula.sk/
+- metadata:
+    city: Poprad
+  name: Rikša káva
+  scrape_url: https://www.riksakava.sk/product-category/ponuka-kav/
+  slug: riksa-kava
+  url: https://riksakava.sk/
+- metadata:
+    city: Prešov
+  name: Káva víťazov
+  scrape_url: https://kavavitazov.sk/obchod/
+  slug: kava-vitazov
+  url: https://kavavitazov.sk/
+- metadata:
+    city: Prievidza
+  name: Serious Coffee
+  scrape_url: https://www.seriouscoffee.sk/e-shop/
+  selectors:
+    name: h3.eltdf-single-product-title
+  slug: serious-coffee
+  url: https://seriouscoffee.sk/
+- metadata:
+    city: Rožňava
+  crawl_delay: 10
+  # Webnode shows one price for all sizes, so only a coffee sold in one size is certain
+  name: Padmé Roastery
+  roast_type_urls:
+    espresso: https://www.padmeroastery.sk/kava-na-espresso/
+    filter: https://www.padmeroastery.sk/kava-na-filter/
+  scrape_url: https://www.padmeroastery.sk/e-shop/
+  selectors:
+    price: .b-e-d-c:not(:has(.prd-variants-group option:nth-of-type(3))) .wnd-product-price
+    weight: .prd-variants-group select:not(:has(option:nth-of-type(3))) option:nth-of-type(2)
+  slug: padme-roastery
+  url: https://www.padmeroastery.sk/
+- metadata:
+    city: Senec
+  name: Coffia
+  roast_type_urls:
+    espresso: https://coffia.sk/collections/espresso-kava-1
+    filter: https://coffia.sk/collections/filter-kava
+  scrape_url: https://coffia.sk/collections/vsetky-kavy
+  slug: coffia
+  url: https://coffia.sk/
+- metadata:
+    city: Senica
+  name: Záhorácka pražiareň
+  scrape_url: https://zahorackapraziaren.sk/3-zrnkova-kava
+  slug: zahoracka-praziaren
+  url: https://zahorackapraziaren.sk/
+- extra_scrape_urls:
+  - https://www.zereth.sk/kategoria-produktu/filter/
+  - https://www.zereth.sk/kategoria-produktu/special/
+  metadata:
+    city: Sereď
+  name: Zereth Coffee
+  roast_type_urls:
+    espresso: https://www.zereth.sk/kategoria-produktu/espresso/
+    filter: https://www.zereth.sk/kategoria-produktu/filter/
+  scrape_url: https://www.zereth.sk/kategoria-produktu/espresso/
+  slug: zereth-coffee
+  url: https://www.zereth.sk/
+- metadata:
+    city: Trebišov
+  name: The C Café
+  scrape_url: https://theccafe.sk/e-shop/
+  slug: the-c-cafe
+  url: https://theccafe.sk/
+- metadata:
+    city: Trenčín
+  name: Coffee Sheep
+  roast_type_urls:
+    espresso: https://www.coffeesheep.sk/espresso/
+    filter: https://www.coffeesheep.sk/filtrovana-kava/
+  scrape_url: https://www.coffeesheep.sk/kava/
+  slug: coffee-sheep
+  url: https://www.coffeesheep.sk/
+- metadata:
+    city: Trenčín
+  name: Lighthouse Coffee
+  scrape_url: https://www.lighthousecoffee.sk/cerstvo-prazena-kava-lighthouse/
+  slug: lighthouse-coffee
+  url: https://www.lighthousecoffee.sk/
+- metadata:
+    city: Trenčín
+  name: Oucafé
+  roast_type_urls:
+    espresso: https://oucafe.sk/kategoria-produktu/kava/pre-espresso/
+    filter: https://oucafe.sk/kategoria-produktu/kava/pre-filter/
+  scrape_url: https://oucafe.sk/kategoria-produktu/kava/
+  slug: oucafe
+  url: https://oucafe.sk/
+- metadata:
+    city: Trnava
+  name: Ateliér
+  scrape_url: https://atelierkava.sk/
+  slug: atelier
+  url: https://atelierkava.sk/
+- metadata:
+    city: Trnava
+  # its own brands only: the shop also sells coffee of other roasters
+  name: Coffee Veronia
+  scrape_url: https://www.coffeeveronia.sk/znacka/coffee-veronia/
+  slug: coffee-veronia
+  url: https://www.coffeeveronia.sk/
+- metadata:
+    city: Trnava
+  name: DI BOSCo
+  scrape_url: https://www.dibosco.sk/kava/
+  slug: di-bosco
+  url: https://www.dibosco.sk/
+- metadata:
+    city: Trnava
+  name: Ripit Roastery
+  roast_type_urls:
+    espresso: https://ripit.sk/obchod/kavy/espresso/
+    filter: https://ripit.sk/obchod/kavy/filter/
+  scrape_url: https://ripit.sk/obchod/kavy/
+  slug: ripit-roastery
+  url: https://www.ripit.sk/
+- metadata:
+    city: Tvrdošín
+  name: Graano
+  scrape_url: https://www.graano.sk/kava/
+  slug: graano
+  url: https://www.graano.sk/
+- metadata:
+    city: Vlčany
+  name: Fine Coffee
+  scrape_url: https://finecoffee.sk/kategoria/prazena-zrnkova-kava/
+  selectors:
+    price: .product-info__price strong
+    weight: .weight-toggle__btn.is-active
+  slug: fine-coffee
+  url: https://finecoffee.sk/
+- extra_scrape_urls:
+  - https://kavadoppio.sk/collections/doppio-blendy
+  - https://kavadoppio.sk/collections/doppio-robusta
+  metadata:
+    city: Žilina
+  name: Doppio
+  scrape_url: https://kavadoppio.sk/collections/doppio-arabica
+  slug: doppio
+  url: https://kavadoppio.sk/
+- metadata:
+    city: Žilina
+  name: Verticcio
+  scrape_url: https://www.verticcio.sk/kava/kava-verticcio
+  slug: verticcio
+  url: https://www.verticcio.sk/
+- metadata:
+    city: Zvolen
+  name: Caffé Tostato
+  scrape_url: https://www.prazenakava.sk/eshop/prazena-zrnkova-kava/c-1.xhtml
+  slug: caffe-tostato
+  url: https://www.prazenakava.sk/
+- metadata:
+    city: Prievidza
+  name: Viem Coffee
+  scrape_url: https://www.viemcoffee.sk/obchod/
+  slug: viem-coffee
+  url: https://viemcoffee.sk/

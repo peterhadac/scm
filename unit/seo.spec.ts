@@ -18,6 +18,8 @@ test('structured data leaves out a price that is probably a scrape error', () =>
   });
   const list = withFiles(catalogue([product(), unclear]), () => originJsonLd('Kenya'));
   expect(list.itemListElement.map(({ item }) => item.url)).toEqual(['https://shop.sk/kenya']);
+  // It is still on the page, so it counts.
+  expect(list.numberOfItems).toBe(2);
 });
 
 test('structured data lists the 20 cheapest coffees per 100 g and counts all', () => {

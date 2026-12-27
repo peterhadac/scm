@@ -1,0 +1,8 @@
+---
+import KnowledgePage from '../../components/KnowledgePage.astro';
+import { GUIDES } from '../../lib/nav';
+
+export const getStaticPaths = () => GUIDES.map(({ slug }) => ({ params: { slug } }));
+---
+
+<KnowledgePage slug={Astro.params.slug} lang="en" />

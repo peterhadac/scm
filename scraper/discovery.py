@@ -75,6 +75,7 @@ NON_PRODUCT_PATH_SEGMENTS = frozenset(
         "login",
         "zabudnute-heslo",
         "moj-ucet",
+        "ucet",
         "my-account",
         "account",
         "kontrola-objednavky",
@@ -240,6 +241,7 @@ async def _politeness_wait(throttle, delay=None):
     `delay=DISCOVERY_POLITENESS_DELAY` → for listing discovery (0.3s).
     `delay=False` → disable wait entirely (unit-test helpers).
     `throttle=None` → disable wait entirely.
+    `throttle[1]`, when present, is the slower pace the shop's robots.txt asks for.
     """
     if throttle is None or delay is False:
         return
@@ -248,7 +250,7 @@ async def _politeness_wait(throttle, delay=None):
     if throttle[0]:
         throttle[0] = False
         return
-    await asyncio.sleep(delay)
+    await asyncio.sleep(max([delay, *throttle[1:]]))
 
 
 async def _fetch_product_pages(crawler, urls, throttle):
@@ -402,6 +404,10 @@ async def discover_product_urls(crawler, roaster, max_pages=MAX_PAGES, throttle=
     discovered, first_result, pagination_status = await _crawl_listing_links(
         crawler, roaster["scrape_url"], max_pages, throttle
     )
+    # Some shops' listings carry a product's markup and price: never read one as a coffee.
+    listings = {roaster["scrape_url"], *(roaster.get("extra_scrape_urls") or []), *(roaster.get("roast_type_urls") or {}).values()}
+    listings |= {url.rstrip("/") for url in listings} | {url.rstrip("/") + "/" for url in listings}
+    discovered -= listings
     if first_result is None or not first_result.success:
         return None, "failed"
     if visible_html_text_length(first_result.html) < MIN_TEXT_LENGTH:
@@ -438,7 +444,7 @@ async def discover_product_urls(crawler, roaster, max_pages=MAX_PAGES, throttle=
                 "completely — discovery this run is incomplete, reporting 'partial'"
             )
             status = "partial"
-    return discovered, status
+    return discovered - listings, status
 
 
 # PrestaShop product path: /<category>/<id>[-<variant id>]-<slug>.html

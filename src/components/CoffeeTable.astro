@@ -18,9 +18,10 @@ import {
 import { packRows, type TableRowData } from '../lib/coffeeTable';
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
-import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, type Lang } from '../lib/i18n';
+import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, UI, type Lang } from '../lib/i18n';
 import CoffeeKinds from './CoffeeKinds.astro';
 import CoffeeTableIsland from './CoffeeTableIsland';
+import { TipRibbon } from './TipRibbon';
 
 interface Props {
   // Locks the page to one roast profile (the filter/espresso/nespresso/
@@ -149,3 +150,5 @@ const summary = {
   roastOptions={roastOptions}
   summary={summary}
 />
+{/* Outside the island, or its sticky toolbar would slide over the ribbon. */}
+<TipRibbon className="mt-12" text={UI[lang].tipNudge} link={UI[lang].tipNudgeLink} newTab={UI[lang].opensNewTab} />

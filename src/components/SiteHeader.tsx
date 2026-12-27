@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon, XIcon } from 'lucide-react';
+import { BugIcon, CoffeeIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon, XIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import {
@@ -32,7 +32,9 @@ interface Props {
   lang: Lang;
   otherLang: Lang;
   searchIndexHref: string;
-  labels: { search: string; switchTo: string; theme: string; menu: string; menuDescription: string; close: string };
+  coffeesHref: string;
+  bugHref: string;
+  labels: { coffees: string; allCoffees: string; bug: string; search: string; switchTo: string; theme: string; menu: string; menuDescription: string; close: string };
 }
 
 type Theme = 'auto' | 'light' | 'dark';
@@ -105,7 +107,7 @@ function isCurrent(href: string, currentPath: string) {
   return href === currentPath;
 }
 
-export default function SiteHeader({ entries, homeHref, currentPath, otherLangHref, lang, otherLang, searchIndexHref, labels }: Props) {
+export default function SiteHeader({ entries, homeHref, currentPath, otherLangHref, lang, otherLang, searchIndexHref, coffeesHref, bugHref, labels }: Props) {
   const [open, setOpen] = React.useState(false);
   // null until first opened, which is when the menu's code is fetched.
   const [searchOpen, setSearchOpen] = React.useState<boolean | null>(null);
@@ -142,6 +144,17 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
         <Wordmark href={homeHref} />
 
         <div className="ml-auto flex shrink-0 items-center gap-1 @min-[20.5rem]:gap-1.5 sm:gap-2">
+          {/* Much enlarged text leaves room for three buttons; the menu has this link too. */}
+          <Button asChild variant="outline" size="sm" className="max-md:h-10 max-sm:w-10 @max-[16rem]:hidden">
+            <a
+              href={coffeesHref}
+              title={labels.allCoffees}
+              aria-current={isCurrent(coffeesHref, currentPath) ? 'page' : undefined}
+            >
+              <CoffeeIcon aria-hidden="true" />
+              <span className="max-sm:sr-only">{labels.coffees}</span>
+            </a>
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -224,6 +237,12 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                     </div>
                   ))}
                 </nav>
+                <Button asChild variant="outline" className="mt-8">
+                  <a href={bugHref} target="_blank" rel="noopener noreferrer">
+                    <BugIcon aria-hidden="true" />
+                    {labels.bug}
+                  </a>
+                </Button>
               </div>
             </SheetContent>
           </Sheet>

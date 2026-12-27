@@ -10,7 +10,7 @@ import { buttonVariants } from './ui/button';
 import DigestTable from './DigestTable';
 import Signpost from './Signpost.astro';
 import SignpostPole from './SignpostPole.astro';
-import { TextLink } from './TextLink';
+import { TipRibbon } from './TipRibbon';
 import { UI, formatDate, formatEur, type Lang } from '../lib/i18n';
 import { flattenProducts, safeUrl } from '../lib/coffees';
 
@@ -166,10 +166,7 @@ const sides = [
 }
 {
   !unchecked && digest.drops.length > 0 && (
-    <p class="mt-6 text-sm text-muted-foreground">
-      {T.tip}{' '}
-      <TextLink href="https://ko-fi.com/slovakcoffeemap">{T.tipLink}</TextLink>
-    </p>
+    <TipRibbon className="mt-12" text={T.tip} link={T.tipLink} newTab={ui.opensNewTab} />
   )
 }
 

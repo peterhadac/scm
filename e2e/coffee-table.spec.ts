@@ -342,7 +342,7 @@ test('the price limit works from the keyboard and with Clear', async ({ page }) 
   await expect.poll(() => matching(page)).toBe(total);
 });
 
-test('sorting glides the rows, but not under reduced motion', async ({ page }) => {
+test('sorting glides the rows, but not under reduced motion', async ({ page, request }) => {
   const runningAfterSort = () =>
     page.evaluate(() => {
       document.querySelector<HTMLElement>('button[data-sort="name"]')!.click();
@@ -357,8 +357,14 @@ test('sorting glides the rows, but not under reduced motion', async ({ page }) =
         ),
       );
     });
-  await gotoTable(page, '/scm/coffees/decaf/');
-  expect(await runningAfterSort()).toBeGreaterThan(0);
+  // All on one page before and after the sort: several rows glide.
+  const { coffees } = await (await request.get('/scm/coffees.json')).json();
+  const urls: Record<string, Set<string>> = {};
+  for (const c of coffees) (urls[c.roaster] ??= new Set()).add(c.url);
+  const roaster = Object.keys(urls).find((name) => urls[name].size >= 8 && urls[name].size <= 15)!;
+  await gotoTable(page, `/scm/coffees/?${new URLSearchParams({ roaster })}`);
+  await expect(page.locator('#page-size')).toHaveCount(0);
+  expect(await runningAfterSort()).toBeGreaterThan(1);
 
   // Another page of coffees after the sort: a cross-fade.
   await gotoTable(page, '/scm/coffees/');

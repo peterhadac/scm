@@ -82,12 +82,13 @@ export function productJsonLd(coffee: CoffeeRow, packs: CoffeeRow[]) {
 
 // schema.org ItemList for one origin's coffees: the first ones on the page,
 // cheapest per 100 g first, with the number of all. A coffee whose price is
-// unclear is left out.
+// unclear isn't listed, but it counts, as it does on the page.
 export function originJsonLd(origin: string) {
   const byUrl = new Map<string, CoffeeRow[]>();
   const rows = flattenProducts();
   const isSuspect = priceSuspects(rows);
-  const listed = rows.filter((r) => r.origin === origin && !isSuspect(r)).sort((a, b) => per100g(a) - per100g(b));
+  const ofOrigin = rows.filter((r) => r.origin === origin);
+  const listed = ofOrigin.filter((r) => !isSuspect(r)).sort((a, b) => per100g(a) - per100g(b));
   for (const row of listed) {
     const group = byUrl.get(row.url);
     if (group) group.push(row);
@@ -98,5 +99,5 @@ export function originJsonLd(origin: string) {
     .slice(0, LISTED)
     .map((packs, i) => ({ '@type': 'ListItem', position: i + 1, item: productJsonLd(packs[0], packs) }));
 
-  return { '@type': 'ItemList', numberOfItems: byUrl.size, itemListElement: items };
+  return { '@type': 'ItemList', numberOfItems: new Set(ofOrigin.map((r) => r.url)).size, itemListElement: items };
 }

@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/compone
 import { UI, type Lang } from '@/lib/i18n';
 import type { CityMarker } from '@/lib/mapData';
 import { gather, spread } from '@/lib/spread';
-import { TextLink } from './TextLink';
+import { RoasterName } from './RoasterName';
 
 interface Props {
   lang: Lang;
@@ -20,7 +20,7 @@ const LABELS = {
     error: 'The map can’t be shown here. The list below has every town.',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
-    other: 'Not tracked',
+    other: 'Can’t be read automatically',
     group: (city: string, roasters: string) => `${city} and nearby: ${roasters}, zoom in`,
     locale: {
       'Map.Title': 'Map of roasters',
@@ -35,7 +35,7 @@ const LABELS = {
     error: 'Mapu tu nevieme zobraziť. Všetky mestá nájdete v zozname nižšie.',
     zoomIn: 'Priblížiť',
     zoomOut: 'Oddialiť',
-    other: 'Nesledujeme',
+    other: 'Nedá sa načítať automaticky',
     group: (city: string, roasters: string) => `${city} a okolie: ${roasters}, priblížiť`,
     locale: {
       'Map.Title': 'Mapa pražiarní',
@@ -164,8 +164,10 @@ function Towns({ towns, lang }: Pick<Props, 'towns' | 'lang'>) {
               <ul className="m-0 mt-2 list-none p-0 text-sm">
                 {roasters.map((r) => (
                   <li key={r.name} className="flex items-baseline justify-between gap-4 border-t py-2">
-                    {r.url ? <TextLink href={r.url}>{r.name}</TextLink> : r.name}
-                    <span className="shrink-0 text-muted-foreground tabular-nums">
+                    <span>
+                      <RoasterName lang={lang} roaster={r} />
+                    </span>
+                    <span className="text-right text-muted-foreground tabular-nums">
                       {r.coffeeCount === undefined ? LABELS[lang].other : UI[lang].coffeeCount(r.coffeeCount)}
                     </span>
                   </li>

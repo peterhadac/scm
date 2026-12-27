@@ -1,5 +1,6 @@
 // What the header search finds besides the site's own pages. Served as a
 // static JSON file per language, loaded only when someone opens the search.
+import { roasterCoffeesHref } from './roasterHref';
 import { flattenProducts, safeUrl } from './coffees';
 import { localizedOrigin, UI, type Lang } from './i18n';
 import { buildMapData, townSlug } from './mapData';
@@ -25,7 +26,7 @@ export function searchIndex(lang: Lang): SearchIndex {
       href: `${root}/origins/${o.slug}/`,
     })),
     roasters: buildMapData({ all: true }).markers.flatMap((m) =>
-      m.roasters.map((r) => ({ label: r.name, hint: m.city, href: `${root}/map/#${townSlug(m.city)}` })),
+      m.roasters.map((r) => ({ label: r.name, hint: m.city, href: r.coffeeCount ? roasterCoffeesHref(r.name, lang) : `${root}/map/#${townSlug(m.city)}` })),
     ),
     coffees: [...coffees.values()].sort((a, b) => a.label.localeCompare(b.label, lang)),
   };

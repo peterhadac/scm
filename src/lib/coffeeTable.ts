@@ -76,6 +76,42 @@ export type FilterKey = 'roaster' | 'origin' | 'process' | 'roast';
 export type Filters = Record<FilterKey, string[]>;
 
 export const NO_FILTERS: Filters = { roaster: [], origin: [], process: [], roast: [] };
+
+// What the address can hold: ?roaster=Goriffee&origin=Kenya&origin=Peru&q=geisha&max=6
+export interface UrlView {
+  query: string;
+  filters: Filters;
+  limit: number | null;
+}
+const FILTER_KEYS = Object.keys(NO_FILTERS) as FilterKey[];
+
+// A value no coffee on this page has is dropped: an old link shows too much
+// rather than an empty table.
+export function viewFromSearch(search: string, rows: TableRowData[]): UrlView {
+  const params = new URLSearchParams(search);
+  const max = Number(params.get('max'));
+  return {
+    query: params.get('q') ?? '',
+    filters: Object.fromEntries(
+      FILTER_KEYS.map((key) => {
+        const values = new Set(rows.map((r) => r[key]));
+        return [key, [...new Set(params.getAll(key))].filter((v) => v && values.has(v))];
+      }),
+    ) as Filters,
+    limit: max > 0 && Number.isFinite(max) ? max : null,
+  };
+}
+
+// `search` with this view in it. Other parameters stay as they are.
+export function searchFromView({ query, filters, limit }: UrlView, search = ''): string {
+  const params = new URLSearchParams(search);
+  for (const key of ['q', 'max', ...FILTER_KEYS]) params.delete(key);
+  if (query.trim()) params.set('q', query.trim());
+  for (const key of FILTER_KEYS) for (const value of filters[key]) params.append(key, value);
+  if (limit !== null) params.set('max', String(limit));
+  return params.size ? `?${params}` : '';
+}
+
 // Nothing chosen means anything goes.
 const allows = (chosen: string[], value: string) => chosen.length === 0 || chosen.includes(value);
 

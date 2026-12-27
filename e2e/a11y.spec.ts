@@ -58,6 +58,8 @@ for (const path of [
   '/scm/stats/',
   '/scm/ai-coffee/',
   '/scm/about-data/',
+  '/scm/knowledge/',
+  '/scm/knowledge/brewing/',
   '/scm/drinks/filterccino/',
   '/scm/drinks/espresso-cube-tonic/',
   '/scm/brew-methods/v60/',

@@ -126,6 +126,9 @@ html[data-theme='dark'],
   --color-trail-blue: #1f5fae;
   --color-trail-green: #1d8348;
   --color-trail-yellow: #f5c400;
+  /* Water on the brew pages: a mountain lake, close to Spruce, so a band of it
+     sits with the rest of the site and isn't taken for a process mark. */
+  --color-water: #2f6668;
 
   /* The drawn coffee on brew pages, and its lighter tone for dark mode. */
   --color-coffee: #2a1710;
@@ -390,7 +393,7 @@ html[data-theme='dark'],
   /* Outlined digits under water. The fill hides the overlapping strokes
      inside a variable font's letters. */
   .text-outline {
-    color: var(--color-trail-blue);
+    color: var(--color-water);
     -webkit-text-stroke: 0.035em #fff;
     paint-order: stroke fill;
   }

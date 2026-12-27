@@ -30,11 +30,11 @@ const towns = buildMapData()
   .markers.map((m) => {
     const [x, y] = project(m.lng, m.lat);
     const count = m.roasters.reduce((n, r) => n + (r.coffeeCount ?? 0), 0);
-    return { city: m.city, x, y, count, roasters: m.roasters.length, r: 6 + Math.sqrt(count) * 2.6 };
+    return { city: m.city, x, y, count, roasters: m.roasters.length, r: 5 + Math.sqrt(count) * 1.9 };
   })
   .sort((a, b) => b.count - a.count);
 
-// Only towns with room around them are labelled; the rest name themselves
+// Only the biggest towns are labelled, over the dots; the rest name themselves
 // on hover and in the list on the map page.
 const LABELS: Record<string, { side: 'left' | 'right' | 'above'; dy?: number; small?: true }> = {
   Bratislava: { side: 'right', dy: 0 },
@@ -51,6 +51,7 @@ const labelAt = ({ city, x, y, r }: (typeof towns)[number]) => {
   const right = side === 'right';
   return { x: right ? x + r + 7 : x - r - 7, y: y + dy, 'text-anchor': right ? 'start' : 'end' } as const;
 };
+const labels = towns.filter(({ city }) => LABELS[city]).map((town) => ({ city: town.city, small: LABELS[town.city].small, at: labelAt(town) }));
 
 const T = {
   en: {
@@ -73,7 +74,7 @@ const T = {
 ---
 
 {/* From xl the country fills the screen and the page is laid out on it: the
-    headline sits in central Slovakia, where hardly anyone roasts, and the
+    headline sits in central Slovakia, where few towns roast, and the
     rest uses the empty corners. Sizes are in cqw so it scales as one drawing. */}
 <section class="full-bleed -mt-8 overflow-hidden bg-signpost text-spruce">
   <div class="@container relative mx-auto flex max-w-[110rem] flex-col gap-8 px-4 py-12 sm:px-6 xl:block xl:p-0">
@@ -97,17 +98,16 @@ const T = {
               <title>{`${town.city}: ${t.roasterCount(town.roasters)}, ${t.coffeeCount(town.count)}`}</title>
               <circle cx={town.x} cy={town.y} r={Math.max(town.r, 16)} fill="transparent" />
               <circle class="dot" cx={town.x} cy={town.y} r={town.r} />
-              {LABELS[town.city] && (
-                <text
-                  {...labelAt(town)}
-                  class:list={['font-display font-bold', LABELS[town.city].small ? 'text-[18px] max-md:hidden' : 'text-[37px] md:text-[24px]']}
-                >
-                  {town.city}
-                </text>
-              )}
             </a>
           ))
         }
+        <g aria-hidden="true" class="labels">
+          {labels.map(({ city, small, at }) => (
+            <text {...at} class:list={['font-display font-bold', small ? 'text-[18px] max-md:hidden' : 'text-[37px] md:text-[24px]']}>
+              {city}
+            </text>
+          ))}
+        </g>
       </svg>
       <p class="m-0 text-sm xl:absolute xl:top-8 xl:left-8 xl:max-w-[24ch] xl:text-base">{T.legend}</p>
       <TextLink href={`${root}/map/`} className="font-medium text-current after:absolute after:inset-0 md:hidden">{T.openMap}</TextLink>
@@ -123,14 +123,24 @@ const T = {
     .town {
       visibility: hidden;
     }
-    .town .dot,
-    .town text {
+    .town .dot {
       visibility: visible;
       pointer-events: none;
     }
   }
-  .town text {
+  .labels {
     fill: #fff;
+    stroke: var(--color-spruce);
+    stroke-width: 5;
+    paint-order: stroke;
+    pointer-events: none;
+  }
+  /* Town dots can lie under the headline: a Spruce edge keeps it readable. */
+  @media (min-width: 80rem) {
+    h1 {
+      -webkit-text-stroke: 0.14em var(--color-spruce);
+      paint-order: stroke fill;
+    }
   }
   .dot {
     fill: var(--color-signpost);

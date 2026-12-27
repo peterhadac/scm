@@ -1,9 +1,14 @@
 #!/bin/sh
 # Runs the scraper tests (about 4 seconds) before every push. `pnpm install` turns this hook on.
+# It tests the files in the working folder, not the pushed commits. `git push --no-verify` skips it.
+
+# Git lists what is pushed on stdin. Deleting a branch (its commit is all zeros) or pushing nothing needs no test.
+grep -qv '^(delete)' || exit 0
+
 cd "$(git rev-parse --show-toplevel)/scraper" || exit 1
 # Git sets these for hooks; a test that calls git must not act on this repo.
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
-if [ -x .venv/bin/python ]; then
+if .venv/bin/python -c 'import pytest' 2>/dev/null; then
   exec .venv/bin/python -m pytest -q
 fi
 echo "pre-push: scraper tests skipped, run 'uv sync --directory scraper' to have them. CI runs them too." >&2

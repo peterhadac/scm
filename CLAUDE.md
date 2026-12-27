@@ -73,7 +73,7 @@ pnpm dev                       # local server with live reload
 pnpm test:unit                 # the logic in src/lib, in seconds
 pnpm build && pnpm test:e2e    # the built site in a browser
 
-# Runs by itself before each push, once `pnpm install` has set the hook: the scraper tests.
+# The scraper tests also run before each push, if `pnpm install` has set the hook and scraper/.venv exists.
 # Before a PR: type check, unit tests, scraper tests and build. Not e2e.
 pnpm check
 ```

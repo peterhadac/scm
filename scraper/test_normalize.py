@@ -1027,6 +1027,17 @@ def test_normalize_products_lists_omni_as_filter_and_espresso(raw, hints):
     ]
 
 
+def test_normalize_products_reads_nespresso_as_a_roast_option():
+    # A shop whose capsules differ from its beans only by "ROAST: NESPRESSO ORIGINAL".
+    raw = {"name": "LUO", "origin": "China"}
+    tiers = [{"weight_g": 300, "price": 12.0, "variant": "Nespresso original"}, {"weight_g": 200, "price": 10.0, "variant": "Filter"}]
+    result = normalize.normalize_products(raw, "https://x.sk/luo/", "2026-12-27", normalize.Hints(variation_tiers=tiers))
+    assert [(e["roast_type"], e["packaging"]) for e in result] == [
+        ("filter", [{"weight_g": 200, "price": 10.0}]),
+        ("nespresso", [{"weight_g": 300, "price": 12.0}]),
+    ]
+
+
 def test_normalize_products_omni_capsules_stay_capsules():
     raw = dict(OMNI_RAW, name="Omni kapsule Nespresso")
     result = normalize.normalize_products(raw, "https://x.sk/a/", "2026-12-24")

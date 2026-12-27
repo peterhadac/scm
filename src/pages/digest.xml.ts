@@ -37,7 +37,7 @@ export const GET: APIRoute = ({ site }) => {
       <link>${esc(c.url)}</link>
       <guid isPermaLink="false">${esc(`${c.url}|new|${date}`)}</guid>
       <pubDate>${new Date(date).toUTCString()}</pubDate>
-      <description>${esc(`${c.name} by ${c.roaster} is newly listed at €${c.price.toFixed(2)} for ${weightText} (${c.origin}${c.process ? `, ${c.process}` : ''}, ${c.roast_type}).`)}</description>
+      <description>${esc(`${c.name} by ${c.roaster} is newly listed at €${c.price.toFixed(2)} for ${weightText} (${c.origin}${c.process ? `, ${c.process}` : ''}, ${c.roast_type ?? 'roast not stated'}).`)}</description>
     </item>`);
     }
   }

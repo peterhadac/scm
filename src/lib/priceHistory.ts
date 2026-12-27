@@ -61,10 +61,10 @@ function historyKey(url: string, weightG: number, variant = '', roastType = ''):
 // to it, so the two are merged.
 export function seriesFor(
   history: Map<string, PricePoint[]>,
-  row: { url: string; weight_g: number; variant?: string; roast_type: string },
+  row: { url: string; weight_g: number; variant?: string; roast_type: string | null },
 ): PricePoint[] {
   const shared = history.get(historyKey(row.url, row.weight_g, row.variant)) ?? [];
-  const own = history.get(historyKey(row.url, row.weight_g, row.variant, row.roast_type)) ?? [];
+  const own = (row.roast_type && history.get(historyKey(row.url, row.weight_g, row.variant, row.roast_type))) || [];
   const series = own.length === 0 ? shared : [...shared, ...own].sort((a, b) => a.date.localeCompare(b.date));
   // What was recorded before a correction was misread.
   return series.slice(Math.max(0, series.findLastIndex((p) => p.corrected)));

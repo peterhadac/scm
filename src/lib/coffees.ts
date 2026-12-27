@@ -27,6 +27,9 @@ export function safeUrl(raw: string | null | undefined): string {
 // English keys stored in data/products.yaml.
 export type RoastType = 'filter' | 'espresso' | 'nespresso' | 'drip-bag';
 
+// What the roast filter and data-roast call a coffee without a roast type. The data keeps null.
+export const ROAST_NOT_STATED = 'not-stated';
+
 interface ProductTier {
   weight_g: number;
   price: number;
@@ -41,7 +44,8 @@ export interface ProductEntry {
   url: string;
   origin: string;
   process: string | null;
-  roast_type: RoastType;
+  // null when the shop doesn't state it (#373).
+  roast_type: RoastType | null;
   status: string;
   last_seen: string;
   packaging: ProductTier[];
@@ -65,7 +69,7 @@ export interface CoffeeRow {
   roaster: string;
   origin: string;
   process: string | null;
-  roast_type: RoastType;
+  roast_type: RoastType | null;
   price: number;
   weight_g: number;
   // Present only when this row's weight collides with a sibling tier of
@@ -154,6 +158,10 @@ export function flattenProducts({ soldOut = false } = {}): CoffeeRow[] {
 }
 
 export const per100g = (row: CoffeeRow) => (row.price / row.weight_g) * 100;
+
+// A capsule's or drip bag's price per 100 g isn't comparable with a bag of beans. Shops say
+// when they sell those, so a coffee whose roast type isn't stated counts as a bag.
+export const isBag = (row: CoffeeRow) => row.roast_type !== 'nespresso' && row.roast_type !== 'drip-bag';
 
 // Which coffees a page shows; every field left out means "any".
 export interface CoffeeSelection {

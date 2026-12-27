@@ -218,6 +218,8 @@ export const ROAST_TYPE_LABELS: Record<string, Record<Lang, string>> = {
   // Slovak roasters themselves use — neither gets a translated label.
   nespresso: { en: 'Nespresso', sk: 'Nespresso' },
   'drip-bag': { en: 'Drip bag', sk: 'Drip bag' },
+  // ROAST_NOT_STATED in coffees.ts: the shop doesn't say, and we never guess.
+  'not-stated': { en: 'Roast not stated', sk: 'Praženie neuvedené' },
 };
 
 // Proper-cased Slovak display names for data/coffee_origins.yaml's canonical

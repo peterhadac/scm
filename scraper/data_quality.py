@@ -32,7 +32,8 @@ def count(entries, run_date):
     """One roaster's numbers, by product URL: a coffee sold in both roasts has two entries.
 
     Only `read` is about this run. An entry whose page can't be read, loaded or found
-    any more stays `ok`, but it is flagged or its last_seen stops moving.
+    any more stays `ok`, but it is flagged or its last_seen stops moving. One
+    published without its roast type isn't read in full, so only that gap counts.
     """
     urls = defaultdict(set)
     for entry in entries:
@@ -40,7 +41,7 @@ def count(entries, run_date):
             urls[entry["status"]].add(entry["url"])
         elif entry.get("flagged"):
             urls["flagged"].add(entry["url"])
-        elif entry["last_seen"] == run_date:
+        elif entry["last_seen"] == run_date and not entry.get("missing_fields"):
             urls["read"].add(entry["url"])
         for fact in entry.get("flagged") or entry.get("missing_fields") or []:
             urls[f"missing_{fact}"].add(entry["url"])

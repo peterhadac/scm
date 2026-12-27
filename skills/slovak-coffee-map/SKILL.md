@@ -27,7 +27,7 @@ Shape: `{ generated, source, license, count, coffees: [...] }`. Each row in
 | `roaster` | Roaster display name |
 | `origin` | English country name, or `"Blend"` for multi-origin blends |
 | `process` | `washed` / `natural` / `honey` / `wet-hulled` / `anaerobic` / `carbonic-maceration` / `other` / `null` |
-| `roast_type` | `filter` / `espresso` / `nespresso` / `drip-bag` |
+| `roast_type` | `filter` / `espresso` / `nespresso` / `drip-bag` / `null` when the shop doesn't state it |
 | `weight_g`, `price` | Package size (g) and price (EUR) |
 | `url` | The roaster's own product page — this is the buy link |
 | `last_seen` | Date the entry was last confirmed on the roaster's site |
@@ -48,6 +48,10 @@ Weekly-updated price-change feed (optional, for "anything on sale?"):
    - espresso machine / moka pot → `espresso`
    - Nespresso-compatible capsule machine → `nespresso`
    - travel / office / no equipment → `drip-bag`
+   - `null` matches no brew method: never guess it from the name, origin or
+     price. Offer such a coffee only when the user has no brew method in mind
+     or asks for that very coffee, and say that its shop doesn't state the
+     roast, so they should ask the roaster.
 3. **Map flavor direction → fields (rules of thumb, say so):**
    - fruity / bright / tea-like → `process: natural` or `anaerobic`; Ethiopia, Kenya, Rwanda
    - chocolatey / nutty / classic → `washed`; Brazil, Colombia, Peru; blends are a good fit

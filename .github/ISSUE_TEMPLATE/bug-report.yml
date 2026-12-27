@@ -8,7 +8,7 @@ body:
     attributes:
       label: Page / Stránka
       description: URL where it happened. / URL, kde sa to stalo.
-      placeholder: https://peterhadac.github.io/scm/…
+      placeholder: https://slovakcoffeemap.info/…
     validations:
       required: true
   - type: textarea

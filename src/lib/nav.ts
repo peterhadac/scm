@@ -12,8 +12,8 @@ export interface NavLink {
 export interface NavGroup {
   en: string;
   sk: string;
-  // The group's own page, for the breadcrumb; the other groups have none.
-  href?: string;
+  // The group's own page, for the breadcrumb.
+  href: string;
   items: NavLink[];
 }
 
@@ -45,7 +45,9 @@ export const NAV: NavEntry[] = [
   {
     en: 'Drinks',
     sk: 'Nápoje',
+    href: '/drinks/',
     items: [
+      { en: 'Overview', sk: 'Prehľad', href: '/drinks/' },
       { en: 'Espresso Cube Tonic', sk: 'Espresso Cube Tonic', href: '/drinks/espresso-cube-tonic/' },
       { en: 'Espresso Cube Cappuccino', sk: 'Espresso Cube Cappuccino', href: '/drinks/espresso-cube-cappuccino/' },
       { en: 'Filterccino', sk: 'Filterccino', href: '/drinks/filterccino/' },
@@ -56,7 +58,9 @@ export const NAV: NavEntry[] = [
   {
     en: 'Brew Methods',
     sk: 'Spôsoby prípravy',
+    href: '/brew-methods/',
     items: [
+      { en: 'Overview', sk: 'Prehľad', href: '/brew-methods/' },
       { en: 'Find a V60 recipe', sk: 'Nájsť recept na V60', href: '/filter-recipe/' },
       { en: 'V60', sk: 'V60', href: '/brew-methods/v60/' },
       { en: 'Aeropress', sk: 'Aeropress', href: '/brew-methods/aeropress/' },

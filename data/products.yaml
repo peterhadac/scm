@@ -7333,19 +7333,8 @@ cierna-perla:
 - last_seen: '2026-12-27'
   status: not_a_product
   url: https://www.ciernaperla.sk/storno-objednavky-odstupenie-od-kupnej-zmluvy/
-- is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: SUŠENÉ thajské baby banány, 90g
-  origin: Thailand
-  packaging:
-  - price: 3.5
-    weight_g: 90
-  process: null
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.ciernaperla.sk/shop/sladke-pokusenie/susene-baby-banany-90g/
 - is_decaffeinated: null
   last_seen: '2026-12-27'
@@ -8937,20 +8926,8 @@ coffee-veronia:
 - last_seen: '2026-12-27'
   status: not_a_product
   url: https://www.coffeeveronia.sk/mixit/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Špenátová s prírodným jódom SET 10x30g
-  origin: Blend
-  packaging:
-  - price: 18.45
-    weight_g: 300
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-spenatova-s-prirodnym-jodom--set-10x30g/
 - is_decaffeinated: null
   last_seen: '2026-12-27'
@@ -9134,20 +9111,8 @@ coffee-veronia:
   status: ok
   stock_status: in-stock
   url: https://www.coffeeveronia.sk/coffee-veronia-kolumbia-zrnkova-kava-50g/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Marhuľa s prírodným jódom SET 10x45g
-  origin: Blend
-  packaging:
-  - price: 18.45
-    weight_g: 450
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-marhula-s-prirodnym-jodom--set-10x45g/
 - last_seen: '2026-12-27'
   status: not_a_product
@@ -9376,20 +9341,8 @@ coffee-veronia:
 - last_seen: '2026-12-27'
   status: not_a_product
   url: https://www.coffeeveronia.sk/blendy/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Little Yodi Lesná zmes s prírodným jódom 25g
-  origin: Blend
-  packaging:
-  - price: 1.65
-    weight_g: 25
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-little-yodi-lesna-zmes-s-prirodnym-jodom--25g/
 - is_decaffeinated: true
   last_seen: '2026-12-27'
@@ -9405,20 +9358,8 @@ coffee-veronia:
   status: ok
   stock_status: in-stock
   url: https://www.coffeeveronia.sk/bezkofeinova-kava-mexiko-arabica-zrnkova-kava-250g-/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Cviklová s prírodným jódom SET 10x30g
-  origin: Blend
-  packaging:
-  - price: 18.45
-    weight_g: 300
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-cviklova-s-prirodnym-jodom--set-10x30g/
 - last_seen: '2026-12-27'
   status: not_a_product
@@ -9477,38 +9418,14 @@ coffee-veronia:
 - last_seen: '2026-12-27'
   status: not_a_product
   url: https://www.coffeeveronia.sk/meridiani/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Little Yodi Jahodová s prírodným jódom SET 10x25g
-  origin: Blend
-  packaging:
-  - price: 14.85
-    weight_g: 250
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-little-yodi-jahodova-s-prirodnym-jodom--set-10x25g/
 - last_seen: '2026-12-27'
   status: not_a_product
   url: https://www.coffeeveronia.sk/nochino-nealkoholicky-aperitiv/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Špenátová s prírodným jódom SET 30x30g
-  origin: Blend
-  packaging:
-  - price: 51.8
-    weight_g: 900
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-spenatova-s-prirodnym-jodom--set-30x30g/
 - is_decaffeinated: null
   last_seen: '2026-12-27'
@@ -9524,20 +9441,8 @@ coffee-veronia:
   status: incomplete
   stock_status: in-stock
   url: https://www.coffeeveronia.sk/coffee-veronia-espresso-coffee-zrnkova-kava-50g/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Mango s prírodným jódom SET 20x45g
-  origin: Blend
-  packaging:
-  - price: 34.8
-    weight_g: 900
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-mango-s-prirodnym-jodom--set-20x45g/
 - last_seen: '2026-12-27'
   status: not_a_product
@@ -9577,20 +9482,8 @@ coffee-veronia:
   name: SET 10ks zeleninových raw tyčiniek s prírodným jódom
   status: unclear
   url: https://www.coffeeveronia.sk/set-10ks-zeleninovych-raw-tyciniek-s-prirodnym-jodom/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Marhuľa s prírodným jódom SET 20x45g
-  origin: Blend
-  packaging:
-  - price: 34.8
-    weight_g: 900
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-marhula-s-prirodnym-jodom--set-20x45g/
 - is_decaffeinated: null
   last_seen: '2026-12-27'
@@ -9616,20 +9509,8 @@ coffee-veronia:
   status: ok
   stock_status: in-stock
   url: https://www.coffeeveronia.sk/veronia-costa-rica-yellow-honey-200g--zrnkova-vyberova-kava/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Mango s prírodným jódom SET 10x45g
-  origin: Blend
-  packaging:
-  - price: 18.45
-    weight_g: 450
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-mango-s-prirodnym-jodom--set-10x45g/
 - last_seen: '2026-12-27'
   status: not_a_product
@@ -9781,20 +9662,8 @@ coffee-veronia:
   status: ok
   stock_status: in-stock
   url: https://www.coffeeveronia.sk/zrnkova-kava-jamaica-blue-mountain-150g/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Cviklová s prírodným jódom SET 30x30g
-  origin: Blend
-  packaging:
-  - price: 51.8
-    weight_g: 900
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-cviklova-s-prirodnym-jodom--set-30x30g/
 - last_seen: '2026-12-27'
   status: not_a_product
@@ -9805,20 +9674,8 @@ coffee-veronia:
 - last_seen: '2026-12-27'
   status: not_a_product
   url: https://www.coffeeveronia.sk/cokolada-a-maskrtenie/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Little Yodi Lesná zmes s prírodným jódom SET 10x25g
-  origin: Blend
-  packaging:
-  - price: 14.85
-    weight_g: 250
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-little-yodi-lesna-zmes-s-prirodnym-jodom--set-10x25g/
 - is_decaffeinated: null
   last_seen: '2026-12-27'
@@ -10046,20 +9903,8 @@ coffee-veronia:
 - last_seen: '2026-12-27'
   status: not_a_product
   url: https://www.coffeeveronia.sk/kolekcia-s-prirodnym-jodom/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Little Yodi Jahodová s prírodným jódom SET 30x25g
-  origin: Blend
-  packaging:
-  - price: 41.8
-    weight_g: 750
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-little-yodi-jahodova-s-prirodnym-jodom--set-30x25g/
 - last_seen: '2026-12-27'
   status: not_a_product
@@ -10539,20 +10384,8 @@ coffee-veronia:
 - last_seen: '2026-12-27'
   status: not_a_product
   url: https://www.coffeeveronia.sk/podujatia/
-- blend: true
-  is_decaffeinated: null
-  last_seen: '2026-12-27'
-  missing_fields:
-  - roast_type
-  name: Raw tyčinka Little Yodi Lesná zmes s prírodným jódom SET 30x25g
-  origin: Blend
-  packaging:
-  - price: 41.8
-    weight_g: 750
-  process: natural
-  roast_type: null
-  status: ok
-  stock_status: in-stock
+- last_seen: '2026-12-27'
+  status: not_a_product
   url: https://www.coffeeveronia.sk/raw-tycinka-little-yodi-lesna-zmes-s-prirodnym-jodom--set-30x25g/
 - is_decaffeinated: null
   last_seen: '2026-12-27'

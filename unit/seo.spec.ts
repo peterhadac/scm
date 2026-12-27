@@ -1,0 +1,45 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import { originJsonLd } from '@/lib/origins';
+import { shareCard } from '@/lib/share';
+import { catalogue, product, withFiles } from './files';
+
+test('a page shows the share image of its kind, or the homepage’s', () => {
+  expect(shareCard('/coffees/filter/', 'en').file).toBe('/share/coffees-en.png');
+  expect(shareCard('/filter-recipe/', 'sk').file).toBe('/share/brew-methods-sk.png');
+  for (const path of ['/', '/stats/', '/constructor/']) expect(shareCard(path, 'sk').file, path).toBe('/share/home-sk.png');
+});
+
+test('structured data leaves out a price that is probably a scrape error', () => {
+  const unclear = product({
+    url: 'https://shop.sk/unclear',
+    packaging: [{ weight_g: 250, price: 34 }, { weight_g: 1000, price: 34 }],
+  });
+  const list = withFiles(catalogue([product(), unclear]), () => originJsonLd('Kenya'));
+  expect(list.itemListElement.map(({ item }) => item.url)).toEqual(['https://shop.sk/kenya']);
+});
+
+test('structured data lists the 20 cheapest coffees per 100 g and counts all', () => {
+  // The dearest first; the last one is cheapest in its big pack.
+  const coffees = Array.from({ length: 25 }, (_, i) => product({ url: `https://shop.sk/${i}`, packaging: [{ weight_g: 250, price: 40 - i }] }));
+  coffees.push(product({ url: 'https://shop.sk/big', packaging: [{ weight_g: 250, price: 50 }, { weight_g: 1000, price: 55 }] }));
+  const list = withFiles(catalogue(coffees), () => originJsonLd('Kenya'));
+  expect(list.numberOfItems).toBe(26);
+  expect(list.itemListElement).toHaveLength(20);
+  expect(list.itemListElement.slice(0, 2).map(({ item }) => item.url)).toEqual(['https://shop.sk/big', 'https://shop.sk/24']);
+  expect(list.itemListElement[0].item.offers).toMatchObject({ lowPrice: '50.00', highPrice: '55.00', offerCount: 2 });
+});
+
+// A move to an own domain changes `site` and `base` in astro.config.mjs only.
+test('no source file writes out the site’s address', () => {
+  const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(astro|tsx?|mdx|css)$/.test(f));
+  const found = files.flatMap((file) =>
+    fs
+      .readFileSync(path.join('src', file), 'utf8')
+      .split('\n')
+      .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line) && /peterhadac\.github\.io|(^|[\s'"`(])\/scm\b/.test(line))
+      .map((line) => `${file}: ${line.trim()}`),
+  );
+  expect(found, 'build addresses from import.meta.env.BASE_URL and `site`; in MDX leave out /scm').toEqual([]);
+});

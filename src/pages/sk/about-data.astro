@@ -3,13 +3,14 @@
 import Layout from '../../layouts/Layout.astro';
 import { getEntry, render } from 'astro:content';
 import { mdxComponents } from '../../components/mdxComponents';
+import { coffeesDataset } from '../../lib/dataset';
 
 const entry = await getEntry('docs', 'sk/about-data');
 if (!entry) throw new Error('Missing content entry: src/content/docs/sk/about-data.mdx');
 const { Content } = await render(entry);
 ---
 
-<Layout title={entry.data.title} description={entry.data.description}>
+<Layout title={entry.data.title} description={entry.data.description} jsonLd={[coffeesDataset('sk', Astro.site)]}>
   <h1>{entry.data.title}</h1>
   <div class="prose-scm prose-ledger">
     <Content components={mdxComponents} />

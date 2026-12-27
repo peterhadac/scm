@@ -105,6 +105,13 @@ def test_half_of_the_coffees_or_no_history_raises_nothing():
     assert plan(ROASTERS, record(), coffees(4), [], other) == []
 
 
+def test_a_drop_in_a_partly_read_shop_is_reported_the_same_day():
+    # Most product pages refused: "partial" (issue #222), and too soon for the three-run rule.
+    [action] = plan(ROASTERS, record("partial", 1), coffees(1), [], history(("2026-12-01", 12), ("2026-12-26", 1)))
+    assert action.kind == "create"
+    assert "(last status: `partial`)" in action.text
+
+
 def test_a_failed_run_is_not_a_drop():
     failed = history(("2026-12-01", 10), ("2026-12-26", 0))
     unread = coffees(10, last_seen="2026-12-25")

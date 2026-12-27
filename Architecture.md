@@ -22,15 +22,16 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 
 `discover_product_urls()` fetches the listing page(s), follows pagination and keeps links that could be a product: same domain, no plumbing segment in the path (`looks_like_product_link()`), and link text that isn't equipment, vouchers, chocolate or tea (`is_coffee()`). It is a first pass; whatever slips through is judged on its own page.
 
-- A timeout or refused connection is retried once after 10 s. HTTP errors are not retried.
+- A timeout or refused connection is retried once after 10 s. HTTP errors are not retried, except 429 (see "Politeness and limits").
 - **PrestaShop variant URLs:** links carry the default variant's id, which moves with stock. `collapse_prestashop_variants()` maps them back to the stored URL.
 
-Each roaster's run ends with one status. Only `ok` drops coffees, because only then is a missing coffee known to be gone:
+Each roaster's run ends with one status. Coffees are dropped only when every listing page was read, because only then is a missing coffee known to be gone:
 
 | Status | When | Stored coffees that weren't found |
 |---|---|---|
 | `ok` | Every listing page was read | Delisted: dropped |
 | `partial` | A later listing page or an extra listing couldn't be read, or a listing has more than `MAX_PAGES` (30) pages | Kept |
+| `partial` | Every listing page was read, but more than half of the product pages couldn't be | Dropped, as for `ok` |
 | `suspect` | The listing looked fine, but more than half of the roaster's coffees, and at least 3, are missing from it. That is more likely a redesign than a real change. `accept_delist_before` accepts a real one | Kept |
 | `needs_js` | The listing has almost no text, so it is probably built with JavaScript, or it suddenly has no products | All kept, no page is read |
 | `failed` | The listing couldn't be fetched, or the roaster's run crashed or took over 15 minutes | All kept, nothing from this run is used |
@@ -45,7 +46,7 @@ Each roaster's run ends with one status. Only `ok` drops coffees, because only t
 | `not_a_product` | No product markup, a listing page, or a non-coffee name |
 | `unclear` | A product with no readable price, a price per 100 g outside `PLAUSIBLE_PER_100G`, or no sign that it is coffee |
 
-- **Prices** come from the shop's embedded data for every bag size (WooCommerce `data-product_variations`, Shoptet `trackingScript`, Upgates `var upgates`, Shopify `var meta`, JSON-LD variants). The visible price is only the selected size's. A WooCommerce or Shoptet order form that belongs to a related product is never read. Without such data, the one stated price is used, and only with a weight that is certain. A pack's `variant` is the shop's own, untranslated name for any other option, such as the grind.
+- **Prices** come from the shop's embedded data for every bag size (WooCommerce `data-product_variations`, Shoptet `trackingScript`, Upgates `var upgates`, Shopify `var meta`, JSON-LD variants). The visible price is only the selected size's. A WooCommerce or Shoptet order form, or a printed price, that belongs to a related product is never read. Without such data, the one stated price is used, and only with a weight that is certain. A pack's `variant` is the shop's own, untranslated name for any other option, such as the grind.
 - **Origin** is a country from `data/coffee_origins.yaml`, stated on the page or else in the name. Several countries, or a word for a blend without a country, give `Blend`, and the countries the page names go into `blend_origins`. A name and an origin row that disagree are a gap.
 - **Roast type**, in order: a capsule or drip-bag word in the name; the roasts the shop offers as options; espresso or filter in the name; what the page says; the category that lists the coffee, from `roast_type_urls` or the page itself. Grind options never count. An omni roast is listed as both filter and espresso, and a page selling both roasts becomes two entries with the same URL ([ADR 0004](./docs/adr/0004-blends-and-both-roasts.md)).
 - **Process** comes from a label or the name, and stays `null` when neither states it. A method we have no value for is `other`.
@@ -85,4 +86,4 @@ Every page is read on every run, so a better rule takes effect on the next one. 
 
 The scraper calls itself `SlovakCoffeeMap` with a link to the site (`USER_AGENT` in `discovery.py`), so shops can recognise it. Keep it that way: shops are asked to allow it by that name.
 
-Up to 8 roasters run at once. One roaster's pages are fetched one at a time, 1 s apart (0.3 s for listings; longer where the shop's robots.txt asks for it, `crawl_delay`), one request per product. A roaster that takes over 15 minutes is `failed` and keeps its data. Roasters that end up `failed` get one second try after all the others, because most were throttled early in the run. Shoptet shops sometimes answer GitHub's servers with HTTP 403; nothing in the scraper can fix that.
+Up to 8 roasters run at once. One roaster's pages are fetched one at a time, 1 s apart (0.3 s for listings; longer where the shop's robots.txt asks for it, `crawl_delay`), one request per product. When a shop answers "too many requests" (HTTP 429), the scraper waits 60 s and goes slower; after three such waits it asks that shop for nothing more in that try. Shopify counts requests per IP address, so it can refuse even the first one. A roaster that takes over 15 minutes is `failed` and keeps its data. Roasters that end up `failed` get one second try after all the others, because most were throttled early in the run. Shoptet shops sometimes answer GitHub's servers with HTTP 403; nothing in the scraper can fix that.

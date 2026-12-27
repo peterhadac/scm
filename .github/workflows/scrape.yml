@@ -55,7 +55,7 @@ jobs:
         run: uv run --directory scraper python data_quality.py
       # Issues #28, #338, #341: keeps one open "Roaster health: <name>" issue
       # for each roaster that is non-ok for 3+ runs in a row, reads ok with no
-      # published coffees, or reads ok with far fewer coffees than lately.
+      # published coffees, or was read with far fewer coffees than lately.
       # Updates its text instead of commenting, and closes it when the roaster
       # reads ok and none of these hold.
       - name: Escalate roasters non-ok for 3+ consecutive runs

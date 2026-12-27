@@ -441,7 +441,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
       )}
 
       {drawn < visible.length && (
-        <Button ref={moreRef} type="button" variant="outline" id="show-more" className="h-11 self-center" onClick={showMore}>
+        <Button ref={moreRef} type="button" variant="outline" id="show-more" className="h-auto min-h-11 max-w-full self-center whitespace-normal" onClick={showMore}>
           {t.showMore(drawn, visible.length)}
         </Button>
       )}

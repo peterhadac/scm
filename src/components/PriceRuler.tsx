@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Slider } from '@/components/ui/slider';
+import { priceBins } from '@/lib/coffeeTable';
 import { UI, formatEur, type Lang } from '@/lib/i18n';
 
 // "What should this cost?", and the answer to "what will I pay?": how
@@ -7,8 +8,9 @@ import { UI, formatEur, type Lang } from '@/lib/i18n';
 // pay. The ruler starts at zero and has the same length on every page, so the
 // bars visibly move between, say, espresso and decaf.
 export interface RulerData {
-  // €/100 g, cheapest first: this page's coffees, and every bag we list.
+  // €/100 g of this page's coffees, cheapest first.
   prices: number[];
+  // Every bag we list, as priceBins().
   others: number[];
   max: number;
 }
@@ -23,18 +25,10 @@ interface Props extends RulerData {
 // One or two coffees aren't worth narrowing down.
 const MIN_FOR_HANDLE = 3;
 
-// Bars of €0.50, after Range Histogram (https://21st.dev/@tinkerers-labs).
-const BINS_PER_EURO = 2;
-
-// This page's coffees in front of every bag we list, on one scale.
-const Bars = React.memo(function Bars({ prices, others, max }: RulerData) {
-  const count = (values: number[]) => {
-    const bins = new Array<number>(max * BINS_PER_EURO).fill(0);
-    for (const v of values) bins[Math.min(Math.floor(v * BINS_PER_EURO), bins.length - 1)]++;
-    return bins;
-  };
-  const own = count(prices);
-  const all = count(others);
+// This page's coffees in front of every bag we list, on one scale. After Range
+// Histogram (https://21st.dev/@tinkerers-labs).
+const Bars = React.memo(function Bars({ prices, others: all, max }: RulerData) {
+  const own = priceBins(prices, max);
   const tallest = Math.max(...own, ...all);
   const height = (n: number) => (n === 0 ? 0 : `max(3px, ${((n / tallest) * 100).toFixed(1)}%)`);
   return (

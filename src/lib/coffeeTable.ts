@@ -2,46 +2,85 @@
 // the filters, their order, and when a price is too old to trust. Used by
 // CoffeeTableIsland.tsx in the browser; tested in unit/coffeeTable.spec.ts.
 import { fold } from './fold';
-import type { Lang } from './i18n';
+import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, type Lang } from './i18n';
 
-// One pack of one coffee.
-export interface TableRowData {
-  id: string;
+// One pack of one coffee, as the page sends it.
+export interface PackData {
   name: string;
   url: string;
   roaster: string;
   origin: string;
-  originLabel: string | null;
   blendComposition: string;
   process: string;
-  processLabel: string | null;
-  processVariant: 'washed' | 'honey' | 'natural' | 'process';
   decaf: boolean;
-  // "Pre-order", or null for a coffee on sale now.
-  stockLabel: string | null;
+  // 'pre-order', or null for a coffee on sale now.
+  stock: string | null;
   roast: string;
-  roastLabel: string;
   variant: string;
   weight: number | null;
   price: number;
-  per100g: number | null;
   lastSeen: string;
-  // First price recorded, and the sparkline if it has moved since.
-  history: { first: number; since: string; points: string | null } | null;
+  // The day of the first price recorded.
+  since: string | null;
+  // That price and the sparkline, if the price has moved since.
+  moved: { first: number; points: string } | null;
   // Same price listed for several weights: a probable scrape error. The
   // row still shows, flagged, and sorts with the rows lacking a value.
   priceUnclear: boolean;
   best: boolean;
 }
 
-// The packs as sent to the browser: field names once, then only values. Astro
-// would repeat all 21 names for each of 1500 packs, over half of the page.
-export const packRows = (rows: TableRowData[]) =>
-  JSON.stringify([Object.keys(rows[0] ?? {}), ...rows.map((r) => Object.values(r))]);
+// What the browser adds to it.
+export interface TableRowData extends PackData {
+  id: string;
+  originLabel: string | null;
+  processLabel: string | null;
+  processVariant: 'washed' | 'honey' | 'natural' | 'process';
+  // "Pre-order", or null for a coffee on sale now.
+  stockLabel: string | null;
+  roastLabel: string;
+  per100g: number | null;
+}
 
-export function unpackRows(packed: string): TableRowData[] {
-  const [keys, ...rows] = JSON.parse(packed) as [string[], ...unknown[][]];
-  return rows.map((values) => Object.fromEntries(keys.map((key, i) => [key, values[i]])) as unknown as TableRowData);
+export const pricePer100g = (price: number, weight: number | null) => (weight ? (price / weight) * 100 : null);
+
+// The packs as sent to the browser, one list per field: value, how many packs
+// in a row have it, next value, and so on. A coffee's packs follow each other
+// and share most fields, so this is a fifth of the size of a list per pack.
+export function packRows(rows: PackData[]): string {
+  const keys = Object.keys(rows[0] ?? {}) as (keyof PackData)[];
+  return JSON.stringify(
+    Object.fromEntries(
+      keys.map((key) => {
+        const runs: unknown[] = [];
+        rows.forEach((row, i) => {
+          if (i > 0 && row[key] === rows[i - 1][key]) (runs[runs.length - 1] as number)++;
+          else runs.push(row[key], 1);
+        });
+        return [key, runs];
+      }),
+    ),
+  );
+}
+
+export function unpackRows(packed: string, lang: Lang): TableRowData[] {
+  const rows: Record<string, unknown>[] = [];
+  for (const [key, runs] of Object.entries(JSON.parse(packed) as Record<string, unknown[]>)) {
+    let row = 0;
+    for (let i = 0; i < runs.length; i += 2) {
+      for (let n = runs[i + 1] as number; n > 0; n--) (rows[row++] ??= {})[key] = runs[i];
+    }
+  }
+  return (rows as unknown as PackData[]).map((r, i) => ({
+    ...r,
+    id: String(i),
+    originLabel: localizedOrigin(r.origin, lang),
+    processLabel: localizedProcess(r.process, lang),
+    processVariant: r.process === 'washed' || r.process === 'natural' || r.process === 'honey' ? r.process : 'process',
+    stockLabel: localizedStockStatus(r.stock, lang),
+    roastLabel: localizedRoastType(r.roast, lang) ?? '',
+    per100g: pricePer100g(r.price, r.weight),
+  }));
 }
 
 // One table row: a coffee, shown at its cheapest pack per 100 g.
@@ -70,6 +109,14 @@ export const isRowStale = (r: TableRowData, lastUpdated: string, now: number) =>
   Boolean(r.lastSeen) &&
   daysSince(r.lastSeen, now) > ROW_STALE_AFTER_DAYS &&
   (!isDataStale(lastUpdated, now) || r.lastSeen < lastUpdated);
+
+// How many prices fall in each €0.50 of the price ruler; the last bin takes
+// everything dearer.
+export function priceBins(prices: number[], max: number): number[] {
+  const bins = new Array<number>(max * 2).fill(0);
+  for (const p of prices) bins[Math.min(Math.floor(p * 2), bins.length - 1)]++;
+  return bins;
+}
 
 export type SortKey = 'name' | 'roaster' | 'origin' | 'process' | 'weight' | 'price' | 'per100g';
 export type FilterKey = 'roaster' | 'origin' | 'process' | 'roast';

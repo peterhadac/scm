@@ -48,14 +48,14 @@ export function CompareTray({ lang, coffees, onRemove, onClear }: Props) {
     {
       key: 'history',
       label: t.priceHistory,
-      render: ({ history: h, price }) =>
-        h === null ? '—' : h.points ? (
+      render: ({ since, moved, price }) =>
+        since === null ? '—' : moved ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Sparkline points={h.points} />
-            {t.priceMoved(eur(h.first), eur(price), formatDate(h.since, lang))}
+            <Sparkline points={moved.points} />
+            {t.priceMoved(eur(moved.first), eur(price), formatDate(since, lang))}
           </span>
         ) : (
-          t.priceSame(formatDate(h.since, lang))
+          t.priceSame(formatDate(since, lang))
         ),
     },
     {

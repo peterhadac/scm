@@ -130,7 +130,10 @@ tested by `pnpm test:unit`.
 - Only 60 rows are drawn at first (`ROWS_AT_A_TIME`), in the server HTML too. More follow as the end
   comes near, or with the "Show more" button. Search, filters and sorting always cover every coffee.
   All 650 at once kept a slow phone busy for 4 seconds.
-- Keep the data small: `packRows()` sends the field names once. Derive what you can in the browser.
+- Keep the data small. `packRows()` sends one list per field and a value repeated from pack to pack only
+  once, so keep a coffee's packs next to each other. `unpackRows()` adds what the browser can work out:
+  labels and the price per 100 g. A list of numbers in the island's props goes as JSON text, because
+  Astro wraps every item in a list of its own.
 - The packaging variant shows only its value: "Option: value" loses the prefix, and a bare weight
   like "500g" is dropped.
 - The roast type sits under the name, except on the roast-type pages, so capsules and drip bags

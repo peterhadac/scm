@@ -1,0 +1,36 @@
+---
+// The drinks' front page: every drink recipe.
+import Layout from '../layouts/Layout.astro';
+import PageList from './PageList.astro';
+import { DRINKS } from '../lib/drinks';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const T = {
+  en: {
+    title: 'Drinks',
+    description: 'Coffee drinks to make at home, hot or iced, with the steps for each one.',
+  },
+  sk: {
+    title: 'Nápoje',
+    description: 'Kávové nápoje, ktoré si pripravíte doma, teplé aj ľadové, s postupom krok za krokom.',
+  },
+}[lang];
+
+const pages = Object.entries(DRINKS).map(([slug, d]) => ({
+  href: `${root}/drinks/${slug}/`,
+  title: d.title,
+  description: d.description[lang],
+}));
+---
+
+<Layout title={T.title} description={T.description}>
+  <h1>{T.title}</h1>
+  <p class="text-lg text-muted-foreground">{T.description}</p>
+  <PageList pages={pages} />
+</Layout>

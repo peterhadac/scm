@@ -35,7 +35,7 @@ for (const width of [390, 1280]) {
 test('every recipe has a drawing', async ({ page }) => {
   test.slow();
   await page.goto('/scm/');
-  const hrefs = await page.locator('footer a[href*="/drinks/"], footer a[href*="/brew-methods/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+  const hrefs = await page.locator('footer a[href*="/drinks/"], footer a[href*="/brew-methods/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!).filter((href) => !/\/(drinks|brew-methods)\/$/.test(href)));
   expect(hrefs.length).toBe(9);
   for (const href of hrefs) {
     await page.goto(href);

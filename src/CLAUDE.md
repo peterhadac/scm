@@ -74,8 +74,8 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 | `index` | `HomePage.astro` | `coffeesByPrice()` in `lib/coffees.ts` |
 | `coffees/*`, `origins/[slug]` | `CoffeeTable.astro` | `selectCoffees()` in `lib/coffees.ts` |
 | `origins/index` | `OriginsChoropleth.astro`, `OriginList.astro` | `lib/origins.ts`, `lib/originsMap.ts` |
-| `drinks/[slug]` | `DrinkPage.astro` | `lib/drinks.ts` |
-| `brew-methods/[method]` | `BrewPage.astro` | `lib/recipes.ts` |
+| `drinks/index`, `drinks/[slug]` | `DrinkIndex.astro`, `DrinkPage.astro` | `lib/drinks.ts` |
+| `brew-methods/index`, `brew-methods/[method]` | `BrewIndex.astro`, `BrewPage.astro` | `lib/recipes.ts` |
 | `filter-recipe` | `FilterRecipePage.astro` | `lib/filterRecipe.ts` (every number and its source) |
 | `this-week` | `WeeklyDigest.astro` | `lib/digest.ts` |
 | `map` | `RoasterMap.astro` | `lib/mapData.ts` |

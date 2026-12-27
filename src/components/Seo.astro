@@ -36,10 +36,7 @@ const graph = [
   },
   crumbs.length > 0 && {
     '@type': 'BreadcrumbList',
-    // Every step but the last needs an address, so menu groups without a page
-    // of their own ("Drinks") are left out.
     itemListElement: [{ label: homeLabel, href: url('/', lang) }, ...crumbs]
-      .filter((c, i, all) => c.href || i === all.length - 1)
       .map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: absolute(c.href ?? url(path, lang)) })),
   },
   ...jsonLd,

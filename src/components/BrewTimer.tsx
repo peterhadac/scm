@@ -132,7 +132,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
           </p>
         </div>
       )}
-      <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[6fr_5fr]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[6fr_5fr]">
         <div className="@container min-w-0">
           <div className="relative overflow-hidden rounded-lg border bg-card" style={{ '--level': level(poured) } as React.CSSProperties}>
             <div className={faceClass}>{face(false)}</div>
@@ -140,15 +140,15 @@ export default function BrewTimer({ lang, times, method, servings }: {
               {face(true)}
             </div>
           </div>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {!finished && (
-              <Button type="button" className="h-12 px-6 text-base" onClick={toggle}>
+              <Button type="button" className="h-auto min-h-12 max-w-full px-6 text-base whitespace-normal" onClick={toggle}>
                 {running ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
                 {running ? t.pause : elapsed > 0 ? t.resume : t.start}
               </Button>
             )}
             {elapsed > 0 && (
-              <Button type="button" variant="outline" className="h-12 px-6 text-base" onClick={reset}>
+              <Button type="button" variant="outline" className="h-auto min-h-12 max-w-full px-6 text-base whitespace-normal" onClick={reset}>
                 <RotateCcwIcon aria-hidden="true" />
                 {t.reset}
               </Button>
@@ -169,21 +169,22 @@ export default function BrewTimer({ lang, times, method, servings }: {
                 style={{ left: `${(at / total) * 100}%` }}
               >
                 <span className="h-9 w-1 bg-foreground" />
-                <span className="mt-1 text-sm tabular-nums">{clock(at)}</span>
+                <span className={cn('mt-1 text-sm tabular-nums', at !== 0 && at !== total && '@max-[12rem]:hidden')}>{clock(at)}</span>
               </span>
             ))}
           </div>
         </div>
-        <ol className="m-0 list-none p-0">
+        {/* Much enlarged text: the number goes above, or long words don't fit beside it. */}
+        <ol className="@container m-0 list-none p-0">
           {method.map((text, i) => (
             <li
               key={i}
               aria-current={i === current ? 'step' : undefined}
-              className={cn('grid grid-cols-[3rem_1fr] items-baseline gap-4 border-b py-4 first:pt-0', i !== current && 'text-muted-foreground')}
+              className={cn('grid items-baseline gap-4 border-b @min-[12rem]:grid-cols-[3rem_1fr] py-4 first:pt-0', i !== current && 'text-muted-foreground')}
             >
               <span
                 aria-hidden="true"
-                className={cn('rounded-sm py-1 text-center font-display text-4xl leading-none font-extrabold', i === current && 'bg-primary text-primary-foreground')}
+                className={cn('w-12 rounded-sm py-1 text-center font-display text-4xl leading-none font-extrabold', i === current && 'bg-primary text-primary-foreground')}
               >
                 {i + 1}
               </span>

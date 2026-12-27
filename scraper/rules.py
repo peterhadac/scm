@@ -37,6 +37,7 @@ from normalize import (
     parse_multipack,
     parse_weight,
     strip_diacritics,
+    woocommerce_variations,
 )
 
 COFFEE, NOT_COFFEE, UNCLEAR = "coffee", "not_a_product", "unclear"
@@ -61,6 +62,10 @@ BLEND_SENTENCE_RE = re.compile(r"(?<![a-z])(?:blend|zmes|povodov|spaja|spojen)")
 OMNI_SENTENCE_RE = re.compile(r"praz\w+ (?:\w+ ){0,3}omni")
 STOCK_BY_SCHEMA = {"InStock": "in-stock", "LimitedAvailability": "in-stock", "OutOfStock": "out-of-stock",
                    "SoldOut": "out-of-stock", "PreOrder": "pre-order", "BackOrder": "pre-order"}
+# WooCommerce also counts a coffee roasted to order ("Na objednávku, doručenie 3 - 7 dní") as in stock.
+STOCK_BY_WOOCOMMERCE = {True: "in-stock", False: "out-of-stock",
+                        "instock": "in-stock", "onbackorder": "in-stock", "outofstock": "out-of-stock"}
+SCHEMA_PRODUCT_RE = re.compile(r"schema\.org/Product$")
 DECAF_RE = re.compile(r"(?<![a-z])(?:decaf|bezkofein|bez kofeinu|decaffeinated)")
 WEIGHT_TOKEN_RE = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)?\s*(?:kg|gr|g)\b", re.I)
 # Not a country, so normalize_origin() leaves the origin missing.
@@ -414,13 +419,44 @@ def find_weight(soup, product, own, lines, name, selectors=None):
     return stated.pop() if len(stated) == 1 else None
 
 
-def find_stock(soup, product):
+def _woocommerce_stock(soup, title):
+    """Stock of every option, or of the coffee itself when it has none."""
+    # The coffee's id is on the page, or else on the product block around its name. Related products carry theirs.
+    block = title.find_parent(class_="type-product") if title else None
+    classes = [*(soup.body.get("class", []) if soup.body else []), *(block["class"] if block else [])]
+    own_id = next((m[1] for c in classes if (m := re.fullmatch(r"post(?:id)?-(\d+)", c))), None)
+    if not own_id:
+        return []
+    form = soup.find(attrs={"data-product_variations": True, "data-product_id": own_id})
+    options = [STOCK_BY_WOOCOMMERCE.get(v.get("is_in_stock")) for v in woocommerce_variations(form)]
+    own = soup.select_one(f".type-product.post-{own_id}")
+    return options or [STOCK_BY_WOOCOMMERCE[c] for c in (own["class"] if own else []) if c in STOCK_BY_WOOCOMMERCE]
+
+
+def _schema_stock(product, title):
+    """Stock of every offer in the page's JSON-LD, else in the microdata around the coffee's name."""
+    items = [product or {}, *((product or {}).get("hasVariant") or [])]
+    stated = [o.get("availability") for item in items if isinstance(item, dict) for o in _offers(item)]
+    scope = title.find_parent(itemtype=SCHEMA_PRODUCT_RE) if title else None
+    if not stated and scope:
+        stated = [t.get("href") or t.get("content") for t in scope.select("[itemprop=availability]")
+                  if t.find_parent(itemtype=SCHEMA_PRODUCT_RE) is scope]
+    return [STOCK_BY_SCHEMA.get(str(value or "").rsplit("/", 1)[-1]) for value in stated]
+
+
+def find_stock(soup, product, tiers, selectors=None):
     """Stock status, or None when unstated. One option in stock means the coffee is in stock."""
     # PrestaShop's offer covers only the option the page opens on.
     if (_prestashop_product(soup).get("quantity_all_versions") or 0) > 0:
         return "in-stock"
-    stated = [STOCK_BY_SCHEMA.get(str(o.get("availability") or "").rsplit("/", 1)[-1]) for o in _offers(product)]
-    # An offer that states nothing could be on sale, so it rules out "sold out".
+    title = _name_node(soup, selectors)
+    stated = _woocommerce_stock(soup, title)
+    if not stated:
+        stated = _schema_stock(product, title)
+        # Upgates' one offer doesn't cover every option either: the others are unstated.
+        options = [o for o in soup.select("select.variantsObject option") if o.get("value") != "--"]
+        stated += [None] * (max(len(options), len(tiers)) - len(stated))
+    # An option that states nothing could be on sale, so it rules out "sold out".
     return next((s for s in ("in-stock", "pre-order", None, "out-of-stock") if s in stated), None)
 
 
@@ -482,7 +518,7 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
         "roast_type": "omni" if roast_type == "omni" else None,
         "packaging": packaging,
         "is_decaffeinated": True if DECAF_RE.search(_fold(name)) else None,
-        "stock_status": find_stock(soup, product),
+        "stock_status": find_stock(soup, product, tiers, selectors),
     }
     hints = Hints(
         variation_tiers=tiers or None,

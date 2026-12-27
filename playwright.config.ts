@@ -11,6 +11,8 @@ export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
   retries: process.env.CI ? 1 : 0,
+  // Keep baselines shared between macOS developers and the Linux CI runner.
+  snapshotPathTemplate: '{testDir}/{testFileDir}/{testFileName}-snapshots/{arg}{-projectName}{ext}',
   use: {
     baseURL: `http://localhost:${port}`,
   },

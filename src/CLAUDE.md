@@ -166,6 +166,21 @@ have no value, and never count as "Best value".
 - The header search (⌘K / Ctrl+K, every page) is separate: `SearchMenu.tsx` and `search.json` load
   the first time it opens.
 
+**UI change verification**
+
+Before finishing any UI change, run `pnpm dev` and use the Playwright MCP browser to open
+`http://localhost:4321/scm/coffees/`. Inspect and screenshot the coffee table at **375 px** and
+**1440 px** wide, then verify that applying a filter changes the matching rows and that sorting
+changes their order. Review the screenshots visually; passing automated tests alone is not enough.
+
+Claude Code's Playwright MCP is configured per developer. If it is not available, configure it once
+with `claude mcp add playwright -- npx @playwright/mcp@latest`.
+
+Keep the browser regression coverage in `e2e/coffee-table-visual.spec.ts` current: it snapshots the
+default desktop table, active filters, empty search results, and the mobile table. Run
+`pnpm build && pnpm test:e2e` after changing table behavior or presentation; update snapshots only
+when the visual change is intentional.
+
 **Layout**
 - The full seven columns need about 1024px, so the switch to the compact layout is at `lg`, not `md`.
 - Below `lg`: roaster, roast type and process fold into the line under the name, and one cell stacks

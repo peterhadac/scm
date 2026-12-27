@@ -500,8 +500,7 @@ async def discover_roast_type_hints(crawler, roaster, max_pages=MAX_PAGES, throt
     product's own page never states "Filter" or "Espresso" at all. This is
     a best-effort hint, not authoritative: a fetch failure on one category
     just means no hints from it, not a roaster-level failure. Returns
-    {url: roast_type}; last-write-wins on the rare case a product genuinely
-    appears under both categories.
+    {url: roast_type}, "omni" for a product listed for both filter and espresso.
 
     `throttle` (issue #27) is shared with every other fetch made for this
     roaster — see `_politeness_wait`.
@@ -510,7 +509,8 @@ async def discover_roast_type_hints(crawler, roaster, max_pages=MAX_PAGES, throt
     for roast_type, url in (roaster.get("roast_type_urls") or {}).items():
         urls, _, _ = await _crawl_listing_links(crawler, url, max_pages, throttle)
         for discovered_url in urls:
-            hints[discovered_url] = roast_type
+            both = {hints.get(discovered_url), roast_type} == {"filter", "espresso"}
+            hints[discovered_url] = "omni" if both or hints.get(discovered_url) == "omni" else roast_type
     return hints
 
 

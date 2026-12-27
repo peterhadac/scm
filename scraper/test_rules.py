@@ -59,6 +59,18 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
          [("Blend", "other", "filter", [(200, 16.2), (500, 35.1), (1000, 53.1)])]),
         ("microdata", "coffeein", "Káva 15 rokov COFFEEIN Espresso (200 g, zrnková káva)",
          [("Blend", None, "espresso", [(200, 8.49)])]),
+        # The roast is an option of the order form, in each shop's own words.
+        ("roast_options_filter_moka", "kava-vitazov", "Brazília",
+         [("Brazil", None, "filter", [(1000, 29.9), (500, 16.9)]), ("Brazil", None, "espresso", [(1000, 29.9), (500, 16.9)])]),
+        ("roast_options_joined", "diamonds-roastery", "Rwanda Nyamasheke Hills Natural - zrnková káva",
+         [("Rwanda", "natural", "filter", [(250, 16.0), (500, 30.0), (1000, 60.0)]),
+          ("Rwanda", "natural", "espresso", [(250, 16.0), (500, 30.0), (1000, 60.0)])]),
+        ("roast_options_dark", "frisna-kava", "Zmes arabík Kaľamárka",
+         [("Blend", None, "espresso", [(100, 3.9), (1000, 29.9), (500, 16.7), (250, 9.3)])]),
+        # The shop files it under both "Pre espresso" and "Pre filter".
+        ("category_both_roasts", "oucafe", "Tanzania Tanga",
+         [("Tanzania", None, "filter", [(250, 10.0), (500, 18.9), (1000, 35.8)]),
+          ("Tanzania", None, "espresso", [(250, 10.0), (500, 18.9), (1000, 35.8)])]),
         ("roast_recommended", "two-hands", "Brazil Doce Diamntina",
          [("Brazil", "natural", "espresso", [(200, 10.5), (500, 20.0), (1000, 32.0)])]),
         # Advice in a sentence that names espresso first, then filter.
@@ -403,3 +415,43 @@ def test_free_bag_offer_has_no_weight():
     assert offer.gaps == ["weight_g"]
     # A plain share of a blend isn't an offer.
     assert read(page("<p>Hmotnosť: 500 g</p>", name="Colombia Espresso 90+10")).gaps == []
+
+
+# --- issue #388 ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "stated, expected",
+    [
+        ("Premývané", "washed"),
+        ("Premyté", "washed"),
+        ("Naturálne / Premyté", "other"),
+        ("Naturálne", "natural"),
+    ],
+)
+def test_process_words(stated, expected):
+    [entry] = read(page(f"<p>Spracovanie: {stated}</p><p>Praženie: filter</p><p>Hmotnosť: 250 g</p>")).entries
+    assert entry["process"] == expected
+
+
+def test_a_wordpress_page_promoting_a_coffee_is_not_a_product():
+    html = page("<form class='cart'></form><p>Praženie: filter</p><p>Hmotnosť: 250 g</p>")
+    assert read(html).outcome == rules.COFFEE
+    assert read(html.replace("<body>", '<body class="page page-id-17358">')).outcome == rules.NOT_COFFEE
+
+
+def test_a_set_naming_the_country_of_one_coffee_is_a_blend():
+    facts_ = "<p>Praženie: espresso</p>"
+    duo = read(page(facts_, name="Bezkofeínové DUO 400g (Fit káva + Decaf Kolumbia)"))
+    assert [e["origin"] for e in duo.entries] == ["Blend"]
+    # One country for the whole set.
+    one = read(page(facts_, name="SET výberových káv z Kolumbie 2x200g"))
+    assert [e["origin"] for e in one.entries] == ["Colombia"]
+
+
+def test_a_category_for_both_roasts_counts_only_when_nothing_else_states_the_roast():
+    def roasts(body):
+        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), category_roast_type="omni").entries]
+
+    assert roasts("") == ["filter", "espresso"]
+    assert roasts("<p>Praženie: espresso</p>") == ["espresso"]

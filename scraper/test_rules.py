@@ -433,7 +433,14 @@ OTHER_CARD = f'<ul class="products"><li class="product type-product post-2"><h3>
         f'{OTHER_CARD}<h1>Kolumbia Huila</h1><div class="elementor-widget-woocommerce-product-price">{_shown(18)}</div>',
         # A card without an id, under the heading that marks other products.
         f'<section><h2>Mohlo by sa vám páčiť</h2><div class="product">{_shown(45)}</div></section>'
-        f'<h1>Kolumbia Huila</h1><div class="product">{_shown(18)}</div>',
+        f'<div class="product"><h1>Kolumbia Huila</h1>{_shown(18)}</div>',
+        # Cards without an id, with no such heading.
+        f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1><ul><li class="product">{_shown(45)}</li></ul>{_shown(18)}</div>',
+        # Another product's price in microdata.
+        f'<li class="product type-product post-2"><span itemprop="price" content="45">45 €</span></li>'
+        f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{_shown(18)}</div>',
+        # An empty box for related products right before the coffee.
+        f'<div><h2>Súvisiace produkty</h2></div><div class="product type-product post-1"><h1>Kolumbia Huila</h1>{_shown(18)}</div>',
     ],
 )
 def test_the_visible_price_is_the_coffees_own(body):
@@ -441,14 +448,21 @@ def test_the_visible_price_is_the_coffees_own(body):
     assert entry["packaging"] == [{"weight_g": 250, "price": 18.0}]
 
 
-def test_only_another_products_price_is_no_price():
-    assert read(_visible_price_page(f"<h1>Kolumbia Huila</h1>{OTHER_CARD}")).gaps == ["price"]
+@pytest.mark.parametrize("card", [OTHER_CARD, f'<div class="product">{_shown(45)}</div>'])
+def test_only_another_products_price_is_no_price(card):
+    assert read(_visible_price_page(f"<h1>Kolumbia Huila</h1>{card}")).gaps == ["price"]
 
 
 def test_a_landing_page_uses_the_form_of_the_product_it_shows():
     body = f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{RELATED_FORM}{OWN_FORM}<form class="cart"></form></div>'
     [entry] = read(_visible_price_page(body, body_class="page postid-77")).entries
     assert entry["packaging"] == [{"weight_g": 500, "price": 18.0}]
+
+
+def test_a_card_that_looks_like_the_title_does_not_supply_the_sizes():
+    card = f'<div class="product type-product post-2"><h3 class="product_title">Kenya AA</h3>{RELATED_FORM}</div>'
+    body = f'{card}<div class="product type-product post-1"><h1 class="product_title">Kolumbia Huila</h1>{OWN_FORM}</div>'
+    assert facts(read(_visible_price_page(body)))[0][3] == [(500, 18.0)]
 
 
 def test_several_forms_without_any_id_settle_nothing():

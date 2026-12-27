@@ -16,7 +16,7 @@ CONSECUTIVE_NON_OK_ALERT_THRESHOLD = 3
 ROASTER_STATUS_NOTES = {
     "failed": "listing page unreachable, or the roaster timed out or crashed — existing data kept, last_seen frozen",
     "needs_js": "looks JS-rendered (or crawl found 0 products) — existing data kept",
-    "partial": "pagination didn't finish this run — some entries may be stale",
+    "partial": "a listing or most product pages couldn't be read this run — some entries may be stale",
     "suspect": "clean-looking discovery would drop most known products — kept prior entries, verify manually",
 }
 

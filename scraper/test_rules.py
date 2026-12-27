@@ -250,7 +250,7 @@ async def _fetched(statuses):
             return SimpleNamespace(success=code == 200, html="", error_message=f"HTTP {code}: Unexpected status code")
 
     urls = [str(i) for i in range(len(statuses))]
-    return [url async for url, _ in compare_rules.fetch_pages(Crawler(), urls, [True])]
+    return [url async for url, _ in compare_rules.fetch_pages(Crawler(), urls, discovery.Throttle())]
 
 
 async def test_comparison_leaves_a_refusing_shop_alone(monkeypatch):
@@ -455,3 +455,72 @@ def test_a_category_for_both_roasts_counts_only_when_nothing_else_states_the_roa
 
     assert roasts("") == ["filter", "espresso"]
     assert roasts("<p>Praženie: espresso</p>") == ["espresso"]
+# --- the visible price (issue #395) ------------------------------------------
+
+
+def _shown(price):
+    return f'<p class="price"><del><span class="amount">99,00 €</span></del><span class="amount">{price},00 €</span></p>'
+
+
+def _visible_price_page(body, body_class="single-product postid-1"):
+    return (
+        f'<html><body class="{body_class}">{body}<p>Praženie: filter</p><p>Hmotnosť: 250 g</p></body></html>'
+    )
+
+
+OTHER_CARD = f'<ul class="products"><li class="product type-product post-2"><h3>Keňa</h3>{_shown(45)}</li></ul>'
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        # The name inside the coffee's block, and outside it (Ateliér).
+        f'{OTHER_CARD}<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{_shown(18)}</div>',
+        f'<h1>Kolumbia Huila</h1>{OTHER_CARD}<div class="product type-product post-1">{_shown(18)}</div>',
+        # The card inside the coffee's own block.
+        f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{OTHER_CARD}{_shown(18)}</div>',
+        # No product block around the price (Diamonds).
+        f'{OTHER_CARD}<h1>Kolumbia Huila</h1><div class="elementor-widget-woocommerce-product-price">{_shown(18)}</div>',
+        # A card without an id, under the heading that marks other products.
+        f'<section><h2>Mohlo by sa vám páčiť</h2><div class="product">{_shown(45)}</div></section>'
+        f'<div class="product"><h1>Kolumbia Huila</h1>{_shown(18)}</div>',
+        # Cards without an id, with no such heading.
+        f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1><ul><li class="product">{_shown(45)}</li></ul>{_shown(18)}</div>',
+        # Another product's price in microdata.
+        f'<li class="product type-product post-2"><span itemprop="price" content="45">45 €</span></li>'
+        f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{_shown(18)}</div>',
+        # An empty box for related products right before the coffee.
+        f'<div><h2>Súvisiace produkty</h2></div><div class="product type-product post-1"><h1>Kolumbia Huila</h1>{_shown(18)}</div>',
+    ],
+)
+def test_the_visible_price_is_the_coffees_own(body):
+    [entry] = read(_visible_price_page(body)).entries
+    assert entry["packaging"] == [{"weight_g": 250, "price": 18.0}]
+
+
+@pytest.mark.parametrize("card", [OTHER_CARD, f'<div class="product">{_shown(45)}</div>'])
+def test_only_another_products_price_is_no_price(card):
+    assert read(_visible_price_page(f"<h1>Kolumbia Huila</h1>{card}")).gaps == ["price"]
+
+
+def test_a_landing_page_uses_the_form_of_the_product_it_shows():
+    body = f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{RELATED_FORM}{OWN_FORM}<form class="cart"></form></div>'
+    [entry] = read(_visible_price_page(body, body_class="page postid-77")).entries
+    assert entry["packaging"] == [{"weight_g": 500, "price": 18.0}]
+
+
+def test_a_later_microdata_price_is_not_taken_for_an_unsure_first_one():
+    body = '<h1>Kolumbia Huila</h1><div class="product"><b itemprop="price">18</b></div><div><b itemprop="price">45</b></div>'
+    assert read(_visible_price_page(body, body_class="single-product")).gaps == ["price"]
+
+
+def test_a_card_that_looks_like_the_title_does_not_supply_the_sizes():
+    card = f'<div class="product type-product post-2"><h3 class="product_title">Kenya AA</h3>{RELATED_FORM}</div>'
+    body = f'{card}<div class="product type-product post-1"><h1 class="product_title">Kolumbia Huila</h1>{OWN_FORM}</div>'
+    assert facts(read(_visible_price_page(body)))[0][3] == [(500, 18.0)]
+
+
+def test_several_forms_without_any_id_settle_nothing():
+    forms = "".join(re.sub(r" data-product_id='\d'", "", form) for form in (RELATED_FORM, OWN_FORM))
+    body = f'<h1>Kolumbia Huila</h1><form class="cart"></form>{forms}'
+    assert read(_visible_price_page(body, body_class="")).gaps == ["price"]

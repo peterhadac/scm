@@ -133,6 +133,8 @@ function StaleMarker({ title, label }: { title: string; label: string }) {
 
 interface Props {
   coffee: CoffeeGroup;
+  // Its place in the whole table, header included: not every row is drawn.
+  rowIndex: number;
   lang: Lang;
   // On the roast-type pages the roast isn't repeated in every row.
   roastLocked: boolean;
@@ -145,7 +147,7 @@ interface Props {
 
 // One coffee: all seven columns on desktop, folded into two or three below lg.
 // Memoized, so showing more rows doesn't redraw the ones already there.
-export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, lang, roastLocked, stale, ticked, tickDisabled, onToggle }: Props) {
+export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, rowIndex, lang, roastLocked, stale, ticked, tickDisabled, onToggle }: Props) {
   const t = UI[lang];
   const eur = (n: number) => formatEur(n, lang);
   const staleMarker = stale ? (
@@ -158,6 +160,7 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, la
 
   return (
     <TableRow
+      aria-rowindex={rowIndex}
       data-name={r.name}
       data-roaster={r.roaster}
       data-origin={r.origin}
@@ -207,7 +210,7 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, la
               href={r.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group/link rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="group/link rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               {nameHead(r.name)}
               {/* The arrow stays glued to the last word, never alone

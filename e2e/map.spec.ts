@@ -4,11 +4,27 @@ import { test, expect } from '@playwright/test';
 // tiles. The dots don't wait for the tiles, so this needs no network.
 
 for (const [path, width] of [['/scm/map/', 1280], ['/scm/sk/map/', 390]] as const) {
-  test(`every town has one dot with its number of roasters: ${path}`, async ({ page }) => {
+  test(`every town is on the map with its number of roasters: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
     const dots = page.locator('#roaster-map [data-town]');
+    const groups = page.locator('#roaster-map [data-group]');
     await expect(dots.first()).toBeVisible();
+    if (width < 500) {
+      // From afar near towns share a dot, big enough to tap, and none is lost.
+      const all = page.locator('#roaster-map').locator('[data-town], [data-group]');
+      const seen = await all.evaluateAll((els) =>
+        els.map((el) => ({ towns: Number(el.getAttribute('data-group') ?? 1), roasters: Number(el.textContent), width: el.getBoundingClientRect().width })),
+      );
+      const total = (key: 'towns' | 'roasters') => seen.reduce((sum, dot) => sum + dot[key], 0);
+      expect(total('towns')).toBe(await page.locator('main li[id]').count());
+      expect(total('roasters')).toBe(await page.locator('main li[id] li').count());
+      expect(Math.min(...seen.map((dot) => dot.width))).toBeGreaterThanOrEqual(24);
+      // A group opens into its towns, and focus stays on the biggest.
+      await page.getByRole('button', { name: /^Bratislava a okolie: .*, priblížiť$/ }).press('Enter');
+      await expect(page.locator('[data-town="Bratislava"]')).toBeFocused();
+    }
+    await expect(groups).toHaveCount(0);
     const onMap = await dots.evaluateAll((els) => els.map((el) => [el.getAttribute('data-town'), Number(el.textContent)]));
     const inList = await page.locator('main li[id]').evaluateAll((els) =>
       els.map((el) => [el.querySelector('h2')!.textContent, el.querySelectorAll('li').length]),

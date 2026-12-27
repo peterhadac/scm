@@ -31,6 +31,7 @@ Rules for the Astro site. The data, workflows and test commands are in the root
 - **Adding one again overwrites our edits.** Besides the motion recipes, they are:
   - Badge: the process variants (`washed`, `honey`, `natural`, `process`), drawn as trail marks.
   - Badge and Button: the `link` variant uses the link colour, not yellow.
+  - Every focus ring is `ring-ring`, not `ring-ring/50`: at half strength it has 2.2:1 contrast.
   - CardTitle and SheetTitle: the display face.
   - Checkbox: a plain button without Radix. The table has 600+ of them, and Radix slowed it down.
   - RadioGroup: an item with children is a whole card.
@@ -90,7 +91,9 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
   last week that was checked.
 - **Map:** every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
   one numbered dot per town. Tiles come from [OpenFreeMap](https://openfreemap.org/), which needs no
-  key. `lib/spread.ts` keeps dots from covering each other.
+  key. `lib/spread.ts` keeps dots from covering each other. Its `gather()`
+  groups near towns while the whole country is phone-sized (`GROUP_BELOW_ZOOM`); pressing a group
+  zooms to its towns.
 - **About the data** is the only MDX page. It passes `components={mdxComponents}` to `<Content />`,
   so Markdown tables render as shadcn Table.
 
@@ -186,4 +189,6 @@ or not.
 - `.spruce-ground` makes a band dark in both themes (the footer).
 - Preflight is on. `.prose-scm` styles long-form text and is opt-in by class, so it can't leak into
   components.
-- `styles/custom.css` only loads the fonts, which are self-hosted for GDPR reasons.
+- `styles/custom.css` only loads the fonts, which are self-hosted for GDPR reasons, and their
+  size-matched fallbacks, which stop the text from jumping. Don't preload the fonts: it delayed the
+  first paint by about 0.4 s on a slow phone and gained nothing.

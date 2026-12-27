@@ -197,12 +197,18 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     </main>
     <SiteFooter lang={lang} entries={entries} />
 
-    <script is:inline src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
     <script is:inline>
       window.addEventListener('load', function () {
         // Only where the page margin is wide enough to hold it: anywhere
         // narrower it covers the table. The footer has the same link.
+        // Loaded here, so narrower screens never contact Ko-fi.
         if (!window.matchMedia('(min-width: 96rem)').matches) return;
+        var script = document.createElement('script');
+        script.src = 'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js';
+        script.onload = drawKofi;
+        document.body.append(script);
+      });
+      function drawKofi() {
         kofiWidgetOverlay.draw('slovakcoffeemap', {
           type: 'floating-chat',
           'floating-chat.donateButton.text': document.documentElement.lang === 'sk' ? 'Podporiť' : 'Donate',
@@ -222,7 +228,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
           });
           observer.observe(document.body, { childList: true, subtree: true });
         }
-      });
+      }
     </script>
 
     <script is:inline>

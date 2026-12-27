@@ -41,7 +41,10 @@ test('the floating donate button never covers the page', async ({ page }) => {
   for (const [width, drawn] of [[390, 0], [1440, 0], [1600, 1]]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/scm/coffees/', { waitUntil: 'load' });
-    expect(await page.evaluate(() => (window as unknown as { drawn: number }).drawn), `${width}px`).toBe(drawn);
+    // The script itself only loads where the button is drawn.
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { drawn?: number }).drawn ?? 0), { message: `${width}px` })
+      .toBe(drawn);
     await expect(page.locator('footer a[href*="ko-fi.com"]')).toBeVisible();
   }
 });
@@ -196,4 +199,31 @@ test('the filter recipe follows the three choices', async ({ page }) => {
   const timer = page.getByRole('region', { name: 'Brew along' });
   await expect(timer.locator('[aria-current="step"]')).toContainText('add 15 g of coffee');
   await expect(timer.getByText('How many cups?')).toHaveCount(0);
+});
+
+test('enlarged text keeps the header on a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 760 });
+  for (const size of ['100%', '125%', '200%']) {
+    await page.goto('/scm/coffees/');
+    await page.addStyleTag({ content: `html { font-size: ${size}; }` });
+    await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  }
+});
+
+test('phones never contact Ko-fi, and a blocked Ko-fi breaks nothing', async ({ page }) => {
+  const kofi: string[] = [];
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.route('https://storage.ko-fi.com/**', (route) => {
+    kofi.push(route.request().url());
+    return route.abort();
+  });
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto('/scm/', { waitUntil: 'load' });
+  expect(kofi).toEqual([]);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.reload({ waitUntil: 'load' });
+  await expect.poll(() => kofi.length).toBe(1);
+  expect(errors).toEqual([]);
 });

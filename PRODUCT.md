@@ -118,6 +118,5 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
 
 WCAG AA baseline: ≥4.5:1 body-text contrast, ≥3:1 for large text and UI components, full
 keyboard operability for the filter and sort controls, and a `prefers-reduced-motion`
-alternative for every animation (including the row stagger-in and the freshness-dot
-pulse). Full parity between the EN and SK experiences. No unusual user-population
+alternative for every animation. Full parity between the EN and SK experiences. No unusual user-population
 constraints beyond standard AA.

@@ -89,7 +89,7 @@ const beanScales = [
 
 <Layout title={recipe.title[lang]} description={recipe.description[lang]}>
   <section class="full-bleed -mt-8 flex bg-trail-blue text-white">
-    <div aria-hidden="true" class="shrink-0 bg-[#2a1710]" style={{ width: `${share}%` }}></div>
+    <div aria-hidden="true" class="shrink-0 bg-coffee" style={{ width: `${share}%` }}></div>
     <div class="min-w-0 flex-1 px-4 py-8 sm:px-10">
       <h1 class="m-0">{recipe.title[lang]}</h1>
       <div class="mt-4 flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-6">
@@ -193,7 +193,7 @@ const beanScales = [
               <TableCell className="py-3 text-right font-display text-2xl leading-none font-bold tabular-nums">{w} ml</TableCell>
               <TableCell aria-hidden="true" className="py-3 pr-0 pl-6 max-sm:hidden">
                 <span class="flex h-6" style={{ width: `${((c + w) / most) * 100}%` }}>
-                  <span class="bg-[#2a1710] dark:bg-[#a87b5f]" style={{ width: `${(c / (c + w)) * 100}%` }}></span>
+                  <span class="bg-coffee dark:bg-coffee-light" style={{ width: `${(c / (c + w)) * 100}%` }}></span>
                   <span class="flex-1 bg-trail-blue"></span>
                 </span>
               </TableCell>

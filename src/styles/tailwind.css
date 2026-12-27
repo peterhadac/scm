@@ -127,8 +127,16 @@ html[data-theme='dark'],
   --color-trail-green: #1d8348;
   --color-trail-yellow: #f5c400;
 
-  --font-sans: 'Sofia Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  /* The drawn coffee on brew pages, and its lighter tone for dark mode. */
+  --color-coffee: #2a1710;
+  --color-coffee-light: #a87b5f;
+
+  /* Bands on the stats page, the same in both themes: their text is too. */
+  --color-band: #11633f;
+  --color-band-muted: #cdd9cb;
+
+  --font-sans: 'Sofia Sans Variable', 'Sofia Sans Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Sofia Sans Extra Condensed Fallback', 'Arial Narrow', sans-serif;
 
   /* Cut-metal corners, not pills. */
   --radius-sm: 0.125rem;
@@ -148,7 +156,7 @@ html[data-theme='dark'],
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   html {

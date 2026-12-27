@@ -3,3 +3,22 @@
    display, Sofia Sans for everything else. Design tokens live in tailwind.css. */
 @import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
 @import '@fontsource-variable/sofia-sans/wght.css';
+
+/* Stand-ins until those arrive: a system font scaled to the same width, so
+   lines break in the same places and nothing jumps. */
+@font-face {
+  font-family: 'Sofia Sans Fallback';
+  src: local('Arial'), local('Roboto');
+  size-adjust: 95%;
+  ascent-override: 95%;
+  descent-override: 32%;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Fallback';
+  src: local('Arial Bold'), local('Roboto Bold');
+  font-weight: 1 1000;
+  size-adjust: 64%;
+  ascent-override: 141%;
+  descent-override: 47%;
+}

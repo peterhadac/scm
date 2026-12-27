@@ -29,8 +29,9 @@ test('roasters share their town’s dot, and one in an unknown town is reported,
     ]),
     'roasters.yaml': JSON.stringify({
       roasters: [
-        { slug: 'goriffee', name: 'Goriffee', url: 'https://goriffee.sk', metadata: { city: 'Nitra' } },
+        // Listed out of order: the page lists towns by name.
         { slug: 'empty', name: 'Empty', url: 'https://empty.sk', metadata: { city: 'Žilina' } },
+        { slug: 'goriffee', name: 'Goriffee', url: 'https://goriffee.sk', metadata: { city: 'Nitra' } },
         { slug: 'lost', name: 'Lost', url: 'https://lost.sk', metadata: { city: 'Atlantída' } },
       ],
     }),

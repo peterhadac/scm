@@ -349,23 +349,27 @@ def find_category_roast(soup):
     return found.pop() if len(found) == 1 else None
 
 
-def _woocommerce_id(soup, title):
-    """The coffee's id: on the page, or else on the product block around its name. Related products carry theirs."""
+def _woocommerce_ids(soup, title):
+    """The coffee's possible ids, the likeliest first: on the product block around its name, then on the page.
+
+    They differ on a landing page that shows a product. Related products carry theirs.
+    """
     block = title.find_parent(class_="type-product") if title else None
-    classes = [*(soup.body.get("class", []) if soup.body else []), *(block["class"] if block else [])]
-    return next((m[1] for c in classes if (m := re.fullmatch(r"post(?:id)?-(\d+)", c))), None)
+    classes = [*(block["class"] if block else []), *(soup.body.get("class", []) if soup.body else [])]
+    return [m[1] for c in classes if (m := re.fullmatch(r"post(?:id)?-(\d+)", c))]
 
 
-def _woocommerce_form(soup, own_id):
+def _woocommerce_form(soup, own_ids):
     """The coffee's own order form, or None. Without an id, only a page with forms for one product settles whose it is."""
     forms = soup.find_all(attrs={"data-product_variations": True})
-    if own_id:
-        return next((f for f in forms if f.get("data-product_id") == own_id), None)
-    return forms[0] if len({f.get("data-product_id") for f in forms}) == 1 else None
+    if own_ids:
+        return next((f for i in own_ids for f in forms if f.get("data-product_id") == i), None)
+    products = {f.get("data-product_id") for f in forms}
+    return forms[0] if len(forms) == 1 or (len(products) == 1 and None not in products) else None
 
 
 def find_tiers(soup, product, selectors=None):
-    form = _woocommerce_form(soup, _woocommerce_id(soup, _name_node(soup, selectors)))
+    form = _woocommerce_form(soup, _woocommerce_ids(soup, _name_node(soup, selectors)))
     tiers = extract_woocommerce_variations(form)
     if tiers:
         return tiers
@@ -376,7 +380,23 @@ def find_tiers(soup, product, selectors=None):
     return json_ld_tiers(product)
 
 
-def find_price(soup, product, selectors=None):
+def _visible_price(soup, own, selectors=None):
+    """The price printed beside the coffee, never one on another product's card."""
+    title = _name_node(own, selectors)
+    around_name = {id(parent) for parent in title.parents} if title else set()
+    own_classes = {f"post-{i}" for i in _woocommerce_ids(soup, _name_node(soup, selectors))}
+    for price in own.select(".summary .price, .product .price, .elementor-widget-woocommerce-product-price .price"):
+        block = price.find_parent(class_="type-product")
+        if block and id(block) not in around_name and own_classes.isdisjoint(block["class"]):
+            continue
+        for old in price.find_all("del"):
+            old.extract()
+        prices = {normalize_price(p.get_text(" ", strip=True)) for p in price.select(".amount")} - {None}
+        return prices.pop() if len(prices) == 1 else None
+    return None
+
+
+def find_price(soup, own, product, selectors=None):
     """The one price the page states for itself, or None when it states a range."""
     chosen = _selected(soup, selectors, "price")
     if chosen:
@@ -400,14 +420,7 @@ def find_price(soup, product, selectors=None):
     tag = soup.find(attrs={"itemprop": "price"})
     if tag:
         return normalize_price(tag.get("content") or tag.get_text(" ", strip=True))
-    summary = soup.select_one(".summary .price, .product .price, .elementor-widget-woocommerce-product-price .price")
-    if summary:
-        for old in summary.find_all("del"):
-            old.extract()
-        prices = {normalize_price(p.get_text(" ", strip=True)) for p in summary.select(".amount")} - {None}
-        if len(prices) == 1:
-            return prices.pop()
-    return None
+    return _visible_price(soup, own, selectors)
 
 
 def find_weight(soup, product, own, lines, name, selectors=None):
@@ -441,12 +454,12 @@ def find_weight(soup, product, own, lines, name, selectors=None):
 
 def _woocommerce_stock(soup, title):
     """Stock of every option, or of the coffee itself when it has none."""
-    own_id = _woocommerce_id(soup, title)
-    if not own_id:
+    own_ids = _woocommerce_ids(soup, title)
+    if not own_ids:
         return []
-    variations = woocommerce_variations(_woocommerce_form(soup, own_id))
+    variations = woocommerce_variations(_woocommerce_form(soup, own_ids))
     options = [STOCK_BY_WOOCOMMERCE.get(v.get("is_in_stock")) for v in variations]
-    own = soup.select_one(f".type-product.post-{own_id}")
+    own = next((block for i in own_ids if (block := soup.select_one(f".type-product.post-{i}"))), None)
     return options or [STOCK_BY_WOOCOMMERCE[c] for c in (own["class"] if own else []) if c in STOCK_BY_WOOCOMMERCE]
 
 
@@ -520,7 +533,7 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
     )
     packaging = []
     if not tiers:
-        price = find_price(soup, product, selectors)
+        price = find_price(soup, own, product, selectors)
         if price:
             weight_g = None if several_bags else find_weight(soup, product, own, lines, name, selectors)
             packaging = [{"weight": f"{weight_g} g" if weight_g else "", "price": price}]

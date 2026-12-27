@@ -403,3 +403,55 @@ def test_free_bag_offer_has_no_weight():
     assert offer.gaps == ["weight_g"]
     # A plain share of a blend isn't an offer.
     assert read(page("<p>Hmotnosť: 500 g</p>", name="Colombia Espresso 90+10")).gaps == []
+
+
+# --- the visible price (issue #395) ------------------------------------------
+
+
+def _shown(price):
+    return f'<p class="price"><del><span class="amount">99,00 €</span></del><span class="amount">{price},00 €</span></p>'
+
+
+def _visible_price_page(body, body_class="single-product postid-1"):
+    return (
+        f'<html><body class="{body_class}">{body}<p>Praženie: filter</p><p>Hmotnosť: 250 g</p></body></html>'
+    )
+
+
+OTHER_CARD = f'<ul class="products"><li class="product type-product post-2"><h3>Keňa</h3>{_shown(45)}</li></ul>'
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        # The name inside the coffee's block, and outside it (Ateliér).
+        f'{OTHER_CARD}<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{_shown(18)}</div>',
+        f'<h1>Kolumbia Huila</h1>{OTHER_CARD}<div class="product type-product post-1">{_shown(18)}</div>',
+        # The card inside the coffee's own block.
+        f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{OTHER_CARD}{_shown(18)}</div>',
+        # No product block around the price (Diamonds).
+        f'{OTHER_CARD}<h1>Kolumbia Huila</h1><div class="elementor-widget-woocommerce-product-price">{_shown(18)}</div>',
+        # A card without an id, under the heading that marks other products.
+        f'<section><h2>Mohlo by sa vám páčiť</h2><div class="product">{_shown(45)}</div></section>'
+        f'<h1>Kolumbia Huila</h1><div class="product">{_shown(18)}</div>',
+    ],
+)
+def test_the_visible_price_is_the_coffees_own(body):
+    [entry] = read(_visible_price_page(body)).entries
+    assert entry["packaging"] == [{"weight_g": 250, "price": 18.0}]
+
+
+def test_only_another_products_price_is_no_price():
+    assert read(_visible_price_page(f"<h1>Kolumbia Huila</h1>{OTHER_CARD}")).gaps == ["price"]
+
+
+def test_a_landing_page_uses_the_form_of_the_product_it_shows():
+    body = f'<div class="product type-product post-1"><h1>Kolumbia Huila</h1>{RELATED_FORM}{OWN_FORM}<form class="cart"></form></div>'
+    [entry] = read(_visible_price_page(body, body_class="page postid-77")).entries
+    assert entry["packaging"] == [{"weight_g": 500, "price": 18.0}]
+
+
+def test_several_forms_without_any_id_settle_nothing():
+    forms = "".join(re.sub(r" data-product_id='\d'", "", form) for form in (RELATED_FORM, OWN_FORM))
+    body = f'<h1>Kolumbia Huila</h1><form class="cart"></form>{forms}'
+    assert read(_visible_price_page(body, body_class="")).gaps == ["price"]

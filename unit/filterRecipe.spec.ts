@@ -43,6 +43,8 @@ test('each choice moves the recipe the way the guides say', () => {
   // A darker roast wants cooler water and a coarser grind.
   falls(ROASTS.map((roast) => get({ roast }).temp));
   falls(ROASTS.map((roast) => -get({ roast }).microns));
+  // Kasuya: a dark roast brews thick, so one pour fewer.
+  expect(get({ taste: 'full', roast: 'dark' }).pours.length).toBe(get({ taste: 'full' }).pours.length - 1);
   // From bright to full: finer, less water, more pours.
   falls(TASTES.map((taste) => get({ taste }).microns));
   falls(TASTES.map((taste) => get({ taste }).water));

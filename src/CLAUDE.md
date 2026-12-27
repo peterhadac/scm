@@ -16,7 +16,7 @@ Rules for the Astro site. The data, workflows and test commands are in the root
    `Design.md`. Never accept shadcn CLI edits that add its default neutral palette.
 4. **Every page has a mirror at the same path under `pages/sk/`**, with hand-written Slovak. The
    language redirect relies on it. The only exceptions are `404.astro` (one page holds both
-   languages) and the data files (`coffees.json`, `digest.xml`, `api/stats.json`).
+   languages) and the data files (`coffees.json`, `digest.xml`, `api/stats.json`, `llms.txt`).
 5. **`data-origin`, `data-process`, `data-roast` and filter values stay the English keys** from
    `data/products.yaml`. Only the visible text is translated, so switching language never changes
    which rows match a filter. Coffee and roaster names are never translated.
@@ -56,6 +56,17 @@ Rules for the Astro site. The data, workflows and test commands are in the root
 Routes are thin: the layout lives in a component that takes `lang`. Every page renders through
 `layouts/Layout.astro`, which draws the header menu, breadcrumbs and footer from `NAV` in
 `lib/nav.ts`. Pass `crumb` to Layout when the title is too long for the breadcrumb.
+
+**Search engines and link previews** (`Seo.astro`, drawn by Layout in every `<head>`)
+- To describe a page with schema.org, pass Layout `jsonLd`, a list of plain objects without
+  `@context`, as `origins/[slug].astro` does. `Seo.astro` adds them to the page's one JSON-LD script,
+  next to the site name and breadcrumb it writes itself.
+- State only what we know: no seller, stock, rating or review. We sell nothing. Keep lists short: the
+  origin pages list 20 coffees and the number of all.
+- A share image belongs to a kind of page, the first part of its path. Add its words to `lib/share.ts`,
+  run `pnpm share-images` and commit `public/share/`; without one a page shows the homepage's.
+- Never write out the domain or `/scm`: addresses come from `site` and `base` in `astro.config.mjs`.
+  In MDX, link to `/coffees/` and the base is added.
 
 | Route | Component | Data |
 |---|---|---|

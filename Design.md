@@ -97,7 +97,7 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Result count, Clear button | Text swap soft | `t-soft`, re-key to replay |
 | Filter count | Notification badge | `t-pop` |
 | Filter chips | Chip add and remove | `t-chip-wrap` + `t-chip` |
-| Sorting | Table sort reorder | `CoffeeTableIsland.tsx`; a cross-fade above 50 rows |
+| Sorting | Table sort reorder | `CoffeeTableIsland.tsx`; a cross-fade above 50 rows, or when the page gets other coffees |
 | Outbound arrow | Learn more hover | `t-learn-arrow` |
 | Signpost plates, origin countries, town dots | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Homepage call to action | Button press and hover | `t-press` |

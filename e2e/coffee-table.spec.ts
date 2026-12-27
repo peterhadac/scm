@@ -84,6 +84,12 @@ test('the table shows 15 coffees a page, or as many as chosen', async ({ page })
   await page.locator('#next-page').click();
   await expect(range).toHaveText(`61–120 of ${total}`);
 
+  // A smaller page doesn't leave the visitor in the footer.
+  await page.locator('#page-size').selectOption('15');
+  await expect(range).toHaveText(`61–75 of ${total}`);
+  await expect(rows.first()).toBeInViewport();
+  await page.locator('#page-size').selectOption('60');
+
   // Sorting covers every coffee, not only this page, and starts over.
   await page.locator('button[data-sort="per100g"]').first().click();
   await expect(range).toHaveText(`1–60 of ${total}`);
@@ -143,6 +149,7 @@ test('Slovak locale renders the table and filters still match on English keys', 
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
 
   const [firstOrigin] = await choose(page, 'origin');
+  await showAll(page);
 
   const rows = visibleRows(page);
   expect(await rows.count()).toBeGreaterThan(0);
@@ -353,6 +360,10 @@ test('sorting glides the rows, but not under reduced motion', async ({ page }) =
   await gotoTable(page, '/scm/coffees/decaf/');
   expect(await runningAfterSort()).toBeGreaterThan(0);
 
+  // Another page of coffees after the sort: a cross-fade.
+  await gotoTable(page, '/scm/coffees/');
+  expect(await runningAfterSort()).toBeGreaterThan(0);
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoTable(page, '/scm/coffees/decaf/');
   expect(await runningAfterSort()).toBe(0);
@@ -465,6 +476,7 @@ test('a link can filter the table, and the filters go into the address', async (
   await page.locator('main li[id]').getByRole('link', { name: 'Goriffee', exact: true }).click();
   await expect(page).toHaveURL(/\/scm\/coffees\/\?roaster=Goriffee$/);
   await expect(page.locator('#result-count')).not.toHaveText('');
+  await showAll(page);
   const roasters = await page.locator('#coffee-table tbody tr').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));
   expect(new Set(roasters)).toEqual(new Set(['Goriffee']));
   // The other language keeps the filter.
@@ -483,6 +495,7 @@ test('a link can filter by a roaster whose coffees are not in the server HTML', 
 
   const address = `/scm/coffees/?${new URLSearchParams({ roaster: late })}`;
   await gotoTable(page, address);
+  await showAll(page);
   const roasters = await visibleRows(page).evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));
   expect(new Set(roasters)).toEqual(new Set([late]));
   // The address follows the filters after 300 ms: it must still name the roaster.

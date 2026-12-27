@@ -195,17 +195,17 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   }
 
   // Table sort reorder (transitions.dev): rows glide to their new place.
-  // Long tables cross-fade instead: hundreds of gliding rows are only noise.
+  // Long tables, and pages that get other coffees, cross-fade instead.
   React.useLayoutEffect(() => {
     const body = bodyRef.current;
     const before = rowTops.current;
     rowTops.current = null;
     if (!body || !before || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (before.size > 50) {
+    const rows = [...body.children];
+    if (before.size > 50 || rows.some((row) => !before.has(row))) {
       body.animate({ opacity: [0, 1] }, { duration: 250, easing: 'ease-in-out' });
       return;
     }
-    const rows = [...body.children];
     // A glide still running would skew the new positions.
     for (const row of rows) for (const a of row.getAnimations()) a.cancel();
     const moves = rows.map((row) => (before.get(row) ?? topOf(row)) - topOf(row));
@@ -470,6 +470,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
                 setPageSize(size);
                 // The coffee at the top stays on the page.
                 setPage({ of: visible, start: Math.floor(start / size) * size });
+                // A shorter table would leave the visitor in the footer.
+                if (size < pageSize) tableRef.current?.scrollIntoView();
               }}
               className="h-11 bg-card text-base lg:text-sm"
             >
@@ -484,28 +486,30 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
             <span id="page-range" aria-live="polite" className="mr-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
               {t.pageRange(start + 1, end, visible.length)}
             </span>
-            <Button
-              type="button"
-              variant="outline"
-              id="previous-page"
-              className="size-11"
-              aria-label={t.previousPage}
-              disabled={start === 0}
-              onClick={() => turnTo(Math.max(0, start - pageSize))}
-            >
-              <ChevronLeftIcon aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              id="next-page"
-              className="size-11"
-              aria-label={t.nextPage}
-              disabled={end === visible.length}
-              onClick={() => turnTo(end)}
-            >
-              <ChevronRightIcon aria-hidden="true" />
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                id="previous-page"
+                className="size-11"
+                aria-label={t.previousPage}
+                disabled={start === 0}
+                onClick={() => turnTo(Math.max(0, start - pageSize))}
+              >
+                <ChevronLeftIcon aria-hidden="true" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                id="next-page"
+                className="size-11"
+                aria-label={t.nextPage}
+                disabled={end === visible.length}
+                onClick={() => turnTo(end)}
+              >
+                <ChevronRightIcon aria-hidden="true" />
+              </Button>
+            </div>
           </div>
         </nav>
       )}

@@ -73,6 +73,7 @@ pnpm dev                       # local server with live reload
 pnpm test:unit                 # the logic in src/lib, in seconds
 pnpm build && pnpm test:e2e    # the built site in a browser
 
+# Runs by itself before each push, once `pnpm install` has set the hook: the scraper tests.
 # Before a PR: type check, unit tests, scraper tests and build. Not e2e.
 pnpm check
 ```
@@ -80,8 +81,8 @@ pnpm check
 - **Tests come with the change:** a changed rule in `src/lib` gets a unit test on small inline data.
   After changing how the table filters, sorts or translates, also run `pnpm test:e2e`.
 - **e2e in an agent session:** `astro preview` moves to the background there, so Playwright can't start
-  it. Start it yourself on a free port: Playwright uses any server it finds on the default 4321, and
-  then tests another session's build. For example `pnpm preview --port 4477`, then
+  it. Start it yourself on a free port and name it in `E2E_PORT`: Playwright then tests that server,
+  so check that nothing else answers there first. For example `pnpm preview --port 4477`, then
   `E2E_PORT=4477 pnpm test:e2e`, then `pnpm preview stop`.
 - **Lighthouse:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and `npx @lhci/cli@0.15.x assert`.
   `autorun`, which CI uses, also uploads the report to public storage for a few days. The minimum
@@ -140,6 +141,8 @@ feature becomes a short record in `docs/adr/`.
 
 - **Repeat the closing keyword for every issue:** `Fixes #10, Fixes #11`, not `Fixes #10, #11`. GitHub
   closes only the issue right after the keyword, and the others silently stay open.
+- **Open every PR as a draft** (`gh pr create --draft`), and run `gh pr ready` only after a separate
+  review found nothing left to fix. GitHub refuses to merge a draft, so nobody merges it by mistake.
 - **One issue per PR** where practical. When fixing several in parallel worktrees, open one PR for each.
 
 ## Secrets and variables

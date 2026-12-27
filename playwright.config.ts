@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-// E2E_PORT: test your own build when another server already holds 4321.
+// E2E_PORT: the port of a server you started yourself. Without it a taken 4321 is an error,
+// because that server can be another checkout's build.
 const port = process.env.E2E_PORT ?? '4321';
 
 // Smoke tests for the built site (issue #43). `pnpm build` must have run
@@ -24,7 +25,7 @@ export default defineConfig({
   webServer: {
     command: `npm run preview -- --port ${port}`,
     url: `http://localhost:${port}/scm/`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !!process.env.E2E_PORT,
     timeout: 30_000,
   },
 });

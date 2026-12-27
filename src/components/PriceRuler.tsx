@@ -78,8 +78,9 @@ export function PriceRuler({ lang, prices, others, max, limit, onLimitChange }: 
           // Wider than the ruler by half a handle on each side, so the
           // handle's middle lands exactly on the price it stands for.
           <Slider
-            // A link can hold a limit beyond the ruler's end.
-            value={[Math.min(limit ?? max, max)]}
+            // A link can hold a limit beyond the ruler's end. One step short of
+            // it, so that moving to the end still lifts the limit.
+            value={[limit === null ? max : Math.min(limit, max - 0.1)]}
             onValueChange={([value]) => onLimitChange(value >= max ? null : value)}
             max={max}
             step={0.1}

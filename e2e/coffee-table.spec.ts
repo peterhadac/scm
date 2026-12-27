@@ -306,6 +306,14 @@ test('dragging the price ruler limits the table, and its chip lifts the limit', 
   await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
 });
 
+test('the handle lifts a limit from a link that is beyond the end of the ruler', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/?max=500');
+  const handle = page.getByRole('slider');
+  await expect(handle).toHaveAttribute('aria-valuetext', /500/);
+  await handle.press('End');
+  await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
+});
+
 test('the price limit works from the keyboard and with Clear', async ({ page }) => {
   await gotoTable(page, '/scm/sk/coffees/');
   const total = await matching(page);

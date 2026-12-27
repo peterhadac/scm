@@ -238,7 +238,7 @@ async def _fetched(statuses):
             return SimpleNamespace(success=code == 200, html="", error_message=f"HTTP {code}: Unexpected status code")
 
     urls = [str(i) for i in range(len(statuses))]
-    return [url async for url, _ in compare_rules.fetch_pages(Crawler(), urls, [True])]
+    return [url async for url, _ in compare_rules.fetch_pages(Crawler(), urls, discovery.Throttle())]
 
 
 async def test_comparison_leaves_a_refusing_shop_alone(monkeypatch):

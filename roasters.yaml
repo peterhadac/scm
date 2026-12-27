@@ -93,8 +93,7 @@ roasters:
   scrape_url: https://www.jungleroastery.sk/kava/
   slug: jungle-roastery
   url: https://thisisjungle.sk/
-- accept_delist_before: "2026-12-24"  # moved from sweetbeans.coffee to sweetbeans.sk; remove after one good run
-  metadata:
+- metadata:
     city: Bratislava
   name: Sweet Beans Coffee
   scrape_url: https://sweetbeans.sk/sk/coffee
@@ -142,8 +141,6 @@ roasters:
   scrape_url: https://www.conceptcoffee.sk/espresso/
   extra_scrape_urls:
   - https://www.conceptcoffee.sk/filter/
-  # 2026-12-26: the 11 stored links missing from the shop's listing are 404
-  accept_delist_before: '2026-12-26'
   slug: concept-coffee-roasters
   url: https://www.conceptcoffee.sk/
 - metadata:
@@ -204,8 +201,6 @@ roasters:
   - https://www.doraz.sk/limitky/
   - https://www.doraz.sk/edicia-takoj/
   - https://www.doraz.sk/vhodne-na-filter/
-  # 2026-12-26: new shop, every stored link but the front pages is 404
-  accept_delist_before: '2026-12-26'
   slug: doraz
   url: https://doraz.sk/
 - metadata:

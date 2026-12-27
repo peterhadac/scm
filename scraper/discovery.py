@@ -6,6 +6,7 @@ rules.py, and what to keep is decided by scrape.py.
 
 import asyncio
 import re
+from dataclasses import dataclass
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
@@ -48,9 +49,27 @@ DISCOVERY_POLITENESS_DELAY = 0.3
 # A listing fetch that timed out or couldn't connect is retried once after
 # this pause: several small shops drop a single connection every few runs,
 # and one lost request used to cost the roaster its whole run. An HTTP status
-# error is an answer, not a glitch — 403/404/503 are never retried.
+# error is an answer, not a glitch — 403/404/503 are never retried. 429 is, below.
 LISTING_RETRY_DELAY_SECONDS = 10.0
 TRANSIENT_FETCH_ERRORS = ("request timed out", "connection failed")
+
+# "Too many requests" (HTTP 429, issue #222): wait, then go slower. After this many
+# waits the shop isn't asked again in this try.
+# shortcut: crawl4ai hides the Retry-After header; 60 s is what Shopify, the only
+# platform seen refusing this way, asks for. Read the header once crawl4ai passes it on.
+REFUSAL_WAIT_SECONDS = 60.0
+MAX_REFUSAL_WAITS = 3
+PACE_AFTER_REFUSAL_SECONDS = 2.0
+
+
+@dataclass
+class Throttle:
+    """The pace of one roaster's fetches, shared by all of them."""
+
+    pace: float = 0  # the least seconds between requests: robots.txt, or slower after a refusal
+    first: bool = True  # nothing fetched yet, so nothing to wait for
+    waits: int = 0
+    refused: bool = False  # still refusing after MAX_REFUSAL_WAITS: ask for nothing more
 
 # URL path segments that mark a discovered link as site plumbing (cart,
 # account, legal, nav) or a listing page (category, brand, blog rubric)
@@ -241,16 +260,40 @@ async def _politeness_wait(throttle, delay=None):
     `delay=DISCOVERY_POLITENESS_DELAY` → for listing discovery (0.3s).
     `delay=False` → disable wait entirely (unit-test helpers).
     `throttle=None` → disable wait entirely.
-    `throttle[1]`, when present, is the slower pace the shop's robots.txt asks for.
+    `throttle.pace` is a slower pace the shop asked for.
     """
     if throttle is None or delay is False:
         return
     if delay is None:
         delay = POLITENESS_DELAY_SECONDS
-    if throttle[0]:
-        throttle[0] = False
+    if throttle.first:
+        throttle.first = False
         return
-    await asyncio.sleep(max([delay, *throttle[1:]]))
+    await asyncio.sleep(max(delay, throttle.pace))
+
+
+async def _fetch(crawler, url, throttle):
+    """Fetch one page, waiting when the shop says "too many requests".
+
+    Returns (crawl result or None, error text in lowercase).
+    """
+    while True:
+        if throttle and throttle.refused:
+            return None, ""
+        try:
+            result = await crawler.arun(url, config=FETCH_CONFIG)
+            error = "" if result and result.success else getattr(result, "error_message", "")
+        except Exception as exc:
+            result, error = None, str(exc)
+        error = str(error or "").lower()
+        if throttle is None or "http 429" not in error:
+            return result, error
+        if throttle.waits == MAX_REFUSAL_WAITS:
+            throttle.refused = True
+            return result, error
+        throttle.waits += 1
+        throttle.pace = max(throttle.pace, PACE_AFTER_REFUSAL_SECONDS)
+        await asyncio.sleep(REFUSAL_WAIT_SECONDS)
 
 
 async def _fetch_product_pages(crawler, urls, throttle):
@@ -261,26 +304,19 @@ async def _fetch_product_pages(crawler, urls, throttle):
     """
     results = {}
     for url in urls:
-        await _politeness_wait(throttle)
-        try:
-            results[url] = await crawler.arun(url, config=FETCH_CONFIG)
-        except Exception:
-            results[url] = None
+        if not (throttle and throttle.refused):
+            await _politeness_wait(throttle)
+        results[url], _ = await _fetch(crawler, url, throttle)
     return results
 
 
-async def _fetch_listing_page(crawler, url):
+async def _fetch_listing_page(crawler, url, throttle=None):
     """Fetch one listing page, retrying once on a timeout/connection error.
 
     Returns the crawl result, or None when the fetch raised.
     """
     for attempt in range(2):
-        try:
-            result = await crawler.arun(url, config=FETCH_CONFIG)
-            error = "" if result and result.success else getattr(result, "error_message", "")
-        except Exception as exc:
-            result, error = None, str(exc)
-        error = str(error or "").lower()
+        result, error = await _fetch(crawler, url, throttle)
         if attempt or not any(marker in error for marker in TRANSIENT_FETCH_ERRORS):
             break
         await asyncio.sleep(LISTING_RETRY_DELAY_SECONDS)
@@ -329,7 +365,7 @@ async def _crawl_listing_links(crawler, start_url, max_pages=MAX_PAGES, throttle
             break
         seen_pages.add(url)
         await _politeness_wait(throttle, delay=DISCOVERY_POLITENESS_DELAY)
-        result = await _fetch_listing_page(crawler, url)
+        result = await _fetch_listing_page(crawler, url, throttle)
         if first_result is None:
             first_result = result
         if not result or not result.success:

@@ -212,7 +212,25 @@ BLEND_KEYWORDS = ("blend", "zmes", "mix")
 BUNDLE_MULTIPLIER_RE = re.compile(r"\d+\s*x\s*\d")
 # "Top3 kávy 600g (Kolumbia, Mária, Rómeo)", "Emília, Brazília, Rómeo 3x200g": a set that lists its coffees.
 COFFEE_LIST_RE = re.compile(r"[a-z]+(?: [a-z]+)*(?:, [a-z]+(?: [a-z]+)*){2,}")
-SEVERAL_COFFEES_RE = re.compile(r"\d ?kav[ay]?(?![a-z])|\d+\s*x\s*\d")
+
+
+def _is_set_of_coffees(lowered_name, aliases=None):
+    """Whether the name lists several coffees, of which a country is only one.
+
+    "Kolumbia, Huila, natural 2x250g" is a list too, so the list needs several
+    countries or as many items as the name counts. Counted in bags, the country
+    mustn't lead either: one coffee's name starts with it.
+    """
+    coffees = {int(n) for n in re.findall(r"(\d+) ?kavy?(?![a-z])", lowered_name)}
+    bags = {int(n) for n in re.findall(r"(\d+)\s*x\s*\d", lowered_name)}
+    for match in COFFEE_LIST_RE.finditer(lowered_name):
+        items = match[0].split(", ")
+        countries = _countries_in(match[0], aliases)
+        if len(countries) > 1 or (countries and len(items) in coffees):
+            return True
+        if countries and len(items) in bags and not _countries_in(items[0], aliases):
+            return True
+    return False
 
 
 def _countries_in(lowered, aliases=None):
@@ -241,10 +259,7 @@ def normalize_origin(raw, name, aliases=None):
     # "DUO (Fit káva + Decaf Kolumbia)": the country in the name is only one of the coffees'.
     if re.search(r"\b(?:balicek|set|duo|trio)\b.*[a-z] \+ [a-z]", lowered_name):
         return "Blend"
-    # A country in a set's list of coffees is only one of them.
-    listed = COFFEE_LIST_RE.search(lowered_name)
-    in_list = _countries_in(listed[0], aliases) if listed and not raw else []
-    if len(in_list) > 1 or (in_list and SEVERAL_COFFEES_RE.search(lowered_name)):
+    if not raw and _is_set_of_coffees(lowered_name, aliases):
         return "Blend"
     lowered = strip_diacritics(raw.lower()) if raw else lowered_name
     countries = _countries_in(lowered, aliases)

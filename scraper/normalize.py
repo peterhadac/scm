@@ -816,7 +816,7 @@ class Hints:
 
     `variation_tiers`: every bag size with its own price, from the shop's embedded data.
     `roast_type`: the roast the page states; a capsule, drip-bag, espresso or filter word in the name beats it.
-    `category_roast_type`: the roast of the category listing the coffee, "omni" when both list it; used only when nothing else says.
+    `category_roast_type`: the roast of the category listing the coffee, "omni" when the page files it under both; used only when nothing else says.
     """
 
     variation_tiers: list | None = None

@@ -237,6 +237,22 @@ def test_build_price_history_rows_treats_distinct_variants_as_distinct_keys():
     assert [(r["price"], r["variant"]) for r in rows] == [(48.0, "Ground")]
 
 
+def test_a_renamed_pack_is_recorded_as_a_correction():
+    # "na filter" became the roast type instead of a label (issue #388): no new coffee, no price change.
+    url = "https://a.sk/kenya/"
+    packs = [{"weight_g": 500, "price": 17.9}, {"weight_g": 2000, "price": 60.0}]
+    products = {"roaster-a": [
+        {"name": "Kenya", "url": url, "status": "ok", "roast_type": roast, "packaging": packs} for roast in ("filter", "espresso")
+    ]}
+    last = {("roaster-a", url, 500, label, ""): 17.9 for label in ("na filter", "na esspreso moka")}
+    rows = storage.build_price_history_rows(products, "2026-12-28", last)
+    assert {(r["weight_g"], r["roast_type"], r["correction"]) for r in rows} == {
+        (500, "filter", "1"), (500, "espresso", "1"),
+        # A size never recorded before is simply new.
+        (2000, "filter", ""), (2000, "espresso", ""),
+    }
+
+
 def test_price_history_round_trip_last_wins(tmp_path):
     path = tmp_path / "price_history.csv"
     storage.append_price_history(

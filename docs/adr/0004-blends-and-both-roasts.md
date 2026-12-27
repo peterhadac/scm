@@ -12,5 +12,5 @@ Each entry in `data/products.yaml` has one `origin` and one `roast_type`, the va
 
 - Two entries can share a URL. Count coffees by URL, not by entry; the weekly digest once reported 18 cheaper coffees instead of 10 (#324).
 - A page that lists suitable brew methods is not describing an omni roast. The first method named decides the roast type.
-- A coffee the shop files under both its filter and its espresso category gets both entries, when nothing else states its roast (#388).
+- A coffee whose own page files it under both the filter and the espresso category gets both entries, when nothing else states its roast (#388).
 - Countries in `blend_origins` go through the same alias list as `origin`, and one that isn't on the list is dropped.

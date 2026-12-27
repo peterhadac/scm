@@ -426,6 +426,7 @@ def test_free_bag_offer_has_no_weight():
         ("Premývané", "washed"),
         ("Premyté", "washed"),
         ("Naturálne / Premyté", "other"),
+        ("Prírodné / premyté", "other"),
         ("Naturálne", "natural"),
     ],
 )
@@ -450,11 +451,18 @@ def test_a_set_naming_the_country_of_one_coffee_is_a_blend():
 
 
 def test_a_category_for_both_roasts_counts_only_when_nothing_else_states_the_roast():
-    def roasts(body):
-        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), category_roast_type="omni").entries]
+    both = '<span class="posted_in"><a>Pre espresso</a><a>Pre filter</a></span>'
 
-    assert roasts("") == ["filter", "espresso"]
-    assert roasts("<p>Praženie: espresso</p>") == ["espresso"]
+    def roasts(body, listing=None):
+        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), category_roast_type=listing).entries]
+
+    assert roasts(both) == ["filter", "espresso"]
+    # A listing names one category only, whichever was read last.
+    assert roasts(both, listing="filter") == ["filter", "espresso"]
+    assert roasts("", listing="filter") == ["filter"]
+    assert roasts(f"{both}<p>Praženie: espresso</p>") == ["espresso"]
+
+
 # --- the visible price (issue #395) ------------------------------------------
 
 

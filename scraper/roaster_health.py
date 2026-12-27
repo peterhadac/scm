@@ -38,7 +38,7 @@ def describe_problem(name, record, entries, history):
     """The issue body for a roaster that needs attention, else None. `history` is its quality_history.csv rows."""
     status, streak = record["status"], record["consecutive_non_ok"]
     counts = Counter(entry.get("status") for entry in entries)
-    drop = find_drop(history, entries, record["last_run"]) if status == "ok" and history else None
+    drop = find_drop(history, entries, record["last_run"]) if status in ("ok", "partial") and history else None
     closes = "when the roaster reads `ok` and has published coffees"
     if streak >= CONSECUTIVE_NON_OK_ALERT_THRESHOLD:
         problem = (
@@ -66,7 +66,7 @@ def describe_problem(name, record, entries, history):
         now, high, day = drop
         missing = Counter({fact: now[f"missing_{fact}"] for fact in FACTS if now[f"missing_{fact}"]})
         problem = (
-            f"Roaster **{name}** was read without errors (last status: `ok`), but the coffees that could be "
+            f"Roaster **{name}** was read (last status: `{status}`), but the coffees that could be "
             f"read in full are down to {now['read']}. There were {high} until {day}. "
         )
         if missing:

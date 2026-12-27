@@ -82,20 +82,21 @@ export default function BrewTimer({ lang, times, method, servings }: {
         <span
           key={grams}
           aria-hidden="true"
-          className="absolute right-0 w-10 translate-y-1/2 border-b-2 border-current sm:w-16"
+          className="absolute right-0 w-10 translate-y-1/2 @max-[12rem]:hidden border-b-2 border-current sm:w-16"
           style={{ bottom: level(grams) }}
         >
           <span className="absolute right-2 bottom-0.5 text-sm font-medium whitespace-nowrap tabular-nums">{grams} g</span>
         </span>
       ))}
+      {/* Never wider than the card without its padding: "0:00" is 1.6 times as wide as its font size, and the card has a border. */}
       <p
         role={wet ? undefined : 'timer'}
-        className={cn('m-0 font-display text-[clamp(7rem,34cqw,17rem)] leading-[0.8] font-extrabold tabular-nums', wet && 'text-outline')}
+        className={cn('m-0 font-display text-[min(clamp(7rem,34cqw,17rem),(100cqw-5rem)/1.65)] sm:text-[min(clamp(7rem,34cqw,17rem),(100cqw-8.5rem)/1.65)] leading-[0.8] font-extrabold tabular-nums', wet && 'text-outline')}
       >
         {clock(elapsed)}
       </p>
       {/* Changes only with the step, so that is all a screen reader hears. */}
-      <p role={wet ? undefined : 'status'} className="mt-6 mb-0 min-h-[2lh] max-w-[26ch] text-xl leading-snug font-medium sm:text-3xl">
+      <p role={wet ? undefined : 'status'} className="mt-6 mb-0 min-h-[2lh] max-w-[26ch] wrap-break-word text-xl leading-snug font-medium sm:text-3xl">
         {finished ? done[lang] : amounts(steps[stepIndex].text[lang])}
       </p>
       <p className="m-0 text-base tabular-nums">
@@ -103,7 +104,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
       </p>
     </>
   );
-  const faceClass = 'flex flex-col justify-center py-8 pr-16 pl-4 sm:pr-24 sm:pl-10';
+  const faceClass = 'flex flex-col justify-center py-8 pr-16 pl-4 @max-[12rem]:pr-4 sm:pr-24 sm:pl-10';
 
   return (
     <section aria-labelledby="timer" className="mt-16">
@@ -132,7 +133,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
           </p>
         </div>
       )}
-      <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[6fr_5fr]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[6fr_5fr]">
         <div className="@container min-w-0">
           <div className="relative overflow-hidden rounded-lg border bg-card" style={{ '--level': level(poured) } as React.CSSProperties}>
             <div className={faceClass}>{face(false)}</div>
@@ -140,15 +141,15 @@ export default function BrewTimer({ lang, times, method, servings }: {
               {face(true)}
             </div>
           </div>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {!finished && (
-              <Button type="button" className="h-12 px-6 text-base" onClick={toggle}>
+              <Button type="button" className="h-auto min-h-12 max-w-full px-6 text-base whitespace-normal" onClick={toggle}>
                 {running ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
                 {running ? t.pause : elapsed > 0 ? t.resume : t.start}
               </Button>
             )}
             {elapsed > 0 && (
-              <Button type="button" variant="outline" className="h-12 px-6 text-base" onClick={reset}>
+              <Button type="button" variant="outline" className="h-auto min-h-12 max-w-full px-6 text-base whitespace-normal" onClick={reset}>
                 <RotateCcwIcon aria-hidden="true" />
                 {t.reset}
               </Button>
@@ -169,25 +170,26 @@ export default function BrewTimer({ lang, times, method, servings }: {
                 style={{ left: `${(at / total) * 100}%` }}
               >
                 <span className="h-9 w-1 bg-foreground" />
-                <span className="mt-1 text-sm tabular-nums">{clock(at)}</span>
+                <span className={cn('mt-1 text-sm tabular-nums', at !== 0 && at !== total && '@max-[12rem]:hidden')}>{clock(at)}</span>
               </span>
             ))}
           </div>
         </div>
-        <ol className="m-0 list-none p-0">
+        {/* Much enlarged text: the number goes above, or long words don't fit beside it. */}
+        <ol className="@container m-0 list-none p-0">
           {method.map((text, i) => (
             <li
               key={i}
               aria-current={i === current ? 'step' : undefined}
-              className={cn('grid grid-cols-[3rem_1fr] items-baseline gap-4 border-b py-4 first:pt-0', i !== current && 'text-muted-foreground')}
+              className={cn('grid items-baseline gap-4 border-b @min-[12rem]:grid-cols-[3rem_1fr] py-4 first:pt-0', i !== current && 'text-muted-foreground')}
             >
               <span
                 aria-hidden="true"
-                className={cn('rounded-sm py-1 text-center font-display text-4xl leading-none font-extrabold', i === current && 'bg-primary text-primary-foreground')}
+                className={cn('w-12 rounded-sm py-1 text-center font-display text-4xl leading-none font-extrabold', i === current && 'bg-primary text-primary-foreground')}
               >
                 {i + 1}
               </span>
-              <span className="text-xl leading-snug">{amounts(text)}</span>
+              <span className="min-w-0 wrap-break-word text-xl leading-snug">{amounts(text)}</span>
             </li>
           ))}
         </ol>

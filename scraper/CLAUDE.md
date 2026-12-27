@@ -95,11 +95,11 @@ to miss. These show it:
 - **"Roaster health: <name>" issue** (`roaster_health.py`): one open issue per roaster that
   - was not `ok` for 3 or more runs in a row,
   - is `ok` but has no published coffee, or
-  - is `ok` but far fewer of its coffees are read: less than half of the highest number in the last 14
+  - is `ok` or `partial` but far fewer of its coffees are read: less than half of the highest number in the last 14
     days, and at least 3 fewer (`find_drop()` in `data_quality.py`).
 
   Each run updates the issue's text without commenting. The issue closes once the roaster is `ok` and
-  none of these hold, or when it leaves `roasters.yaml`. One or two bad runs neither open nor close
+  none of these hold, or when it leaves `roasters.yaml`. One or two failed runs neither open nor close
   one. A shop that really removed most of its coffees raises an issue too, which closes by itself
   after 14 days. Issues that `github-actions[bot]` didn't open are ignored.
 

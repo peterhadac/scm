@@ -188,7 +188,7 @@ async def test_process_roaster_variant_id_change_is_not_a_delisting():
     urls = [f"https://x.sk/kava/{i}-2-c{i}.html" for i in range(4)]
     crawler = FakeCrawler({"https://x.sk/": listing_result(urls)})
     kept, status = await scrape.process_roaster(crawler, ROASTER, prior, "2026-07-04")
-    assert status == "ok"
+    assert status == "partial"  # not "suspect"; the fake shop serves no product page
     assert {e["url"] for e in kept} == {e["url"] for e in prior}
 
 
@@ -270,6 +270,19 @@ async def test_process_roaster_shares_throttle_across_discovery_hints_and_produc
     entries, status = await scrape.process_roaster(crawler, roaster, [], "2026-07-04")
     assert status == "ok"
     assert len(sleep_calls) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("served, expected", [(1, "partial"), (2, "ok"), (4, "ok")])
+async def test_process_roaster_is_partial_when_most_product_pages_are_unread(served, expected):
+    # Coffia read "ok" with 1 coffee while 11 of its 12 pages were refused (issue #222).
+    urls = [f"https://x.sk/kava-{i}/" for i in range(4)]
+    crawler = FakeCrawler({"https://x.sk/": listing_result(urls), **{u: coffee_page() for u in urls[:served]}})
+    prior = [_ok_prior_entry(u) for u in [*urls, "https://x.sk/gone/"]]
+    kept, status = await scrape.process_roaster(crawler, ROASTER, prior, "2026-07-04")
+    assert status == expected
+    # Unread coffees stay; the listing was read, so a coffee missing from it is gone.
+    assert {e["url"] for e in kept} == set(urls)
 
 
 # --- process_roaster "partial" discovery (issue #22) --------------------------

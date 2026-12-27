@@ -422,7 +422,7 @@ async def test_politeness_wait_skips_the_first_fetch_then_sleeps(monkeypatch):
 
     monkeypatch.setattr(discovery.asyncio, "sleep", recording_sleep)
 
-    throttle = [True]
+    throttle = discovery.Throttle()
     await discovery._politeness_wait(throttle)  # this roaster's very first fetch: no sleep
     assert sleep_calls == []
     await discovery._politeness_wait(throttle)
@@ -636,8 +636,76 @@ async def test_politeness_wait_keeps_the_pace_a_shop_asks_for(monkeypatch):
         slept.append(seconds)
 
     monkeypatch.setattr(discovery.asyncio, "sleep", record)
-    throttle = [False, 10]
+    throttle = discovery.Throttle(pace=10, first=False)
     await discovery._politeness_wait(throttle)
     await discovery._politeness_wait(throttle, delay=discovery.DISCOVERY_POLITENESS_DELAY)
-    await discovery._politeness_wait([False, 0])
+    await discovery._politeness_wait(discovery.Throttle(first=False))
     assert slept == [10, 10, discovery.POLITENESS_DELAY_SECONDS]
+
+
+# --- "too many requests" (issue #222) ----------------------------------------
+
+
+class RefusingCrawler:
+    """Answers HTTP 429 the given number of times, then every page."""
+
+    def __init__(self, refusals):
+        self.refusals = refusals
+        self.calls = []
+
+    async def arun(self, url, config=None):
+        self.calls.append(url)
+        if len(self.calls) <= self.refusals:
+            result = fake_result(success=False)
+            result.error_message = f"HTTP request failed: HTTP 429: Unexpected status code for {url}"
+            return result
+        return fake_result(html=url)
+
+
+@pytest.fixture
+def slept(monkeypatch):
+    seconds = []
+
+    async def record(s):
+        seconds.append(s)
+
+    monkeypatch.setattr(discovery.asyncio, "sleep", record)
+    return seconds
+
+
+@pytest.mark.asyncio
+async def test_a_refused_page_is_asked_for_again_after_a_wait_and_the_rest_slower(slept):
+    crawler = RefusingCrawler(1)
+    pages = await discovery._fetch_product_pages(crawler, ["a", "b"], discovery.Throttle())
+    assert [p.html for p in pages.values()] == ["a", "b"]
+    assert crawler.calls == ["a", "a", "b"]
+    assert slept == [discovery.REFUSAL_WAIT_SECONDS, discovery.PACE_AFTER_REFUSAL_SECONDS]
+
+
+@pytest.mark.asyncio
+async def test_a_shop_that_keeps_refusing_is_left_alone(slept):
+    crawler = RefusingCrawler(99)
+    throttle = discovery.Throttle()
+    pages = await discovery._fetch_product_pages(crawler, ["a", "b", "c"], throttle)
+    assert not any(p and p.success for p in pages.values())
+    assert list(pages) == ["a", "b", "c"]
+    assert crawler.calls == ["a"] * (discovery.MAX_REFUSAL_WAITS + 1)
+    assert slept == [discovery.REFUSAL_WAIT_SECONDS] * discovery.MAX_REFUSAL_WAITS
+    # The listing pages share the same limit.
+    assert await discovery._fetch_listing_page(crawler, "d", throttle) is None
+    assert "d" not in crawler.calls
+
+
+@pytest.mark.asyncio
+async def test_a_refused_listing_is_read_after_a_wait(slept):
+    result = await discovery._fetch_listing_page(RefusingCrawler(2), "a", discovery.Throttle())
+    assert result.html == "a"
+
+
+@pytest.mark.asyncio
+async def test_other_http_errors_are_not_asked_again(slept):
+    crawler = FakeCrawler({"a": fake_result(success=False)})
+    crawler.responses["a"].error_message = "HTTP 403: Unexpected status code for a"
+    await discovery._fetch_product_pages(crawler, ["a"], discovery.Throttle())
+    assert crawler.calls == ["a"]
+    assert slept == []

@@ -1,6 +1,7 @@
 """Tests for normalize.py: shop-platform data and our controlled vocabularies."""
 
 import json
+import re
 
 import pytest
 from bs4 import BeautifulSoup
@@ -95,7 +96,7 @@ WOO_VARIATIONS_HTML = (
 
 
 def test_extract_woocommerce_variations_parses_weight_price_pairs():
-    tiers = normalize.extract_woocommerce_variations(_soup(WOO_VARIATIONS_HTML))
+    tiers = normalize.extract_woocommerce_variations(_soup(WOO_VARIATIONS_HTML).form)
     assert tiers == [
         {"weight_g": 1000, "price": 34.0},
         {"weight_g": 250, "price": 11.0},
@@ -114,7 +115,7 @@ def test_extract_woocommerce_variations_recognizes_vaha_weight_slug():
         "&quot;display_price&quot;:29.9}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == [
         {"weight_g": 500, "price": 16.9},
         {"weight_g": 1000, "price": 29.9},
@@ -133,7 +134,7 @@ def test_extract_woocommerce_variations_recognizes_weight_slug():
         "&quot;display_price&quot;:29}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == [
         {"weight_g": 200, "price": 14.0},
         {"weight_g": 500, "price": 29.0},
@@ -150,7 +151,7 @@ def test_extract_woocommerce_variations_recognizes_balenie_weight_slug():
         "&quot;display_price&quot;:35.9}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == [
         {"weight_g": 250, "price": 9.9},
         {"weight_g": 1000, "price": 35.9},
@@ -164,24 +165,24 @@ def test_extract_woocommerce_variations_recognizes_balenie_weight_slug():
 def test_extract_woocommerce_variations_reads_other_slovak_size_attributes(attribute, slug):
     variations = [{"attributes": {attribute: slug}, "display_price": 11.500001}]
     html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == [{"weight_g": 250, "price": 11.5}]
 
 
 def test_extract_woocommerce_variations_ignores_clothing_sizes():
     variations = [{"attributes": {"attribute_velkost": "XL"}, "display_price": 29}]
     html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
-    assert normalize.extract_woocommerce_variations(_soup(html)) == []
+    assert normalize.extract_woocommerce_variations(_soup(html).form) == []
 
 
 def test_extract_woocommerce_variations_absent_returns_empty():
-    tiers = normalize.extract_woocommerce_variations(_soup("<html><body>no form here</body></html>"))
+    tiers = normalize.extract_woocommerce_variations(_soup("<html><body>no form here</body></html>").form)
     assert tiers == []
 
 
 def test_extract_woocommerce_variations_malformed_json_returns_raw_and_empty_tiers():
     html = '<form data-product_variations="not valid json"></form>'
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == []
 
 
@@ -199,7 +200,7 @@ def test_extract_woocommerce_variations_keeps_distinct_tiers_for_a_second_varian
         "&quot;display_price&quot;:13,&quot;display_regular_price&quot;:13}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == [
         {"weight_g": 250, "price": 11.0, "variant": "zrnkova"},
         {"weight_g": 250, "price": 13.0, "variant": "mleta"},
@@ -217,7 +218,7 @@ def test_extract_woocommerce_variations_dedupes_true_duplicate_first_wins():
         "&quot;display_price&quot;:13,&quot;display_regular_price&quot;:13}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == [{"weight_g": 250, "price": 11.0}]
 
 
@@ -229,7 +230,7 @@ def test_extract_woocommerce_variations_skips_unparseable_weight():
         "&quot;display_price&quot;:11}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == []
 
 
@@ -241,7 +242,7 @@ def test_extract_woocommerce_variations_skips_zero_and_missing_price():
         "{&quot;attributes&quot;:{&quot;attribute_pa_hmotnost&quot;:&quot;1000-g&quot;}}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == []
 
 
@@ -249,7 +250,7 @@ def test_extract_woocommerce_variations_non_list_json_returns_raw_and_empty_tier
     # Well-formed JSON that isn't a list (e.g. a bare number) must degrade
     # gracefully rather than raising when iterated.
     html = '<form data-product_variations="5"></form>'
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == []
 
 
@@ -261,7 +262,7 @@ def test_extract_woocommerce_variations_skips_non_dict_attributes():
         "[{&quot;attributes&quot;:&quot;x&quot;,&quot;display_price&quot;:11}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == []
 
 
@@ -274,7 +275,7 @@ def test_extract_woocommerce_variations_skips_non_string_weight_slug():
         "&quot;display_price&quot;:34}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == []
 
 
@@ -287,7 +288,7 @@ def test_extract_woocommerce_variations_skips_boolean_price():
         "&quot;display_price&quot;:true}]"
         '"></form>'
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert tiers == []
 
 
@@ -298,7 +299,7 @@ def test_woocommerce_extraction_helpers_accept_a_pre_parsed_soup():
     # BeautifulSoup object in directly (no HTML string in sight) is the
     # contract this locks in.
     soup = BeautifulSoup(WOO_VARIATIONS_HTML, normalize.HTML_PARSER)
-    assert isinstance(normalize.extract_woocommerce_variations(soup), list)
+    assert isinstance(normalize.extract_woocommerce_variations(soup.form), list)
     assert normalize.extract_woocommerce_origin(soup) is None or isinstance(normalize.extract_woocommerce_origin(soup), str)
     assert normalize.extract_woocommerce_roast_type(soup) in (None, "filter", "espresso")
     assert normalize.extract_woocommerce_weight(soup) is None or isinstance(normalize.extract_woocommerce_weight(soup), int)
@@ -313,7 +314,7 @@ def _shoptet_html(records, product_id="1290"):
     payload = json.dumps({"products": records}, ensure_ascii=False).replace("'", "&#39;")
     return (
         f"<script id=\"trackingScript\" data-products='{payload}'></script>"
-        f'<input type="hidden" name="productId" value="{product_id}" />'
+        f'<form id="product-detail-form"><input type="hidden" name="productId" value="{product_id}" /></form>'
     )
 
 
@@ -365,6 +366,15 @@ def test_extract_shoptet_variations_excludes_related_product_records():
     # not this page's product.
     tiers = normalize.extract_shoptet_variations(_soup(_shoptet_html(SHOPTET_RECORDS)))
     assert all(t["price"] != 15.0 for t in tiers)
+
+
+@pytest.mark.parametrize("own_form", [True, False])
+def test_extract_shoptet_variations_ignores_a_related_products_form(own_form):
+    html = _shoptet_html(SHOPTET_RECORDS)
+    related = '<form><input type="hidden" name="productId" value="1284" /></form>'
+    html = html.replace("<form", f"{related}<form") if own_form else re.sub("<form.*</form>", related, html)
+    tiers = normalize.extract_shoptet_variations(_soup(html))
+    assert {t["price"] for t in tiers} == ({17.0, 34.0} if own_form else set())
 
 
 def test_extract_shoptet_variations_absent_returns_empty():
@@ -1299,7 +1309,7 @@ def test_extract_woocommerce_variations_expands_any_prazenie_from_the_select():
         "<select name='attribute_pa_prazenie'><option value=''>Vyberte</option>"
         "<option value='espresso-tmave'>E</option><option value='filter-svetle'>F</option></select></form>"
     )
-    tiers = normalize.extract_woocommerce_variations(_soup(html))
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
     assert [t["variant"] for t in tiers] == ["espresso tmave", "filter svetle"]
 
 

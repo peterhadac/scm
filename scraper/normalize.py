@@ -317,8 +317,8 @@ def woocommerce_variations(form):
     return [v for v in variations if isinstance(v, dict)] if isinstance(variations, list) else []
 
 
-def extract_woocommerce_variations(soup):
-    """Tiers from a WooCommerce variable product's options.
+def extract_woocommerce_variations(form):
+    """Tiers from the options in a WooCommerce product's own order form (None when it has none).
 
     The visible price is only the selected variant's; the embedded data has them all.
     Returns [{"weight_g", "price", "variant"}], `variant` only when there is a second
@@ -326,7 +326,7 @@ def extract_woocommerce_variations(soup):
     """
     tiers = []
     seen_tiers = set()
-    for variation in woocommerce_variations(soup.find(attrs={"data-product_variations": True})):
+    for variation in woocommerce_variations(form):
         # Any malformed nested field here (non-dict attributes, a non-string
         # weight slug, ...) makes this one variation unusable — skip it
         # rather than adding another narrow isinstance check per field; this
@@ -365,7 +365,7 @@ def extract_woocommerce_variations(soup):
             roast_key = next((k for k in attributes if "prazeni" in k.lower()), None)
             if roast_key:
                 values = [attributes[roast_key]]
-                select = soup.find("select", attrs={"name": roast_key})
+                select = form.find("select", attrs={"name": roast_key})
                 if values == [""] and select:
                     values = [o["value"] for o in select.find_all("option") if o.get("value")]
                 labels = [v.replace("-", " ").strip() for v in values if v] or labels
@@ -395,7 +395,8 @@ def extract_shoptet_variations(soup):
     script = soup.find("script", id="trackingScript")
     if not script or not script.has_attr("data-products"):
         return []
-    product_id_input = soup.find("input", attrs={"name": "productId"})
+    # Related products can have add-to-cart forms too.
+    product_id_input = soup.select_one("#product-detail-form input[name=productId]")
     page_product_id = product_id_input.get("value") if product_id_input else None
     if not page_product_id:
         # Can't tell this page's own records apart from related-product ones.
@@ -766,19 +767,24 @@ def _name_roast_type(name):
 SHOPIFY_META_RE = re.compile(r"var meta = (?=\{)")
 
 
-def extract_shopify_variations(soup):
-    """Tiers from the `var meta` script on a Shopify product page: every variant's title and price in cents."""
-    scripts = [s.string or "" for s in soup.find_all("script")]
-    # Shopify can price for the visitor's country; only euros are what a Slovak buyer pays.
-    if not any(re.search(r'Shopify\.currency = \{"active":"EUR"', s) for s in scripts):
-        return []
+def shopify_product(soup):
+    """The product in the `var meta` script on a Shopify product page, or {}."""
+    scripts = (s.string or "" for s in soup.find_all("script"))
     found = next(((s, m) for s in scripts if (m := SHOPIFY_META_RE.search(s))), None)
-    if not found:
-        return []
     try:
-        meta, _ = json.JSONDecoder().raw_decode(found[0], found[1].end())
-        variants = meta["product"]["variants"]
+        product = json.JSONDecoder().raw_decode(found[0], found[1].end())[0]["product"] if found else {}
     except (ValueError, KeyError, TypeError):
+        return {}
+    return product if isinstance(product, dict) else {}
+
+
+def extract_shopify_variations(soup):
+    """Tiers of a Shopify product: every variant's title and price in cents."""
+    # Shopify can price for the visitor's country; only euros are what a Slovak buyer pays.
+    if not any(re.search(r'Shopify\.currency = \{"active":"EUR"', s.string or "") for s in soup.find_all("script")):
+        return []
+    variants = shopify_product(soup).get("variants")
+    if not isinstance(variants, list):
         return []
     tiers, seen = [], set()
     for variant in variants:

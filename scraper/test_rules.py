@@ -207,6 +207,13 @@ def test_shopify_tiers_come_from_the_page_itself():
     ]
 
 
+@pytest.mark.parametrize("kind, outcome", [("Čaj", rules.NOT_COFFEE), ("Káva", rules.COFFEE), ("", rules.COFFEE)])
+def test_tea_from_a_coffee_country_is_known_by_the_shops_product_type(kind, outcome):
+    # Like Spojka's MOLI, a green tea from China.
+    meta = '<script>var meta = {"product":{"type":"%s","variants":[]}};</script>' % kind
+    assert read(page("<p>Krajina pôvodu: Čína</p><p>Hmotnosť: 100 g</p>", name="Moli", head=meta)).outcome == outcome
+
+
 def test_shopify_prices_in_another_currency_are_ignored():
     assert normalize.extract_shopify_variations(shopify('[{"price":1450,"public_title":"200g"}]', "USD")) == []
 
@@ -344,6 +351,35 @@ def test_variations_of_a_related_product_are_not_this_coffees_stock(body_class, 
     html = page(f"<p>Praženie: filter</p><p>Hmotnosť: 250 g</p>{related}")
     html = html.replace("<body><main>", f'<body class="{body_class}"><main class="{block_class}">')
     assert [e["stock_status"] for e in read(html).entries] == [expected]
+
+
+def woocommerce_form(product_id, weight, price):
+    options = json.dumps([{"attributes": {"attribute_pa_hmotnost": weight}, "display_price": price}])
+    return f"<form data-product_id='{product_id}' data-product_variations='{options}'></form>"
+
+
+OWN_FORM, RELATED_FORM = woocommerce_form(1, "500-g", 18), woocommerce_form(2, "1-kg", 45)
+
+
+@pytest.mark.parametrize(
+    "body_class, before, after, expected",
+    [
+        # One size, so the coffee has no form of its own.
+        ("postid-1", RELATED_FORM, "", (250, 10.0)),
+        ("postid-1", "", RELATED_FORM, (250, 10.0)),
+        ("postid-1", RELATED_FORM, OWN_FORM, (500, 18.0)),
+        ("postid-1", OWN_FORM, RELATED_FORM, (500, 18.0)),
+        # Jäger Kaffee's pages carry no id, and their only form is the coffee's. The theme may repeat it.
+        ("", "", OWN_FORM, (500, 18.0)),
+        ("", OWN_FORM, OWN_FORM, (500, 18.0)),
+        # Nothing says which of the two is the coffee's.
+        ("", RELATED_FORM, OWN_FORM, (250, 10.0)),
+    ],
+)
+def test_sizes_and_prices_come_from_the_coffees_own_form(body_class, before, after, expected):
+    html = page("<p>Praženie: filter</p><p>Hmotnosť: 250 g</p>")
+    html = html.replace("<body><main>", f'<body class="{body_class}">{before}<main>').replace("</main>", f"</main>{after}")
+    assert [t for *_, tiers in facts(read(html)) for t in tiers] == [expected]
 
 
 def test_microdata_of_another_product_is_not_this_coffees_stock():

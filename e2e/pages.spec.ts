@@ -202,7 +202,7 @@ test('the filter recipe follows the three choices', async ({ page }) => {
 });
 
 test('enlarged text keeps the header on phone and tablet screens', async ({ page }) => {
-  for (const [path, width] of [['/scm/coffees/', 375], ['/scm/filter-recipe/', 375], ['/scm/coffees/', 768]] as const) {
+  for (const [path, width] of [['/scm/coffees/', 320], ['/scm/sk/coffees/', 320], ['/scm/coffees/', 375], ['/scm/filter-recipe/', 375], ['/scm/coffees/', 768]] as const) {
     await page.setViewportSize({ width, height: 760 });
     for (const size of ['100%', '125%', '200%']) {
       await page.goto(path);

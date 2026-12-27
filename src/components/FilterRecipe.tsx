@@ -140,7 +140,7 @@ function Fork<V extends string>({ labelledBy, options, value, onChange, render, 
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => (
-        <RadioGroupItem key={o} value={o} className="relative min-h-14 px-2 py-3 text-center sm:px-3">
+        <RadioGroupItem key={o} value={o} className="relative min-h-14 px-1 py-3 text-center sm:px-3">
           {render(o)}
           {o === value && <BeamStop step={step} run={run} />}
         </RadioGroupItem>

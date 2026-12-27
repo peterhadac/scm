@@ -173,9 +173,6 @@ html[data-theme='dark'],
     /* Full-bleed sections (the home hero) span 100vw, which includes the
        scrollbar; clip, unlike hidden, keeps position: sticky working. */
     overflow-x: clip;
-    /* Only a word wider than its whole line breaks: long Slovak ones, in much
-       enlarged text. */
-    overflow-wrap: break-word;
     caret-color: var(--ring);
   }
 

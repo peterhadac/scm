@@ -202,13 +202,23 @@ test('the filter recipe follows the three choices', async ({ page }) => {
 });
 
 test('enlarged text keeps the header on phone and tablet screens', async ({ page }) => {
-  for (const [path, width] of [['/scm/coffees/', 320], ['/scm/sk/coffees/', 320], ['/scm/coffees/', 375], ['/scm/filter-recipe/', 375], ['/scm/sk/filter-recipe/', 320], ['/scm/sk/brew-methods/aeropress/', 320], ['/scm/sk/brew-methods/french-press/', 320], ['/scm/coffees/', 768]] as const) {
+  for (const [path, width] of [['/scm/coffees/', 320], ['/scm/sk/coffees/', 320], ['/scm/coffees/', 375], ['/scm/filter-recipe/', 375], ['/scm/sk/filter-recipe/', 320], ['/scm/sk/filter-recipe/', 1024], ['/scm/sk/brew-methods/aeropress/', 320], ['/scm/sk/brew-methods/french-press/', 320], ['/scm/coffees/', 768]] as const) {
     await page.setViewportSize({ width, height: 760 });
     for (const size of ['100%', '125%', '200%']) {
       await page.goto(path);
       await page.addStyleTag({ content: `html { font-size: ${size}; }` });
       await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} ${width}px ${size}`).toBe(width);
+      // The brew timer's clock stays on one line, inside its card.
+      for (const clock of await page.getByRole('timer').all()) {
+        const { lines, spill } = await clock.evaluate((el) => {
+          const digits = document.createRange();
+          digits.selectNodeContents(el);
+          return { lines: digits.getClientRects().length, spill: digits.getBoundingClientRect().right - el.getBoundingClientRect().right };
+        });
+        expect(lines, `clock, ${path} ${width}px ${size}`).toBe(1);
+        expect(spill, `clock, ${path} ${width}px ${size}`).toBeLessThanOrEqual(1);
+      }
     }
   }
 });

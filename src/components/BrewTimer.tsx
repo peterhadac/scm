@@ -82,20 +82,21 @@ export default function BrewTimer({ lang, times, method, servings }: {
         <span
           key={grams}
           aria-hidden="true"
-          className="absolute right-0 w-10 translate-y-1/2 border-b-2 border-current sm:w-16"
+          className="absolute right-0 w-10 translate-y-1/2 @max-[12rem]:hidden border-b-2 border-current sm:w-16"
           style={{ bottom: level(grams) }}
         >
           <span className="absolute right-2 bottom-0.5 text-sm font-medium whitespace-nowrap tabular-nums">{grams} g</span>
         </span>
       ))}
+      {/* Never wider than the card without its padding: "0:00" is 1.6 times as wide as its font size, and the card has a border. */}
       <p
         role={wet ? undefined : 'timer'}
-        className={cn('m-0 font-display text-[clamp(7rem,34cqw,17rem)] leading-[0.8] font-extrabold tabular-nums', wet && 'text-outline')}
+        className={cn('m-0 font-display text-[min(clamp(7rem,34cqw,17rem),(100cqw-5rem)/1.65)] sm:text-[min(clamp(7rem,34cqw,17rem),(100cqw-8.5rem)/1.65)] leading-[0.8] font-extrabold tabular-nums', wet && 'text-outline')}
       >
         {clock(elapsed)}
       </p>
       {/* Changes only with the step, so that is all a screen reader hears. */}
-      <p role={wet ? undefined : 'status'} className="mt-6 mb-0 min-h-[2lh] max-w-[26ch] text-xl leading-snug font-medium sm:text-3xl">
+      <p role={wet ? undefined : 'status'} className="mt-6 mb-0 min-h-[2lh] max-w-[26ch] wrap-break-word text-xl leading-snug font-medium sm:text-3xl">
         {finished ? done[lang] : amounts(steps[stepIndex].text[lang])}
       </p>
       <p className="m-0 text-base tabular-nums">
@@ -103,7 +104,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
       </p>
     </>
   );
-  const faceClass = 'flex flex-col justify-center py-8 pr-16 pl-4 sm:pr-24 sm:pl-10';
+  const faceClass = 'flex flex-col justify-center py-8 pr-16 pl-4 @max-[12rem]:pr-4 sm:pr-24 sm:pl-10';
 
   return (
     <section aria-labelledby="timer" className="mt-16">
@@ -188,7 +189,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
               >
                 {i + 1}
               </span>
-              <span className="text-xl leading-snug">{amounts(text)}</span>
+              <span className="min-w-0 wrap-break-word text-xl leading-snug">{amounts(text)}</span>
             </li>
           ))}
         </ol>

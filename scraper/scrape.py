@@ -14,6 +14,7 @@ from discovery import (
     MAX_PAGES,
     MIN_TEXT_LENGTH,
     USER_AGENT,
+    Throttle,
     _fetch_product_pages,
     collapse_prestashop_variants,
     discover_product_urls,
@@ -61,6 +62,11 @@ MASS_DELIST_GUARD_FRACTION = 0.5
 # ...and a floor, so a tiny catalogue (2 of 3 coffees genuinely delisted)
 # doesn't false-alarm on the fraction alone.
 MASS_DELIST_GUARD_MIN_DROPPED = 3
+
+# A roaster whose listing was read, but more than this share of its product pages
+# wasn't, is "partial" instead of "ok" (issue #222): a shop that refused 11 of 12
+# pages used to look healthy.
+UNREAD_PAGES_FRACTION = 0.5
 
 # How many roasters' process_roaster() calls run concurrently in run()
 # (issue #27). Different roasters are different domains, so parallelizing
@@ -156,7 +162,7 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
     for e in existing_entries:
         existing_by_url.setdefault(e["url"], []).append(e)
 
-    throttle = [True, roaster.get("crawl_delay", 0)]
+    throttle = Throttle(roaster.get("crawl_delay", 0))
     discovered, status = await discover_product_urls(crawler, roaster, max_pages, throttle)
     if status in ("failed", "needs_js"):
         return existing_entries, status
@@ -169,11 +175,13 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
     roast_type_hints = await discover_roast_type_hints(crawler, roaster, max_pages, throttle)
 
     kept = []
+    unread = 0
     pages = await _fetch_product_pages(crawler, discovered, throttle)
     for url in discovered:
         result, priors = pages.get(url), existing_by_url.get(url, [])
         if not result or not result.success or visible_html_text_length(result.html) < MIN_TEXT_LENGTH:
             kept.extend(priors)
+            unread += 1
             continue
         try:
             reading = read_page(result.html, url, today, roast_type_hints.get(url), roaster.get("selectors"))
@@ -219,6 +227,10 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
                 if url not in discovered_urls:
                     kept.extend(priors)
             status = "suspect"
+
+    if status == "ok" and unread > UNREAD_PAGES_FRACTION * len(discovered):
+        print(f"  WARNING: {roaster['name']}: {unread} of {len(discovered)} product pages could not be read — reporting 'partial'")
+        status = "partial"
 
     return kept, status
 

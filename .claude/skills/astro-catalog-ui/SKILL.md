@@ -19,8 +19,9 @@ transitions come from the recipes in `src/styles/transitions.css`.
 - Only `status: ok` products are published. Preserve missing values as missing, keep fixed English
   keys in `data-origin`, `data-process`, and `data-roast`, and do not translate coffee or roaster
   names.
-- The table shows one row per product URL using its cheapest pack per 100 g. It starts with 60 rows;
-  search, filtering, and sorting cover all matches.
+- The table shows one row per product URL using its cheapest pack per 100 g. It starts with one page
+  of 15 coffees; visitors can choose 15, 30, 60, 100, or all and navigate between pages. Search,
+  filtering, and sorting cover all matches.
 
 ## Components and styling
 

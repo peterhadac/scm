@@ -15,8 +15,9 @@ Focus on:
   islands, and avoid unnecessary client code or bundles for filtering and sorting.
 - **Data resilience:** long roaster and coffee names, missing origin/process values, and incomplete
   versus `ok` products remain honest and readable; no mobile horizontal overflow or clipped actions.
-- **Table behavior:** preserve the 60-row initial render, canonical English filter keys, shareable URL
-  query state, keyboard access, and compact layout behavior.
+- **Table behavior:** preserve the 15-row initial page, the 15/30/60/100/all page-size choices,
+  canonical English filter keys, shareable URL query state, keyboard access, and compact layout
+  behavior.
 
 Do not flag deliberate missing data as a defect. Refer to `data/products.yaml` and the documented
 table rules when checking real edge cases.

@@ -112,3 +112,43 @@ jobs:
           for number in $previous; do
             gh issue close "$number" --comment "$comment"
           done
+
+  # Issue #372: keeps one open "Daily scrape failing" issue while the scrape
+  # fails, and closes it after the next good run. No checkout: that may be what
+  # failed. A run GitHub never started isn't reported.
+  failure-issue:
+    needs: scrape
+    # Not failure(): a job that hits its time limit ends as "cancelled".
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # pages.yml and e2e.yml only follow a successful run, so a failed gh call
+    # here must not keep a good scrape's data off the site.
+    continue-on-error: true
+    permissions:
+      issues: write
+    steps:
+      # A hanging step fails, which continue-on-error covers. A job that hits
+      # its own limit would end as "cancelled".
+      - timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.scrape.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Daily scrape failing"
+          existing=$(gh issue list --state open --limit 1000 --json number,title,author \
+            --jq "[.[] | select(.title == \"$title\" and .author.login == \"app/github-actions\")][0].number // empty")
+          if [ "$RESULT" = success ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "The scrape works again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          body="The scrape didn't succeed. Result: $RESULT (a run that hits the time limit also counts as cancelled). The site may miss new data until a run succeeds. See the run: $RUN_URL"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

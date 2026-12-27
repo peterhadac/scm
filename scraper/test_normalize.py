@@ -718,6 +718,42 @@ def test_normalize_origin_variety_bundle_falls_back_to_blend(name):
     assert normalize.normalize_origin(None, name) == "Blend"
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Káva Zlaté Zrnko – Top3 kávy na moku 600g (Kolumbia, Mária, Rómeo)",
+        "Káva Zlaté Zrnko – Spoznaj najpredávanejšie 1000g (Emília, Brazília, Rómeo, India, Otello)",
+        "Darčeková krabička s kávou Zlaté Zrnko – Emília, Brazília, Rómeo 3x200g",
+        "Káva, čerstvo pražená, zrnková: 3 kávy (Kolumbia, Mária, Rómeo)",
+    ],
+)
+def test_normalize_origin_country_listed_among_a_sets_coffees_is_blend(name):
+    assert normalize.normalize_origin(None, name) == "Blend"
+
+
+@pytest.mark.parametrize(
+    ("name", "country"),
+    [
+        ("Peru Idelso, Paul, Marcelino geisha", "Peru"),
+        ("Kenya AA, Nyeri, SL28 káva 250g", "Kenya"),
+        ("Kolumbia, Huila, Castillo, SCA 86 káva", "Colombia"),
+        ("Etiópia Sidamo, Bensa, Heirloom 74158 káva", "Ethiopia"),
+        ("Ethiopia Yirgacheffe, Gedeb, Worka 2x250g", "Ethiopia"),
+        ("Brazília Santos, natural, pražená 3x200g", "Brazil"),
+        ("Peru, bio, fair trade (6x1kg)", "Peru"),
+        ("Zrnková káva, Brazília Santos, natural 3x200g", "Brazil"),
+        ("Pražená, zrnková, Kolumbia 3x1kg", "Colombia"),
+        ("Espresso, India Monsooned Malabar, AA 3x200g", "India"),
+    ],
+)
+def test_normalize_origin_one_coffee_with_commas_keeps_its_country(name, country):
+    assert normalize.normalize_origin(None, name) == country
+
+
+def test_normalize_origin_stated_origin_beats_a_list_in_the_name():
+    assert normalize.normalize_origin("Kolumbia", "Top3 kávy (Kolumbia, Mária, Rómeo)") == "Colombia"
+
+
 def test_normalize_origin_balicek_alone_without_multiplier_does_not_trigger_blend():
     # "balíček" alone is too generic (any packaged coffee) - only a
     # "balíček" + "N x" combination signals a multi-coffee variety pack.

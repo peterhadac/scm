@@ -17,7 +17,7 @@ async function rowOrigins(page: Page) {
 }
 
 test('blends page shows only Blend rows', async ({ page }) => {
-  await page.goto('/scm/coffees/blends/');
+  await page.goto('/coffees/blends/');
   await expect(page.locator('#coffee-table')).toBeVisible();
   const origins = await rowOrigins(page);
   expect(origins.length).toBeGreaterThan(0);
@@ -25,7 +25,7 @@ test('blends page shows only Blend rows', async ({ page }) => {
 });
 
 test('filter and espresso pages contain no blends', async ({ page }) => {
-  for (const path of ['/scm/coffees/filter/', '/scm/coffees/espresso/']) {
+  for (const path of ['/coffees/filter/', '/coffees/espresso/']) {
     await page.goto(path);
     await expect(page.locator('#coffee-table')).toBeVisible();
     const origins = await rowOrigins(page);
@@ -35,11 +35,11 @@ test('filter and espresso pages contain no blends', async ({ page }) => {
 });
 
 test('All page still includes blends and Slovak blends mirror renders', async ({ page }) => {
-  await page.goto('/scm/coffees/');
+  await page.goto('/coffees/');
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect((await rowOrigins(page)).includes('Blend')).toBe(true);
 
-  await page.goto('/scm/sk/coffees/blends/');
+  await page.goto('/sk/coffees/blends/');
   await expect(page.locator('#coffee-table')).toBeVisible();
   const skOrigins = await rowOrigins(page);
   expect(skOrigins.length).toBeGreaterThan(0);

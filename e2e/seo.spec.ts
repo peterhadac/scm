@@ -12,7 +12,7 @@ const locs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
 const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
 test('every page names its own address, its other language, a share image and true structured data', async ({ request }) => {
-  const sitemap = await (await request.get('/scm/sitemap-0.xml')).text();
+  const sitemap = await (await request.get('/sitemap-0.xml')).text();
   const pages = locs(sitemap);
   expect(pages.length).toBeGreaterThan(80);
   const images = new Set<string>();
@@ -25,9 +25,14 @@ test('every page names its own address, its other language, a share image and tr
     const canonicals = tags.filter((t) => attr(t, 'rel') === 'canonical').map((t) => attr(t, 'href'));
     expect(canonicals, page).toEqual([page]);
 
-    const isSk = page.includes('/scm/sk/');
-    const en = page.replace('/scm/sk/', '/scm/');
-    const sk = en.replace('/scm/', '/scm/sk/');
+    const pageUrl = new URL(page);
+    const isSk = pageUrl.pathname === '/sk/' || pageUrl.pathname.startsWith('/sk/');
+    const enUrl = new URL(pageUrl);
+    if (isSk) enUrl.pathname = enUrl.pathname.replace(/^\/sk(?=\/|$)/, '') || '/';
+    const skUrl = new URL(enUrl);
+    skUrl.pathname = `/sk${enUrl.pathname === '/' ? '/' : enUrl.pathname}`;
+    const en = enUrl.href;
+    const sk = skUrl.href;
     const languages = tags.filter((t) => attr(t, 'hreflang')).map((t) => [attr(t, 'hreflang'), attr(t, 'href')]);
     expect(languages, page).toEqual([['en', en], ['sk', sk], ['x-default', en]]);
     expect(pages, page).toContain(isSk ? en : sk);
@@ -43,7 +48,7 @@ test('every page names its own address, its other language, a share image and tr
     const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)];
     expect(scripts.length, page).toBe(1);
     const graph: { '@type': string }[] = JSON.parse(scripts[0][1])['@graph'];
-    expect(graph.map((node) => node['@type']), page).toContain(/\/scm\/(sk\/)?$/.test(page) ? 'WebSite' : 'BreadcrumbList');
+    expect(graph.map((node) => node['@type']), page).toContain(/^\/(?:sk\/)?$/.test(pageUrl.pathname) ? 'WebSite' : 'BreadcrumbList');
     // We sell nothing, and know no ratings and often no stock.
     expect(scripts[0][1], page).not.toMatch(/"(seller|offeredBy|availability|review|aggregateRating)"/);
   }
@@ -57,41 +62,51 @@ test('every page names its own address, its other language, a share image and tr
 });
 
 test('the address a page names never includes its query string', async ({ page }) => {
-  await page.goto('/scm/coffees/?process=washed&utm_source=x');
+  await page.goto('/coffees/?process=washed&utm_source=x');
   await expect(page.locator('#result-count')).not.toBeEmpty();
   const addresses = await page
     .locator('link[rel="canonical"], link[rel="alternate"][hreflang], meta[property="og:url"]')
     .evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? el.getAttribute('content')!));
   expect(addresses).toHaveLength(5);
-  for (const address of addresses) expect(address).toMatch(/\/scm\/(sk\/)?coffees\/$/);
+  for (const address of addresses) expect(address).toMatch(/\/(sk\/)?coffees\/$/);
 });
 
 test('the 404 page stays out of search results and claims no address', async ({ request }) => {
-  const html = await (await request.get('/scm/404.html')).text();
+  const html = await (await request.get('/404.html')).text();
   expect(html).toContain('<meta name="robots" content="noindex">');
   expect(html).not.toMatch(/rel="canonical"|<link[^>]+hreflang/);
 });
 
 test('llms.txt is published and every link on this site works', async ({ request }) => {
-  const text = await (await request.get('/scm/llms.txt')).text();
+  const text = await (await request.get('/llms.txt')).text();
   expect(text).toMatch(/^# Slovak Coffee Map\n/);
-  const site = new URL(locs(await (await request.get('/scm/sitemap-0.xml')).text())[0]).origin;
+  const site = new URL(locs(await (await request.get('/sitemap-0.xml')).text())[0]).origin;
   const links = [...text.matchAll(/\]\((.*?)\)/g)].map((m) => m[1]).filter((url) => url.startsWith(site));
   expect(links.length).toBeGreaterThan(20);
   for (const link of links) await get(request, link);
 });
 
+test('custom-domain files advertise the canonical host', async ({ request }) => {
+  const cname = await request.get('/CNAME');
+  expect(cname.ok()).toBe(true);
+  expect((await cname.text()).trim()).toBe('slovakcoffeemap.info');
+
+  const robots = await request.get('/robots.txt');
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain('Sitemap: https://slovakcoffeemap.info/sitemap-index.xml');
+});
+
 // Both scripts work out the language from the address, so they need the base.
 test('the chosen language carries over to the next page and to a missing one', async ({ page }) => {
-  await page.goto('/scm/coffees/');
+  await page.goto('/coffees/');
   await page.locator('a.lang-switch').click();
-  await expect(page).toHaveURL(/\/scm\/sk\/coffees\/$/);
-  await page.goto('/scm/map/');
-  await expect(page).toHaveURL(/\/scm\/sk\/map\/$/);
+  await expect(page).toHaveURL(/\/sk\/coffees\/$/);
+  await page.goto('/map/');
+  await expect(page).toHaveURL(/\/sk\/map\/$/);
 
   // The preview server has its own 404 page; GitHub Pages answers with ours.
-  await page.route('**/scm/sk/missing/', async (route) => route.fulfill({ response: await route.fetch({ url: new URL('/scm/404.html', page.url()).href }) }));
-  await page.goto('/scm/sk/missing/');
+  await page.route('**/sk/missing/', async (route) => route.fulfill({ response: await route.fetch({ url: new URL('/404.html', page.url()).href }) }));
+  await page.goto('/sk/missing/');
   await expect(page.locator('h1')).toHaveText('Stránka neexistuje', { useInnerText: true });
-  await expect(page.locator('.nf-actions a').first()).toHaveAttribute('href', '/scm/sk/coffees/');
+  await expect(page.locator('.nf-actions a').first()).toHaveAttribute('href', '/sk/coffees/');
 });

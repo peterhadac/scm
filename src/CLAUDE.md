@@ -66,7 +66,8 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
   origin pages list 20 coffees and the number of all.
 - A share image belongs to a kind of page, the first part of its path. Add its words to `lib/share.ts`,
   run `pnpm share-images` and commit `public/share/`; without one a page shows the homepage's.
-- Never write out the domain or `/scm`: addresses come from `site` and `base` in `astro.config.mjs`.
+- Never hard-code the site domain or deployment base path: addresses come from `site` and `base` in
+  `astro.config.mjs`.
   In MDX, link to `/coffees/` and the base is added.
 
 | Route | Component | Data |

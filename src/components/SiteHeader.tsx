@@ -137,7 +137,8 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
     <header
       className="site-header @container sticky top-0 z-40 border-b bg-card px-4 sm:px-6 short:static"
     >
-      <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-1 @min-[20.5rem]:gap-1.5 sm:gap-2">
+      {/* The narrowest phones with 200% text: the padding, doubled too, gives way. */}
+      <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-1 @max-[9rem]:-mx-3 @min-[20.5rem]:gap-1.5 sm:gap-2">
         <Wordmark href={homeHref} />
 
         <div className="ml-auto flex shrink-0 items-center gap-1 @min-[20.5rem]:gap-1.5 sm:gap-2">

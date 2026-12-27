@@ -637,8 +637,10 @@ STATED_ROAST_RE = re.compile(
     r"(?<![a-z])(?:(?P<roast>(?:profil|stupen) prazenia|praze?nie)|kava vhodna na|vhodna na|vhodna priprava|"
     r"odporucana priprava|sposob pripravy|priprava|pouzitie)"
     r"\s*[:\-–]?\s*(?:vyberte moznost\s*)?(?:automaticky kavovar\s+)?(?:(?:na|pre)\s+)?(?:(?:moderne|tradicne)\s+)?(?:v style\s+)?"
-    r"(?P<method>espresso|moka|mokka|kotogo|pakovy|filter|v60|chemex|aeropress|zalievan|prekvapk|omni)"
-    r"(?P<both>\s*(?:[/,·|+&]|alebo|aj|a)\s*(?:espresso|filter))?"
+    # "stredné/espresso", "tmavé (espresso)": the degree, then the roast.
+    r"(?:(?:stredne\s+)?(?:tmave|svetle|stredne)\s*[/(]\s*)?(?:(?:moderne|tradicne)\s+)?"
+    r"(?P<method>espresso|cappuccino|ristretto|moka|mokka|kotogo|pakovy|filter|filtrovan|v60|chemex|aeropress|zalievan|prekvapk|omni)"
+    r"(?P<both>\s*(?:[/,·|+&]|alebo|aj|a)\s*(?:(?:moderne|tradicne)\s+)?(?:espresso|filter))?"
 )
 OMNI_RE = re.compile(r"(?<![a-z])omni(?:\b|[ -]?roast)", re.I)
 
@@ -658,10 +660,11 @@ def extract_stated_roast_type(soup):
     roast_type = extract_woocommerce_roast_type(soup)
     if roast_type:
         return roast_type
-    for match in matches:
+    # A list that starts with a drink ("cappuccino, Espresso, Filter") counts only when no brewing method is named first elsewhere.
+    for match in sorted(matches, key=lambda m: m["method"] in ("cappuccino", "ristretto")):
         method = match["method"]
         if method != "omni":
-            return "espresso" if method in ("espresso", "moka", "mokka", "kotogo", "pakovy") else "filter"
+            return "espresso" if method in ("espresso", "cappuccino", "ristretto", "moka", "mokka", "kotogo", "pakovy") else "filter"
     return None
 
 

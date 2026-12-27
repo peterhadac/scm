@@ -532,3 +532,60 @@ def test_several_forms_without_any_id_settle_nothing():
     forms = "".join(re.sub(r" data-product_id='\d'", "", form) for form in (RELATED_FORM, OWN_FORM))
     body = f'<h1>Kolumbia Huila</h1><form class="cart"></form>{forms}'
     assert read(_visible_price_page(body, body_class="")).gaps == ["price"]
+
+
+# --- wordings behind flagged coffees (issue #398) ------------------------------
+
+
+@pytest.mark.parametrize(
+    "stated, expected",
+    [
+        ("Praženie: stredné/espresso", ["espresso"]),  # Café Noir
+        ("Stupeň praženia: tmavé (espresso)", ["espresso"]),  # Grand Roastery
+        ("Praženie: filter/moderné espresso", ["filter", "espresso"]),  # LOT Roastery
+        ("Spôsob prípravy: cappuccino, espresso", ["espresso"]),  # Coffee Veronia
+        ("Príprava: vhodná na ristretto, espresso", ["espresso"]),  # Moritz Café
+        ("Príprava: cappuccino, Espresso, Filter. Odporúčaná príprava: filtrovaná káva", ["filter"]),  # Stará Bátovka
+        ("Káva je pražená na espresso (stredne tmavé)", ["espresso"]),  # Be:Café
+        ("Pražíme svetlo predovšetkým na filter.", ["filter"]),  # Red Fawn
+        ("Svetlo pražená na filter aj moderné ovocné espresso.", ["filter", "espresso"]),  # Red Fawn
+        ("Pražená na filter a espresso.", ["filter", "espresso"]),
+        ("Káva nie je pražená na espresso, ale na filter.", [None]),
+        ("Pražená a mletá na espresso", [None]),
+        ("Pražená káva mletá na filter", [None]),
+        # How dark it is, how it can be ground, and a shop praising both kinds of its coffees.
+        ("Praženie: stredné", [None]),
+        ("Mletá na espresso", [None]),
+        ("Kávy pražené na espresso. Iné sú pražené na filter.", [None]),
+    ],
+)
+def test_roasts_in_the_shops_own_words(stated, expected):
+    reading = read(page(f"<p>{stated}</p><p>Hmotnosť: 250 g</p>"))
+    assert [e["roast_type"] for e in reading.entries] == expected
+
+
+@pytest.mark.parametrize(
+    "stated, expected",
+    [
+        ("75% Arabica + 25% Robusta", "Blend"),
+        ("Vyvážená zmes 60% arabiky a 40% robusty", "Blend"),
+        ("arabica 80% , robusta 20%", "Blend"),
+        ("V pomere 70% Coffea Arabica a 30% Coffea Canephora", "Blend"),
+        ("Espresso zmes 50% COLOMBIA Wuchii Huila a 50% BRAZÍLIA Mogiana", "Blend"),
+        ("100% Arabica", None),
+        ("100% Arabica, 0% Robusta", None),
+        ("100% arabica / 100% robusta na výber", None),
+        # Other coffees' mixes: one with its bag size, several, or a cut-off teaser.
+        ("Balíček spája tri balenia. Brazília s orieškovým profilom, horká Dominicana a Honduras ponúkajú vyvážené…", None),
+        ("RUBY Kafé, Blend (80% Arabica+20% Robusta), 1000g", None),
+        ("<p>80% Arabica / 20% Robusta</p><p>50% Arabica / 50% Robusta</p>", None),
+    ],
+)
+def test_a_stated_mix_is_a_blend(stated, expected):
+    [entry] = read(page(f"<p>{stated}</p><p>Praženie: espresso</p><p>Hmotnosť: 250 g</p>", name="Krásne ráno")).entries
+    assert entry["origin"] == expected
+
+
+def test_a_stated_country_beats_the_mix():
+    body = "<p>Krajina pôvodu: India</p><p>80% Arabica + 20% Robusta</p><p>Praženie: espresso</p><p>Hmotnosť: 250 g</p>"
+    assert read(page(body, name="Krásne ráno")).entries[0]["origin"] == "India"

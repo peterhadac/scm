@@ -718,6 +718,25 @@ def test_normalize_origin_variety_bundle_falls_back_to_blend(name):
     assert normalize.normalize_origin(None, name) == "Blend"
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Káva Zlaté Zrnko – Top3 kávy na moku 600g (Kolumbia, Mária, Rómeo)",
+        "Káva Zlaté Zrnko – Spoznaj najpredávanejšie 1000g (Emília, Brazília, Rómeo, India, Otello)",
+        "Darčeková krabička s kávou Zlaté Zrnko – Emília, Brazília, Rómeo 3x200g",
+    ],
+)
+def test_normalize_origin_country_listed_among_a_sets_coffees_is_blend(name):
+    assert normalize.normalize_origin(None, name) == "Blend"
+
+
+def test_normalize_origin_commas_alone_do_not_make_a_set():
+    assert normalize.normalize_origin(None, "Brazília 6x1kg zrnková káva") == "Brazil"
+    assert normalize.normalize_origin(None, "Peru Idelso, Paul, Marcelino geisha") == "Peru"
+    assert normalize.normalize_origin(None, "MEXICO, pražená káva, 100% ARABIKA, 250g – 500g") == "Mexico"
+    assert normalize.normalize_origin("Kolumbia", "Top3 kávy (Kolumbia, Mária, Rómeo)") == "Colombia"
+
+
 def test_normalize_origin_balicek_alone_without_multiplier_does_not_trigger_blend():
     # "balíček" alone is too generic (any packaged coffee) - only a
     # "balíček" + "N x" combination signals a multi-coffee variety pack.

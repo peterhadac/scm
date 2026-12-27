@@ -128,7 +128,10 @@ jobs:
     permissions:
       issues: write
     steps:
-      - env:
+      # A hanging step fails, which continue-on-error covers. A job that hits
+      # its own limit would end as "cancelled".
+      - timeout-minutes: 3
+        env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RESULT: ${{ needs.scrape.result }}

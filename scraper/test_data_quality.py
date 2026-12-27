@@ -47,12 +47,13 @@ def test_counts_each_kind_of_entry():
         ok("flagged-today", flagged=["product_page"]),
         ok("not-loaded-or-not-found", "2026-12-25"),
         gap("incomplete", "i", "origin", "roast_type"),
+        gap("ok", "published-without-roast", "roast_type"),
         gap("unclear", "u", "price"),
         {"status": "not_a_product", "url": "n", "last_seen": DAY},
     ]
     assert count(entries, DAY) == numbers(
         read=1, flagged=2, incomplete=1, unclear=1,
-        missing_price=2, missing_product_page=1, missing_origin=1, missing_roast_type=1,
+        missing_price=2, missing_product_page=1, missing_origin=1, missing_roast_type=2,
     )  # fmt: skip
 
 

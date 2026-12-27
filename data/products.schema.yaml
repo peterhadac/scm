@@ -35,7 +35,10 @@ definitions:
       url: {type: string}
       origin: {type: string, minLength: 1}
       process: {enum: [washed, natural, honey, wet-hulled, anaerobic, carbonic-maceration, other, null]}
-      roast_type: {enum: [filter, espresso, nespresso, drip-bag]}
+      # Null when the page doesn't state it. The coffee is still published, and
+      # `missing_fields` keeps the gap visible (docs/adr/0001-no-ai-in-extraction.md).
+      roast_type: {enum: [filter, espresso, nespresso, drip-bag, null]}
+      missing_fields: {const: [roast_type]}
       # Decaffeinated flag (issue #139)
       is_decaffeinated:
         type: [boolean, "null"]
@@ -63,6 +66,9 @@ definitions:
         type: array
         minItems: 1
         items: {type: string, minLength: 1}
+    if: {properties: {roast_type: {const: null}}}
+    then: {required: [missing_fields]}
+    else: {not: {required: [missing_fields]}}
 
   incomplete_product:
     type: object

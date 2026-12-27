@@ -44,6 +44,8 @@ Both halves rely on this about `data/products.yaml`. The rest is in
 - **`origin`, `process` and `roast_type` hold fixed English values**, whatever language the shop uses.
   The site filters by them in both languages. A new value needs an English and a Slovak label in
   `src/lib/i18n.ts`, or the site shows the raw key.
+- **`roast_type` is `null` when the shop doesn't state it.** The coffee is still on the site, as "Roast
+  not stated", but never on a page or in a suggestion that promises a roast.
 - **Count coffees by URL, not by entry.** A coffee sold in both roasts has two entries, and a blend
   has the origin `Blend` ([ADR 0004](./docs/adr/0004-blends-and-both-roasts.md)).
 - `price` is in euros, for the whole pack.

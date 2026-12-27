@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { load } from 'js-yaml';
+import { ROAST_NOT_STATED } from '@/lib/coffees';
 import {
   formatEur,
   localizedOrigin,
@@ -18,7 +19,7 @@ const okProduct = yaml('data/products.schema.yaml').definitions.ok_product.prope
 // The contract with the scraper: a value it may write has a label in both
 // languages. Without one the English key shows up on the Slovak page.
 for (const [field, values, labels] of [
-  ['roast_type', okProduct.roast_type.enum, ROAST_TYPE_LABELS],
+  ['roast_type', okProduct.roast_type.enum.map((v: string | null) => v ?? ROAST_NOT_STATED), ROAST_TYPE_LABELS],
   ['process', okProduct.process.enum.filter(Boolean), PROCESS_LABELS],
   ['origin', [...Object.keys(yaml('data/coffee_origins.yaml')), 'Blend'], ORIGIN_LABELS],
 ] as const) {

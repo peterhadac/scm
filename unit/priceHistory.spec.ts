@@ -51,6 +51,7 @@ test('weights, variants and roasts keep their own prices', () => {
   expect(prices({ variant: 'Mletá' })).toEqual([11]);
   // Recorded without a roast: applies to both. Recorded with one: only to it.
   expect(prices({ roast_type: 'espresso' })).toEqual([10, 12]);
+  expect(prices({ roast_type: null })).toEqual([10]);
   expect(prices({ url: 'https://shop.sk/peru' })).toEqual([]);
 });
 

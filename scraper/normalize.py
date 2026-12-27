@@ -742,8 +742,10 @@ def _deduplicate_packaging(packaging: list[dict]) -> list[dict]:
     return result
 
 
-# A variant that is a roast choice ("Praženie: Moderné espresso"), matched diacritic-free.
-ROAST_VARIANT_RE = re.compile(r"^(prazenie[^:]*:)?\s*(moderne|tradicne)?\s*(espresso|filter)\b(?:\s+(?:tmave|svetle)\b)?")
+# A variant that is a roast choice ("Praženie: Moderné espresso", "Nespresso original"), matched diacritic-free.
+ROAST_VARIANT_RE = re.compile(
+    r"^(prazenie[^:]*:)?\s*(moderne|tradicne)?\s*(espresso|filter|nespresso)\b(?:\s+(?:tmave|svetle|original)\b)?"
+)
 
 
 def split_roast_variant(variant):
@@ -910,7 +912,7 @@ def normalize_products(raw, url, today, hints=None):
     if groups:
         results = [
             normalize_product(raw, url, today, replace(hints, variation_tiers=groups[r]), r)
-            for r in ("filter", "espresso")
+            for r in ("filter", "espresso", "nespresso")
             if r in groups
         ]
     elif omni:

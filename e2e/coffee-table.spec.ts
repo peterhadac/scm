@@ -389,6 +389,30 @@ test('options follow the roast filter', async ({ page }) => {
   await expect(visibleRows(page).filter({ hasText: 'Filter / Espresso' })).toHaveCount(0);
 });
 
+for (const [root, label] of [['/scm', 'Roast not stated'], ['/scm/sk', 'Praženie neuvedené']] as const) {
+  test(`coffees without a stated roast can be picked out, and promise none: ${root}`, async ({ page, request }) => {
+    const { coffees } = await (await request.get('/scm/coffees.json')).json();
+    const unstated = new Set<string>(coffees.filter((c: { roast_type: string | null }) => c.roast_type === null).map((c: { url: string }) => c.url));
+    test.skip(unstated.size === 0, 'every coffee in this data has a roast type');
+
+    await gotoTable(page, `${root}/coffees/`);
+    await choose(page, 'roast', 'not-stated');
+    await expect(page.locator('#filter-roast')).toHaveText(label);
+    expect(await matching(page)).toBe(unstated.size);
+    await showAll(page);
+    await expect(visibleRows(page).filter({ hasText: label })).toHaveCount(unstated.size);
+
+    for (const kind of ['filter', 'espresso', 'nespresso', 'drip-bags']) {
+      await gotoTable(page, `${root}/coffees/${kind}/`);
+      await showAll(page);
+      expect(await page.locator('#coffee-table [data-roast="not-stated"]').count(), kind).toBe(0);
+    }
+    // The recipe finder suggests filter coffees; all of them are in the page's data.
+    const finder = await (await request.get(`${root}/filter-recipe/`)).text();
+    expect([...unstated].filter((url) => finder.includes(url))).toEqual([]);
+  });
+}
+
 test('a coffee sold in both roasts stays ticked for comparison when a filter changes its pack', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
   await showAll(page);

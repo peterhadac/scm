@@ -13,7 +13,8 @@ interface Props {
 const { lang } = Astro.props;
 const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
 
-const coffees = coffeesByPrice();
+// Only coffees whose shop states the roast: a sign tells people which way to go.
+const coffees = coffeesByPrice().filter((r) => r.roast_type);
 const updated = flattenProducts().reduce((max, r) => (r.last_seen > max ? r.last_seen : max), '');
 
 // Same split as the category pages each plate links to.

@@ -118,7 +118,9 @@ tested by `pnpm test:unit`.
 - The packaging variant shows only its value: "Option: value" loses the prefix, and a bare weight
   like "500g" is dropped.
 - The roast type sits under the name, except on the roast-type pages, so capsules and drip bags
-  never pass for bags of beans.
+  never pass for bags of beans. Without a stated roast type it says "Roast not stated": the data
+  keeps `null`, the filter value is `not-stated`. Such coffees are on the pages that promise no roast
+  (all, origins, blends, decaf), never on the roast-type pages, the price signs or in suggestions.
 - Coffees the shop marks as sold out are left out of the whole site (`isListed()` in
   `lib/coffees.ts`); a pre-order has a "Pre-order" badge under its name.
 - "Decaf" shows whether or not the process is known.

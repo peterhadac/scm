@@ -29,3 +29,17 @@ export function spread(circles: { x: number; y: number; r: number }[]): [number,
   }
   return moved.map((c, i) => [c.x - circles[i].x, c.y - circles[i].y]);
 }
+
+// Gathers points closer than `near` to a bigger one into its group. Returns
+// indexes, the group's biggest point first; groups keep the points' order.
+export function gather(points: { x: number; y: number; weight: number }[], near: number): number[][] {
+  const groups: number[][] = [];
+  const biggestFirst = points.map((_, i) => i).sort((a, b) => points[b].weight - points[a].weight);
+  for (const i of biggestFirst) {
+    const away = (g: number[]) => Math.hypot(points[g[0]].x - points[i].x, points[g[0]].y - points[i].y);
+    const nearest = groups.reduce<number[] | null>((best, g) => (away(g) < (best ? away(best) : near) ? g : best), null);
+    if (nearest) nearest.push(i);
+    else groups.push([i]);
+  }
+  return groups.sort((a, b) => a[0] - b[0]);
+}

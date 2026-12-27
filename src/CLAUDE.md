@@ -91,8 +91,9 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
   last week that was checked.
 - **Map:** every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
   one numbered dot per town. Tiles come from [OpenFreeMap](https://openfreemap.org/), which needs no
-  key. `lib/spread.ts` keeps dots from covering each other. On phones they are small until the first
-  zoom step, because full-size dots for the whole country would push towns off the map.
+  key. `lib/spread.ts` keeps dots from covering each other. Its `gather()`
+  groups near towns while the whole country is phone-sized (`GROUP_BELOW_ZOOM`); pressing a group
+  zooms to its towns.
 - **About the data** is the only MDX page. It passes `components={mdxComponents}` to `<Content />`,
   so Markdown tables render as shadcn Table.
 

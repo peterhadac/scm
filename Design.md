@@ -55,7 +55,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | This week | The answer as one sentence, then a signpost: cheaper coffees point right, dearer ones left, the biggest move on top; never claim "nothing changed" when no shop was read |
 | Catalogue stats | Full-width bands cut in proportion |
 | AI picker | The command is the headline |
-| Roaster map | The whole country with one dot per town, its number of roasters inside. Dots never cover each other: from afar they are nudged apart |
+| Roaster map | The whole country with one dot per town, its number of roasters inside. Dots never cover each other: from afar they are nudged apart. On phones, where they don't all fit, near towns share a double-ringed dot until you tap it or zoom in |
 | About the data | One real record, field by field |
 
 ## Typography

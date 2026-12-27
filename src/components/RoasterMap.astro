@@ -20,12 +20,14 @@ const T = {
   en: {
     tracked: 'Town with a roaster whose prices we track',
     others: 'Town with other roasters only',
+    group: 'Several towns, tap to zoom in',
     unmappedIntro: 'Not on the map yet (roastery town unknown):',
     other: 'Not tracked',
   },
   sk: {
     tracked: 'Mesto s pražiarňou, ktorej ceny sledujeme',
     others: 'Mesto len s ďalšími pražiarňami',
+    group: 'Viac miest, ťuknutím priblížite',
     unmappedIntro: 'Zatiaľ nie sú na mape (nepoznáme mesto pražiarne):',
     other: 'Nesledujeme',
   },
@@ -35,6 +37,8 @@ const T = {
 <ul class="m-0 mt-6 flex list-none flex-wrap gap-x-8 gap-y-2 p-0 text-sm">
   <li class="flex items-center gap-2"><span class={townDot({ tracked: true, class: 'size-6' })} aria-hidden="true">3</span>{T.tracked}</li>
   <li class="flex items-center gap-2"><span class={townDot({ tracked: false, class: 'size-6' })} aria-hidden="true">3</span>{T.others}</li>
+  {/* Only phones start zoomed out far enough to need groups. */}
+  <li class="flex items-center gap-2 sm:hidden"><span class={townDot({ tracked: true, group: true, class: 'size-6' })} aria-hidden="true">9</span>{T.group}</li>
 </ul>
 
 <div id="roaster-map" class="full-bleed z-0 mt-6 h-[28rem] overflow-hidden border-y bg-muted md:h-[max(26rem,70svh)]">

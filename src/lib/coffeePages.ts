@@ -169,7 +169,9 @@ export function comparableCoffees({ main, unclear, roasts }: Coffee, candidates 
     .sort((a, b) => Number(isNear(b)) - Number(isNear(a)) || ratio(a) - ratio(b))
     // A coffee sold in both roasts is still one coffee.
     .filter((c) => !seen.has(c.url) && seen.add(c.url));
-  const isCheaper = (c: CoffeeRow) => price !== null && per100g(c) < price;
+  // In whole cents, as shown: €5.31 isn't less than €5.31.
+  const cents = (euros: number) => Math.round(euros * 100);
+  const isCheaper = (c: CoffeeRow) => price !== null && cents(per100g(c)) < cents(price);
   return {
     cheaper: closest.filter(isCheaper).slice(0, 2),
     others: closest.filter((c) => !isCheaper(c)).slice(0, 2),

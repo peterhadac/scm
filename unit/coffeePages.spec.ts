@@ -162,6 +162,8 @@ test('comparable coffees share the roast and decaf, and come from other roasters
   expect(urls(comparableCoffees(coffee({ roasts: ['filter', 'espresso'] }), candidates))).toEqual([[], ['espresso', 'both']]);
   // Roast not stated: any bag of beans, never capsules.
   expect(urls(comparableCoffees(coffee({ roasts: [null] }), candidates))).toEqual([[], ['espresso', 'both']]);
+  // 4.00 and 3.998 are both shown as €4.00.
+  expect(urls(comparableCoffees(coffee(), [row({ price: 9.995 }), row({ price: 9.95 })]))).toEqual([['9.95'], ['9.995']]);
   // Without a price of its own nothing can be called cheaper.
   expect(comparableCoffees(coffee({ unclear: true }), [row({ price: 1 })]).cheaper).toEqual([]);
 });

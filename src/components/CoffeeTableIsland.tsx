@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ArrowUpDownIcon, ArrowUpIcon, ClockAlertIcon, SearchXIcon, XIcon } from 'lucide-react';
+import { ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ClockAlertIcon, SearchXIcon, XIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CoffeeTableRow } from './CoffeeTableRow';
 import { CoffeeTableToolbar } from './CoffeeTableToolbar';
@@ -67,9 +69,10 @@ function useMediaQuery(query: string, initial: boolean) {
   return matches;
 }
 
-// Rows drawn at first, and added each time the end comes near. All 600+ at
-// once kept a slow phone busy for seconds.
-const ROWS_AT_A_TIME = 60;
+// Coffees on one page. Everything at once is only for those who ask for it:
+// 600+ rows keep a slow phone busy for seconds.
+const ALL = Number.MAX_SAFE_INTEGER;
+const PAGE_SIZES = [15, 30, 60, 100, ALL];
 
 const topOf = (el: Element) => el.getBoundingClientRect().top;
 
@@ -102,6 +105,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const searchRef = React.useRef<HTMLInputElement>(null);
   const toolbarRef = React.useRef<HTMLDivElement>(null);
   const wrapRef = React.useRef<HTMLDivElement>(null);
+  const tableRef = React.useRef<HTMLTableElement>(null);
   const bodyRef = React.useRef<HTMLTableSectionElement>(null);
   // Row positions just before a sort, for the reorder glide below.
   const rowTops = React.useRef<Map<Element, number> | null>(null);
@@ -176,18 +180,19 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     [rows, deferredQuery, deferredLimit, filters, sort, lang],
   );
 
-  // How much of this list is drawn; a new list (sort, filter) starts over.
-  const [grown, setGrown] = React.useState({ of: visible, rows: ROWS_AT_A_TIME });
-  const drawn = grown.of === visible ? grown.rows : ROWS_AT_A_TIME;
-  const showMore = React.useCallback(() => setGrown({ of: visible, rows: drawn + ROWS_AT_A_TIME }), [visible, drawn]);
-  const moreRef = React.useRef<HTMLButtonElement>(null);
-  React.useEffect(() => {
-    if (!moreRef.current) return;
-    // Well ahead, so scrolling at a normal pace never meets the end.
-    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && showMore(), { rootMargin: '0px 0px 1500px' });
-    io.observe(moreRef.current);
-    return () => io.disconnect();
-  }, [showMore]);
+  // The page starts at this coffee; a new list (sort, filter) starts over.
+  const [pageSize, setPageSize] = React.useState(PAGE_SIZES[0]);
+  const [page, setPage] = React.useState({ of: visible, start: 0 });
+  const start = page.of === visible ? page.start : 0;
+  const end = Math.min(start + pageSize, visible.length);
+
+  // The buttons are below the table, so a new page starts back at its top.
+  // Focus goes along: the pressed button may be disabled now.
+  function turnTo(next: number) {
+    setPage({ of: visible, start: next });
+    tableRef.current?.focus({ preventScroll: true });
+    tableRef.current?.scrollIntoView();
+  }
 
   // Table sort reorder (transitions.dev): rows glide to their new place.
   // Long tables cross-fade instead: hundreds of gliding rows are only noise.
@@ -378,11 +383,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         </Empty>
       ) : (
         <Table
+          ref={tableRef}
           id="coffee-table"
+          tabIndex={-1}
           aria-rowcount={visible.length + 1}
           containerId="table-wrap"
           containerClassName="border bg-card lg:overflow-x-clip"
-          className="lg:min-w-[320px] lg:table-fixed"
+          className="scroll-mt-[var(--ct-toolbar-h,3.5rem)] outline-none lg:min-w-[320px] lg:table-fixed short:scroll-mt-0"
         >
           <TableCaption className="sr-only">{t.tableCaption(sortColumnLabel, sort.dir === 'asc')}</TableCaption>
           {/* Fixed proportions on desktop, so columns don't jump as
@@ -432,11 +439,11 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
           </TableHeader>
           {/* Tabbing back, a control stops below the sticky toolbar and column headers. */}
           <TableBody ref={bodyRef} className="[&_:is(a,button)]:scroll-mt-[calc(var(--ct-toolbar-h,3.5rem)+3rem)]">
-            {visible.slice(0, drawn).map((r, i) => (
+            {visible.slice(start, end).map((r, i) => (
               <CoffeeTableRow
                 key={r.id}
                 coffee={r}
-                rowIndex={i + 2}
+                rowIndex={start + i + 2}
                 lang={lang}
                 roastLocked={roastLocked}
                 stale={isRowStale(r, summary.lastUpdated, now)}
@@ -449,10 +456,58 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         </Table>
       )}
 
-      {drawn < visible.length && (
-        <Button ref={moreRef} type="button" variant="outline" id="show-more" className="h-auto min-h-11 max-w-full self-center whitespace-normal" onClick={showMore}>
-          {t.showMore(drawn, visible.length)}
-        </Button>
+      {visible.length > PAGE_SIZES[0] && (
+        <nav aria-label={t.pages} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Label htmlFor="page-size" className="font-normal text-muted-foreground">
+              {t.perPage}
+            </Label>
+            <NativeSelect
+              id="page-size"
+              value={pageSize}
+              onChange={(e) => {
+                const size = Number(e.target.value);
+                setPageSize(size);
+                // The coffee at the top stays on the page.
+                setPage({ of: visible, start: Math.floor(start / size) * size });
+              }}
+              className="h-11 bg-card text-base lg:text-sm"
+            >
+              {PAGE_SIZES.map((size) => (
+                <NativeSelectOption key={size} value={size}>
+                  {size === ALL ? t.all : size}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span id="page-range" aria-live="polite" className="mr-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+              {t.pageRange(start + 1, end, visible.length)}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              id="previous-page"
+              className="size-11"
+              aria-label={t.previousPage}
+              disabled={start === 0}
+              onClick={() => turnTo(Math.max(0, start - pageSize))}
+            >
+              <ChevronLeftIcon aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              id="next-page"
+              className="size-11"
+              aria-label={t.nextPage}
+              disabled={end === visible.length}
+              onClick={() => turnTo(end)}
+            >
+              <ChevronRightIcon aria-hidden="true" />
+            </Button>
+          </div>
+        </nav>
       )}
 
       {dataStale && rows.some((r) => isRowStale(r, summary.lastUpdated, now)) && (

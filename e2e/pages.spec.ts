@@ -298,6 +298,7 @@ test('tabbing back through the table never hides focus behind the sticky bars', 
   await page.setViewportSize({ width: 1280, height: 700 });
   await page.goto('/scm/coffees/');
   await expect(page.locator('#result-count')).not.toHaveText('');
+  await page.locator('#page-size').selectOption('60');
   await page.locator('#coffee-table tbody tr').nth(30).getByRole('checkbox').focus();
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Shift+Tab');

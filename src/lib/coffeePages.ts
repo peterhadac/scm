@@ -60,7 +60,8 @@ const slugify = (text: string) => fold(text).replace(/[^a-z0-9]+/g, '-').replace
 // The last part of the shop's own address for the coffee. It stays the same
 // when the name or the price changes, and usually when the shop moves its pages.
 export function coffeeSlug(url: string, firstName: string): string {
-  let last = URL.canParse(url) ? (new URL(url).pathname.split('/').filter(Boolean).at(-1) ?? '') : '';
+  const parts = URL.canParse(url) ? new URL(url).pathname.split('/').filter(Boolean) : [];
+  let last = parts.at(-1) ?? '';
   try {
     last = decodeURIComponent(last);
   } catch {
@@ -70,7 +71,11 @@ export function coffeeSlug(url: string, firstName: string): string {
   const slug = slugify(last.replace(/^\d+-(\d+-)?(?=.*\.html$)/, '').replace(/\.html?$/, ''));
   // Some shops use only a number or an id nobody can read.
   const readable = /[a-z]/.test(slug) && !/^[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}$/.test(slug);
-  return (readable ? slug : slugify(firstName)) || 'coffee';
+  if (!readable) return slugify(firstName) || 'coffee';
+  // Some shops put the product's number before its name, and only that tells
+  // two sizes of one coffee apart: /polozka/7570/mozaika-100/.
+  const number = parts.at(-2) ?? '';
+  return /^\d+$/.test(number) ? `${slug}-${number}` : slug;
 }
 
 // The address of every coffee, by its URL at the shop. Of two coffees that

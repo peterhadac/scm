@@ -22,6 +22,8 @@ for (const [url, slug] of [
   ['https://shop.sk/kava/17524-19877-uganda-red-pearl.html', 'uganda-red-pearl'],
   ['https://shop.sk/kava/17524-uganda-red-pearl.html', 'uganda-red-pearl'],
   ['https://shop.sk/9-grams-gingerbread-200g/', '9-grams-gingerbread-200g'],
+  // Three sizes of one coffee differ only in the number before the name.
+  ['https://shop.sk/polozka/7570/mozaika-100/', 'mozaika-100-7570'],
   // Nothing in these to read: the first recorded name instead.
   ['https://shop.sk/coffee/38c516be-acf4-4d6d-b465-4752f2a110af', 'prvy-nazov'],
   ['https://shop.sk/p/1234', 'prvy-nazov'],

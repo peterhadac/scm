@@ -20,6 +20,8 @@ test('no dot covers another, even in a crowd or in the same place', () => {
   ];
   expect(overlaps(crowd)).not.toEqual([]);
   expect(overlaps(place(crowd))).toEqual([]);
+  // Each stays near its own town: 26 px at most here, 38 without the pull back.
+  for (const [x, y] of spread(crowd)) expect(Math.hypot(x, y)).toBeLessThan(30);
   expect(overlaps(place([{ x: 5, y: 5, r: 10 }, { x: 5, y: 5, r: 14 }]))).toEqual([]);
 });
 

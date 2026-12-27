@@ -13,9 +13,9 @@ export function spread(circles: { x: number; y: number; r: number }[]): [number,
     for (let i = 0; i < moved.length; i++) {
       for (let j = i + 1; j < moved.length; j++) {
         const [a, b] = [moved[i], moved[j]];
-        const dx = b.x - a.x;
+        const dx = b.x - a.x || 0.01; // Two in one place still need a direction to part in.
         const dy = b.y - a.y;
-        const distance = Math.hypot(dx, dy) || 0.01;
+        const distance = Math.hypot(dx, dy);
         const overlap = a.r + b.r - distance;
         if (overlap <= 0) continue;
         // The bigger circle moves less.

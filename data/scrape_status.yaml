@@ -776,11 +776,6 @@ goriffee:
   - https://www.goriffee.com/shop/kava/costa-rica-don-senell-gesha-carbonic/
   - https://www.goriffee.com/zasady-spracuvania-cookies/
   status: ok
-green-plantation:
-  consecutive_non_ok: 0
-  last_run: '2026-07-20'
-  name: Green Plantation
-  status: ok
 incuple:
   consecutive_non_ok: 0
   last_run: '2026-12-26'

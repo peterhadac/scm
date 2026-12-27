@@ -39,7 +39,7 @@ const staleNote =
       {label} <time datetime={lastUpdated}>{formatDate(lastUpdated, lang)}</time>{' '}
       <span data-stale-note hidden={!stale}>{staleNote}</span>
       {' · '}
-      <TextLink variant="muted" href="https://github.com/peterhadac/scm/issues/new/choose">{lang === 'sk' ? 'Nahlásiť problém' : 'Report a problem'}</TextLink>
+      <TextLink variant="muted" href="https://github.com/peterhadac/scm/issues/new?template=wrong-data.yml">{lang === 'sk' ? 'Nahlásiť nesprávne údaje' : 'Report wrong data'}</TextLink>
     </p>
   )
 }

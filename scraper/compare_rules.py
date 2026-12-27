@@ -81,7 +81,7 @@ async def read_roaster(crawler, roaster, entries, today, pages_dir, discover=Fal
     for entry in entries:
         by_url.setdefault(entry["url"], []).append(entry)
 
-    throttle = [True]
+    throttle = [True, roaster.get("crawl_delay", 0)]
     if discover:
         found, status = await discovery.discover_product_urls(crawler, roaster, discovery.MAX_PAGES, throttle)
         print(f"  {roaster['name']}: discovery {status}, {len(found or [])} pages, {len(set(found or []) - set(by_url))} new")

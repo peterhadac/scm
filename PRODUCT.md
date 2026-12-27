@@ -51,7 +51,7 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
   Every surface is static and rebuilt from `data/products.yaml` and `roasters.yaml`.
 - Surfaces: the coffee table and its roast-type variants (filter, espresso, Nespresso
   capsules, drip bags, blends, decaf), the roaster map, a page per roaster and per coffee, origin pages, "this week" digest
-  plus RSS, drinks and brew-method guides, the AI Coffee Picker page, about-data, and
+  plus RSS, drinks and brew-method guides, the knowledge base, the AI Coffee Picker page, about-data, and
   stats.
 - Every page exists in EN at `/` and SK at `/sk/` as a 1:1 mirror; the chosen language
   persists across visits.
@@ -74,7 +74,7 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
   pages stay static, and only the site header, the coffee table and the homepage ridge hydrate in the
   browser. Custom-drawn exceptions, which have no shadcn equivalent: the MapLibre roaster
   map, the origins choropleth, the homepage map of
-  Slovakia, the price ridge, the price history chart, the signpost plates, the recipe grind scale, the recipe finder's trail, and the logo and wordmark.
+  Slovakia, the price ridge, the price history chart, the signpost plates, the tip ribbon, the recipe grind scale, the recipe finder's trail, and the logo and wordmark.
 
 ## Brand Commitments
 

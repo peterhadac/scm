@@ -77,6 +77,7 @@ root [`CLAUDE.md`](../CLAUDE.md#adding-a-new-roaster).
 | `extra_scrape_urls` | More listings, for a shop with no single page that lists every coffee. If one can't be read in full, the run is `partial`. |
 | `metadata.city` | The roaster's Slovak town, required. The scraper doesn't use it, but the map can't place a roaster without it. |
 | `scraper: playwright` | Opens pages in a browser, for a shop that builds them with JavaScript. |
+| `crawl_delay` | Seconds between requests, when the shop's `robots.txt` has a `Crawl-delay` above 1. Check it for every new roaster. A shop too slow to read in 15 minutes stays in `other-roasters.yaml`. |
 | `roast_type_urls` | Listing per roast type (`espresso`, `filter`, `nespresso`, `drip-bag`), for a shop that shows the roast type only by category. Used when neither the page nor the name states it. It adds no coffees: the same listing must also be reachable from `scrape_url` or `extra_scrape_urls`. |
 | `selectors` | CSS selectors (`name`, `price`, `weight`) for a shop no shared rule can read. Each must match the element that holds only that fact. |
 | `accept_delist_before` | Quoted `"YYYY-MM-DD"`. Accepts a real catalogue change that keeps being reported as `suspect`: coffees last seen before that date may be dropped. First check that the old links are dead and that discovery finds the whole current catalogue, because a listing that shows only part of it looks the same. Remove the key after one good run. |

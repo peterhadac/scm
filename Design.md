@@ -25,7 +25,7 @@ The coffee-cherry map pin on a square chip, followed by "Slovak Coffee Map" on o
 | Map Paper | `#F4F7F2` | Page background |
 | Clearing | `#E4ECE1` | Table headers, secondary surfaces |
 
-**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Three exceptions carry the brand, not an action: the logo, the homepage hero's ground and the site's name in the footer, where the cursor lights it. The honey trail mark is its own, darker yellow.
+**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Ribbons asking for a tip are yellow because the whole ribbon is a link. Three exceptions carry the brand, not an action: the logo, the homepage hero's ground and the site's name in the footer, where the cursor lights it. The honey trail mark is its own, darker yellow.
 
 Never set yellow text on a light background: it is unreadable. Text links and focus rings are trail blue (`--link`, `--ring`).
 
@@ -40,7 +40,7 @@ Never set yellow text on a light background: it is unreadable. Text links and fo
 
 All values, including the dark theme, live in `src/styles/tailwind.css` as shadcn/ui's semantic roles.
 
-**Drinks** (the liquids' own colours, only on drink and brew pages): coffee `#2A1710`, milk `#FFFDF8`, tonic `#CFE3F1`. Water on brew pages is trail blue.
+**Drinks** (the liquids' own colours, only on drink and brew pages): coffee `#2A1710`, milk `#FFFDF8`, tonic `#CFE3F1`. Water on brew pages is Lake `#2F6668` (`--color-water`), a dark teal near Spruce: trail blue there clashed with the rest of the site and looked like the washed mark.
 
 ## Page shapes
 
@@ -59,6 +59,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | Catalogue stats | Full-width bands cut in proportion |
 | AI picker | The command is the headline |
 | Roaster map | The whole country with one dot per town, its number of roasters inside. Dots never cover each other: from afar they are nudged apart. On phones, where they don't all fit, near towns share a double-ringed dot until you tap it or zoom in |
+| Knowledge base | A list in the order coffee travels, from the plant to the cup; each guide has its headings on the left and ends in a signpost to the next |
 | About the data | One real record, field by field |
 
 ## Typography
@@ -77,7 +78,7 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
 - Corners are nearly square (2-12 px). No pills.
 - The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere, through `Signpost.astro`. Plates are yellow; where one post points two ways, the lesser way is Clearing (`tone="muted"`), as for dearer coffees on This week.
 - The ridge (`RidgeWalk.tsx`) is the catalogue's own height profile: one step per coffee, sorted by price per 100 g. Never smooth it or draw a decorative one.
-- On wide screens the homepage hero is laid out on the map: the headline sits in central Slovakia, where there are hardly any roasteries. Check that gap when adding a town.
+- On wide screens the homepage hero is laid out on the map: the headline sits in central Slovakia, over the few town dots there. A Spruce edge keeps it and the town names readable on yellow.
 - Price history is drawn only where coffees are compared (`Sparkline`) and on a coffee's own page (`PriceHistory.astro`, in steps, because a price holds until it changes), never in the main table: it was removed there as noise.
 - Prefer rules between rows to boxes around them. The coffee table is the exception.
 
@@ -108,9 +109,11 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Recipe finder: water down the trail | Animated beam (21st.dev, chosen by the owner) | `t-beam`, `t-beam-stop`; one pass per choice, never looping |
 | Recipe finder: pours | Card resize | `t-resize` |
 
-Two exceptions, chosen by the owner. The first, from 21st.dev, is the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
+Three exceptions, chosen by the owner. The first, from 21st.dev, is the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
 
 The second, after [motionsites.ai's Cherry Float](https://motionsites.ai/design/cherry-float-build), is the recipe that makes itself (`RecipeBuild.astro`, three.js drawings in `src/lib/recipeScene.ts`) on drink and brew pages. Glass is drawn as its edges in the text colour, so it shows on both themes. Every brew method stands on a barista's scale that shows the brew time and the recipe's own grams as they are poured. It shows no weight once a plunger goes in, and is off for a rinse and while the jar is in the fridge. The drawing and its camera move only with the scroll and run backwards when you scroll back; nothing plays on its own. Under `prefers-reduced-motion` no tool or camera moves and each step is simply done or not done. Without JavaScript or WebGL the drawing is left out and the written steps remain.
+
+The third is the tip ribbon (`TipRibbon.tsx`, `t-ribbon`): two crossed yellow bands whose text drifts in opposite directions. It pauses under the cursor and on keyboard focus. Use it only for the request for a tip, once per page.
 
 Never animated: focus rings, table rows while filtering, content on first load (the hero excepted), the ridge and price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
 

@@ -56,16 +56,17 @@ test('countries and roasters lead to their page in the same language, other roas
     const { origins, roasters } = index(lang);
     return [...origins, ...roasters].map((e) => [e.label, e.href]);
   };
+  // A roaster with coffees opens them; the others open their town on the map.
   expect(links('en')).toEqual([
     ['Kenya', '/scm/origins/kenya/'],
     ['Brazil', '/scm/origins/brazil/'],
-    ['Goriffee', '/scm/roasters/goriffee/'],
+    ['Goriffee', '/scm/coffees/?roaster=Goriffee'],
     ['Pražiareň Žaba', '/scm/map/#nitra'],
   ]);
   expect(links('sk')).toEqual([
     ['Keňa', '/scm/sk/origins/kenya/'],
     ['Brazília', '/scm/sk/origins/brazil/'],
-    ['Goriffee', '/scm/sk/roasters/goriffee/'],
+    ['Goriffee', '/scm/sk/coffees/?roaster=Goriffee'],
     ['Pražiareň Žaba', '/scm/sk/map/#nitra'],
   ]);
 });

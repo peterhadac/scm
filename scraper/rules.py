@@ -79,6 +79,8 @@ PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
 UNIT_LINE_RE = re.compile(r"^(?:kg|gr|g)$", re.I)
 # Several bags sold together: one bag's weight isn't what the price buys.
 SET_RE = re.compile(r"(?<![a-z])(?:set|sada|balik|balicek|trio|duo|kalendar|tasting pack|box)(?![a-z])")
+# "Espresso Blend 5+1": the size states one bag, the price buys six.
+FREE_BAG_RE = re.compile(r"(?<!\d)\d ?\+ ?1(?!\d)")
 # " - Praženie a balenie: espresso 250g": Upgates appends the chosen variant to the name.
 VARIANT_SUFFIX_RE = re.compile(r"\s+-\s+[^:-]{3,40}:\s.*$")
 # Smaller amounts on a page are brewing doses, not bags.
@@ -456,7 +458,8 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
     origin, blend_origins = find_origin(soup, own, lines, name)
     process = find_process(lines, name)
     roast_type = find_roast(soup, own, name)
-    tiers = find_tiers(soup, product)
+    several_bags = FREE_BAG_RE.search(name)
+    tiers = [] if several_bags else find_tiers(soup, product)
 
     # A cap or a cup has a name and a price too: something must say coffee.
     says_coffee = bool(
@@ -467,7 +470,7 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
     if not tiers:
         price = find_price(soup, product, selectors)
         if price:
-            weight_g = find_weight(soup, product, own, lines, name, selectors)
+            weight_g = None if several_bags else find_weight(soup, product, own, lines, name, selectors)
             packaging = [{"weight": f"{weight_g} g" if weight_g else "", "price": price}]
     if not says_coffee:
         return PageReading(UNCLEAR, gaps=["is_coffee"], name=name)

@@ -75,6 +75,7 @@ NON_PRODUCT_PATH_SEGMENTS = frozenset(
         "login",
         "zabudnute-heslo",
         "moj-ucet",
+        "ucet",
         "my-account",
         "account",
         "kontrola-objednavky",
@@ -240,6 +241,7 @@ async def _politeness_wait(throttle, delay=None):
     `delay=DISCOVERY_POLITENESS_DELAY` → for listing discovery (0.3s).
     `delay=False` → disable wait entirely (unit-test helpers).
     `throttle=None` → disable wait entirely.
+    `throttle[1]`, when present, is the slower pace the shop's robots.txt asks for.
     """
     if throttle is None or delay is False:
         return
@@ -248,7 +250,7 @@ async def _politeness_wait(throttle, delay=None):
     if throttle[0]:
         throttle[0] = False
         return
-    await asyncio.sleep(delay)
+    await asyncio.sleep(max([delay, *throttle[1:]]))
 
 
 async def _fetch_product_pages(crawler, urls, throttle):

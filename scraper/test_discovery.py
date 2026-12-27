@@ -626,3 +626,18 @@ def test_the_scraper_says_who_it_is():
     assert "SlovakCoffeeMap" in discovery.USER_AGENT
     assert "https://peterhadac.github.io/scm/" in discovery.USER_AGENT
     assert "Chrome" not in discovery.USER_AGENT
+
+
+@pytest.mark.asyncio
+async def test_politeness_wait_keeps_the_pace_a_shop_asks_for(monkeypatch):
+    slept = []
+
+    async def record(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr(discovery.asyncio, "sleep", record)
+    throttle = [False, 10]
+    await discovery._politeness_wait(throttle)
+    await discovery._politeness_wait(throttle, delay=discovery.DISCOVERY_POLITENESS_DELAY)
+    await discovery._politeness_wait([False, 0])
+    assert slept == [10, 10, discovery.POLITENESS_DELAY_SECONDS]

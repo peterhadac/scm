@@ -5,11 +5,15 @@
 # A brand counts even if another company roasts its coffee, as long as it is
 # roasted in Slovakia; `city` is then the brand's own town.
 # Most were tried on 2026-12-27: their shop shows no roast type, no price or no
-# origin our rules can read, sells mostly other brands, refuses crawlers, or
+# origin our rules can read, sells mostly other brands, refuses crawlers or
+# asks them for a pace too slow for a daily run (BARZZUZ, Caffé ORO), or
 # doesn't exist (docs/improving-extraction-rules.md says how to help one along).
 # Compiled 2026-12-26 from blogokave.sk/praziarne-kavy, kavickari.sk/zoznam-praziarni,
 # salkakavy.sk, specialtyatlas.com, blackcheckguide.com/sk/praziarne, azet.sk and OSM. Roasteries whose site was gone were left out.
 roasters:
+- name: 'BARZZUZ'
+  city: Banská Bystrica
+  url: https://www.kafe.sk/
 - name: 'Coffee Factory'
   city: Banská Bystrica
   url: https://coffeefactory.sk/
@@ -166,9 +170,6 @@ roasters:
   url: https://www.praziarenmiroma.sk/
 - name: 'Ollivier Coffee'
   city: Prievidza
-- name: 'Viem Coffee'
-  city: Prievidza
-  url: https://viemcoffee.sk/
 - name: 'Barcode'
   city: Šamorín
   url: https://barcode-kava.sk/
@@ -218,6 +219,9 @@ roasters:
 - name: 'Habesh Coffee'
   city: Žilina
   url: https://habeshcoffee.sk/
+- name: 'Caffé ORO'
+  city: Zvolen
+  url: https://caffeoro.sk/
 - name: 'Michelle Bakery & Coffee'
   city: Zvolen
   url: https://www.instagram.com/michellecoffee_zv

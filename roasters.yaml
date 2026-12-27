@@ -239,15 +239,6 @@ roasters:
   scrape_url: https://www.redfawn.sk/kava/
   slug: red-fawn-coffee-roasters
   url: https://www.redfawn.sk/
-- metadata:
-    city: Banská Bystrica
-  name: BARZZUZ
-  roast_type_urls:
-    espresso: https://www.kafe.sk/c/kava/kavove-zmesi-blendy
-    filter: https://www.kafe.sk/c/kava/kava-na-filter
-  scrape_url: https://www.kafe.sk/c/kava
-  slug: barzzuz
-  url: https://www.kafe.sk/
 - extra_scrape_urls:
   - https://www.cipollacaffe.sk/bezkofeinova-kava
   metadata:
@@ -258,11 +249,11 @@ roasters:
   url: https://www.cipollacaffe.sk/
 - extra_scrape_urls:
   - https://www.kavaondrejka.sk/kategoria-produktu/alternativne-sposoby/
-  - https://www.kavaondrejka.sk/kategoria-produktu/vianoce-2026/
   metadata:
     city: Banská Bystrica
   name: Káva Ondrejka
   roast_type_urls:
+    filter: https://www.kavaondrejka.sk/kategoria-produktu/alternativne-sposoby/
     espresso: https://www.kavaondrejka.sk/kategoria-produktu/espresso/
   scrape_url: https://www.kavaondrejka.sk/kategoria-produktu/espresso/
   slug: kava-ondrejka
@@ -281,6 +272,7 @@ roasters:
   url: https://mlsnacava.sk/
 - metadata:
     city: Banská Bystrica
+  crawl_delay: 10
   # Webnode shows one price for all sizes, so only a coffee sold in one size is certain
   name: The Fleck Coffee Roasters
   scrape_url: https://www.thefleckcoffee.com/eshop/
@@ -292,6 +284,9 @@ roasters:
 - metadata:
     city: Bardejov
   name: Grand Roastery
+  roast_type_urls:
+    filter: https://www.grandroastery.sk/filter-alternativna-priprava
+    espresso: https://www.grandroastery.sk/espresso
   scrape_url: https://www.grandroastery.sk/cerstvo-prazena-kava-1
   slug: grand-roastery
   url: https://www.grandroastery.sk/
@@ -374,6 +369,7 @@ roasters:
   url: https://www.cafenoir.sk/
 - metadata:
     city: Hlohovec
+  crawl_delay: 2
   name: Valéria Coffee
   roast_type_urls:
     espresso: https://www.valeriacoffee.sk/espresso
@@ -415,6 +411,7 @@ roasters:
   - https://www.headbagroasters.com/filter
   metadata:
     city: Košice
+  crawl_delay: 2
   name: Headbag Roasters
   roast_type_urls:
     espresso: https://www.headbagroasters.com/espresso
@@ -487,13 +484,16 @@ roasters:
   scrape_url: https://tokycaffe.sk/obchod/
   slug: toky-caffe
   url: https://tokycaffe.sk/
-- metadata:
+- extra_scrape_urls:
+  - https://praziarenbonte.sk/kategoria-produktu/kava-na-filter/
+  metadata:
     city: Nové Zámky
   name: Bonté Coffee
   roast_type_urls:
     espresso: https://praziarenbonte.sk/kategoria-produktu/kava-na-espresso/
     filter: https://praziarenbonte.sk/kategoria-produktu/kava-na-filter/
-  scrape_url: https://praziarenbonte.sk/obchod/
+  # /obchod/ lists most coffees a second time as "– 1 kg", without a roast
+  scrape_url: https://praziarenbonte.sk/kategoria-produktu/kava-na-espresso/
   slug: bonte-coffee
   url: https://praziarenbonte.sk/
 - metadata:
@@ -530,6 +530,7 @@ roasters:
   url: https://seriouscoffee.sk/
 - metadata:
     city: Rožňava
+  crawl_delay: 10
   # Webnode shows one price for all sizes, so only a coffee sold in one size is certain
   name: Padmé Roastery
   roast_type_urls:
@@ -658,13 +659,13 @@ roasters:
   url: https://www.verticcio.sk/
 - metadata:
     city: Zvolen
-  name: Caffé ORO
-  scrape_url: https://caffeoro.sk/kategoria-produktu/zrnkova-kava/
-  slug: caffe-oro
-  url: https://caffeoro.sk/
-- metadata:
-    city: Zvolen
   name: Caffé Tostato
   scrape_url: https://www.prazenakava.sk/eshop/prazena-zrnkova-kava/c-1.xhtml
   slug: caffe-tostato
   url: https://www.prazenakava.sk/
+- metadata:
+    city: Prievidza
+  name: Viem Coffee
+  scrape_url: https://www.viemcoffee.sk/obchod/
+  slug: viem-coffee
+  url: https://viemcoffee.sk/

@@ -294,3 +294,11 @@ def _stock_page(*availabilities, all_versions=None):
 def test_a_coffee_is_sold_out_only_when_every_option_is(availabilities, all_versions, expected):
     reading = read(_stock_page(*availabilities, all_versions=all_versions))
     assert [e["stock_status"] for e in reading.entries] == [expected]
+
+
+def test_free_bag_offer_has_no_weight():
+    # The size names one bag, the price buys several (Grand Roastery "5+1", Verticcio "3+1 ZDARMA").
+    offer = read(page("<p>Hmotnosť: 500 g</p>", name="Colombia Espresso 500g 3+1 ZDARMA", price="67.80"))
+    assert offer.gaps == ["weight_g"]
+    # A plain share of a blend isn't an offer.
+    assert read(page("<p>Hmotnosť: 500 g</p>", name="Colombia Espresso 90+10")).gaps == []

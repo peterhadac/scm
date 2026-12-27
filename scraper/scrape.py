@@ -72,9 +72,9 @@ CROSS_ROASTER_CONCURRENCY = 8
 
 # A roaster still running after this long is reported "failed" and keeps its
 # prior entries, so one stuck shop can't use up the job and lose every other
-# roaster's data. The slowest takes about 6 minutes. Even if all 87 roasters hit
-# it (8 at a time, 165 min), the run still ends inside scrape.yml's 180-minute
-# timeout.
+# roaster's data. The slowest takes about 6 minutes. Even if all 86 roasters hit
+# it once (8 at a time, 165 min), the run still ends inside scrape.yml's
+# 180-minute timeout; the second try isn't counted in.
 ROASTER_TIMEOUT_SECONDS = 15 * 60
 
 # Wait before trying roasters again that couldn't be reached. They were usually
@@ -149,7 +149,7 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
     for e in existing_entries:
         existing_by_url.setdefault(e["url"], []).append(e)
 
-    throttle = [True]
+    throttle = [True, roaster.get("crawl_delay", 0)]
     discovered, status = await discover_product_urls(crawler, roaster, max_pages, throttle)
     if status in ("failed", "needs_js"):
         return existing_entries, status

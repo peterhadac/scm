@@ -1,6 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TextLink } from '@/components/TextLink';
 import { safeUrl, type CoffeeRow } from '@/lib/coffees';
+import { roasterCoffeesHref } from '@/lib/roasterHref';
 import { formatEur, type Lang } from '@/lib/i18n';
 
 interface Props {
@@ -28,9 +29,13 @@ export default function DigestTable({ rows, lang, labels }: Props) {
               <TextLink variant="quiet" href={safeUrl(row.url)} className="font-medium">
                 {row.name}
               </TextLink>
-              <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{row.roaster}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">
+                <TextLink variant="quiet" href={roasterCoffeesHref(row.roaster, lang)}>{row.roaster}</TextLink>
+              </span>
             </TableCell>
-            <TableCell className="px-4 py-3 whitespace-normal max-sm:hidden">{row.roaster}</TableCell>
+            <TableCell className="px-4 py-3 whitespace-normal max-sm:hidden">
+              <TextLink variant="quiet" href={roasterCoffeesHref(row.roaster, lang)}>{row.roaster}</TextLink>
+            </TableCell>
             <TableCell className="px-4 py-3 text-right tabular-nums">
               {row.weight_g} g{row.variant ? `, ${row.variant}` : ''}
             </TableCell>

@@ -8,6 +8,8 @@ properties:
   url: {type: string, minLength: 1}
   scrape_url: {type: string, minLength: 1}
   scraper: {enum: [playwright]}
+  # Seconds between requests, where the shop's robots.txt asks for more than 1.
+  crawl_delay: {type: integer, minimum: 2}
   # Further listing pages to union with scrape_url, for a site with no single
   # page linking to every coffee.
   extra_scrape_urls:

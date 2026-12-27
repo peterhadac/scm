@@ -64,8 +64,33 @@ export const NAV: NavEntry[] = [
       { en: 'Cold Brew', sk: 'Cold brew', href: '/brew-methods/cold-brew/' },
     ],
   },
+  {
+    en: 'Knowledge base',
+    sk: 'Všetko o káve',
+    href: '/knowledge/',
+    // In the order coffee takes from the plant to the cup. Each guide is
+    // content/docs/(sk/)knowledge/<slug>.mdx.
+    items: [
+      { en: 'Overview', sk: 'Prehľad', href: '/knowledge/' },
+      { en: 'The plant', sk: 'Kávovník', href: '/knowledge/plant/' },
+      { en: 'Processing', sk: 'Spracovanie', href: '/knowledge/processing/' },
+      { en: 'Roasting', sk: 'Praženie', href: '/knowledge/roasting/' },
+      { en: 'Choosing a coffee', sk: 'Ako vybrať kávu', href: '/knowledge/choosing/' },
+      { en: 'Freshness and storage', sk: 'Čerstvosť a skladovanie', href: '/knowledge/freshness/' },
+      { en: 'Brewing basics', sk: 'Základy prípravy', href: '/knowledge/brewing/' },
+      { en: 'Water', sk: 'Voda', href: '/knowledge/water/' },
+      { en: 'Espresso', sk: 'Espresso', href: '/knowledge/espresso/' },
+      { en: 'Caffeine and decaf', sk: 'Kofeín a káva bez kofeínu', href: '/knowledge/caffeine/' },
+    ],
+  },
   { en: 'About the data', sk: 'O dátach', href: '/about-data/' },
 ];
+
+// The knowledge base's guides, in reading order.
+export const GUIDES = NAV.filter(isNavGroup)
+  .find((group) => group.href === '/knowledge/')!
+  .items.filter((item) => item.href !== '/knowledge/')
+  .map((item) => ({ ...item, slug: item.href.split('/')[2] }));
 
 export interface Crumb {
   label: string;

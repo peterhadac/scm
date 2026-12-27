@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export const mdxComponents = {
   // Links within the site are written without the base: [text](/coffees/).
-  a: ({ href, ...props }: React.ComponentProps<'a'>) => <a href={href?.startsWith('/') ? base + href : href} {...props} />,
+  a: ({ href, ...props }: React.ComponentProps<'a'>) => <a href={href && /^\/(?!\/)/.test(href) ? base + href : href} {...props} />,
   table: (props: React.ComponentProps<'table'>) => (
     <Table containerClassName="my-6 rounded-xl border bg-card" {...props} />
   ),

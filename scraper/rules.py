@@ -322,7 +322,7 @@ def find_process(lines, name):
     known = next((v for v in values if normalize_process(_fold(v)) != "other"), None)
     # A stated method we have no word for is "other"; a bare number isn't a method.
     value = known or next((v for v in values if len(v) <= 60 and not re.search(r"\d", v)), None)
-    if value and re.search(r"(?<!pulped )natural|such[ey]", _fold(value)) and re.search(r"(?<!semi-)washed|mokr|premy[tv]", _fold(value)):
+    if value and re.search(r"(?<!pulped )natural|such[ey]|prirodn", _fold(value)) and re.search(r"(?<!semi-)washed|mokr|premy[tv]", _fold(value)):
         return "other" if normalize_process(_fold(value)) == "washed" else _fold(value)
     return _fold(value) if value else None
 
@@ -564,10 +564,12 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
         "is_decaffeinated": True if DECAF_RE.search(_fold(name)) else None,
         "stock_status": find_stock(soup, product, tiers, selectors),
     }
+    own_category = find_category_roast(soup)
     hints = Hints(
         variation_tiers=tiers or None,
         roast_type=roast_type,
-        category_roast_type=category_roast_type or find_category_roast(soup),
+        # The product's own categories settle "both"; a listing's links can't, because they include recommended coffees.
+        category_roast_type="omni" if own_category == "omni" else category_roast_type or own_category,
     )
     entries = normalize_products(raw, url, today, hints)
     gaps = sorted({gap for e in entries for gap in e.get("missing_fields", [])})

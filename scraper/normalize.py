@@ -218,11 +218,12 @@ def _is_set_of_coffees(lowered_name, aliases=None):
     """Whether the name lists several coffees, of which a country is only one.
 
     "Kolumbia, Huila, natural 2x250g" is a list too, so the list needs several
-    countries or as many items as the name counts. Counted in bags, the country
-    mustn't lead either: one coffee's name starts with it.
+    countries or as many items as the name counts. Bags can all hold one coffee,
+    so counting those also takes a word for a set and a country that doesn't lead.
     """
     coffees = {int(n) for n in re.findall(r"(\d+) ?kavy?(?![a-z])", lowered_name)}
-    bags = {int(n) for n in re.findall(r"(\d+)\s*x\s*\d", lowered_name)}
+    says_set = re.search(r"(?<![a-z])(?:set(?![a-z])|balic|krabic)", lowered_name)
+    bags = {int(n) for n in re.findall(r"(\d+)\s*x\s*\d", lowered_name)} if says_set else set()
     for match in COFFEE_LIST_RE.finditer(lowered_name):
         items = match[0].split(", ")
         countries = _countries_in(match[0], aliases)

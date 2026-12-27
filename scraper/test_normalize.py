@@ -741,6 +741,9 @@ def test_normalize_origin_country_listed_among_a_sets_coffees_is_blend(name):
         ("Ethiopia Yirgacheffe, Gedeb, Worka 2x250g", "Ethiopia"),
         ("Brazília Santos, natural, pražená 3x200g", "Brazil"),
         ("Peru, bio, fair trade (6x1kg)", "Peru"),
+        ("Zrnková káva, Brazília Santos, natural 3x200g", "Brazil"),
+        ("Pražená, zrnková, Kolumbia 3x1kg", "Colombia"),
+        ("Espresso, India Monsooned Malabar, AA 3x200g", "India"),
     ],
 )
 def test_normalize_origin_one_coffee_with_commas_keeps_its_country(name, country):

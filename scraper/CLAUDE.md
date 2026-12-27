@@ -99,7 +99,7 @@ to miss. These show it:
     days, and at least 3 fewer (`find_drop()` in `data_quality.py`).
 
   Each run updates the issue's text without commenting. The issue closes once the roaster is `ok` and
-  none of these hold, or when it leaves `roasters.yaml`. One or two bad runs neither open nor close
+  none of these hold, or when it leaves `roasters.yaml`. One or two failed runs neither open nor close
   one. A shop that really removed most of its coffees raises an issue too, which closes by itself
   after 14 days. Issues that `github-actions[bot]` didn't open are ignored.
 

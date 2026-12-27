@@ -13,6 +13,7 @@ The coffee-cherry map pin on a square chip, followed by "Slovak Coffee Map" on o
 - Chip `#10291F`, pin `#FFCD1C`, bean cutout `#10291F`, chip corner radius about 9% of its side. These never change with the theme.
 - The wordmark uses the current foreground colour.
 - Source: `src/components/LogoIcon.tsx`, `src/components/Wordmark.tsx`, `public/favicon.svg`, `public/logo-mark.svg` and the PNG exports.
+- Ko-fi page (<https://ko-fi.com/slovakcoffeemap>), set by hand in its settings: `public/logo-mark-1024.png` as the picture, `docs/ko-fi-cover.png` as the cover, Spruce as the button colour (Ko-fi writes on it in white, which is unreadable on yellow).
 - Icon never below 16 px. No shadows, outlines or distortion, and no second symbol mark.
 
 ## Colour

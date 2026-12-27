@@ -151,7 +151,7 @@ def build_price_history_rows(products, today, last_known, corrected_urls=frozens
     sale but not published, so a different or first price is a corrected reading,
     not a price change or a new coffee. `correction` tells the site not to report
     it as one. The same goes for a pack recorded per roast type whose page states
-    no roast type any more.
+    no roast type any more, and for a pack whose old label is gone: it was renamed.
     """
     split_before = {key[:4] for key in last_known if key[4]}
     rows = []
@@ -171,12 +171,15 @@ def build_price_history_rows(products, today, last_known, corrected_urls=frozens
                 key = (slug, url, tier["weight_g"], tier.get("variant") or "", roast_type)
                 observations.setdefault(key, (entry, []))[1].append(tier["price"])
 
+        labels = {key[:4] for key in observations}
+        renamed = {key[:3] for key in last_known if key[:4] not in labels}
         for key, (entry, prices) in observations.items():
             # A split URL's older rows were recorded without a roast type.
             last_price = last_known.get(key, last_known.get((*key[:4], "")))
             if last_price in prices:
                 continue
             lost_roast = last_price is None and not entry.get("roast_type") and key[:4] in split_before
+            renamed_pack = last_price is None and key[:3] in renamed
             _, url, weight_g, variant, roast_type = key
             rows.append(
                 {
@@ -188,7 +191,7 @@ def build_price_history_rows(products, today, last_known, corrected_urls=frozens
                     "name": entry.get("name", ""),
                     "variant": variant,
                     "roast_type": roast_type,
-                    "correction": "1" if url in corrected_urls or lost_roast else "",
+                    "correction": "1" if url in corrected_urls or lost_roast or renamed_pack else "",
                 }
             )
     return rows

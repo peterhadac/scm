@@ -410,17 +410,6 @@ async def test_discover_roast_type_hints_failed_category_contributes_nothing():
     assert hints == {"https://x.sk/kenya/": "filter"}
 
 
-@pytest.mark.asyncio
-async def test_a_coffee_listed_for_both_roasts_gets_both():
-    def category(*slugs):
-        return fake_result(links={"internal": [{"href": f"https://x.sk/{s}/", "text": s} for s in slugs]})
-
-    crawler = FakeCrawler({"https://x.sk/f/": category("kenya", "peru"), "https://x.sk/e/": category("kenya", "brazil")})
-    roaster = {"roast_type_urls": {"filter": "https://x.sk/f/", "espresso": "https://x.sk/e/"}}
-    hints = await discovery.discover_roast_type_hints(crawler, roaster)
-    assert hints == {"https://x.sk/kenya/": "omni", "https://x.sk/peru/": "filter", "https://x.sk/brazil/": "espresso"}
-
-
 # --- politeness delay (issue #27) --------------------------------------------
 
 

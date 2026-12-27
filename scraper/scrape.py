@@ -255,10 +255,9 @@ async def run(
     # shortcut: only the old AI extraction wrote `page_hash`; drop this and the
     # `correction` flag once no entry in products.yaml has that key any more.
     read_by_ai = {e["url"] for e in stored if "page_hash" in e}
-    # Hidden for a missing roast type alone until #373. Published now, even if the shop can't be
-    # read today. They were on sale before, so their first price isn't news.
-    # shortcut: only needed until no entry like that is stored; drop `was_hidden` and the next line then.
-    was_hidden = {e["url"] for e in stored if (e.get("status"), e.get("missing_fields")) == ("incomplete", ["roast_type"])}
+    # On sale before, but not published because a fact was missing: a first price now isn't news.
+    was_hidden = {e["url"] for e in stored if e.get("status") in ("incomplete", "unclear")}
+    # shortcut: hidden for a missing roast type alone until #373; drop this line once no entry like that is stored.
     products = {slug: [publish_without_roast(e) for e in entries] for slug, entries in products.items()}
     statuses = {}
     # Slug-keyed twin of `statuses` (issue #28) — `statuses` stays

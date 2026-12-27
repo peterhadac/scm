@@ -36,7 +36,8 @@ Rules for the Astro site. The data, workflows and test commands are in the root
   - Checkbox: a plain button without Radix. The table has 600+ of them, and Radix slowed it down.
   - RadioGroup: an item with children is a whole card.
   - Table: `containerClassName`, `containerId`, and no padding rule for checkbox cells.
-  - NativeSelect: `containerClassName`. Slider: `thumbProps`. CommandDialog: `commandProps`.
+  - NativeSelect: `containerClassName`. Slider: `thumbProps`, and a touch moves
+    it only on a sideways drag or a tap, so a swipe over it scrolls the page. CommandDialog: `commandProps`.
   - `map.tsx`, `comparison-table.tsx` (both adapted from 21st.dev) and `sparkline.tsx` are not
     shadcn files.
 - **Static by default:** without a `client:*` directive a component renders to plain HTML and ships

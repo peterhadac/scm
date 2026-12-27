@@ -36,13 +36,20 @@ const towns = buildMapData()
 
 // Only towns with room around them are labelled; the rest name themselves
 // on hover and in the list on the map page.
-const LABELS: Record<string, { dx: number; dy: number; anchor: 'start' | 'middle' | 'end'; small?: true }> = {
-  Bratislava: { dx: 30, dy: 2, anchor: 'start' },
-  Žilina: { dx: 0, dy: -22, anchor: 'middle' },
-  Košice: { dx: 18, dy: 12, anchor: 'start' },
-  Prešov: { dx: -24, dy: 6, anchor: 'end', small: true },
-  Trnava: { dx: -20, dy: 6, anchor: 'end', small: true },
-  'Liptovský Mikuláš': { dx: 20, dy: 6, anchor: 'start', small: true },
+const LABELS: Record<string, { side: 'left' | 'right' | 'above'; dy?: number; small?: true }> = {
+  Bratislava: { side: 'right', dy: 0 },
+  Žilina: { side: 'above' },
+  Košice: { side: 'right', dy: 9 },
+  Prešov: { side: 'left', small: true },
+  Trnava: { side: 'left', small: true },
+  'Liptovský Mikuláš': { side: 'right', small: true },
+};
+// Clear of the dot, however many coffees it stands for.
+const labelAt = ({ city, x, y, r }: (typeof towns)[number]) => {
+  const { side, dy = 6 } = LABELS[city];
+  if (side === 'above') return { x, y: y - r - 8, 'text-anchor': 'middle' } as const;
+  const right = side === 'right';
+  return { x: right ? x + r + 7 : x - r - 7, y: y + dy, 'text-anchor': right ? 'start' : 'end' } as const;
 };
 
 const T = {
@@ -92,10 +99,8 @@ const T = {
               <circle class="dot" cx={town.x} cy={town.y} r={town.r} />
               {LABELS[town.city] && (
                 <text
-                  x={town.x + LABELS[town.city].dx}
-                  y={town.y + LABELS[town.city].dy}
-                  text-anchor={LABELS[town.city].anchor}
-                  class:list={['font-display font-bold', LABELS[town.city].small ? 'text-[18px] max-md:hidden' : 'text-[44px] md:text-[24px]']}
+                  {...labelAt(town)}
+                  class:list={['font-display font-bold', LABELS[town.city].small ? 'text-[18px] max-md:hidden' : 'text-[37px] md:text-[24px]']}
                 >
                   {town.city}
                 </text>

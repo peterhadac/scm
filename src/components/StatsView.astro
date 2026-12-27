@@ -136,7 +136,7 @@ const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + 
         ))}
       </div>
       {band.parts.some((p) => !isWide(p, band.parts)) && (
-        <p class="mt-3 mb-0 max-w-[90ch] text-muted-foreground">
+        <p class="mt-3 mb-0 max-w-[60ch] text-muted-foreground">
           {T.also}{' '}
           {band.parts
             .filter((p) => !isWide(p, band.parts))
@@ -144,7 +144,7 @@ const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + 
             .join(', ')}
         </p>
       )}
-      {band.note && <p class="mt-3 mb-0 max-w-[90ch] text-muted-foreground">{band.note}</p>}
+      {band.note && <p class="mt-3 mb-0 max-w-[60ch] text-muted-foreground">{band.note}</p>}
     </section>
   ))
 }

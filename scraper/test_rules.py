@@ -461,7 +461,7 @@ def test_a_landing_page_uses_the_form_of_the_product_it_shows():
 
 def test_a_later_microdata_price_is_not_taken_for_an_unsure_first_one():
     body = '<h1>Kolumbia Huila</h1><div class="product"><b itemprop="price">18</b></div><div><b itemprop="price">45</b></div>'
-    assert read(_visible_price_page(body, body_class="")).gaps != []
+    assert read(_visible_price_page(body, body_class="single-product")).gaps == ["price"]
 
 
 def test_a_card_that_looks_like_the_title_does_not_supply_the_sizes():

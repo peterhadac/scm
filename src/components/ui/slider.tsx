@@ -40,7 +40,10 @@ function Slider({
         touch.current = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY, value: null } : null
       }}
       onPointerMove={(e) => {
-        if (touch.current && Math.abs(e.clientX - touch.current.x) > 8) touch.current = null
+        if (!touch.current) return
+        const across = Math.abs(e.clientX - touch.current.x)
+        // Swipes slant: only a mostly sideways one is a drag.
+        if (across > 8 && across > Math.abs(e.clientY - touch.current.y)) touch.current = null
       }}
       onPointerUp={(e) => {
         const tap = touch.current

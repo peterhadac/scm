@@ -246,21 +246,34 @@ test.describe('with touch', () => {
       const cdp = await page.context().newCDPSession(page);
       const value = () => slider.getAttribute('aria-valuenow');
       const top = () => page.evaluate(() => scrollY);
-      const swipe = async (dx: number, dy: number) => {
+      const swipe = async (dx: number, dy: number, moves = 10) => {
         const box = (await slider.boundingBox())!;
         const at = (part: number) => [{ x: 180 + dx * part, y: box.y + box.height / 2 + dy * part }];
         // Single touches: Chromium's ready-made scroll gesture scrolls nothing on Linux.
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
-        for (let i = 1; i <= 10; i++) {
-          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / 10) });
+        for (let i = 1; i <= moves; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / moves) });
           await page.waitForTimeout(16);
         }
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       };
       const [before, from] = [await value(), await top()];
+      // The page coasts on after a swipe, taking the slider with it.
+      const back = async () => {
+        let last = -1;
+        await expect.poll(async () => last === (last = await top()), { intervals: [150] }).toBe(true);
+        await page.evaluate((y) => scrollTo(0, y), from);
+        await expect.poll(top).toBe(from);
+      };
       await swipe(0, -200);
       await expect.poll(top).toBeGreaterThan(from + 100);
       expect(await value()).toBe(before);
+      // A thumb swipes fast and at a slant.
+      await back();
+      await swipe(80, -200, 4);
+      await expect.poll(top).toBeGreaterThan(from + 100);
+      expect(await value()).toBe(before);
+      await back();
       await swipe(-80, 0);
       await expect.poll(value).not.toBe(before);
       const dragged = await value();

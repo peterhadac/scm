@@ -132,6 +132,8 @@ NON_COFFEE_KEYWORDS = (
     "unroasted",
     "natierk",
     "zavaralo",
+    "tycink",  # raw bars at Coffee Veronia
+    "baby banany",
     "termoska",
     # used goods / gift sets
     "pouzite",

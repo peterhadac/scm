@@ -207,6 +207,13 @@ def test_shopify_tiers_come_from_the_page_itself():
     ]
 
 
+@pytest.mark.parametrize("kind, outcome", [("Čaj", rules.NOT_COFFEE), ("Káva", rules.COFFEE), ("", rules.COFFEE)])
+def test_tea_from_a_coffee_country_is_known_by_the_shops_product_type(kind, outcome):
+    # Like Spojka's MOLI, a green tea from China.
+    meta = '<script>var meta = {"product":{"type":"%s","variants":[]}};</script>' % kind
+    assert read(page("<p>Krajina pôvodu: Čína</p><p>Hmotnosť: 100 g</p>", name="Moli", head=meta)).outcome == outcome
+
+
 def test_shopify_prices_in_another_currency_are_ignored():
     assert normalize.extract_shopify_variations(shopify('[{"price":1450,"public_title":"200g"}]', "USD")) == []
 

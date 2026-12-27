@@ -36,6 +36,7 @@ from normalize import (
     normalize_roast_type,
     parse_multipack,
     parse_weight,
+    shopify_product,
     strip_diacritics,
     woocommerce_variations,
 )
@@ -500,7 +501,8 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
     name = find_name(soup, product, selectors)
     if not name or not is_product_page(soup, product, selectors):
         return PageReading(NOT_COFFEE, name=name)
-    if not is_coffee(name):
+    # Tea can come from a coffee country, and its name needn't say tea. The shop's own product type does.
+    if not is_coffee(name) or not is_coffee(shopify_product(soup).get("type")):
         return PageReading(NOT_COFFEE, name=name)
 
     own = own_content(html, selectors)

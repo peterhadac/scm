@@ -767,19 +767,24 @@ def _name_roast_type(name):
 SHOPIFY_META_RE = re.compile(r"var meta = (?=\{)")
 
 
-def extract_shopify_variations(soup):
-    """Tiers from the `var meta` script on a Shopify product page: every variant's title and price in cents."""
-    scripts = [s.string or "" for s in soup.find_all("script")]
-    # Shopify can price for the visitor's country; only euros are what a Slovak buyer pays.
-    if not any(re.search(r'Shopify\.currency = \{"active":"EUR"', s) for s in scripts):
-        return []
+def shopify_product(soup):
+    """The product in the `var meta` script on a Shopify product page, or {}."""
+    scripts = (s.string or "" for s in soup.find_all("script"))
     found = next(((s, m) for s in scripts if (m := SHOPIFY_META_RE.search(s))), None)
-    if not found:
-        return []
     try:
-        meta, _ = json.JSONDecoder().raw_decode(found[0], found[1].end())
-        variants = meta["product"]["variants"]
+        product = json.JSONDecoder().raw_decode(found[0], found[1].end())[0]["product"] if found else {}
     except (ValueError, KeyError, TypeError):
+        return {}
+    return product if isinstance(product, dict) else {}
+
+
+def extract_shopify_variations(soup):
+    """Tiers of a Shopify product: every variant's title and price in cents."""
+    # Shopify can price for the visitor's country; only euros are what a Slovak buyer pays.
+    if not any(re.search(r'Shopify\.currency = \{"active":"EUR"', s.string or "") for s in soup.find_all("script")):
+        return []
+    variants = shopify_product(soup).get("variants")
+    if not isinstance(variants, list):
         return []
     tiers, seen = [], set()
     for variant in variants:

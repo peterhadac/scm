@@ -16,8 +16,7 @@ function esc(text: string): string {
 
 export const GET: APIRoute = ({ site }) => {
   const digest = buildDigest();
-  const siteUrl = `${site ?? 'https://peterhadac.github.io'}`.replace(/\/$/, '');
-  const pageUrl = `${siteUrl}/scm/this-week/`;
+  const pageUrl = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/this-week/`, site).href;
 
   const items: string[] = [];
   for (const d of digest.drops) {

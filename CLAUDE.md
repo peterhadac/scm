@@ -103,7 +103,8 @@ pnpm check
 - **The scrape's own push starts no workflow:** its commit says `[skip ci]`. So `pages.yml` and
   `e2e.yml` wait for the workflow named "Scrape coffee data" to finish. Rename it in all three files,
   or new data no longer reaches the site.
-- **Alerts are issues:** "Site deploy failing" and "E2E tests failing after scrape", next to the
+- **Alerts are issues:** "Daily scrape failing" (closed by the next good run; a run GitHub never
+  started isn't reported), "Site deploy failing" and "E2E tests failing after scrape", next to the
   scraper's own ("Health and quality checks" in `scraper/CLAUDE.md`).
 
 ## Which roasters belong on the site

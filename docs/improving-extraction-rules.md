@@ -6,7 +6,7 @@ Run from the repo root. Keep `--pages` pointed at one directory outside the repo
 
 1. **Record the baseline.**
    `uv run --directory scraper python compare_rules.py --discover --pages /tmp/pages --report /tmp/before.md`
-   Add `--only NAME` for one shop. Done when the report has a row for every shop you may affect; a rule in `rules.py` or `discovery.py` can affect all of them.
+   It saves the shops' category pages too. Add `--only NAME` for one shop. Done when the report has a row for every shop you may affect; a rule in `rules.py` or `discovery.py` can affect all of them.
 2. **See what the rules saw.**
    `uv run --directory scraper python compare_rules.py --pages /tmp/pages --url URL`
    Done when you can quote the words on the page that state the missing fact. If no words state it, stop: the flag is correct.
@@ -16,7 +16,9 @@ Run from the repo root. Keep `--pages` pointed at one directory outside the repo
    3. An alias in `data/coffee_origins.yaml`, for a region that lies in one country and is not also a variety name (Sidamo is both).
    4. A shared rule in `rules.py`.
 4. **Save the page as a test.** Add it to `scraper/fixtures/` with an expected row in `test_rules.py`. Trim scripts, styles, long marketing text, reviews and contact details. Read the expected facts off the live page, not off the rule's output. Done when the test fails without your change and passes with it.
-5. **Compare again** into `/tmp/after.md` and diff the two reports. Done when every changed line is explained and each new price matches its page.
+5. **Simulate the next scrape** with the old and the new rules, on the saved pages (about a minute, no network):
+   `uv run --directory scraper python compare_versions.py --pages /tmp/pages`
+   It also covers what single pages don't show: roasts taken from category links, and rows that "This week" would report as news. Done when every difference is explained, each new price matches its page, every coffee marked "LEAVES THE SITE" should leave, and the news list is empty or true. Category pages it names as not saved weren't checked: run step 1 again for those shops.
 6. **Changed what is kept or dropped, not only what is read?** Do a full trial run on a copy of the data (about 10 minutes):
    `uv run --directory scraper python scrape.py --data-dir /tmp/trial --flagged-report /tmp/trial/flagged.md`
    Then compare `/tmp/trial/products.yaml` with `data/products.yaml`. Done when you can explain every coffee that left the site.

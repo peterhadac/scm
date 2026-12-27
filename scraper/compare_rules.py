@@ -6,13 +6,12 @@
 Reads every stored URL of the tracked roasters with rules.py and writes a
 Markdown report of what matches, what doesn't, and every page still flagged.
 `--discover` also reads coffees the shop lists now but data/products.yaml doesn't
-have. `--pages` keeps the fetched HTML in DIR and reuses it, so working on a rule
-doesn't hit the shops again. `--url` shows what the rules see on one page.
+have. `--pages` keeps the fetched HTML, category pages included, in DIR and reuses
+it, so working on a rule doesn't hit the shops again. `--url` shows what the rules see on one page.
 """
 
 import argparse
 import asyncio
-import hashlib
 import re
 from collections import Counter
 from datetime import date
@@ -26,15 +25,12 @@ import discovery
 import rules
 import scrape
 import storage
+from saved_pages import SavedListings, page_path
 
 
 ROAST_HINT_RE = re.compile(r"espresso|filter|filtr|omni|prazeni|roast|kapsul|drip|vhodn|priprav")
 # Consecutive failed pages after which a shop is left alone.
 MAX_REFUSALS = 5
-
-
-def page_path(pages_dir, url):
-    return pages_dir / (hashlib.sha1(url.encode()).hexdigest() + ".html")
 
 
 def _tiers(entries):
@@ -99,7 +95,8 @@ async def read_roaster(crawler, roaster, entries, today, pages_dir, discover=Fal
             pages[url] = result.html or ""
             if pages_dir:
                 cached(url).write_text(pages[url])
-    hints = await discovery.discover_roast_type_hints(crawler, roaster, discovery.MAX_PAGES, throttle)
+    listings = SavedListings(pages_dir, crawler) if pages_dir else crawler
+    hints = await discovery.discover_roast_type_hints(listings, roaster, discovery.MAX_PAGES, throttle)
 
     results = []
     for url, stored in by_url.items():

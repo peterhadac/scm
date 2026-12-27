@@ -2,8 +2,11 @@
 
 import json
 
+import pytest
+
 import compare_versions
-import storage
+import discovery
+import rules
 from conftest import FakeCrawler, fake_result
 from saved_pages import SavedListings, page_path
 
@@ -35,13 +38,34 @@ def test_the_next_scrape_is_played_from_saved_pages(tmp_path):
     listing = {"url": f"{SHOP}/filter/", "redirected_url": None, "html": "", "links": {"internal": [{"href": STORED["url"]}]}}
     page_path(tmp_path, f"{SHOP}/filter/").with_suffix(".listing.json").write_text(json.dumps(listing))
     unsaved = dict(STORED, url=f"{SHOP}/kenya/")
-    kept, read, missing = compare_versions.read_roaster(ROASTER, [STORED, unsaved], tmp_path, "2026-12-28")
-    assert (kept[0]["roast_type"], kept[1], read, missing) == ("filter", unsaved, 1, [])
-    storage.validate_entry(kept[0])
+    played = compare_versions.read_roaster(ROASTER, [STORED, unsaved], tmp_path, "2026-12-28")
+    assert (played["kept"][0]["roast_type"], played["kept"][1]) == ("filter", unsaved)
+    assert (played["read"], played["unsaved"], played["missing_listings"]) == (1, [unsaved["url"]], [])
+
+
+@pytest.mark.parametrize("broken", [ValueError("boom"), {"process": "sun-dried"}])
+def test_a_page_the_scrape_would_reject_costs_only_that_coffee(tmp_path, monkeypatch, broken):
+    def read_page(*args):
+        if isinstance(broken, Exception):
+            raise broken
+        return rules.PageReading(rules.COFFEE, [dict(STORED, **broken)], [], "Rwanda")
+
+    monkeypatch.setattr(rules, "read_page", read_page)
+    page_path(tmp_path, STORED["url"]).write_text(PAGE)
+    [kept] = compare_versions.read_roaster(dict(ROASTER, roast_type_urls={}), [STORED], tmp_path, "2026-12-28")["kept"]
+    assert kept == dict(STORED, flagged=["error"])
+
+
+def test_a_link_filter_that_loses_coffees_is_reported(tmp_path, monkeypatch):
+    monkeypatch.setattr(discovery, "looks_like_product_link", lambda url: False)
+    played = compare_versions.read_roaster(dict(ROASTER, roast_type_urls={}), [STORED], tmp_path, "2026-12-28")
+    assert played["filtered"] == [STORED["url"]]
+    report = compare_versions.describe(_played([STORED]), _played([STORED]) | {"filtered": played["filtered"]})
+    assert f"would leave the site**: 1\n- {STORED['url']}" in report
 
 
 def _played(entries, news=()):
-    return {"kept": {"shop": entries}, "news": list(news), "read": 1, "missing_listings": []}
+    return {"kept": {"shop": entries}, "news": list(news), "read": 1, "unsaved": [], "filtered": [], "missing_listings": []}
 
 
 def test_the_report_names_what_leaves_and_what_is_only_news_in_one_version():

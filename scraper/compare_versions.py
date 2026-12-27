@@ -7,6 +7,10 @@ and with this checkout's, and prints what differs: every coffee read or kept
 differently, and price-history rows the "This week" page would report as news.
 Both start from this checkout's data/. Needs no network: fill DIR first with
 `compare_rules.py --pages DIR`. A stored coffee without a saved page stays as it is.
+
+It plays only stored coffees and doesn't look for products in the shops' listings, so a
+newly listed coffee isn't covered. Of a change in discovery.py it checks only whether the
+stored links still pass the link filters: do a full trial run for that.
 """
 
 import argparse
@@ -27,11 +31,12 @@ WORKERS = 3
 
 
 def read_roaster(roaster, stored, pages_dir, today):
-    """(entries the next scrape would keep, saved pages read, category pages that weren't saved)."""
+    """What the next scrape would keep, and what it couldn't be told from."""
     # Imported here, because main() decides which version's modules these are.
     import discovery
     import rules
     import scrape
+    import storage
     from saved_pages import SavedListings, page_path
 
     listings = SavedListings(pages_dir)
@@ -39,16 +44,25 @@ def read_roaster(roaster, stored, pages_dir, today):
     by_url = {}
     for entry in scrape.purge_non_coffee(stored):
         by_url.setdefault(entry["url"], []).append(entry)
-    kept, read = [], 0
+    kept, unsaved = [], []
+    # Without the coffee's own link text, which only the listing has.
+    filtered = [u for u in by_url if not discovery.looks_like_product_link(u) or discovery._is_non_coffee_url(u)]
     for url, priors in by_url.items():
         path = page_path(pages_dir, url)
         if not path.exists():
             kept += priors
+            unsaved.append(url)
             continue
-        read += 1
-        reading = rules.read_page(path.read_text(), url, today, hints.get(url), roaster.get("selectors"))
+        # As in scrape.process_roaster(), which older versions don't offer in parts.
+        try:
+            reading = rules.read_page(path.read_text(), url, today, hints.get(url), roaster.get("selectors"))
+            for entry in reading.entries:
+                storage.validate_entry(entry)
+        except Exception as exc:
+            print(f"WARNING: could not read {url}: {exc.__class__.__name__}: {str(exc)[:200]}", file=sys.stderr)
+            reading = rules.PageReading(rules.UNCLEAR, gaps=["error"], name=next((p.get("name") for p in priors), None))
         kept += scrape.merge_reading(url, priors, reading, today)
-    return kept, read, listings.missing
+    return {"kept": kept, "read": len(by_url) - len(unsaved), "unsaved": unsaved, "filtered": filtered, "missing_listings": listings.missing}
 
 
 def play(version, data, pages_dir, out):
@@ -69,14 +83,14 @@ def play(version, data, pages_dir, out):
             for r in roasters
         ]
         results = [job.result() for job in jobs]
-    kept = {r["slug"]: result[0] for r, result in zip(roasters, results)}
+    kept = {r["slug"]: result["kept"] for r, result in zip(roasters, results)}
     last_known = storage.load_last_known_prices(data / "price_history.csv")
     rows = storage.build_price_history_rows(kept, today, last_known, not_news)
     out.write_text(json.dumps({
         "kept": kept,
         "news": [f"{r['roaster']}: {r['name']}, {r['weight_g']} g {r['variant']} {r['roast_type']}: {r['price']} €" for r in rows if not r["correction"]],
-        "read": sum(result[1] for result in results),
-        "missing_listings": [url for result in results for url in result[2]],
+        "read": sum(result["read"] for result in results),
+        **{key: [url for result in results for url in result[key]] for key in ("unsaved", "filtered", "missing_listings")},
     }))
 
 
@@ -110,10 +124,15 @@ def describe(old, new):
             was, now = ([v for i, v in enumerate(vs) if v not in vs[:i]] for vs in ([e.get(key) for e in side] for side in (a, b)))
             if was != now:
                 lines.append(f"  - {key}: `{was}` -> `{now}`")
+    lost_links = sorted(set(new["filtered"]) - set(old["filtered"]))
     news = [row for row in new["news"] if row not in old["news"]]
     return "\n".join([
         f"{new['read']} saved pages read, {changed} coffees differ. "
         f"On the site: {len(published[0])} -> {len(published[1])}, of which {len(published[0] - published[1])} leave.",
+        f"Not compared, because their page isn't saved: {len(new['unsaved'])} coffees, "
+        f"{len(published[0] & set(new['unsaved']))} of them on the site.",
+        f"Links only this version filters out, so these coffees **would leave the site**: {len(lost_links)}",
+        *(f"- {url}" for url in lost_links),
         f"Category pages not saved, so their roasts are not compared: {len(new['missing_listings'])}",
         *(f"- {url}" for url in new["missing_listings"]),
         "", f"## Only this version reports as news ({len(news)})", "", *(f"- {row}" for row in news),

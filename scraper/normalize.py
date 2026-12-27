@@ -135,6 +135,24 @@ NON_COFFEE_KEYWORDS = (
     "tycink",  # raw bars at Coffee Veronia
     "baby banany",
     "termoska",
+    "tyciniek",
+    "zrna v horkej cokolade",
+    "chocolate milk",
+    # equipment brands and services
+    "nivona",
+    "bialetti",
+    "hario",
+    "loveramics",
+    "comandante",
+    "workshop",
+    "prednask",
+    "kurz pripravy",
+    # empty gift boxes and tea sets, not "krabička" alone: that can be a set of coffees
+    "krabica na",
+    "krabicka na",
+    "krabica duo pack",
+    "krabica four pack",
+    "sypanym cajom",
     # used goods / gift sets
     "pouzite",
     "second hand",

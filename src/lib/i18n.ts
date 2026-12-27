@@ -273,6 +273,7 @@ export const ORIGIN_LABELS: Record<string, Record<Lang, string>> = {
   Thailand: { en: 'Thailand', sk: 'Thajsko' },
   Myanmar: { en: 'Myanmar', sk: 'Mjanmarsko' },
   Laos: { en: 'Laos', sk: 'Laos' },
+  Australia: { en: 'Australia', sk: 'Austrália' },
   'Timor-Leste': { en: 'Timor-Leste', sk: 'Východný Timor' },
   Nepal: { en: 'Nepal', sk: 'Nepál' },
   Zimbabwe: { en: 'Zimbabwe', sk: 'Zimbabwe' },

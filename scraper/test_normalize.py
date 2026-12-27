@@ -1238,10 +1238,25 @@ def test_is_coffee_keeps_coffees_with_tasting_note_words(name):
         "NITRO COLD BREW TONIC",
         "Raw tyčinka Lesná zmes s prírodným jódom SET 10x25g",
         "SUŠENÉ thajské baby banány, 90g",
+        "Pressovar NIVONA NICR 1030",
+        "Bialetti Moka Express – moka kanvička na 1 šálku, čierna, 50 ml",
+        "Hario V60 Glass Brewing Kit – sklenený set na filtrovanú kávu",
+        "Loveramics Egg Espresso podšálka k 80 ml šálke",
+        "Comandante C40 MK4 Nitro Copper Mountain",
+        "SET 10ks detských raw tyčiniek s prírodným jódom",
+        "Home Barista – kurz prípravy kávy",
+        "Drevená darčeková krabica na 1kg kávu",
+        "Darčeková krabička s 2x sypaným čajom previazaná motúzom",
+        "Kávové zrná v horkej čokoláde",
     ],
 )
 def test_is_coffee_drops_drinks_and_gear(name):
     assert normalize.is_coffee(name) is False
+
+
+@pytest.mark.parametrize("name", ["Vianočná krabička SVETLÉ PRAŽENIE", "Darčeková krabička mix 6 káv", "Kolumbia v horkej čokoláde"])
+def test_a_box_of_coffees_or_a_flavour_stays_a_coffee(name):
+    assert normalize.is_coffee(name)
 
 
 @pytest.mark.parametrize(

@@ -417,6 +417,31 @@ def test_free_bag_offer_has_no_weight():
     assert read(page("<p>Hmotnosť: 500 g</p>", name="Colombia Espresso 90+10")).gaps == []
 
 
+def test_free_bag_offer_whose_options_count_the_bags_has_their_whole_weight():
+    # "5+1 (1000g)" is six bags. An option that names only a size may still be one of several bags.
+    tiers = [{"weight_g": 1000, "price": 149.5, "variant": "5+1 ( )"}, {"weight_g": 250, "price": 46.0, "variant": "5+1 ( )"}]
+    assert rules.whole_offers(tiers) == [{"weight_g": 6000, "price": 149.5}, {"weight_g": 1500, "price": 46.0}]
+    assert rules.whole_offers([tiers[0], {"weight_g": 250, "price": 46.0}]) == []
+    assert rules.whole_offers([dict(tiers[0], variant="1+1+1")]) == []
+    reading = read((FIXTURES / "upgates_free_bag.html").read_text())
+    assert facts(reading) == [("Blend", None, "espresso", [(6000, 149.5), (1500, 46.0)])]
+
+
+@pytest.mark.parametrize(
+    "sentence, origin",
+    [
+        ("Jednodruhová 100% arabika z Indie určená pre firmy.", "India"),  # Trip Coffee Roasters
+        ("Vyberte si 100 % arabiku z Brazílie alebo 100 % arabiku z Peru.", None),
+        # Živá káva prints this under every coffee.
+        ("Arabika z afrických hôr sa inak praží ako variety z Brazílie alebo robusty z Vietnamu.", None),
+        ("Zmes troch výberových arabík z Brazílie a robusty Kaapi Royale.", None),
+    ],
+)
+def test_origin_of_a_pure_arabica(sentence, origin):
+    [entry] = read(page(f"<p>{sentence}</p><p>Hmotnosť: 1 kg</p>", name="OFFICE TIME espresso")).entries
+    assert entry["origin"] == origin
+
+
 # --- issue #388 ---------------------------------------------------------------
 
 

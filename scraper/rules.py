@@ -93,6 +93,8 @@ SPECIES_MIX_RE = re.compile(
     r"|\d+ ?% (?:\w+ ){0,2}?(?:robust|canephor)\w*.{1,12}?(?<!\d)\d+ ?% (?:\w+ ){0,2}?arabi[ck]"
     r"|arabi[ck]\w*:? \d+ ?%.{1,5}?robust\w*:? \d+ ?%"
 )
+# "100% arabika z Indie". Without the 100% it can be a general text about coffee or one part of a blend.
+SPECIES_FROM_RE = re.compile(r"(?<!\d)100 ?% (?:arabi[ck]|robust)[a-z]* zo? ([^.,;|]{3,40})")
 PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
 UNIT_LINE_RE = re.compile(r"^(?:kg|gr|g)$", re.I)
 # Several bags sold together: one bag's weight isn't what the price buys.
@@ -100,6 +102,8 @@ SET_RE = re.compile(r"(?<![a-z])(?:set|sada|balik|balicek|trio|duo|kalendar|tast
 # "Espresso Blend 5+1": the size states one bag, the price buys six.
 FREE_BAG_RE = re.compile(r"(?<!\d)\d ?\+ ?1(?!\d)")
 # " - Praženie a balenie: espresso 250g": Upgates appends the chosen variant to the name.
+# A size option that counts the free bag too: "5+1 (1000g)", stored as "5+1 ( )".
+FREE_BAG_OPTION_RE = re.compile(r"(\d) ?\+ ?1 ?(?:\( ?\))?$")
 VARIANT_SUFFIX_RE = re.compile(r"\s+-\s+[^:-]{3,40}:\s.*$")
 # Smaller amounts on a page are brewing doses, not bags.
 MIN_BAG_G = 40
@@ -339,6 +343,9 @@ def find_origin(soup, own, lines, name):
         own_lines = [_fold(line) for line in lines if not WEIGHT_TOKEN_RE.search(line)]
         if _species_mixes([_fold(name)]) or len(_species_mixes(own_lines)) == 1:
             return "Blend", []
+        species_from = {c for line in own_lines for m in SPECIES_FROM_RE.findall(line) for c in _countries_in(m)}
+        if len(species_from) == 1:
+            return species_from.pop(), []
     return None, []
 
 
@@ -408,6 +415,14 @@ def find_tiers(soup, product, selectors=None):
         if tiers:
             return tiers
     return json_ld_tiers(product)
+
+
+def whole_offers(tiers):
+    """The tiers of a "5+1" offer with the weight of all its bags, or none when an option doesn't count them."""
+    counts = [FREE_BAG_OPTION_RE.match(t.get("variant", "")) for t in tiers]
+    if not all(counts):
+        return []
+    return [{"weight_g": t["weight_g"] * (int(m[1]) + 1), "price": t["price"]} for t, m in zip(tiers, counts)]
 
 
 def _own_nodes(page, css, own_ids, selectors=None):
@@ -564,7 +579,9 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
     process = find_process(lines, name)
     roast_type = find_roast(soup, own, name)
     several_bags = FREE_BAG_RE.search(name)
-    tiers = [] if several_bags else find_tiers(soup, product, selectors)
+    tiers = find_tiers(soup, product, selectors)
+    if several_bags:
+        tiers = whole_offers(tiers)
 
     # A cap or a cup has a name and a price too: something must say coffee.
     says_coffee = bool(

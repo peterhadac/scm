@@ -424,8 +424,9 @@ def find_price(soup, own, product, selectors=None):
     if price:
         return price
     own_ids = _woocommerce_ids(soup, _name_node(soup, selectors))
-    tag = next(_own_nodes(soup, "[itemprop=price]", own_ids, selectors), None)
-    if tag:
+    tag = soup.select_one("[itemprop=price]")
+    # When the first one isn't surely the coffee's, a later one isn't either.
+    if tag and tag in _own_nodes(soup, "[itemprop=price]", own_ids, selectors):
         return normalize_price(tag.get("content") or tag.get_text(" ", strip=True))
     return _visible_price(own, own_ids, selectors)
 

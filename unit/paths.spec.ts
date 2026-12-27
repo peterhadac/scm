@@ -32,6 +32,7 @@ test('breadcrumbs follow the menu, and end in the title of a page it does not li
     { label: 'Podľa pôvodu', href: '/origins/' },
     { label: 'Keňa' },
   ]);
+  expect(breadcrumbs('/knowledge/water/', 'sk', 'x')).toEqual([{ label: 'Všetko o káve', href: '/knowledge/' }, { label: 'Voda' }]);
   expect(breadcrumbs('/stats/', 'en', 'Stats')).toEqual([{ label: 'Stats' }]);
 });
 

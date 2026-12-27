@@ -416,3 +416,18 @@ test('the options button sits under the name, also where no roast line separates
   expect(await visibleRows(page).getByRole('button', { name: /^\d+ options/ }).count()).toBeGreaterThan(0);
   expect(beside).toBe(0);
 });
+
+test('a link can filter the table, and the filters go into the address', async ({ page }) => {
+  await page.goto('/scm/map/');
+  await page.locator('main li[id]').getByRole('link', { name: 'Goriffee', exact: true }).click();
+  await expect(page).toHaveURL(/\/scm\/coffees\/\?roaster=Goriffee$/);
+  await expect(page.locator('#result-count')).not.toHaveText('');
+  const roasters = await page.locator('#coffee-table tbody tr').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));
+  expect(new Set(roasters)).toEqual(new Set(['Goriffee']));
+  // The other language keeps the filter.
+  await page.locator('header .lang-switch').first().click();
+  await expect(page).toHaveURL(/\/scm\/sk\/coffees\/\?roaster=Goriffee$/);
+  await expect(page.locator('#result-count')).not.toHaveText('');
+  await page.getByRole('button', { name: 'Zrušiť' }).first().click();
+  await expect(page).toHaveURL(/\/scm\/sk\/coffees\/$/);
+});

@@ -69,6 +69,7 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 | `map` | `RoasterMap.astro` | `lib/mapData.ts` |
 | `stats` | `StatsView.astro` | `lib/stats.ts` |
 | `ai-coffee` | `AiPicker.astro` | `flattenProducts()` in `lib/coffees.ts` |
+| `knowledge/index`, `knowledge/[slug]` | `KnowledgeIndex.astro`, `KnowledgePage.astro` | `GUIDES` in `lib/nav.ts`, `content/docs/**/knowledge/*.mdx` |
 | `about-data` | `content/docs/**/about-data.mdx` | `FieldSpecimen.astro` shows one real record |
 
 - **Data is read at build time**, straight from `data/products.yaml` and `roasters.yaml`. There is
@@ -89,12 +90,16 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 - **This week:** one plate per coffee; `changesByCoffee()` joins its bag sizes, and a coffee sold in
   both roasts counts once. When no shop was read in the last 7 days, the page says so and shows the
   last week that was checked.
+- **Tip ribbon:** `TipRibbon.tsx` asks for a tip on Ko-fi, below the table and on This week.
 - **Map:** every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
   one numbered dot per town. Tiles come from [OpenFreeMap](https://openfreemap.org/), which needs no
   key. `lib/spread.ts` keeps dots from covering each other. Its `gather()`
   groups near towns while the whole country is phone-sized (`GROUP_BELOW_ZOOM`); pressing a group
   zooms to its towns.
-- **About the data** is the only MDX page. It passes `components={mdxComponents}` to `<Content />`,
+- **Knowledge base:** a new guide is one menu item in `lib/nav.ts` (its place there is its place in the
+  reading order) and one MDX file per language. Link to live coffees with a filtered address, such as
+  `/scm/coffees/?process=washed`.
+- **About the data** and the knowledge base are the MDX pages. They pass `components={mdxComponents}` to `<Content />`,
   so Markdown tables render as shadcn Table.
 
 ## Coffee table
@@ -132,6 +137,9 @@ have no value, and never count as "Best value".
 - Search ignores diacritics. Each filter (roaster, origin, process, roast) takes several choices.
 - The roast filter is hidden on the roast-type pages. The decaf page keeps it, since decafs come in
   every roast.
+- **The address holds the filters** (`?roaster=Goriffee&origin=Kenya&q=…&max=6`), on every page with the
+  table: `viewFromSearch()` and `searchFromView()`. Values are the filter keys, and one that no coffee
+  has is ignored. A roaster's name links to its coffees this way (`roasterCoffeesHref()`).
 - The default sort is price per 100 g, cheapest first. Rows with no value stay at the bottom in
   both directions.
 - Applied filters show as removable chips. On desktop only the price limit does, because the filter
@@ -163,7 +171,7 @@ have no value, and never count as "Best value".
 - The table has a hidden caption that names the sort, and coffee links announce that they open in a
   new tab.
 - The report flag is out of the tab order, because one per row would add hundreds of stops. Keyboard
-  users have "Report a problem" in the footer.
+  users have "Report wrong data" in the footer.
 
 **Test hooks:** the e2e suite relies on `.ct-decaf-tag` and on `#result-count`, which must stay empty
 in the server HTML: its text is the sign that the table has hydrated. It counts every match, drawn
@@ -176,7 +184,7 @@ or not.
 - `lib/i18n.ts` holds the table's strings (`UI`) and the display labels for origin, process and roast
   type, keyed by the English value.
 - An inline script in `Layout.astro` stores the language in `localStorage` on the first visit and on
-  a click on `.lang-switch`. On any other load it redirects to the stored language's mirror. Don't
+  a click on `.lang-switch`. On any other load it redirects to the stored language's mirror, with the query string and anchor. Don't
   store it on every load: the page you switch to would send you straight back.
 
 ## Theme

@@ -402,6 +402,10 @@ async def discover_product_urls(crawler, roaster, max_pages=MAX_PAGES, throttle=
     discovered, first_result, pagination_status = await _crawl_listing_links(
         crawler, roaster["scrape_url"], max_pages, throttle
     )
+    # Some shops' listings carry a product's markup and price: never read one as a coffee.
+    listings = {roaster["scrape_url"], *(roaster.get("extra_scrape_urls") or []), *(roaster.get("roast_type_urls") or {}).values()}
+    listings |= {url.rstrip("/") for url in listings} | {url.rstrip("/") + "/" for url in listings}
+    discovered -= listings
     if first_result is None or not first_result.success:
         return None, "failed"
     if visible_html_text_length(first_result.html) < MIN_TEXT_LENGTH:
@@ -438,7 +442,7 @@ async def discover_product_urls(crawler, roaster, max_pages=MAX_PAGES, throttle=
                 "completely — discovery this run is incomplete, reporting 'partial'"
             )
             status = "partial"
-    return discovered, status
+    return discovered - listings, status
 
 
 # PrestaShop product path: /<category>/<id>[-<variant id>]-<slug>.html

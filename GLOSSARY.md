@@ -24,6 +24,11 @@ _Avoid_: AI fallback, re-extraction
 A real coffee for which extraction could not find every required fact. It is flagged for rule improvement and not published; the missing fact is never guessed.
 _Avoid_: Failed product, broken product
 
+**Tracked roaster**:
+A roaster whose shop we read. The others are on the map only, because their shop can't be read automatically.
+_Slovak_: for the others "nedá sa načítať automaticky"
+_Avoid_: not tracked; nesledujeme
+
 ### The coffee and who sells it
 
 **Roaster**:

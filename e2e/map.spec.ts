@@ -48,7 +48,7 @@ test('a town opens its roasters, scraped or not', async ({ page }) => {
   await page.getByRole('button', { name: /^Bratislava: \d+ roasters$/ }).press('Enter');
   const popup = page.getByRole('dialog', { name: 'Bratislava' });
   await expect(popup.getByRole('listitem').filter({ hasText: 'Goriffee' })).toContainText('coffee');
-  await expect(popup.getByRole('listitem').filter({ hasText: 'Kavala' })).toContainText('Not tracked');
+  await expect(popup.getByRole('listitem').filter({ hasText: 'Kavala' })).toContainText('Can’t be read automatically');
   await expect(popup.getByRole('link', { name: 'Kavala' })).toHaveAttribute('href', /kavala/);
   await page.keyboard.press('Escape');
   await expect(popup).toBeHidden();

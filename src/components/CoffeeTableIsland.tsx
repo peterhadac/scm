@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { ArrowUpDownIcon, ArrowUpIcon, ClockAlertIcon, SearchXIcon, XIcon } from 'lucide-react';
 import { cn } from 'cn';
-import { TextLink } from '@/components/TextLink';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,8 +22,10 @@ import {
   groupByCoffee,
   isDataStale,
   isRowStale,
+  searchFromView,
   uniqueOptions,
   unpackRows,
+  viewFromSearch,
   visibleCoffees,
   type FilterKey,
   type SortKey,
@@ -114,9 +115,27 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const isDesktop = useMediaQuery('(min-width: 1024px)', true);
 
   React.useEffect(() => {
+    // The server can't see the query string, so filters from a link apply here.
+    const view = viewFromSearch(window.location.search, rows);
+    setQuery(view.query);
+    setFilters(roastLocked ? { ...view.filters, roast: [] } : view.filters);
+    setLastFilters(view.filters);
+    changeLimit(view.limit);
     setNow(Date.now());
     setReady(true);
-  }, []);
+  }, [rows, roastLocked]);
+
+  // The address follows the filters, so a filtered table can be shared. Not on
+  // every step of a drag: Safari throws after 100 changes in 30 seconds.
+  React.useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => {
+      const { pathname, search, hash } = window.location;
+      const next = searchFromView({ query, filters, limit }, search);
+      if (next !== search) window.history.replaceState(window.history.state, '', pathname + next + hash);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [ready, query, filters, limit]);
 
   // Publishes the toolbar's real height as --ct-toolbar-h, so the sticky
   // column headers can tuck exactly under it (its height varies as it wraps).
@@ -439,11 +458,6 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         onRemove={(id) => toggleCompared(id, false)}
         onClear={() => setCompared([])}
       />
-
-      <p className="m-0 text-xs text-muted-foreground">
-        {t.tipNudge}{' '}
-        <TextLink href="https://ko-fi.com/slovakcoffeemap">{t.tipNudgeLink}</TextLink>
-      </p>
     </div>
   );
 }

@@ -143,7 +143,7 @@ async def test_discover_product_urls_strips_query_string_before_dedup():
     assert status == "ok"
     # Both query-string variants of the listing page collapse to the one bare
     # URL, and the tracked product link loses its query string too.
-    assert discovered == {"https://x.sk/shop", "https://x.sk/rwanda/"}
+    assert discovered == {"https://x.sk/rwanda/"}  # the listing itself is no coffee
 
 
 @pytest.mark.asyncio
@@ -509,6 +509,16 @@ async def test_discover_product_urls_unions_extra_scrape_urls():
     discovered, status = await discovery.discover_product_urls(crawler, roaster)
     assert status == "ok"
     assert discovered == {"https://x.sk/a/", "https://x.sk/b/", "https://x.sk/c/"}
+
+
+@pytest.mark.asyncio
+async def test_discover_product_urls_never_returns_the_roasters_own_listings():
+    # Café Noir's listing states a name and a price, so it was read as a coffee.
+    links = ["https://x.sk/espresso", "https://x.sk/filter/", "https://x.sk/drip/", "https://x.sk/a/"]
+    crawler = FakeCrawler({url: listing_result(links) for url in ("https://x.sk/espresso/", "https://x.sk/filter/")})
+    roaster = _listing_roaster(extra_scrape_urls=["https://x.sk/filter/"], roast_type_urls={"drip-bag": "https://x.sk/drip"})
+    discovered, _ = await discovery.discover_product_urls(crawler, roaster)
+    assert discovered == {"https://x.sk/a/"}
 
 
 @pytest.mark.asyncio

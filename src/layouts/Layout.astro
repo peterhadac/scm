@@ -30,6 +30,9 @@ const T = {
   en: {
     skipToContent: 'Skip to content',
     switchTo: 'Slovensky',
+    coffees: 'Coffee',
+    allCoffees: 'All coffees',
+    bug: 'Report a bug',
     search: 'Search',
     theme: 'Theme',
     menu: 'Menu',
@@ -41,6 +44,9 @@ const T = {
   sk: {
     skipToContent: 'Preskočiť na obsah',
     switchTo: 'English',
+    coffees: 'Káva',
+    allCoffees: 'Všetky kávy',
+    bug: 'Nahlásiť chybu',
     search: 'Hľadať',
     theme: 'Téma',
     menu: 'Menu',
@@ -68,6 +74,9 @@ const crumbs =
   path === '/' || path.startsWith('/404')
     ? []
     : breadcrumbs(path, lang, crumb).map((c) => ({ ...c, href: c.href && `${base}${localePath(c.href, lang)}` }));
+
+// GitHub's bug form (.github/ISSUE_TEMPLATE/bug-report.yml), with this page filled in.
+const bugHref = `https://github.com/peterhadac/scm/issues/new?template=bug-report.yml&page=${encodeURIComponent(new URL(pathname, Astro.site).href)}`;
 
 const goatcounterCode = process.env.GOATCOUNTER_CODE;
 ---
@@ -148,16 +157,17 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
         var skPrefix = BASE + '/sk';
         var path = window.location.pathname;
         var isSk = path === skPrefix || path.indexOf(skPrefix + '/') === 0;
+        // Filters and anchors survive the move to the other language.
+        var rest = window.location.search + window.location.hash;
         var stored = null;
         try { stored = localStorage.getItem(KEY); } catch (e) {}
 
         if (stored === 'sk' && !isSk) {
-          window.location.replace(skPrefix + path.slice(BASE.length));
+          window.location.replace(skPrefix + path.slice(BASE.length) + rest);
           return;
         }
         if (stored === 'en' && isSk) {
-          var rest = path.slice(skPrefix.length);
-          window.location.replace(BASE + (rest || '/'));
+          window.location.replace(BASE + (path.slice(skPrefix.length) || '/') + rest);
           return;
         }
         if (stored === null) {
@@ -167,6 +177,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
         document.addEventListener('click', function (e) {
           var a = e.target && e.target.closest ? e.target.closest('a.lang-switch') : null;
           if (!a) return;
+          a.search = window.location.search;
           var newIsSk = a.getAttribute('hreflang') === 'sk';
           try { localStorage.setItem(KEY, newIsSk ? 'sk' : 'en'); } catch (e3) {}
         });
@@ -189,13 +200,15 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       lang={lang}
       otherLang={otherLang}
       searchIndexHref={`${base}${localePath('/search.json', lang)}`}
-      labels={{ search: T.search, switchTo: T.switchTo, theme: T.theme, menu: T.menu, menuDescription: T.menuDescription, close: T.close }}
+      coffeesHref={`${base}${localePath('/coffees/', lang)}`}
+      bugHref={bugHref}
+      labels={{ coffees: T.coffees, allCoffees: T.allCoffees, bug: T.bug, search: T.search, switchTo: T.switchTo, theme: T.theme, menu: T.menu, menuDescription: T.menuDescription, close: T.close }}
     />
     {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} homeHref={homeHref} labels={{ home: T.home, breadcrumb: T.breadcrumb }} />}
     <main id="content" class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
       <slot />
     </main>
-    <SiteFooter lang={lang} entries={entries} />
+    <SiteFooter lang={lang} entries={entries} bug={{ label: T.bug, href: bugHref }} />
 
     <script is:inline>
       window.addEventListener('load', function () {

@@ -260,6 +260,20 @@
      the trail and each stop lights up as it passes. --i is the stop. A moving
      mask instead of the original's dashes, which a stretched SVG distorts.
      One pass per choice: looping motion would need a pause button. */
+  /* Tip ribbons: two bands drifting past each other. The track holds the text
+     twice, so moving it by half its width loops without a seam. */
+  .t-ribbon {
+    animation: t-ribbon 60s linear infinite;
+  }
+
+  .t-ribbon-back {
+    animation-direction: reverse;
+  }
+
+  a:is(:hover, :focus-visible) .t-ribbon {
+    animation-play-state: paused;
+  }
+
   .t-beam {
     mask: linear-gradient(transparent, #000 40% 60%, transparent) 0 -100% / 100% 50% no-repeat;
     animation: t-beam 600ms linear calc(var(--i) * 700ms + 200ms);
@@ -360,6 +374,12 @@
     translate: 0 0.52em;
     scale: 0.7;
     filter: blur(2px);
+  }
+}
+
+@keyframes t-ribbon {
+  to {
+    translate: -50% 0;
   }
 }
 

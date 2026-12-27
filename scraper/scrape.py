@@ -68,13 +68,14 @@ MASS_DELIST_GUARD_MIN_DROPPED = 3
 # within-roaster fetches are throttled (POLITENESS_DELAY_SECONDS). Kept
 # modest by default: crawl4ai's browser-backed strategy (roasters with
 # `scraper: playwright`) is comparatively heavy per concurrent instance.
-CROSS_ROASTER_CONCURRENCY = 6
+CROSS_ROASTER_CONCURRENCY = 8
 
 # A roaster still running after this long is reported "failed" and keeps its
 # prior entries, so one stuck shop can't use up the job and lose every other
-# roaster's data. Even if all ~31 roasters hit it (6 at a time, 150 min), the
-# run still ends inside scrape.yml's 180-minute timeout.
-ROASTER_TIMEOUT_SECONDS = 25 * 60
+# roaster's data. The slowest takes about 6 minutes. Even if all 87 roasters hit
+# it (8 at a time, 165 min), the run still ends inside scrape.yml's 180-minute
+# timeout.
+ROASTER_TIMEOUT_SECONDS = 15 * 60
 
 # Wait before trying roasters again that couldn't be reached. They were usually
 # throttled (HTTP 429) or timed out early in the run.

@@ -97,9 +97,9 @@ interface Beam {
 }
 const at = (step: number) => ({ '--i': step }) as React.CSSProperties;
 
-// Water, so it is the brew pages' blue: pale on the dark line, deep on the light one.
+// Water, so it is the brew pages' water colour: pale on the dark line, deep on the light one.
 function BeamStop({ step, run }: Beam) {
-  return <span key={run} aria-hidden="true" style={at(step)} className="t-beam-stop pointer-events-none absolute -inset-px rounded-md border-4 border-trail-blue" />;
+  return <span key={run} aria-hidden="true" style={at(step)} className="t-beam-stop pointer-events-none absolute -inset-px rounded-md border-4 border-water" />;
 }
 
 // The way down from one choice to the next: every option still open is a thin
@@ -117,7 +117,7 @@ function Route({ from, to, step, run, className, children }: { from: [number, nu
         <path key={line(to[0])} d={line(to[0])} vectorEffect="non-scaling-stroke" className="t-route stroke-foreground" strokeWidth="5" />
       </svg>
       <svg key={run} aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style={at(step)} className="t-beam absolute inset-0 size-full" fill="none">
-        <path d={line(to[0])} vectorEffect="non-scaling-stroke" className="stroke-[#8fc1f5] dark:stroke-trail-blue" strokeWidth="5" />
+        <path d={line(to[0])} vectorEffect="non-scaling-stroke" className="stroke-[#9cc9c5] dark:stroke-water" strokeWidth="5" />
       </svg>
       {children}
     </div>
@@ -281,7 +281,7 @@ export default function FilterRecipe({ lang, coffees }: { lang: Lang; coffees: R
                 <ol className="m-0 mt-2 flex list-none gap-1 p-0">
                   {recipe.pours.map((p) => (
                     <li key={p.at} className="t-resize min-w-0 basis-0 text-sm tabular-nums" style={{ flexGrow: p.grams }}>
-                      <span className="flex h-10 items-center justify-center bg-trail-blue font-display text-xl font-bold">{p.grams} g</span>
+                      <span className="flex h-10 items-center justify-center bg-water font-display text-xl font-bold">{p.grams} g</span>
                       {clock(p.at)}
                     </li>
                   ))}

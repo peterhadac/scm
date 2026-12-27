@@ -10,8 +10,8 @@ import StaleNote from './StaleNote.astro';
 import { TextLink } from './TextLink';
 import { Badge } from './ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { comparableCoffees, packName, type Coffee } from '../lib/coffeePages';
-import { per100g, safeUrl, type CoffeeRow } from '../lib/coffees';
+import { coffeeJsonLd, comparableCoffees, packName, type Coffee } from '../lib/coffeePages';
+import { per100g, ROAST_NOT_STATED, safeUrl, type CoffeeRow } from '../lib/coffees';
 import { breadcrumbs } from '../lib/nav';
 import { originSlug } from '../lib/origins';
 import type { PricePoint } from '../lib/priceHistory';
@@ -81,7 +81,7 @@ const T = {
 }[lang];
 
 const roasterPath = coffee.path.replace(/[^/]+\/$/, '');
-const roastLabel = (r: CoffeeRow['roast_type'] | null) => localizedRoastType(r, lang) ?? T.unstated;
+const roastLabel = (r: CoffeeRow['roast_type']) => localizedRoastType(r ?? ROAST_NOT_STATED, lang);
 const originLabel = localizedOrigin(main.origin, lang) ?? T.unstated;
 const processLabel = localizedProcess(main.process, lang);
 const blendOf = main.blend_origins?.map((country) => localizedOrigin(country, lang)).join(' + ');
@@ -104,6 +104,7 @@ const reportHref = `https://github.com/peterhadac/scm/issues/new?template=wrong-
   title={T.title(main.name, main.roaster)}
   crumb={main.name}
   parents={[{ ...breadcrumbs('/map/', lang, '')[0], href: '/map/' }, { label: main.roaster, href: roasterPath }]}
+  jsonLd={[coffeeJsonLd(coffee)]}
   description={`${T.title(main.name, main.roaster)}: ${priceText}. ${facts.join(', ')}. ${T.description}`}
 >
   <div class="grid gap-x-16 gap-y-8 lg:grid-cols-[3fr_2fr]">

@@ -5,21 +5,22 @@ import { createHash } from 'node:crypto';
 import {
   coffeesByPrice,
   flattenProducts,
+  isBag,
   loadYaml,
   per100g,
   priceSuspects,
   type CoffeeRow,
   type ProductEntry,
   type Roaster,
-  type RoastType,
 } from './coffees';
 import { fold } from './fold';
+import { LISTED, productJsonLd } from './origins';
 import { firstNames } from './priceHistory';
 
 export interface Pack {
   row: CoffeeRow;
   // More than one when the pack costs the same in each.
-  roasts: (RoastType | null)[];
+  roasts: CoffeeRow['roast_type'][];
   // Probably a scrape error (priceSuspects()).
   unclear: boolean;
 }
@@ -33,7 +34,7 @@ export interface Coffee {
   unclear: boolean;
   soldOut: boolean;
   // null: the shop doesn't state the roast (#373).
-  roasts: (RoastType | null)[];
+  roasts: CoffeeRow['roast_type'][];
   // Lightest first.
   packs: Pack[];
 }
@@ -156,10 +157,10 @@ export function comparableCoffees({ main, unclear, roasts }: Coffee, candidates 
   const ratio = (c: CoffeeRow) => (price ? Math.max(per100g(c) / price, price / per100g(c)) : 1);
   const isNear = (c: CoffeeRow) => c.origin === main.origin && ratio(c) <= 2;
   // Nobody knows the roast: anything sold as a bag of beans.
-  const wanted = roasts.includes(null) ? ['filter', 'espresso', null] : roasts;
+  const matchesRoast = (c: CoffeeRow) => (roasts.includes(null) ? isBag(c) : roasts.includes(c.roast_type));
   const seen = new Set<string>();
   const closest = candidates
-    .filter((c) => c.roaster !== main.roaster && wanted.includes(c.roast_type) && !c.is_decaffeinated === !main.is_decaffeinated)
+    .filter((c) => c.roaster !== main.roaster && matchesRoast(c) && !c.is_decaffeinated === !main.is_decaffeinated)
     .sort((a, b) => Number(isNear(b)) - Number(isNear(a)) || ratio(a) - ratio(b))
     // A coffee sold in both roasts is still one coffee.
     .filter((c) => !seen.has(c.url) && seen.add(c.url));
@@ -169,6 +170,31 @@ export function comparableCoffees({ main, unclear, roasts }: Coffee, candidates 
     others: closest.filter((c) => !isCheaper(c)).slice(0, 2),
   };
 }
+
+// For Layout's `jsonLd`. A sold-out coffee has no offer, and an unclear price
+// isn't part of one.
+export const coffeeJsonLd = ({ main, packs, soldOut }: Coffee) =>
+  productJsonLd(main, soldOut ? [] : packs.filter((p) => !p.unclear).map((p) => p.row));
+
+// The roaster, and its first coffees with their pages here. `address` makes a
+// full address from a path.
+export const roasterJsonLd = ({ name, url, city, coffees }: RoasterPage, address: (path: string) => string) => [
+  {
+    '@type': 'Organization',
+    name,
+    url,
+    ...(city && { address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: 'SK' } }),
+  },
+  ...(coffees.length > 0
+    ? [
+        {
+          '@type': 'ItemList',
+          numberOfItems: coffees.length,
+          itemListElement: coffees.slice(0, LISTED).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.main.name, url: address(c.path) })),
+        },
+      ]
+    : []),
+];
 
 // "250 g, Mletá". Shops write the variant as "Option: value"; one that is only
 // a weight repeats what the pack already says.

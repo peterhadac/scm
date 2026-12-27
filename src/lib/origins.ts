@@ -46,13 +46,42 @@ export function listOrigins(): OriginSummary[] {
 }
 
 // All of a big origin's coffees would add over 100 KB to its page.
-const LISTED = 20;
+export const LISTED = 20;
 
-// schema.org ItemList of Product entries (one per product URL, tiers
-// folded into an AggregateOffer) for one origin's coffees: the first ones on
-// the page, cheapest per 100 g first, with the number of all. The offers link
-// to the roaster's shop, name no seller and claim no availability: we sell
-// nothing, and many shops don't state their stock. A coffee whose price is
+// One coffee as a schema.org Product, the packs we know a price of folded into
+// one offer. It links to the roaster's shop, names no seller and claims no
+// availability: we sell nothing, and many shops don't state their stock.
+export function productJsonLd(coffee: CoffeeRow, packs: CoffeeRow[]) {
+  const prices = packs.map((p) => p.price);
+  const low = Math.min(...prices);
+  const high = Math.max(...prices);
+  const offers =
+    packs.length === 1
+      ? {
+          '@type': 'Offer',
+          price: low.toFixed(2),
+          priceCurrency: 'EUR',
+          url: coffee.url,
+        }
+      : {
+          '@type': 'AggregateOffer',
+          lowPrice: low.toFixed(2),
+          highPrice: high.toFixed(2),
+          priceCurrency: 'EUR',
+          offerCount: packs.length,
+          url: coffee.url,
+        };
+  return {
+    '@type': 'Product',
+    name: coffee.name,
+    url: coffee.url,
+    brand: { '@type': 'Brand', name: coffee.roaster },
+    ...(packs.length > 0 && { offers }),
+  };
+}
+
+// schema.org ItemList for one origin's coffees: the first ones on the page,
+// cheapest per 100 g first, with the number of all. A coffee whose price is
 // unclear is left out.
 export function originJsonLd(origin: string) {
   const byUrl = new Map<string, CoffeeRow[]>();
@@ -65,39 +94,9 @@ export function originJsonLd(origin: string) {
     else byUrl.set(row.url, [row]);
   }
 
-  const items = [...byUrl.values()].slice(0, LISTED).map((tiers, i) => {
-    const first = tiers[0];
-    const prices = tiers.map((t) => t.price);
-    const low = Math.min(...prices);
-    const high = Math.max(...prices);
-    const offers =
-      tiers.length === 1
-        ? {
-            '@type': 'Offer',
-            price: low.toFixed(2),
-            priceCurrency: 'EUR',
-            url: first.url,
-          }
-        : {
-            '@type': 'AggregateOffer',
-            lowPrice: low.toFixed(2),
-            highPrice: high.toFixed(2),
-            priceCurrency: 'EUR',
-            offerCount: tiers.length,
-            url: first.url,
-          };
-    return {
-      '@type': 'ListItem',
-      position: i + 1,
-      item: {
-        '@type': 'Product',
-        name: first.name,
-        url: first.url,
-        brand: { '@type': 'Brand', name: first.roaster },
-        offers,
-      },
-    };
-  });
+  const items = [...byUrl.values()]
+    .slice(0, LISTED)
+    .map((packs, i) => ({ '@type': 'ListItem', position: i + 1, item: productJsonLd(packs[0], packs) }));
 
   return { '@type': 'ItemList', numberOfItems: byUrl.size, itemListElement: items };
 }

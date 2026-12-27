@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { coffeePaths, coffeeSlug, comparableCoffees, listCoffees, listRoasters, packName, type Coffee } from '@/lib/coffeePages';
+import { coffeeJsonLd, coffeePaths, coffeeSlug, comparableCoffees, listCoffees, listRoasters, packName, roasterJsonLd, type Coffee } from '@/lib/coffeePages';
 import type { CoffeeRow } from '@/lib/coffees';
 import { firstNames, priceSteps } from '@/lib/priceHistory';
 import { catalogue, product, withFiles } from './files';
@@ -162,6 +162,36 @@ test('comparable coffees share the roast and decaf, and come from other roasters
   expect(urls(comparableCoffees(coffee({ roasts: [null] }), candidates))).toEqual([[], ['espresso', 'both']]);
   // Without a price of its own nothing can be called cheaper.
   expect(comparableCoffees(coffee({ unclear: true }), [row({ price: 1 })]).cheaper).toEqual([]);
+});
+
+test('structured data offers only what is on sale at a price we trust', () => {
+  const [clear, unclear, soldOut] = withFiles(
+    files([
+      product({ packaging: [{ weight_g: 250, price: 10 }, { weight_g: 500, price: 12 }, { weight_g: 1000, price: 12 }] }),
+      product({ url: 'https://shop.sk/unclear', packaging: [{ weight_g: 250, price: 10 }, { weight_g: 1000, price: 10 }] }),
+      product({ url: 'https://shop.sk/gone', stock_status: 'out-of-stock' }),
+    ]),
+    () => listCoffees().map(coffeeJsonLd),
+  );
+  expect(clear).toEqual({
+    '@type': 'Product',
+    name: 'Kenya AA',
+    url: 'https://shop.sk/kenya',
+    brand: { '@type': 'Brand', name: 'Goriffee' },
+    offers: { '@type': 'Offer', price: '10.00', priceCurrency: 'EUR', url: 'https://shop.sk/kenya' },
+  });
+  expect(unclear).not.toHaveProperty('offers');
+  expect(soldOut).not.toHaveProperty('offers');
+});
+
+test('a roaster’s structured data names 20 coffees at their address here, and counts all', () => {
+  const many = Array.from({ length: 25 }, (_, i) => product({ url: `https://shop.sk/kenya-${i}`, packaging: [{ weight_g: 250, price: 10 + i }] }));
+  const [organization, list] = withFiles(files(many), () => roasterJsonLd(listRoasters()[0], (path) => `https://site.sk${path}`));
+  expect(organization).toMatchObject({ '@type': 'Organization', name: 'Goriffee' });
+  expect(list).toMatchObject({ numberOfItems: 25 });
+  expect(list).toHaveProperty('itemListElement.length', 20);
+  expect((list as { itemListElement: object[] }).itemListElement[0]).toEqual({ '@type': 'ListItem', position: 1, name: 'Kenya AA', url: 'https://site.sk/roasters/goriffee/kenya-0/' });
+  expect(roasterJsonLd(withFiles(files([]), listRoasters)[0], (path) => path)).toHaveLength(1);
 });
 
 test('packName drops the option’s name and a repeated weight', () => {

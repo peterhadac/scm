@@ -19,6 +19,10 @@ export const SHARE_CARDS = {
     en: ['Coffee by origin', 'Colombia', 'Ethiopia'],
     sk: ['Káva podľa pôvodu', 'Kolumbia', 'Etiópia'],
   },
+  roasters: {
+    en: ['Slovak roasters', 'Every coffee', 'Price history'],
+    sk: ['Slovenské pražiarne', 'Každá káva', 'Vývoj ceny'],
+  },
   drinks: {
     en: ['Coffee drinks', 'Filterccino', 'Espresso Cube Tonic'],
     sk: ['Kávové nápoje', 'Filterccino', 'Espresso Cube Tonic'],

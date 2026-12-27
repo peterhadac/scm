@@ -10,8 +10,8 @@ import { TextLink } from './TextLink';
 import { Alert, AlertDescription } from './ui/alert';
 import { Badge } from './ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { readsShop, type Coffee, type RoasterPage } from '../lib/coffeePages';
-import { per100g, safeUrl } from '../lib/coffees';
+import { readsShop, roasterJsonLd, type Coffee, type RoasterPage } from '../lib/coffeePages';
+import { per100g, ROAST_NOT_STATED, safeUrl, type CoffeeRow } from '../lib/coffees';
 import { townSlug } from '../lib/mapData';
 import { breadcrumbs } from '../lib/nav';
 import { originSlug } from '../lib/origins';
@@ -42,9 +42,7 @@ const T = {
     byRoast: 'By roast',
     byOrigin: 'By origin',
     twice: 'A coffee sold in two roasts counts in both.',
-    unstated: 'Not stated',
-    noProcess: 'process not stated',
-    noRoast: 'roast not stated',
+    noProcess: 'Process not stated',
     coffees: 'From the cheapest per 100 g',
     none: 'We list no coffee from this roaster right now.',
     heldBack: (count: string) => `Not listed: ${count} whose page doesn’t state the price, weight, origin or roast.`,
@@ -67,9 +65,7 @@ const T = {
     byRoast: 'Podľa praženia',
     byOrigin: 'Podľa pôvodu',
     twice: 'Káva predávaná v dvoch praženiach sa ráta v oboch.',
-    unstated: 'Neuvedené',
-    noProcess: 'spracovanie neuvedené',
-    noRoast: 'praženie neuvedené',
+    noProcess: 'Spracovanie neuvedené',
     coffees: 'Od najlacnejšej za 100 g',
     none: 'Od tejto pražiarne teraz neuvádzame žiadnu kávu.',
     heldBack: (count: string) => `Nezobrazené: ${count}, lebo stránka e-shopu neuvádza cenu, hmotnosť, pôvod alebo praženie.`,
@@ -91,20 +87,21 @@ const problem =
   : lastRun.status === 'ok' ? null
   : T.partly(day(lastRun.last_run));
 
+const roastLabel = (r: CoffeeRow['roast_type']) => localizedRoastType(r ?? ROAST_NOT_STATED, lang);
 const tally = <K,>(keys: K[]) => [...keys.reduce((n, k) => n.set(k, (n.get(k) ?? 0) + 1), new Map<K, number>())].sort((a, b) => b[1] - a[1]);
 const roasts = tally(coffees.flatMap((c) => c.roasts));
 const spreads = [
-  { title: T.byRoast, parts: roasts.map(([key, n]) => ({ label: localizedRoastType(key, lang) ?? T.unstated, n, href: undefined })) },
+  { title: T.byRoast, parts: roasts.map(([key, n]) => ({ label: roastLabel(key), n, href: undefined })) },
   {
     title: T.byOrigin,
-    parts: tally(coffees.map((c) => c.main.origin)).map(([key, n]) => ({ label: localizedOrigin(key, lang) ?? T.unstated, n, href: `${root}/origins/${originSlug(key)}/` })),
+    parts: tally(coffees.map((c) => c.main.origin)).map(([key, n]) => ({ label: localizedOrigin(key, lang), n, href: `${root}/origins/${originSlug(key)}/` })),
   },
 ];
 const facts = ({ main, roasts: own }: Coffee) =>
   [
     localizedOrigin(main.origin, lang),
     localizedProcess(main.process, lang) ?? T.noProcess,
-    own.map((r) => localizedRoastType(r, lang) ?? T.noRoast).join(' / '),
+    own.map(roastLabel).join(' / '),
     main.is_decaffeinated && ui.decaf,
   ].filter(Boolean).join(' · ');
 ---
@@ -113,6 +110,7 @@ const facts = ({ main, roasts: own }: Coffee) =>
   title={T.title}
   crumb={name}
   parents={[{ ...breadcrumbs('/map/', lang, '')[0], href: '/map/' }]}
+  jsonLd={roasterJsonLd(roaster, (path) => new URL(`${root}${path}`, Astro.site).href)}
   description={coffees.length > 0 ? T.description(count) : `${T.title}. ${T.none}`}
 >
   <div class="grid gap-x-16 gap-y-8 lg:grid-cols-[3fr_2fr]">

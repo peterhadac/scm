@@ -31,8 +31,6 @@ const roasters = Object.fromEntries(listRoasters().map((r) => [r.slug, r.name]))
       </p>
     </div>
     <SignpostPole class="nf-actions flex flex-col gap-3 pt-6 pb-24">
-      {/* Only for a coffee's address: its roaster's page. */}
-      <Signpost data-roaster hidden size="lg" direction="left" class="w-[88%] self-start font-display text-4xl font-extrabold sm:text-5xl" />
       <Signpost href={`${base}/coffees/`} size="lg" class="w-[88%] self-end font-display text-4xl font-extrabold sm:text-5xl">
         <span data-lang-en>All coffees</span>
         <span data-lang-sk hidden>Všetky kávy</span>
@@ -41,6 +39,8 @@ const roasters = Object.fromEntries(listRoasters().map((r) => [r.slug, r.name]))
         <span data-lang-en>Homepage</span>
         <span data-lang-sk hidden>Úvod</span>
       </Signpost>
+      {/* Only for a coffee's address: the script below moves it to the top. */}
+      <Signpost data-roaster hidden size="lg" direction="left" class="w-[88%] self-start font-display text-4xl font-extrabold sm:text-5xl" />
     </SignpostPole>
   </div>
 
@@ -58,7 +58,7 @@ const roasters = Object.fromEntries(listRoasters().map((r) => [r.slug, r.name]))
         el.hidden = false;
       });
       // The two action links, positionally: [coffees, homepage].
-      var links = document.querySelectorAll('.nf-actions a:not([data-roaster])');
+      var links = document.querySelectorAll('.nf-actions a');
       if (links[0]) links[0].setAttribute('href', base + '/sk/coffees/');
       if (links[1]) links[1].setAttribute('href', base + '/sk/');
     })();
@@ -75,6 +75,7 @@ const roasters = Object.fromEntries(listRoasters().map((r) => [r.slug, r.name]))
       plate.href = path.slice(0, path.indexOf('/' + parts[2] + '/') + parts[2].length + 2);
       plate.textContent = name;
       plate.hidden = false;
+      plate.parentElement.prepend(plate);
       var why = document.querySelectorAll('.nf-why span');
       why[0].textContent = name + ' no longer sells this coffee, or we can no longer read its page. Its other coffees are one step away.';
       why[1].textContent = 'Táto káva už nie je v ponuke, alebo sa jej stránka už nedá prečítať. Ďalšie kávy tej istej pražiarne sú o krok ďalej.';

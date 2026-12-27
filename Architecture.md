@@ -49,6 +49,7 @@ Each roaster's run ends with one status. Only `ok` drops coffees, because only t
 - **Origin** is a country from `data/coffee_origins.yaml`, stated on the page or else in the name. Several countries, or a word for a blend without a country, give `Blend`, and the countries the page names go into `blend_origins`. A name and an origin row that disagree are a gap.
 - **Roast type**, in order: a capsule or drip-bag word in the name; the roasts the shop offers as options; espresso or filter in the name; what the page says; the category that lists the coffee, from `roast_type_urls` or the page itself. Grind options never count. An omni roast is listed as both filter and espresso, and a page selling both roasts becomes two entries with the same URL ([ADR 0004](./docs/adr/0004-blends-and-both-roasts.md)).
 - **Process** comes from a label or the name, and stays `null` when neither states it. A method we have no value for is `other`.
+- **Stock** comes only from shop data about this coffee (`find_stock()`): PrestaShop's total, WooCommerce's variations or product class, then schema.org offers in JSON-LD or microdata. A coffee is `out-of-stock` only when every option is. A coffee roasted to order is `in-stock`, because it can be bought. What the page doesn't state stays `null`; an order button alone states nothing.
 - **Other products on the page** are removed before reading (`own_content()`).
 
 ## What is stored

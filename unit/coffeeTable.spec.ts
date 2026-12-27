@@ -6,39 +6,47 @@ import {
   isDataStale,
   isRowStale,
   packRows,
+  priceBins,
   searchFromView,
   uniqueOptions,
   unpackRows,
   viewFromSearch,
   visibleCoffees,
+  type PackData,
   type TableRowData,
 } from '@/lib/coffeeTable';
 import { ROAST_NOT_STATED } from '@/lib/coffees';
 import type { Lang } from '@/lib/i18n';
 
-const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
-  id: `${url}-${over.weight}`,
+const sent = (url: string, over: Partial<PackData> = {}): PackData => ({
   name: url,
   url,
   roaster: 'Goriffee',
   origin: 'Kenya',
-  originLabel: 'Kenya',
   blendComposition: '',
   process: 'washed',
-  processLabel: 'Washed',
-  processVariant: 'washed',
   decaf: false,
-  stockLabel: null,
+  stock: null,
   roast: 'filter',
-  roastLabel: 'Filter',
   variant: '',
   weight: 250,
   price: 10,
-  per100g: 4,
   lastSeen: '2026-03-10',
-  history: null,
+  since: null,
+  moved: null,
   priceUnclear: false,
   best: false,
+  ...over,
+});
+const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
+  ...sent(url),
+  id: `${url}-${over.weight}`,
+  originLabel: 'Kenya',
+  processLabel: 'Washed',
+  processVariant: 'washed',
+  stockLabel: null,
+  roastLabel: 'Filter',
+  per100g: 4,
   ...over,
 });
 
@@ -47,10 +55,24 @@ const show = (rows: TableRowData[], view: Partial<View> = {}, lang: Lang = 'en')
   visibleCoffees(rows, { query: '', filters: NO_FILTERS, limit: null, sort: { key: 'per100g', dir: 'asc' }, ...view }, lang);
 const urls = (rows: TableRowData[], view?: Partial<View>, lang?: Lang) => show(rows, view, lang).map((c) => c.url);
 
-test('packs arrive in the browser unchanged', () => {
-  const rows = [pack('a', { name: 'Quote " & <b>', history: { first: 9, since: '2026-01-01', points: null } }), pack('b', { originLabel: null, weight: null })];
-  expect(unpackRows(packRows(rows))).toEqual(rows);
-  expect(unpackRows(packRows([]))).toEqual([]);
+test('packs arrive in the browser unchanged, with what it can work out itself', () => {
+  const rows = [
+    sent('a', { name: 'Quote " & <b>', since: '2026-01-01', moved: { first: 9, points: '1,2 3,4' } }),
+    sent('a', { name: 'Quote " & <b>', weight: null, stock: 'pre-order' }),
+    sent('b', { origin: '', process: 'anaerobic', roast: ROAST_NOT_STATED }),
+    sent('a'),
+  ];
+  const unpacked = unpackRows(packRows(rows), 'sk');
+  expect(unpacked).toHaveLength(4);
+  unpacked.forEach((row, i) => expect(row).toMatchObject({ ...rows[i] }));
+  expect(unpacked[0]).toMatchObject({ id: '0', originLabel: 'Keňa', processLabel: 'Mokré', processVariant: 'washed', roastLabel: 'Filter', stockLabel: null, per100g: 4 });
+  expect(unpacked[1]).toMatchObject({ id: '1', stockLabel: 'Predobjednávka', per100g: null });
+  expect(unpacked[2]).toMatchObject({ originLabel: null, processLabel: 'Anaeróbne', processVariant: 'process', roastLabel: 'Praženie neuvedené' });
+  expect(unpackRows(packRows([]), 'en')).toEqual([]);
+});
+
+test('the ruler counts prices per half euro, with the dearest in the last bin', () => {
+  expect(priceBins([0.2, 0.5, 0.99, 7], 2)).toEqual([1, 2, 0, 1]);
 });
 
 test('a coffee is one row at its cheapest pack, with every pack as an option', () => {

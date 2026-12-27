@@ -455,3 +455,18 @@ test('a link can filter the table, and the filters go into the address', async (
   await page.getByRole('button', { name: 'Zrušiť' }).first().click();
   await expect(page).toHaveURL(/\/scm\/sk\/coffees\/$/);
 });
+
+test('a link can filter by a roaster whose coffees are not in the server HTML', async ({ page, request }) => {
+  const { coffees } = await (await request.get('/scm/coffees.json')).json();
+  const drawn = await (await request.get('/scm/coffees/')).text();
+  const late = coffees.map((c: { roaster: string }) => c.roaster).find((name: string) => !drawn.includes(`data-roaster="${name}"`) && /^[\w ]+$/.test(name));
+  expect(late).toBeTruthy();
+
+  const address = `/scm/coffees/?${new URLSearchParams({ roaster: late })}`;
+  await gotoTable(page, address);
+  const roasters = await visibleRows(page).evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));
+  expect(new Set(roasters)).toEqual(new Set([late]));
+  // The address follows the filters after 300 ms: it must still name the roaster.
+  await page.waitForTimeout(500);
+  expect(new URL(page.url()).searchParams.get('roaster')).toBe(late);
+});

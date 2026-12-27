@@ -9,6 +9,7 @@ function Slider({
   min = 0,
   max = 100,
   thumbProps,
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
   // Accessible name and value text live on the thumb, the focusable part.
@@ -24,15 +25,38 @@ function Slider({
     [value, defaultValue, min, max]
   )
 
+  // Radix moves the handle the moment a finger lands, even when the finger is
+  // only scrolling the page. So a touch waits until it is a sideways drag or a
+  // tap; the browser cancels it when it turns into a scroll.
+  const touch = React.useRef<{ x: number; value: number[] | null } | null>(null)
+
   return (
     <SliderPrimitive.Root
+      onValueChange={(next) => {
+        if (touch.current) touch.current.value = next
+        else onValueChange?.(next)
+      }}
+      onPointerDown={(e) => {
+        touch.current = e.pointerType === "touch" ? { x: e.clientX, value: null } : null
+      }}
+      onPointerMove={(e) => {
+        if (touch.current && Math.abs(e.clientX - touch.current.x) > 8) touch.current = null
+      }}
+      onPointerUp={() => {
+        const tapped = touch.current?.value
+        touch.current = null
+        if (tapped) onValueChange?.(tapped)
+      }}
+      onPointerCancel={() => {
+        touch.current = null
+      }}
       data-slot="slider"
       defaultValue={defaultValue}
       value={value}
       min={min}
       max={max}
       className={cn(
-        "relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
+        "relative flex w-full touch-pan-y! items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
         className
       )}
       {...props}

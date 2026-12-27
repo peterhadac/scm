@@ -201,13 +201,15 @@ test('the filter recipe follows the three choices', async ({ page }) => {
   await expect(timer.getByText('How many cups?')).toHaveCount(0);
 });
 
-test('enlarged text keeps the header on a phone screen', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 760 });
-  for (const size of ['100%', '125%', '200%']) {
-    await page.goto('/scm/coffees/');
-    await page.addStyleTag({ content: `html { font-size: ${size}; }` });
-    await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeInViewport({ ratio: 1 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+test('enlarged text keeps the header on phone and tablet screens', async ({ page }) => {
+  for (const [path, width] of [['/scm/coffees/', 375], ['/scm/filter-recipe/', 375], ['/scm/coffees/', 768]] as const) {
+    await page.setViewportSize({ width, height: 760 });
+    for (const size of ['100%', '125%', '200%']) {
+      await page.goto(path);
+      await page.addStyleTag({ content: `html { font-size: ${size}; }` });
+      await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} ${width}px ${size}`).toBe(width);
+    }
   }
 });
 
@@ -226,4 +228,59 @@ test('phones never contact Ko-fi, and a blocked Ko-fi breaks nothing', async ({ 
   await page.reload({ waitUntil: 'load' });
   await expect.poll(() => kofi.length).toBe(1);
   expect(errors).toEqual([]);
+});
+
+test.describe('with touch', () => {
+  test.use({ viewport: { width: 375, height: 760 }, hasTouch: true, isMobile: true });
+
+  for (const path of ['/scm/coffees/', '/scm/']) {
+    test(`a swipe over the slider scrolls, a drag and a tap move it: ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const slider = page.getByRole('slider');
+      await slider.scrollIntoViewIfNeeded();
+      await expect(page.locator('astro-island', { has: slider })).not.toHaveAttribute('ssr', '');
+      await page.evaluate(() => {
+        const box = document.querySelector('[role=slider]')!.getBoundingClientRect();
+        scrollBy(0, box.top - 350);
+      });
+      const cdp = await page.context().newCDPSession(page);
+      const value = () => slider.getAttribute('aria-valuenow');
+      const top = () => page.evaluate(() => scrollY);
+      const swipe = async (dx: number, dy: number) => {
+        const box = (await slider.boundingBox())!;
+        await cdp.send('Input.synthesizeScrollGesture', { x: 180, y: box.y + box.height / 2, xDistance: dx, yDistance: dy, gestureSourceType: 'touch' });
+      };
+      const [before, from] = [await value(), await top()];
+      await swipe(0, -200);
+      await expect.poll(top).toBeGreaterThan(from + 100);
+      expect(await value()).toBe(before);
+      await swipe(-80, 0);
+      await expect.poll(value).not.toBe(before);
+      const dragged = await value();
+      const box = (await slider.boundingBox())!;
+      await page.touchscreen.tap(250, box.y + box.height / 2);
+      await expect.poll(value).not.toBe(dragged);
+    });
+  }
+});
+
+test('tabbing back through the table never hides focus behind the sticky bars', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto('/scm/coffees/');
+  await expect(page.locator('#result-count')).not.toHaveText('');
+  await page.locator('#coffee-table tbody tr').nth(30).getByRole('checkbox').focus();
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Shift+Tab');
+    const gap = await page.evaluate(() => document.activeElement!.getBoundingClientRect().top - document.querySelector('#coffee-table thead')!.getBoundingClientRect().bottom);
+    expect(gap, `stop ${i}`).toBeGreaterThanOrEqual(0);
+  }
+});
+
+test('focus shows in high-contrast mode', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/scm/coffees/');
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe('solid');
+  }
 });

@@ -108,7 +108,7 @@ export default function RidgeWalk({ lang, coffees }: { lang: Lang; coffees: Ridg
             'aria-valuetext': `${eur(here.per100g)}, ${here.name}, ${here.roaster}`,
             className: 'opacity-0',
           }}
-          className="absolute inset-0 h-full cursor-ew-resize touch-pan-y [&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:bg-transparent"
+          className="absolute inset-0 h-full cursor-ew-resize [&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:bg-transparent"
         />
       </div>
 

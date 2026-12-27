@@ -5,6 +5,7 @@ changes to read a new page, add that page here so no other shop breaks unseen.
 """
 
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -294,3 +295,67 @@ def _stock_page(*availabilities, all_versions=None):
 def test_a_coffee_is_sold_out_only_when_every_option_is(availabilities, all_versions, expected):
     reading = read(_stock_page(*availabilities, all_versions=all_versions))
     assert [e["stock_status"] for e in reading.entries] == [expected]
+
+
+@pytest.mark.parametrize(
+    "fixture, expected",
+    [
+        # Both bags are sold out; the related coffee is "Skladom".
+        ("stock_shoptet_sold_out", "out-of-stock"),
+        ("stock_shoptet_one_size_left", "in-stock"),
+        # Coffeein: "Vypredané" here, "Skladom" at a related coffee.
+        ("stock_microdata_sold_out", "out-of-stock"),
+        # Kaan: every variation is sold out, the related products are in stock.
+        ("stock_woocommerce_sold_out", "out-of-stock"),
+        # Kaan: "Na objednávku, doručenie 3 - 7 pracovných dní" is roasted to order, so it can be bought.
+        ("stock_woocommerce_to_order", "in-stock"),
+        # A single bag without variations, "Nedostupné"; three of the four related products are in stock.
+        ("stock_woocommerce_no_options", "out-of-stock"),
+        ("upgates", "in-stock"),
+        # Each size has its own offer, and there is none for the coffee as a whole.
+        ("json_ld_sizes", "in-stock"),
+    ],
+)
+def test_reads_stock_from_a_real_page(fixture, expected):
+    reading = read((FIXTURES / f"{fixture}.html").read_text())
+    assert reading.entries and {e["stock_status"] for e in reading.entries} == {expected}
+
+
+@pytest.mark.parametrize("with_weights", [True, False])
+def test_a_sold_out_option_on_upgates_says_nothing_about_the_others(with_weights):
+    html = (FIXTURES / "upgates.html").read_text().replace("schema.org/InStock", "schema.org/OutOfStock")
+    if not with_weights:  # options such as "zrnková" and "mletá"
+        html = re.sub(r"(<option[^>]*>\w+) \d+g", r"\1", html)
+    assert {e["stock_status"] for e in read(html).entries} == {None}
+
+
+@pytest.mark.parametrize(
+    "body_class, block_class, expected",
+    [
+        ("postid-1", "type-product post-1 instock", "in-stock"),
+        ("", "type-product post-1 instock", "in-stock"),
+        ("postid-1", "", None),
+        # Nothing says whose variations they are.
+        ("", "", None),
+    ],
+)
+def test_variations_of_a_related_product_are_not_this_coffees_stock(body_class, block_class, expected):
+    related = """<form data-product_id="2" data-product_variations='[{"is_in_stock": false}]'></form>"""
+    html = page(f"<p>Praženie: filter</p><p>Hmotnosť: 250 g</p>{related}")
+    html = html.replace("<body><main>", f'<body class="{body_class}"><main class="{block_class}">')
+    assert [e["stock_status"] for e in read(html).entries] == [expected]
+
+
+def test_microdata_of_another_product_is_not_this_coffees_stock():
+    def offer(value):
+        return f'<span itemprop="offers"><link itemprop="availability" href="https://schema.org/{value}"></span>'
+
+    def block(inside):
+        return f'<div itemscope itemtype="https://schema.org/Product">{inside}</div>'
+
+    body = "<p>Praženie: filter</p><p>Hmotnosť: 250 g</p>"
+    # Beside the coffee's own block, and inside it.
+    beside = page(body).replace("<main>", f"{block(offer('OutOfStock'))}<main>")
+    inside = page(body).replace("<main>", '<main itemscope itemtype="https://schema.org/Product">')
+    inside = inside.replace("</main>", f"{offer('OutOfStock')}{block(offer('InStock'))}</main>")
+    assert [read(html).entries[0]["stock_status"] for html in (beside, inside)] == [None, "out-of-stock"]

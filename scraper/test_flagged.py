@@ -218,9 +218,10 @@ def test_a_missing_roast_type_never_starts_a_second_price_series():
 async def test_a_coffee_hidden_until_now_is_not_recorded_as_news(monkeypatch, tmp_path):
     paths = {f"{k}_path": tmp_path / k for k in ("roasters", "products", "status", "history")}
     paths["roasters_path"].write_text("roasters:\n- {name: Shop, slug: shop, url: u, scrape_url: u, metadata: {city: X}}\n")
-    storage.save_products({"shop": [INCOMPLETE]}, paths["products_path"])
+    unclear = {"url": "https://x.sk/unclear/", "status": "unclear", "name": "Mix", "missing_fields": ["is_coffee"], "last_seen": "2026-07-14"}
+    storage.save_products({"shop": [INCOMPLETE, unclear]}, paths["products_path"])
     paths["history_path"].write_text(f"{','.join(storage.PRICE_HISTORY_COLUMNS)}\n2026-07-14,shop,{URL},250,7.5,Rwanda,,,\n")
-    today = {"entries": [NOT_STATED, dict(NOT_STATED, url="https://x.sk/new/")]}
+    today = {"entries": [NOT_STATED, dict(NOT_STATED, url="https://x.sk/new/"), dict(NOT_STATED, url=unclear["url"])]}
 
     async def process(crawler, roaster, existing, day):
         # Published before its page is read, so also when the shop can't be.
@@ -235,7 +236,8 @@ async def test_a_coffee_hidden_until_now_is_not_recorded_as_news(monkeypatch, tm
     with open(paths["history_path"], newline="", encoding="utf-8") as f:
         recorded = [(r["url"], r["price"], r["correction"]) for r in csv.DictReader(f)]
     assert recorded[1:] == [
-        (URL, "9.0", "1"), ("https://x.sk/new/", "9.0", ""), (URL, "8.0", ""), ("https://x.sk/new/", "8.0", ""),
+        (URL, "9.0", "1"), ("https://x.sk/new/", "9.0", ""), (unclear["url"], "9.0", "1"),
+        (URL, "8.0", ""), ("https://x.sk/new/", "8.0", ""), (unclear["url"], "8.0", ""),
     ]
 
 

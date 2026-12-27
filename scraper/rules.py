@@ -81,6 +81,18 @@ LABELLED_ADVICE_RE = re.compile(
     r"(?<![a-z])(?:odporucana priprava ?:|ako ju pripravit(?![a-z])).{0,120}?(?<![a-z])"
     r"(?:(?P<espresso>espress|automatick|pakov|moka)|(?P<filter>filt[er]|v60|chemex|aeropress|zalievan|prekvapk))"
 )
+# "Káva je pražená na espresso", "pražíme svetlo predovšetkým na filter", "svetlo pražená na filter aj moderné ovocné espresso".
+# Not "nie je pražená na espresso", nor "pražená a mletá na espresso", which is the grind.
+ROASTED_FOR_RE = re.compile(
+    r"(?<!nie je )(?<!nie )(?<![a-z])praz(?:en[aeiy]|ime)\s+(?:(?!\w*mlet)\w+\s+){0,2}?na\s+(espresso|filter)"
+    r"(\s*(?:,|aj|a|i|alebo)\s+(?:aj\s+)?(?:na\s+)?(?:(?:moderne|tradicne|klasicke|ovocne)\s+){0,2}(?:espresso|filter))?(?![a-z])"
+)
+# "80% Arabika + 20% Robusta", "arabica 80% , robusta 20%", "70% Coffea Arabica a 30% Coffea Canephora".
+SPECIES_MIX_RE = re.compile(
+    r"\d+ ?% (?:\w+ ){0,2}?arabi[ck]\w*.{1,12}?(?<!\d)\d+ ?% (?:\w+ ){0,2}?(?:robust|canephor)"
+    r"|\d+ ?% (?:\w+ ){0,2}?(?:robust|canephor)\w*.{1,12}?(?<!\d)\d+ ?% (?:\w+ ){0,2}?arabi[ck]"
+    r"|arabi[ck]\w*:? \d+ ?%.{1,5}?robust\w*:? \d+ ?%"
+)
 PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
 UNIT_LINE_RE = re.compile(r"^(?:kg|gr|g)$", re.I)
 # Several bags sold together: one bag's weight isn't what the price buys.
@@ -284,6 +296,12 @@ def labelled_values(lines, labels):
     return values
 
 
+def _species_mixes(lines):
+    """The different arabica and robusta shares the lines state. "100% arabica, 0% robusta" isn't a mix."""
+    stated = (re.findall(r"(\d+) ?%", m[0]) for line in lines if (m := SPECIES_MIX_RE.search(line)))
+    return {shares for shares in (tuple(sorted(map(int, s))) for s in stated) if sum(shares) == 100 and shares[0]}
+
+
 def find_origin(soup, own, lines, name):
     """(origin text for normalize_origin, blend component countries)."""
     # "80 % Rwanda" / "20 % Colombia", or a set's "1x ... Costa Rica" lines.
@@ -305,7 +323,9 @@ def find_origin(soup, own, lines, name):
         if countries:
             return ", ".join(countries), countries if len(countries) > 1 else []
     # "Blend dvoch pôvodov, Brazil a Honduras": one sentence stating a composition.
-    for sentence in re.split(r"[.!?|]\s", _fold(own.get_text(" "))):
+    # A line can hold a composition without a full stop. A short one is another coffee's name, one cut off its teaser.
+    long_lines = [_fold(line) for line in lines if len(line) > 40 and not line.rstrip().endswith(("…", "..."))]
+    for sentence in [*re.split(r"[.!?|]\s", _fold(own.get_text(" "))), *long_lines]:
         if BLEND_SENTENCE_RE.search(sentence) and len(sentence) < 400:
             countries = _countries_in(sentence)
             if len(countries) > 1:
@@ -314,6 +334,11 @@ def find_origin(soup, own, lines, name):
         countries = _countries_in(_fold(_page_title(soup)))
         if len(countries) == 1:
             return countries[0], []
+        # Two species mixed are a blend, whatever the countries. Several different mixes belong to several coffees.
+        # A line with a bag size is a product's name, maybe another one's.
+        own_lines = [_fold(line) for line in lines if not WEIGHT_TOKEN_RE.search(line)]
+        if _species_mixes([_fold(name)]) or len(_species_mixes(own_lines)) == 1:
+            return "Blend", []
     return None, []
 
 
@@ -334,6 +359,9 @@ def find_roast(soup, own, name):
     if stated:
         return stated
     text = _fold(own.get_text(" "))
+    roasted_for = {"omni" if both else roast for roast, both in ROASTED_FOR_RE.findall(text)}
+    if len(roasted_for) == 1:
+        return roasted_for.pop()
     advised = set(RECOMMENDED_RE.findall(text))
     if len(advised) == 1:
         return {"espress": "espresso", "filt": "filter"}[advised.pop()]

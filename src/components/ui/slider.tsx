@@ -28,7 +28,7 @@ function Slider({
   // Radix moves the handle the moment a finger lands, even when the finger is
   // only scrolling the page. So a touch waits until it is a sideways drag or a
   // tap; the browser cancels it when it turns into a scroll.
-  const touch = React.useRef<{ x: number; value: number[] | null } | null>(null)
+  const touch = React.useRef<{ x: number; y: number; value: number[] | null } | null>(null)
 
   return (
     <SliderPrimitive.Root
@@ -37,15 +37,15 @@ function Slider({
         else onValueChange?.(next)
       }}
       onPointerDown={(e) => {
-        touch.current = e.pointerType === "touch" ? { x: e.clientX, value: null } : null
+        touch.current = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY, value: null } : null
       }}
       onPointerMove={(e) => {
         if (touch.current && Math.abs(e.clientX - touch.current.x) > 8) touch.current = null
       }}
-      onPointerUp={() => {
-        const tapped = touch.current?.value
+      onPointerUp={(e) => {
+        const tap = touch.current
         touch.current = null
-        if (tapped) onValueChange?.(tapped)
+        if (tap?.value && Math.abs(e.clientY - tap.y) <= 8) onValueChange?.(tap.value)
       }}
       onPointerCancel={() => {
         touch.current = null

@@ -248,7 +248,14 @@ test.describe('with touch', () => {
       const top = () => page.evaluate(() => scrollY);
       const swipe = async (dx: number, dy: number) => {
         const box = (await slider.boundingBox())!;
-        await cdp.send('Input.synthesizeScrollGesture', { x: 180, y: box.y + box.height / 2, xDistance: dx, yDistance: dy, gestureSourceType: 'touch' });
+        const at = (part: number) => [{ x: 180 + dx * part, y: box.y + box.height / 2 + dy * part }];
+        // Single touches: Chromium's ready-made scroll gesture scrolls nothing on Linux.
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+        for (let i = 1; i <= 10; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / 10) });
+          await page.waitForTimeout(16);
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       };
       const [before, from] = [await value(), await top()];
       await swipe(0, -200);

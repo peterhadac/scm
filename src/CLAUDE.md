@@ -127,9 +127,9 @@ tested by `pnpm test:unit`.
 - One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and
   the price limit all use that pack. "N options" opens every pack that matches the filters.
 - `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering.
-- Only 60 rows are drawn at first (`ROWS_AT_A_TIME`), in the server HTML too. More follow as the end
-  comes near, or with the "Show more" button. Search, filters and sorting always cover every coffee.
-  All 650 at once kept a slow phone busy for 4 seconds.
+- The table shows one page of 15 coffees, in the server HTML too. Below it, visitors choose 15, 30, 60,
+  100 or all (`PAGE_SIZES`) and turn pages. A new search, filter or sort starts at the first page; they
+  always cover every coffee. All 650 at once kept a slow phone busy for 4 seconds, so never by default.
 - Keep the data small. `packRows()` sends one list per field and a value repeated from pack to pack only
   once, so keep a coffee's packs next to each other. `unpackRows()` adds what the browser can work out:
   labels and the price per 100 g. A list of numbers in the island's props goes as JSON text, because
@@ -191,8 +191,8 @@ have no value, and never count as "Best value".
   users have "Report wrong data" in the footer.
 
 **Test hooks:** the e2e suite relies on `.ct-decaf-tag` and on `#result-count`, which must stay empty
-in the server HTML: its text is the sign that the table has hydrated. It counts every match, drawn
-or not.
+in the server HTML: its text is the sign that the table has hydrated. It counts every match, on
+this page or not.
 
 ## Languages
 

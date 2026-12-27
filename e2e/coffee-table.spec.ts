@@ -9,17 +9,15 @@ import { test, expect, type Page } from '@playwright/test';
 const visibleRows = (page: Page) =>
   page.locator('#coffee-table tbody tr:not([hidden])');
 
-// How many coffees match, drawn or not.
+// How many coffees match, on this page or not.
 const matching = async (page: Page) => parseInt(await page.locator('#result-count').innerText(), 10);
 
-// The table draws 60 rows and adds more on the way down; this draws them all.
+// The table shows 15 coffees a page; this puts them all on one.
 async function showAll(page: Page) {
   const total = await matching(page);
-  await expect(async () => {
-    const more = page.locator('#show-more');
-    if (await more.count()) await more.evaluate((button: HTMLElement) => button.click());
-    expect(await visibleRows(page).count()).toBe(total);
-  }).toPass({ intervals: [50] });
+  const size = page.locator('#page-size');
+  if (await size.count()) await size.selectOption({ index: 4 });
+  await expect(visibleRows(page)).toHaveCount(total, { timeout: 15_000 });
 }
 
 // Phones keep the filters in a sheet; on desktop they are in the toolbar.
@@ -56,23 +54,49 @@ test('table renders rows from products.yaml', async ({ page }) => {
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
 });
 
-test('the table starts short and grows while scrolling, by itself', async ({ page }) => {
+test('the table shows 15 coffees a page, or as many as chosen', async ({ page }) => {
   await gotoTable(page, '/scm/coffees/');
   const total = await matching(page);
   expect(total).toBeGreaterThan(120);
-  expect(await visibleRows(page).count()).toBe(60);
-  // Read by screen readers, for whom the rows not drawn yet don't exist.
+  const rows = visibleRows(page);
+  const range = page.locator('#page-range');
+  await expect(rows).toHaveCount(15);
+  await expect(range).toHaveText(`1–15 of ${total}`);
+  await expect(page.locator('#previous-page')).toBeDisabled();
+  // Read by screen readers, for whom the rows on other pages don't exist.
   await expect(page.locator('#coffee-table')).toHaveAttribute('aria-rowcount', String(total + 1));
-  await page.locator('#show-more').scrollIntoViewIfNeeded();
-  await expect.poll(() => visibleRows(page).count()).toBeGreaterThan(60);
 
-  // Sorting covers every coffee, not only the ones drawn.
+  // The next page goes on where this one ended, from the top of the table.
+  await page.locator('#next-page').click();
+  await expect(range).toHaveText(`16–30 of ${total}`);
+  await expect(rows.first()).toHaveAttribute('aria-rowindex', '17');
+  await expect(rows.first()).toBeInViewport();
+  await expect(page.locator('#coffee-table')).toBeFocused();
+  const gap = await page.evaluate(
+    () => document.querySelector('#coffee-table tbody tr')!.getBoundingClientRect().top - document.querySelector('#coffee-table thead')!.getBoundingClientRect().bottom,
+  );
+  expect(gap).toBeGreaterThanOrEqual(-1);
+
+  // A bigger page keeps the coffee that was at the top.
+  await page.locator('#page-size').selectOption('60');
+  await expect(rows).toHaveCount(60);
+  await expect(range).toHaveText(`1–60 of ${total}`);
+  await page.locator('#next-page').click();
+  await expect(range).toHaveText(`61–120 of ${total}`);
+
+  // A smaller page doesn't leave the visitor in the footer.
+  await page.locator('#page-size').selectOption('15');
+  await expect(range).toHaveText(`61–75 of ${total}`);
+  await expect(rows.first()).toBeInViewport();
+  await page.locator('#page-size').selectOption('60');
+
+  // Sorting covers every coffee, not only this page, and starts over.
   await page.locator('button[data-sort="per100g"]').first().click();
-  const dearest = Number(await visibleRows(page).first().getAttribute('data-per100g'));
+  await expect(range).toHaveText(`1–60 of ${total}`);
+  const dearest = Number(await rows.first().getAttribute('data-per100g'));
   await showAll(page);
-  const prices = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => Number((tr as HTMLElement).dataset.per100g)));
-  expect(dearest).toBe(Math.max(...prices));
-  await expect(page.locator('#show-more')).toHaveCount(0);
+  await expect(page.locator('#next-page')).toBeDisabled();
+  expect(dearest).toBe(Math.max(...(await shownPrices(page))));
 });
 
 test('origin filter narrows rows to the selected origin only', async ({ page }) => {
@@ -125,6 +149,7 @@ test('Slovak locale renders the table and filters still match on English keys', 
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
 
   const [firstOrigin] = await choose(page, 'origin');
+  await showAll(page);
 
   const rows = visibleRows(page);
   expect(await rows.count()).toBeGreaterThan(0);
@@ -152,12 +177,13 @@ test('a filter takes several choices, found without diacritics', async ({ page }
   await gotoTable(page, '/scm/sk/coffees/');
   await choose(page, 'origin', 'Colombia', 'Ethiopia');
   await expect(page.locator('#filter-origin')).toContainText('+1');
+  await showAll(page);
   const origins = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.origin));
   expect([...new Set(origins)].sort()).toEqual(['Colombia', 'Ethiopia']);
 
   await page.locator('#filter-origin').click();
   await page.keyboard.type('brazilia');
-  await expect(page.getByRole('option')).toHaveText(['Brazília']);
+  await expect(page.locator('[data-slot="popover-content"] [role="option"]')).toHaveText(['Brazília']);
 });
 
 for (const [name, width] of [['desktop', 1280], ['phone', 390]] as const) {
@@ -306,6 +332,14 @@ test('dragging the price ruler limits the table, and its chip lifts the limit', 
   await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
 });
 
+test('the handle lifts a limit from a link that is beyond the end of the ruler', async ({ page }) => {
+  await gotoTable(page, '/scm/coffees/?max=500');
+  const handle = page.getByRole('slider');
+  await expect(handle).toHaveAttribute('aria-valuetext', /500/);
+  await handle.press('End');
+  await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
+});
+
 test('the price limit works from the keyboard and with Clear', async ({ page }) => {
   await gotoTable(page, '/scm/sk/coffees/');
   const total = await matching(page);
@@ -316,7 +350,7 @@ test('the price limit works from the keyboard and with Clear', async ({ page }) 
   await expect.poll(() => matching(page)).toBe(total);
 });
 
-test('sorting glides the rows, but not under reduced motion', async ({ page }) => {
+test('sorting glides the rows, but not under reduced motion', async ({ page, request }) => {
   const runningAfterSort = () =>
     page.evaluate(() => {
       document.querySelector<HTMLElement>('button[data-sort="name"]')!.click();
@@ -331,7 +365,17 @@ test('sorting glides the rows, but not under reduced motion', async ({ page }) =
         ),
       );
     });
-  await gotoTable(page, '/scm/coffees/decaf/');
+  // All on one page before and after the sort: several rows glide.
+  const { coffees } = await (await request.get('/scm/coffees.json')).json();
+  const urls: Record<string, Set<string>> = {};
+  for (const c of coffees) (urls[c.roaster] ??= new Set()).add(c.url);
+  const roaster = Object.keys(urls).find((name) => urls[name].size >= 8 && urls[name].size <= 15)!;
+  await gotoTable(page, `/scm/coffees/?${new URLSearchParams({ roaster })}`);
+  await expect(page.locator('#page-size')).toHaveCount(0);
+  expect(await runningAfterSort()).toBeGreaterThan(1);
+
+  // Another page of coffees after the sort: a cross-fade.
+  await gotoTable(page, '/scm/coffees/');
   expect(await runningAfterSort()).toBeGreaterThan(0);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -446,6 +490,7 @@ test('a link can filter the table, and the filters go into the address', async (
   await page.locator('main li[id]').getByRole('link', { name: 'Goriffee', exact: true }).click();
   await expect(page).toHaveURL(/\/scm\/coffees\/\?roaster=Goriffee$/);
   await expect(page.locator('#result-count')).not.toHaveText('');
+  await showAll(page);
   const roasters = await page.locator('#coffee-table tbody tr').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));
   expect(new Set(roasters)).toEqual(new Set(['Goriffee']));
   // The other language keeps the filter.
@@ -464,6 +509,7 @@ test('a link can filter by a roaster whose coffees are not in the server HTML', 
 
   const address = `/scm/coffees/?${new URLSearchParams({ roaster: late })}`;
   await gotoTable(page, address);
+  await showAll(page);
   const roasters = await visibleRows(page).evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));
   expect(new Set(roasters)).toEqual(new Set([late]));
   // The address follows the filters after 300 ms: it must still name the roaster.

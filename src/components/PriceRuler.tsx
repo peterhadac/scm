@@ -5,8 +5,9 @@ import { UI, formatEur, type Lang } from '@/lib/i18n';
 
 // "What should this cost?", and the answer to "what will I pay?": how
 // many coffees cost what per 100 g, with a handle that sets the most you'd
-// pay. The ruler starts at zero and has the same length on every page, so the
-// bars visibly move between, say, espresso and decaf.
+// pay. The ruler starts at zero and has the same length on nearly every page, so
+// the bars visibly move between, say, espresso and decaf. The last bar holds
+// every dearer coffee too (rulerEnd).
 export interface RulerData {
   // €/100 g of this page's coffees, cheapest first.
   prices: number[];
@@ -77,7 +78,9 @@ export function PriceRuler({ lang, prices, others, max, limit, onLimitChange }: 
           // Wider than the ruler by half a handle on each side, so the
           // handle's middle lands exactly on the price it stands for.
           <Slider
-            value={[limit ?? max]}
+            // A link can hold a limit beyond the ruler's end. One step short of
+            // it, so that moving to the end still lifts the limit.
+            value={[limit === null ? max : Math.min(limit, max - 0.1)]}
             onValueChange={([value]) => onLimitChange(value >= max ? null : value)}
             max={max}
             step={0.1}
@@ -101,7 +104,7 @@ export function PriceRuler({ lang, prices, others, max, limit, onLimitChange }: 
             className={`absolute top-0.5 whitespace-nowrap ${m === max ? '-translate-x-full' : m > 0 ? '-translate-x-1/2' : ''}`}
             style={{ left: `${(m / max) * 100}%` }}
           >
-            {lang === 'sk' ? `${m} €` : `€${m}`}
+            {lang === 'sk' ? `${m}${m === max ? '+' : ''} €` : `€${m}${m === max ? '+' : ''}`}
           </span>
         ))}
       </div>

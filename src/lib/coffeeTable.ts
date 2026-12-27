@@ -110,6 +110,14 @@ export const isRowStale = (r: TableRowData, lastUpdated: string, now: number) =>
   daysSince(r.lastSeen, now) > ROW_STALE_AFTER_DAYS &&
   (!isDataStale(lastUpdated, now) || r.lastSeen < lastUpdated);
 
+// Where the price ruler ends: the next €5 above all but the dearest 1% (at least
+// one), so a few rarities don't squeeze every other coffee into its first inch.
+export function rulerEnd(cheapestFirst: number[]): number {
+  const n = cheapestFirst.length;
+  const last = cheapestFirst[Math.max(0, n - 1 - Math.ceil(n / 100))] ?? 0;
+  return Math.max(5, Math.ceil(last / 5) * 5);
+}
+
 // How many prices fall in each €0.50 of the price ruler; the last bin takes
 // everything dearer.
 export function priceBins(prices: number[], max: number): number[] {

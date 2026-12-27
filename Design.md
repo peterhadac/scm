@@ -48,7 +48,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 
 | Page | Shape |
 |---|---|
-| Coffee tables, single origins | One short band with a price ruler from €0, drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
+| Coffee tables, single origins | One short band with a price ruler from €0 to where all but the dearest 1% end (the last bar holds those), drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
 | Origins | The coffee belt, cropped just past the tropics; on phones it folds into three strips |
 | Drinks | One glass stays in view and fills as you scroll: each step pours its ingredient, and the finished drink points to the beans |
 | Brew methods | Coffee and water drawn to true scale; the method as a brewer that works through its steps as you scroll; a timer that counts up along the recipe's own steps while the poured water rises through it |
@@ -97,7 +97,7 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Result count, Clear button | Text swap soft | `t-soft`, re-key to replay |
 | Filter count | Notification badge | `t-pop` |
 | Filter chips | Chip add and remove | `t-chip-wrap` + `t-chip` |
-| Sorting | Table sort reorder | `CoffeeTableIsland.tsx`; a cross-fade above 50 rows |
+| Sorting | Table sort reorder | `CoffeeTableIsland.tsx`; a cross-fade above 50 rows, or when the page gets other coffees |
 | Outbound arrow | Learn more hover | `t-learn-arrow` |
 | Signpost plates, origin countries, town dots | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Homepage call to action | Button press and hover | `t-press` |

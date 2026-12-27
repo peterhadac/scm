@@ -137,19 +137,17 @@ NON_COFFEE_KEYWORDS = (
     "termoska",
     "tyciniek",
     "zrna v horkej cokolade",
-    "chocolate milk",
+    "chocolate milk gastro",
     # equipment brands and services
     "nivona",
     "bialetti",
     "hario",
     "loveramics",
-    "comandante",
-    "workshop",
+    "comandante c40",
+    "latte art workshop",
     "prednask",
     "kurz pripravy",
-    # empty gift boxes and tea sets, not "krabička" alone: that can be a set of coffees
-    "krabica na",
-    "krabicka na",
+    # empty gift boxes and tea sets
     "krabica duo pack",
     "krabica four pack",
     "sypanym cajom",
@@ -177,6 +175,8 @@ NON_COFFEE_STEM_RE = _words_re(NON_COFFEE_KEYWORDS, end="")
 NON_COFFEE_WORD_RE = _words_re(NON_COFFEE_WORDS)
 NON_COFFEE_FOOD_RE = _words_re(NON_COFFEE_FOOD_WORDS)
 COFFEE_WORD_RE = _words_re(COFFEE_WORDS)
+# "Krabička na 3x 200g kávy" is an empty box. Without the number it can be a set of coffees.
+EMPTY_BOX_RE = re.compile(r"(?<![a-z])krabic(?:a|ka)(?: [a-z]+)? na \d")
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -762,7 +762,7 @@ def is_coffee(name):
     if not name:
         return True
     lowered = strip_diacritics(name.replace("\xa0", " ").lower())
-    if NON_COFFEE_STEM_RE.search(lowered) or NON_COFFEE_WORD_RE.search(lowered):
+    if NON_COFFEE_STEM_RE.search(lowered) or NON_COFFEE_WORD_RE.search(lowered) or EMPTY_BOX_RE.search(lowered):
         return False
     if NON_COFFEE_FOOD_RE.search(lowered):
         return bool(COFFEE_WORD_RE.search(lowered) or _countries_in(lowered))

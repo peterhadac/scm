@@ -1254,9 +1254,19 @@ def test_is_coffee_drops_drinks_and_gear(name):
     assert normalize.is_coffee(name) is False
 
 
-@pytest.mark.parametrize("name", ["Vianočná krabička SVETLÉ PRAŽENIE", "Darčeková krabička mix 6 káv", "Kolumbia v horkej čokoláde"])
+@pytest.mark.parametrize("name", [
+    "Vianočná krabička SVETLÉ PRAŽENIE", "Darčeková krabička mix 6 káv", "Kolumbia v horkej čokoláde",
+    "Krabička našich najlepších káv 4x100g", "Darčeková krabica Najobľúbenejšie kávy", "Vianočná krabička na espresso",
+    "Brazil Santos – chocolate milk & hazelnut", "Workshop Blend",
+])
 def test_a_box_of_coffees_or_a_flavour_stays_a_coffee(name):
     assert normalize.is_coffee(name)
+
+
+def test_words_that_only_look_like_a_country():
+    assert normalize._countries_in("indie blend") == []
+    assert normalize._countries_in("zmes z brazilie, ako v kaviarnach v australii") == ["Brazil"]
+    assert normalize._countries_in("arabika z brazilie a indie") == ["Brazil", "India"]
 
 
 @pytest.mark.parametrize(

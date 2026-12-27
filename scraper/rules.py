@@ -94,16 +94,16 @@ SPECIES_MIX_RE = re.compile(
     r"|arabi[ck]\w*:? \d+ ?%.{1,5}?robust\w*:? \d+ ?%"
 )
 # "100% arabika z Indie". Without the 100% it can be a general text about coffee or one part of a blend.
-SPECIES_FROM_RE = re.compile(r"(?<!\d)100 ?% (?:arabi[ck]|robust)[a-z]* zo? ([^.,;|]{3,40})")
+SPECIES_FROM_RE = re.compile(r"(?<!\d)100 ?% (?:arabi[ck]|robust)[a-z]* (zo? [^.;|]{3,120})")
 PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
 UNIT_LINE_RE = re.compile(r"^(?:kg|gr|g)$", re.I)
 # Several bags sold together: one bag's weight isn't what the price buys.
 SET_RE = re.compile(r"(?<![a-z])(?:set|sada|balik|balicek|trio|duo|kalendar|tasting pack|box)(?![a-z])")
 # "Espresso Blend 5+1": the size states one bag, the price buys six.
 FREE_BAG_RE = re.compile(r"(?<!\d)\d ?\+ ?1(?!\d)")
-# " - Praženie a balenie: espresso 250g": Upgates appends the chosen variant to the name.
 # A size option that counts the free bag too: "5+1 (1000g)", stored as "5+1 ( )".
 FREE_BAG_OPTION_RE = re.compile(r"(\d) ?\+ ?1 ?(?:\( ?\))?$")
+# " - Praženie a balenie: espresso 250g": Upgates appends the chosen variant to the name.
 VARIANT_SUFFIX_RE = re.compile(r"\s+-\s+[^:-]{3,40}:\s.*$")
 # Smaller amounts on a page are brewing doses, not bags.
 MIN_BAG_G = 40
@@ -329,11 +329,12 @@ def find_origin(soup, own, lines, name):
     # "Blend dvoch pôvodov, Brazil a Honduras": one sentence stating a composition.
     # A line can hold a composition without a full stop. A short one is another coffee's name, one cut off its teaser.
     long_lines = [_fold(line) for line in lines if len(line) > 40 and not line.rstrip().endswith(("…", "..."))]
-    for sentence in [*re.split(r"[.!?|]\s", _fold(own.get_text(" "))), *long_lines]:
-        if BLEND_SENTENCE_RE.search(sentence) and len(sentence) < 400:
-            countries = _countries_in(sentence)
-            if len(countries) > 1:
-                return "Blend", countries
+    sentences = [*re.split(r"[.!?|]\s", _fold(own.get_text(" "))), *long_lines]
+    stated = [_countries_in(s) for s in sentences if BLEND_SENTENCE_RE.search(s) and len(s) < 400]
+    stated = [countries for countries in stated if len(countries) > 1]
+    if stated:
+        # The first can name only some of the countries. One that lacks any of them is about another coffee, e.g. in a review.
+        return "Blend", max((c for c in stated if set(c) >= set(stated[0])), key=len)
     if not normalize_origin(None, name):
         countries = _countries_in(_fold(_page_title(soup)))
         if len(countries) == 1:
@@ -417,12 +418,19 @@ def find_tiers(soup, product, selectors=None):
     return json_ld_tiers(product)
 
 
-def whole_offers(tiers):
-    """The tiers of a "5+1" offer with the weight of all its bags, or none when an option doesn't count them."""
-    counts = [FREE_BAG_OPTION_RE.match(t.get("variant", "")) for t in tiers]
-    if not all(counts):
-        return []
-    return [{"weight_g": t["weight_g"] * (int(m[1]) + 1), "price": t["price"]} for t, m in zip(tiers, counts)]
+def whole_offers(tiers, text):
+    """The tiers of a "5+1" offer with the weight of all its bags.
+
+    None unless `text` says so for every size ("6x 1000 alebo 6x 250g"): the size in "5+1 (1500g)" can be the total already.
+    """
+    offers = []
+    for tier in tiers:
+        option, size = FREE_BAG_OPTION_RE.match(tier.get("variant", "")), tier["weight_g"]
+        bags = int(option[1]) + 1 if option else 0
+        if not option or not re.search(rf"(?<!\d){bags} ?[x×] ?(?:{size}(?![\d.,])|{size / 1000:g} ?kg)", text):
+            return []
+        offers.append({"weight_g": size * bags, "price": tier["price"]})
+    return offers
 
 
 def _own_nodes(page, css, own_ids, selectors=None):
@@ -581,7 +589,7 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
     several_bags = FREE_BAG_RE.search(name)
     tiers = find_tiers(soup, product, selectors)
     if several_bags:
-        tiers = whole_offers(tiers)
+        tiers = whole_offers(tiers, _fold(own.get_text(" ")))
 
     # A cap or a cup has a name and a price too: something must say coffee.
     says_coffee = bool(

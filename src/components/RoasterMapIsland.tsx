@@ -74,7 +74,9 @@ function Towns({ towns, lang }: Pick<Props, 'towns' | 'lang'>) {
   // dots are nudged apart; zooming in brings each back to its own place.
   React.useEffect(() => {
     function place() {
-      const small = map.getContainer().clientWidth < 768;
+      // The whole country on a phone leaves room for small dots only; one
+      // zoom step makes them big enough to tap.
+      const small = map.getZoom() < 6;
       const sizes = towns.map((t) => (small ? 14 : 20) + Math.sqrt(t.roasters.length) * (small ? 3 : 5));
       const offsets = spread(towns.map((t, i) => ({ ...map.project([t.lng, t.lat]), r: sizes[i] / 2 + 0.5 })));
       setLayout(sizes.map((size, i) => ({ size, offset: offsets[i] })));

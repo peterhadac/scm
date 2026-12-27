@@ -69,7 +69,7 @@ const shade = (i: number, n: number) => {
   const t = i / Math.max(n - 1, 1);
   const dark = t < 0.3;
   const p = dark ? 100 - (t / 0.3) * 18 : 55 - ((t - 0.3) / 0.7) * 40;
-  return { color: `color-mix(in oklab, #11633f ${p.toFixed(0)}%, #f4f7f2)`, dark };
+  return { color: `color-mix(in oklab, var(--color-band) ${p.toFixed(0)}%, #f4f7f2)`, dark };
 };
 const shaded = (o: Record<string, number>, name: (k: string) => string): Part[] =>
   sortDesc(o).map(([k, count], i, all) => ({ label: name(k), count, ...shade(i, all.length) }));
@@ -86,7 +86,7 @@ const bands: { title: string; parts: Part[]; note?: string }[] = [
     note: `${T.heldNote} ${twice > 0 ? `${T.twice(twice)} ` : ''}${T.price(eur(stats.priceRange.min), eur(stats.priceRange.max))}`,
     parts: [
       { label: T.listed, count: stats.totalOk, color: 'var(--color-spruce)', dark: true },
-      { label: T.held, count: stats.totalIncomplete, color: '#cdd9cb', dark: false },
+      { label: T.held, count: stats.totalIncomplete, color: 'var(--color-band-muted)', dark: false },
     ],
   },
   { title: T.byRoast, parts: shaded(stats.roastTypeCounts, (k) => localizedRoastType(k, lang) ?? k) },
@@ -96,9 +96,9 @@ const bands: { title: string; parts: Part[]; note?: string }[] = [
       ...sortDesc(stats.processCounts).map(([k, count]) => ({
         label: localizedProcess(k, lang) ?? k,
         count,
-        ...(TRAIL[k] ?? { color: '#1a7541', dark: true }),
+        ...(TRAIL[k] ?? { color: 'var(--color-trail-green)', dark: true }),
       })),
-      { label: T.unstated, count: stats.totalOk - sum(stats.processCounts), color: '#cdd9cb', dark: false },
+      { label: T.unstated, count: stats.totalOk - sum(stats.processCounts), color: 'var(--color-band-muted)', dark: false },
     ].filter((p) => p.count > 0),
   },
   { title: T.byOrigin, parts: shaded(stats.originCounts, (k) => localizedOrigin(k, lang) ?? k) },

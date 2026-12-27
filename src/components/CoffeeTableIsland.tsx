@@ -295,7 +295,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         {summary.lastUpdated && !dataStale && (
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true">·</span>
-            <span aria-hidden="true" className="size-2 rounded-full bg-trail-green motion-safe:animate-pulse" />
+            <span aria-hidden="true" className="size-2 rounded-full bg-trail-green" />
             <time dateTime={summary.lastUpdated} title={formatDate(summary.lastUpdated, lang)}>
               {t.updatedAgo(formatDaysAgo(dataAgeDays, lang))}
             </time>
@@ -304,7 +304,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
       </p>
 
       {dataStale && (
-        <Alert className="border-0 border-l-4 border-destructive py-2 [&>svg]:text-destructive">
+        <Alert className="border-destructive py-2 [&>svg]:text-destructive">
           <ClockAlertIcon aria-hidden="true" />
           <AlertDescription className="text-foreground">
             <p className="m-0">{t.staleAlertBody(formatDaysAgo(dataAgeDays, lang))}</p>
@@ -365,7 +365,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
             ))}
           </colgroup>
           <TableHeader className="bg-muted lg:sticky lg:top-[calc(var(--site-header-h,5rem)+var(--ct-toolbar-h,3.5rem))] lg:z-[1] short:static [&_tr]:border-b-0">
-            <TableRow className="hover:bg-transparent">
+            <TableRow aria-rowindex={1} className="hover:bg-transparent">
               {columns.map((col) => {
                 const useMobile = !isDesktop && col.mobileKey;
                 const key = useMobile ? col.mobileKey! : col.key;
@@ -403,10 +403,11 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
             </TableRow>
           </TableHeader>
           <TableBody ref={bodyRef}>
-            {visible.slice(0, drawn).map((r) => (
+            {visible.slice(0, drawn).map((r, i) => (
               <CoffeeTableRow
                 key={r.id}
                 coffee={r}
+                rowIndex={i + 2}
                 lang={lang}
                 roastLocked={roastLocked}
                 stale={isRowStale(r, summary.lastUpdated, now)}

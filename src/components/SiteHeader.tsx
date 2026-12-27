@@ -37,13 +37,17 @@ interface Props {
 
 type Theme = 'auto' | 'light' | 'dark';
 const THEME_KEY = 'scm-theme';
-const THEME_LABELS: Record<Theme, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+const THEME_LABELS: Record<Lang, Record<Theme, string>> = {
+  en: { auto: 'Auto', light: 'Light', dark: 'Dark' },
+  sk: { auto: 'Auto', light: 'Svetlá', dark: 'Tmavá' },
+};
 const THEME_ICONS: Record<Theme, typeof SunIcon> = { auto: MonitorIcon, light: SunIcon, dark: MoonIcon };
 
 // Three-state theme toggle (auto → light → dark → auto). "Auto" is the
 // absence of data-theme on <html>; the pre-paint script in Layout.astro
 // applies a stored choice before first render, so this only has to read it.
-function ThemeToggle({ label }: { label: string }) {
+function ThemeToggle({ label, lang }: { label: string; lang: Lang }) {
+  const names = THEME_LABELS[lang];
   const [theme, setTheme] = React.useState<Theme>('auto');
   // Off until the first click, so restoring a stored theme on load doesn't animate.
   const [animate, setAnimate] = React.useState(false);
@@ -64,7 +68,7 @@ function ThemeToggle({ label }: { label: string }) {
     setTheme(next);
   }
 
-  const themes = Object.keys(THEME_LABELS) as Theme[];
+  const themes = Object.keys(names) as Theme[];
   const swap = cn('t-swap', !animate && '*:transition-none');
   return (
     <Button
@@ -72,9 +76,9 @@ function ThemeToggle({ label }: { label: string }) {
       variant="outline"
       size="sm"
       onClick={cycle}
-      aria-label={`${label}: ${THEME_LABELS[theme]}`}
+      aria-label={`${label}: ${names[theme]}`}
       // The label gives way where the header is tight: phones.
-      title={`${label}: ${THEME_LABELS[theme]}`}
+      title={`${label}: ${names[theme]}`}
       className="max-md:h-10"
     >
       <span aria-hidden="true" className={swap}>
@@ -86,12 +90,12 @@ function ThemeToggle({ label }: { label: string }) {
       <span aria-hidden="true" className={cn(swap, 'max-sm:hidden')}>
         {themes.map((key) => (
           <span key={key} data-active={key === theme || undefined}>
-            {THEME_LABELS[key]}
+            {names[key]}
           </span>
         ))}
       </span>
       <span aria-live="polite" className="sr-only">
-        {THEME_LABELS[theme]}
+        {names[theme]}
       </span>
     </Button>
   );
@@ -131,12 +135,12 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
 
   return (
     <header
-      className="site-header sticky top-0 z-40 border-b bg-card px-4 sm:px-6 short:static"
+      className="site-header @container sticky top-0 z-40 border-b bg-card px-4 sm:px-6 short:static"
     >
-      <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
+      <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-1 @min-[20.5rem]:gap-1.5 sm:gap-2">
         <Wordmark href={homeHref} />
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1 @min-[20.5rem]:gap-1.5 sm:gap-2">
           <Button
             type="button"
             variant="outline"
@@ -154,7 +158,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
               <SearchMenu lang={lang} pages={pages} indexHref={searchIndexHref} open={searchOpen} onOpenChange={setSearchOpen} />
             </React.Suspense>
           )}
-          <ThemeToggle label={labels.theme} />
+          <ThemeToggle label={labels.theme} lang={lang} />
           <span className="hidden sm:inline-flex">{langSwitch}</span>
 
           <Sheet open={open} onOpenChange={setOpen}>

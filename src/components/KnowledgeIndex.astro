@@ -3,6 +3,7 @@
 // from the plant to the cup.
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import PageList from './PageList.astro';
 import { GUIDES } from '../lib/nav';
 import type { Lang } from '../lib/i18n';
 
@@ -38,14 +39,5 @@ const guides = await Promise.all(
 <Layout title={T.title} crumb={T.crumb} description={T.description}>
   <h1>{T.title}</h1>
   <p class="text-lg text-muted-foreground">{T.description}</p>
-  <ol class="m-0 mt-12 list-none border-t p-0">
-    {guides.map(({ href, title, description }) => (
-      <li class="border-b">
-        <a href={href} class="t-hover -mx-2 grid items-baseline gap-x-8 gap-y-1 rounded-md px-2 py-5 hover:bg-accent sm:grid-cols-[2fr_3fr]">
-          <span class="font-display text-4xl leading-none font-extrabold">{title}</span>
-          <span class="text-muted-foreground">{description}</span>
-        </a>
-      </li>
-    ))}
-  </ol>
+  <PageList pages={guides} />
 </Layout>

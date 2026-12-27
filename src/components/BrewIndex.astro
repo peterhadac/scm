@@ -1,0 +1,47 @@
+---
+// The brew methods' front page: the V60 recipe finder, then every method.
+import Layout from '../layouts/Layout.astro';
+import PageList from './PageList.astro';
+import { RECIPES } from '../lib/recipes';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const T = {
+  en: {
+    title: 'Brew Methods',
+    description: 'Recipes for V60, Aeropress, French press and cold brew: how much coffee and water, how hot, how coarse and how long.',
+    finder: 'Find a V60 recipe',
+    finderNote: 'Choose the taste you want and the beans you have, and get a recipe for them.',
+    ratio: 'Ratio',
+    grind: 'grind',
+  },
+  sk: {
+    title: 'Spôsoby prípravy',
+    description: 'Recepty na V60, Aeropress, French press a cold brew: koľko kávy a vody, aká teplota, aké mletie a ako dlho.',
+    finder: 'Nájsť recept na V60',
+    finderNote: 'Vyberte chuť, ktorú chcete, a kávu, ktorú máte, a dostanete recept na mieru.',
+    ratio: 'Pomer',
+    grind: 'mletie',
+  },
+}[lang];
+
+const pages = [
+  { href: `${root}/filter-recipe/`, title: T.finder, description: T.finderNote },
+  ...Object.entries(RECIPES).map(([method, r]) => ({
+    href: `${root}/brew-methods/${method}/`,
+    title: r.title[lang],
+    description: `${T.ratio} ${r.ratio}, ${T.grind}: ${r.grindLabel[lang]}`,
+  })),
+];
+---
+
+<Layout title={T.title} description={T.description}>
+  <h1>{T.title}</h1>
+  <p class="text-lg text-muted-foreground">{T.description}</p>
+  <PageList pages={pages} />
+</Layout>

@@ -33,6 +33,8 @@ test('breadcrumbs follow the menu, and end in the title of a page it does not li
     { label: 'Keňa' },
   ]);
   expect(breadcrumbs('/knowledge/water/', 'sk', 'x')).toEqual([{ label: 'Všetko o káve', href: '/knowledge/' }, { label: 'Voda' }]);
+  expect(breadcrumbs('/filter-recipe/', 'sk', 'x')).toEqual([{ label: 'Spôsoby prípravy', href: '/brew-methods/' }, { label: 'Nájsť recept na V60' }]);
+  expect(breadcrumbs('/drinks/filterccino/', 'sk', 'x')).toEqual([{ label: 'Nápoje', href: '/drinks/' }, { label: 'Filterccino' }]);
   expect(breadcrumbs('/stats/', 'en', 'Stats')).toEqual([{ label: 'Stats' }]);
 });
 

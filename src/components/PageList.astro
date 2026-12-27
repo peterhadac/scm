@@ -1,0 +1,17 @@
+---
+// The list of pages on a section's front page: a big title, and what it's about.
+interface Props {
+  pages: { href: string; title: string; description?: string }[];
+}
+---
+
+<ol class="m-0 mt-12 list-none border-t p-0">
+  {Astro.props.pages.map(({ href, title, description }) => (
+    <li class="border-b">
+      <a href={href} class="t-hover -mx-2 grid items-baseline gap-x-8 gap-y-1 rounded-md px-2 py-5 hover:bg-accent sm:grid-cols-[2fr_3fr]">
+        <span class="font-display text-4xl leading-none font-extrabold">{title}</span>
+        <span class="text-muted-foreground">{description}</span>
+      </a>
+    </li>
+  ))}
+</ol>

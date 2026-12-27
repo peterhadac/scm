@@ -549,6 +549,10 @@ def test_several_forms_without_any_id_settle_nothing():
         ("Káva je pražená na espresso (stredne tmavé)", ["espresso"]),  # Be:Café
         ("Pražíme svetlo predovšetkým na filter.", ["filter"]),  # Red Fawn
         ("Svetlo pražená na filter aj moderné ovocné espresso.", ["filter", "espresso"]),  # Red Fawn
+        ("Pražená na filter a espresso.", ["filter", "espresso"]),
+        ("Káva nie je pražená na espresso, ale na filter.", [None]),
+        ("Pražená a mletá na espresso", [None]),
+        ("Pražená káva mletá na filter", [None]),
         # How dark it is, how it can be ground, and a shop praising both kinds of its coffees.
         ("Praženie: stredné", [None]),
         ("Mletá na espresso", [None]),
@@ -569,7 +573,10 @@ def test_roasts_in_the_shops_own_words(stated, expected):
         ("V pomere 70% Coffea Arabica a 30% Coffea Canephora", "Blend"),
         ("Espresso zmes 50% COLOMBIA Wuchii Huila a 50% BRAZÍLIA Mogiana", "Blend"),
         ("100% Arabica", None),
-        # Other coffees' mixes: one with its bag size, or several.
+        ("100% Arabica, 0% Robusta", None),
+        ("100% arabica / 100% robusta na výber", None),
+        # Other coffees' mixes: one with its bag size, several, or a cut-off teaser.
+        ("Balíček spája tri balenia. Brazília s orieškovým profilom, horká Dominicana a Honduras ponúkajú vyvážené…", None),
         ("RUBY Kafé, Blend (80% Arabica+20% Robusta), 1000g", None),
         ("<p>80% Arabica / 20% Robusta</p><p>50% Arabica / 50% Robusta</p>", None),
     ],

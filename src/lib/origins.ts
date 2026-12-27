@@ -2,7 +2,7 @@
 // slugs, and schema.org JSON-LD for the coffees of one origin. Origin keys
 // are the canonical English country names from data/products.yaml (plus
 // the "Blend" sentinel), so slugs are stable across languages.
-import { flattenProducts, type CoffeeRow } from './coffees';
+import { flattenProducts, per100g, priceSuspects, type CoffeeRow } from './coffees';
 
 export function originSlug(origin: string): string {
   return origin.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -45,20 +45,27 @@ export function listOrigins(): OriginSummary[] {
     .sort((a, b) => b.coffeeCount - a.coffeeCount || a.origin.localeCompare(b.origin));
 }
 
+// All of a big origin's coffees would add over 100 KB to its page.
+const LISTED = 20;
+
 // schema.org ItemList of Product entries (one per product URL, tiers
-// folded into an AggregateOffer) for one origin's coffees. Kept to origin
-// pages rather than the main table: 30-ish products of JSON-LD is a
-// reasonable page-weight cost, ~600 is not.
-export function originJsonLd(origin: string, pageUrl: string): string {
+// folded into an AggregateOffer) for one origin's coffees: the first ones on
+// the page, cheapest per 100 g first, with the number of all. The offers link
+// to the roaster's shop, name no seller and claim no availability: we sell
+// nothing, and many shops don't state their stock. A coffee whose price is
+// unclear is left out.
+export function originJsonLd(origin: string) {
   const byUrl = new Map<string, CoffeeRow[]>();
-  for (const row of flattenProducts()) {
-    if (row.origin !== origin) continue;
+  const rows = flattenProducts();
+  const isSuspect = priceSuspects(rows);
+  const listed = rows.filter((r) => r.origin === origin && !isSuspect(r)).sort((a, b) => per100g(a) - per100g(b));
+  for (const row of listed) {
     const group = byUrl.get(row.url);
     if (group) group.push(row);
     else byUrl.set(row.url, [row]);
   }
 
-  const items = [...byUrl.values()].map((tiers, i) => {
+  const items = [...byUrl.values()].slice(0, LISTED).map((tiers, i) => {
     const first = tiers[0];
     const prices = tiers.map((t) => t.price);
     const low = Math.min(...prices);
@@ -92,11 +99,5 @@ export function originJsonLd(origin: string, pageUrl: string): string {
     };
   });
 
-  return JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    url: pageUrl,
-    numberOfItems: items.length,
-    itemListElement: items,
-  });
+  return { '@type': 'ItemList', numberOfItems: byUrl.size, itemListElement: items };
 }

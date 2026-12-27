@@ -13,4 +13,4 @@ Disallow: /sk/api/
 Sitemap: https://peterhadac.github.io/scm/sitemap.xml
 
 # Link to llms.txt for AI agents
-# https://github.com/peterhadac/scm/blob/main/llms.txt
+# https://peterhadac.github.io/scm/llms.txt

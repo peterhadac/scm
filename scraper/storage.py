@@ -42,7 +42,10 @@ def load_roasters(path=ROASTERS_PATH):
 
 def load_checked_pages(path=CHECKED_PAGES_PATH):
     """{url: facts somebody has checked the page doesn't state}. Edited by hand."""
-    return yaml.load(path.read_text(), _UniqueKeyLoader) or {} if path.exists() else {}
+    checked = (yaml.load(path.read_text(), _UniqueKeyLoader) if path.exists() else None) or {}
+    if not isinstance(checked, dict) or not all(isinstance(facts, list) for facts in checked.values()):
+        raise ValueError(f"{path.name} must map each page to a list of facts")
+    return checked
 
 
 def load_products(path=PRODUCTS_PATH):

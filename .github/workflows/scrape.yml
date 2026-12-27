@@ -104,7 +104,7 @@ jobs:
         run: |
           previous=$(gh issue list --state open --limit 200 --json number,title,author \
             --jq '.[] | select(.author.is_bot and (.title | startswith("Flagged coffees: "))) | .number')
-          comment="Nothing is flagged any more."
+          comment="Nothing is flagged any more, apart from pages in data/checked_pages.yaml."
           if [ -s "$RUNNER_TEMP/flagged.md" ]; then
             url=$(gh issue create --title "Flagged coffees: $(date -u +%F)" --body-file "$RUNNER_TEMP/flagged.md")
             comment="Replaced by $url"

@@ -395,7 +395,13 @@ async def run(
 
     if flagged_path:
         # The full config, not just this run's --only selection: the issue replaces the previous one.
-        flagged_path.write_text(build_flagged_report(products, all_roasters, known_flagged, load_checked_pages()), encoding="utf-8")
+        try:
+            checked = load_checked_pages()
+        except Exception as exc:
+            # A typo in that hand-edited file must not fail the run: the day's data isn't committed yet.
+            print(f"::warning::data/checked_pages.yaml can't be read, so the flagged list is complete: {exc.__class__.__name__}")
+            checked = {}
+        flagged_path.write_text(build_flagged_report(products, all_roasters, known_flagged, checked), encoding="utf-8")
 
 
 def main():

@@ -272,6 +272,29 @@ def test_a_cut_report_says_how_many_pages_it_leaves_out():
     assert f"{900 - report.count(chr(10) + '- [')} more pages are not shown" in report
 
 
+@pytest.mark.parametrize("text", ["- https://x.sk/", "https://x.sk/: roast_type", "https://x.sk/: [a]\nhttps://x.sk/: [b]", "a: ["])
+def test_a_broken_checked_pages_file_is_an_error(tmp_path, text):
+    path = tmp_path / "checked_pages.yaml"
+    path.write_text(text)
+    with pytest.raises(Exception):
+        storage.load_checked_pages(path)
+
+
+async def test_a_broken_checked_pages_file_costs_only_the_filter(tmp_path, monkeypatch, capsys):
+    def broken():
+        raise ValueError("typo")
+
+    monkeypatch.setattr(scrape, "load_checked_pages", broken)
+    for name, text in (("roasters", "roasters: []"), ("products", "{}")):
+        (tmp_path / f"{name}.yaml").write_text(text)
+    report = tmp_path / "flagged.md"
+    await scrape.run(
+        roasters_path=tmp_path / "roasters.yaml", products_path=tmp_path / "products.yaml",
+        status_path=tmp_path / "status.yaml", history_path=tmp_path / "history.csv", flagged_path=report,
+    )
+    assert report.exists() and "::warning::" in capsys.readouterr().out
+
+
 def test_the_checked_pages_file_names_known_facts():
     checked = storage.load_checked_pages()
     assert checked and all(facts and set(facts) <= set(reporting.GAP_LABELS) for facts in checked.values())

@@ -11,6 +11,7 @@ import {
   visibleCoffees,
   type TableRowData,
 } from '@/lib/coffeeTable';
+import { ROAST_NOT_STATED } from '@/lib/coffees';
 import type { Lang } from '@/lib/i18n';
 
 const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
@@ -84,6 +85,14 @@ test('choices in one filter add up, separate filters narrow', () => {
   expect(urls(rows, { filters: { ...NO_FILTERS, origin: ['Kenya', 'Brazil'] } })).toEqual(['kenya', 'brazil']);
   expect(urls(rows, { filters: { ...NO_FILTERS, origin: ['Kenya', 'Brazil'], process: ['natural'] } })).toEqual(['brazil']);
   expect(urls(rows, { filters: { ...NO_FILTERS, roaster: ['Other'] } })).toEqual([]);
+});
+
+test('the roast filter finds or leaves out coffees without a stated roast', () => {
+  const rows = [pack('stated'), pack('unstated', { roast: ROAST_NOT_STATED, roastLabel: 'Roast not stated' })];
+  const ids = (roast: string[]) => show(rows, { filters: { ...NO_FILTERS, roast } }).map((c) => c.id);
+  expect(ids([]).sort()).toEqual(['stated', 'unstated']);
+  expect(ids(['not-stated'])).toEqual(['unstated']);
+  expect(ids(['filter', 'espresso'])).toEqual(['stated']);
 });
 
 test('the roast filter picks among the packs of a coffee sold in both roasts', () => {

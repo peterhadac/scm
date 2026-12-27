@@ -10,4 +10,5 @@ Every product page used to be read by a language model through OpenRouter. We de
 ## Consequences
 
 - A fact the page doesn't state is never guessed. The coffee is flagged as incomplete and stays off the site until a rule finds the fact, so some coffees the model used to publish disappear. One that was published keeps its last good facts for 21 days first.
+  - **Note, 2026-12-27 (#373):** the roast type is now the one exception. Shops often state only how dark a coffee is, which kept 76 coffees off the site although everything needed to buy them was known. A coffee missing nothing else is published as "Roast not stated". It is still never guessed, still flagged, and never on a page that promises a roast.
 - Tasting notes, brewing recommendations and the taste ratings are dropped: they are free text that fixed rules can't read reliably.

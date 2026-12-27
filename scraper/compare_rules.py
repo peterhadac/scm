@@ -44,7 +44,9 @@ def _tiers(entries):
 def compare_url(stored, reading):
     """(verdict, differing fields) for one URL's stored entries against a reading."""
     was_ok = bool(stored) and all(e["status"] == "ok" for e in stored)
-    is_ok = bool(reading.entries) and not reading.gaps
+    # A coffee published without its roast type loses nothing when that is still missing.
+    known_gaps = stored[0].get("missing_fields", []) if was_ok else []
+    is_ok = bool(reading.entries) and set(reading.gaps) <= set(known_gaps)
     if not was_ok:
         return ("gained" if is_ok else "still_hidden"), []
     if not is_ok:

@@ -5,7 +5,7 @@ import { TextLink } from './TextLink';
 import HomeHero from './HomeHero.astro';
 import PriceSigns from './PriceSigns.astro';
 import RidgeWalk from './RidgeWalk';
-import { coffeesByPrice, per100g, safeUrl } from '../lib/coffees';
+import { coffeesByPrice, isBag, per100g, safeUrl } from '../lib/coffees';
 import OriginList from './OriginList.astro';
 import type { Lang } from '../lib/i18n';
 
@@ -56,7 +56,7 @@ const brews = [
 ];
 // Bags of beans only: a capsule's price per 100 g isn't comparable.
 const ridge = coffeesByPrice()
-  .filter((r) => r.roast_type === 'filter' || r.roast_type === 'espresso')
+  .filter(isBag)
   // One step per coffee, even when it is sold in both roasts.
   .filter((r, i, all) => all.findIndex((o) => o.url === r.url) === i)
   .map((r) => ({

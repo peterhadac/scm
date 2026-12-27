@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import {
   coffeesByPrice,
   flattenProducts,
+  isBag,
   per100g,
   priceSuspects,
   safeUrl,
@@ -105,6 +106,21 @@ test('selectCoffees narrows by roast, origin, blend and decaf together', () => {
   expect(selectCoffees(all, { blend: false })).toEqual([kenya, brazil]);
   expect(selectCoffees(all, { decaf: true })).toEqual([brazil]);
   expect(selectCoffees(all, { roastType: 'espresso', blend: false })).toEqual([brazil]);
+});
+
+test('a coffee without a stated roast is listed, but never as filter or espresso', () => {
+  const [listed, ...others] = withFiles(catalogue([product({ roast_type: null, missing_fields: ['roast_type'] })]), flattenProducts);
+  expect(others).toEqual([]);
+  // coffees.json is these rows: the field stays, as null.
+  expect(JSON.parse(JSON.stringify(listed))).toHaveProperty('roast_type', null);
+
+  const all = [listed, row({ url: 'filter' })];
+  expect(selectCoffees(all, {})).toHaveLength(2);
+  expect(selectCoffees(all, { origin: 'Kenya', blend: false })).toHaveLength(2);
+  for (const roastType of ['filter', 'espresso', 'nespresso', 'drip-bag'] as const) {
+    expect(selectCoffees(all, { roastType })).not.toContain(listed);
+  }
+  expect([null, 'espresso', 'nespresso', 'drip-bag'].map((roast_type) => isBag(row({ roast_type } as Partial<CoffeeRow>)))).toEqual([true, true, false, false]);
 });
 
 test('priceSuspects flags one price for several weights of the same coffee', () => {

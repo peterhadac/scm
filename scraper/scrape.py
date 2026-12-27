@@ -115,17 +115,24 @@ async def _gather_or_cancel(coros):
         raise
 
 
+def publish_without_roast(entry):
+    """A coffee missing nothing but its roast type goes on the site without one (issue #373)."""
+    return dict(entry, status="ok") if entry.get("missing_fields") == ["roast_type"] else entry
+
+
 def merge_reading(url, priors, reading, today):
     """What to store for one page: this run's reading, or the last good entry for a while."""
-    if reading.outcome == COFFEE and reading.entries and not reading.gaps:
-        return reading.entries
-    not_coffee_by_name = bool(reading.name) and not is_coffee(reading.name)
+    entries = [publish_without_roast(e) for e in reading.entries if reading.outcome == COFFEE]
     good = [p for p in priors if p.get("status") == "ok"]
+    had_roast = any(p.get("roast_type") for p in good)
+    if entries and (not reading.gaps or (reading.gaps == ["roast_type"] and not had_roast)):
+        return entries
+    not_coffee_by_name = bool(reading.name) and not is_coffee(reading.name)
     oldest_kept = (date.fromisoformat(today) - timedelta(days=FLAGGED_GRACE_DAYS)).isoformat()
     if good and not not_coffee_by_name and min(p["last_seen"] for p in good) >= oldest_kept:
         return [dict(p, flagged=reading.gaps or ["product_page"]) for p in good]
-    if reading.outcome == COFFEE and reading.entries:
-        return reading.entries
+    if entries:
+        return entries
     entry = {"url": url, "last_seen": today}
     # A known coffee whose page stops looking like a product stays flagged, not silently gone.
     was_coffee = not not_coffee_by_name and (good or any("product_page" in p.get("missing_fields", []) for p in priors))
@@ -235,6 +242,11 @@ async def run(
     # shortcut: only the old AI extraction wrote `page_hash`; drop this and the
     # `correction` flag once no entry in products.yaml has that key any more.
     read_by_ai = {e["url"] for e in stored if "page_hash" in e}
+    # Hidden for a missing roast type alone until #373. Published now, even if the shop can't be
+    # read today. They were on sale before, so their first price isn't news.
+    # shortcut: only needed until no entry like that is stored; drop `was_hidden` and the next line then.
+    was_hidden = {e["url"] for e in stored if (e.get("status"), e.get("missing_fields")) == ("incomplete", ["roast_type"])}
+    products = {slug: [publish_without_roast(e) for e in entries] for slug, entries in products.items()}
     statuses = {}
     # Slug-keyed twin of `statuses` (issue #28) — `statuses` stays
     # name-keyed for the existing stdout summary/tests, but
@@ -363,7 +375,7 @@ async def run(
     # checkpointed, against the FULL products dict — a roaster skipped this
     # run (--only) simply contributes no new observations, since its prices
     # match what the history already recorded.
-    history_rows = build_price_history_rows(products, today, load_last_known_prices(history_path), read_by_ai)
+    history_rows = build_price_history_rows(products, today, load_last_known_prices(history_path), read_by_ai | was_hidden)
     append_price_history(history_rows, history_path)
     if history_rows:
         print(f"price_history: appended {len(history_rows)} observation(s)")

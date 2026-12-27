@@ -23103,11 +23103,11 @@ lighthouse-coffee:
   origin: Blend
   packaging:
   - price: 41.85
-    weight_g: 200
-  - price: 84.64
-    weight_g: 500
-  - price: 159.7
     weight_g: 1000
+  - price: 84.64
+    weight_g: 2500
+  - price: 159.7
+    weight_g: 5000
   process: null
   roast_type: espresso
   status: ok

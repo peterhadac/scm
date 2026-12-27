@@ -322,7 +322,7 @@ def find_process(lines, name):
     known = next((v for v in values if normalize_process(_fold(v)) != "other"), None)
     # A stated method we have no word for is "other"; a bare number isn't a method.
     value = known or next((v for v in values if len(v) <= 60 and not re.search(r"\d", v)), None)
-    if value and re.search(r"(?<!pulped )natural|such[ey]", _fold(value)) and re.search(r"(?<!semi-)washed|mokr", _fold(value)):
+    if value and re.search(r"(?<!pulped )natural|such[ey]", _fold(value)) and re.search(r"(?<!semi-)washed|mokr|premy[tv]", _fold(value)):
         return "other" if normalize_process(_fold(value)) == "washed" else _fold(value)
     return _fold(value) if value else None
 
@@ -342,10 +342,12 @@ def find_roast(soup, own, name):
 
 
 def find_category_roast(soup):
-    """Roast type of the shop categories the product itself is filed under."""
+    """Roast type of the shop categories the product itself is filed under, "omni" for both filter and espresso."""
     nodes = soup.select(".posted_in a, .breadcrumb a, .breadcrumbs a, .woocommerce-breadcrumb a, [itemprop=category]")
     texts = [n.get("content") or n.get_text(" ", strip=True) for n in nodes]
     found = {normalize_roast_type(t) for t in texts if len(t) < 60} - {None}
+    if found == {"filter", "espresso"}:
+        return "omni"
     return found.pop() if len(found) == 1 else None
 
 
@@ -502,6 +504,8 @@ def is_product_page(soup, product, selectors=None):
     """True when the page's markup says it sells one product."""
     if soup.body and "type-category" in soup.body.get("class", []):
         return False  # a Shoptet listing, which has add-to-cart forms too
+    if soup.body and any(re.fullmatch(r"page-id-\d+", c) for c in soup.body.get("class", [])):
+        return False  # a WordPress page that promotes a coffee; the coffee has its own product page
     return bool(
         product
         or _selected(soup, selectors, "price")

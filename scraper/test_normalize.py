@@ -1368,3 +1368,28 @@ def test_upgates_tiers_split_into_one_entry_per_roast():
     got = {e["roast_type"]: [(p["weight_g"], p["price"]) for p in e["packaging"]] for e in entries}
     assert got == {"espresso": [(250, 11.5), (500, 18.6)], "filter": [(250, 11.5), (500, 20.7)]}
     assert {e["status"] for e in entries} == {"ok"}
+
+
+def test_multipack_with_the_unit_written_out():
+    # Lighthouse sells five coffees as "5x200gramov"; it was read as one 200 g bag.
+    assert normalize.parse_weight("5x200gramov") == 1000
+    assert normalize.parse_weight("5x500 gramov") == 2500
+
+
+@pytest.mark.parametrize(
+    "variant, expected",
+    [
+        ("na esspreso moka", ("espresso", "")),
+        ("na filter", ("filter", "")),
+        ("filterroast", ("filter", "")),
+        ("espressoroast", ("espresso", "")),
+        ("tmave espresso", ("espresso", "")),
+        ("Stredne tmavé (na espresso)", ("espresso", "")),
+        ("Svetlé (na filter)", ("filter", "")),
+        # How it is ground, not roasted.
+        ("mleta na filter", None),
+        ("jemne mletie espresso", None),
+    ],
+)
+def test_roast_options_in_the_shops_own_words(variant, expected):
+    assert normalize.split_roast_variant(variant) == expected

@@ -235,6 +235,9 @@ def normalize_origin(raw, name, aliases=None):
     # A blend that names several countries beats a single stated one.
     if any(k in lowered_name for k in BLEND_KEYWORDS) and len(_countries_in(lowered_name, aliases)) > 1:
         return "Blend"
+    # "DUO (Fit káva + Decaf Kolumbia)": the country in the name is only one of the coffees'.
+    if re.search(r"\b(?:balicek|set|duo|trio)\b.*[a-z] \+ [a-z]", lowered_name):
+        return "Blend"
     lowered = strip_diacritics(raw.lower()) if raw else lowered_name
     countries = _countries_in(lowered, aliases)
     if countries:
@@ -528,7 +531,7 @@ PROCESS_KEYWORDS = (
     ("carbonic-maceration", ("carbonic maceration", "karbonick")),
     ("wet-hulled", ("wet-hull", "wet hull", "giling basah")),
     ("honey", ("honey", "medov", "pulped natural", "semi-washed", "semi washed")),
-    ("washed", ("washed", "umyt", "premyt", "mokr")),
+    ("washed", ("washed", "umyt", "premyt", "premýv", "premyv", "mokr")),
     ("natural", ("natural", "naturál", "prírodn", "prirodn", "suchá", "sucha", "suché", "suche", "suchý", "suchy", "dry process")),
 )
 
@@ -665,7 +668,7 @@ def extract_woocommerce_weight(soup):
     )
 
 
-MULTIPACK_RE = re.compile(r"(?<![\w.,])(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b", re.I)
+MULTIPACK_RE = re.compile(r"(?<![\w.,])(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(kg|gr|g(?:ram(?:ov|y)?)?)\b", re.I)
 
 
 def parse_multipack(text):
@@ -742,9 +745,11 @@ def _deduplicate_packaging(packaging: list[dict]) -> list[dict]:
     return result
 
 
-# A variant that is a roast choice ("Praženie: Moderné espresso", "Nespresso original"), matched diacritic-free.
+# A variant that is a roast choice ("Praženie: Moderné espresso", "Nespresso original", "Tmavé espresso",
+# "Svetlé (na filter)", "na esspreso moka", "filterroast"), matched diacritic-free.
 ROAST_VARIANT_RE = re.compile(
-    r"^(prazenie[^:]*:)?\s*(moderne|tradicne)?\s*(espresso|filter|nespresso)\b(?:\s+(?:tmave|svetle|original)\b)?"
+    r"^(?:prazenie[^:]*:)?\s*(?:(?:stredne )?(?:tmave|svetle)\s+)?\(?(?:na )?(?:moderne|tradicne)?\s*"
+    r"(?P<roast>espresso|esspreso|filter|nespresso)(?:roast)?\b(?:\s+(?:tmave|svetle|original|moka)\b)?\)?"
 )
 
 
@@ -753,7 +758,7 @@ def split_roast_variant(variant):
     match = ROAST_VARIANT_RE.match(strip_diacritics((variant or "").lower()))
     if not match:
         return None
-    return match.group(3), variant[match.end() :].strip(" -–,/|")
+    return match["roast"].replace("esspreso", "espresso"), variant[match.end() :].strip(" -–,/|")
 
 
 def _name_roast_type(name):
@@ -811,7 +816,7 @@ class Hints:
 
     `variation_tiers`: every bag size with its own price, from the shop's embedded data.
     `roast_type`: the roast the page states; a capsule, drip-bag, espresso or filter word in the name beats it.
-    `category_roast_type`: the roast of the category listing the coffee; used only when nothing else says.
+    `category_roast_type`: the roast of the category listing the coffee, "omni" when both list it; used only when nothing else says.
     """
 
     variation_tiers: list | None = None
@@ -924,4 +929,6 @@ def normalize_products(raw, url, today, hints=None):
         results = [normalize_product(raw, url, today, hints, r) for r in ("filter", "espresso")]
     else:
         results = [normalize_product(raw, url, today, hints)]
+        if hints.category_roast_type == "omni" and results[0] and not results[0]["roast_type"]:
+            results = [normalize_product(raw, url, today, hints, r) for r in ("filter", "espresso")]
     return [r for r in results if r]

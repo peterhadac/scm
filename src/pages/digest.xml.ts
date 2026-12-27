@@ -16,8 +16,7 @@ function esc(text: string): string {
 
 export const GET: APIRoute = ({ site }) => {
   const digest = buildDigest();
-  const siteUrl = `${site ?? 'https://peterhadac.github.io'}`.replace(/\/$/, '');
-  const pageUrl = `${siteUrl}/scm/this-week/`;
+  const pageUrl = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/this-week/`, site).href;
 
   const items: string[] = [];
   for (const d of digest.drops) {
@@ -38,7 +37,7 @@ export const GET: APIRoute = ({ site }) => {
       <link>${esc(c.url)}</link>
       <guid isPermaLink="false">${esc(`${c.url}|new|${date}`)}</guid>
       <pubDate>${new Date(date).toUTCString()}</pubDate>
-      <description>${esc(`${c.name} by ${c.roaster} is newly listed at €${c.price.toFixed(2)} for ${weightText} (${c.origin}${c.process ? `, ${c.process}` : ''}, ${c.roast_type}).`)}</description>
+      <description>${esc(`${c.name} by ${c.roaster} is newly listed at €${c.price.toFixed(2)} for ${weightText} (${c.origin}${c.process ? `, ${c.process}` : ''}, ${c.roast_type ?? 'roast not stated'}).`)}</description>
     </item>`);
     }
   }

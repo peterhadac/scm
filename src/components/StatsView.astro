@@ -4,7 +4,7 @@
 // catalogue as one band, cut in proportion.
 import { TextLink } from './TextLink';
 import { buildStats } from '../lib/stats';
-import { flattenProducts } from '../lib/coffees';
+import { flattenProducts, ROAST_NOT_STATED } from '../lib/coffees';
 import { formatDate, formatEur, localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -21,7 +21,7 @@ const T = {
     published: 'Listed or held back',
     listed: 'Listed',
     held: 'Held back',
-    heldNote: 'Held back: the shop’s page doesn’t state the price, weight, origin or roast.',
+    heldNote: 'Held back: the shop’s page doesn’t state the price, weight or origin.',
     twice: (n: number) => `Coffees sold both as filter and as espresso count once for each roast (${n} extra).`,
     price: (min: string, max: string) => `A pack costs from ${min} to ${max}.`,
     byRoast: 'By roast',
@@ -38,7 +38,7 @@ const T = {
     published: 'Zobrazené a zadržané',
     listed: 'Zobrazené',
     held: 'Zadržané',
-    heldNote: 'Zadržané: stránka e-shopu neuvádza cenu, hmotnosť, pôvod alebo praženie.',
+    heldNote: 'Zadržané: stránka e-shopu neuvádza cenu, hmotnosť alebo pôvod.',
     twice: (n: number) => `Kávy predávané ako filter aj ako espresso rátame za každé praženie zvlášť (navyše ${n}).`,
     price: (min: string, max: string) => `Balenie stojí od ${min} do ${max}.`,
     byRoast: 'Podľa praženia',
@@ -89,7 +89,18 @@ const bands: { title: string; parts: Part[]; note?: string }[] = [
       { label: T.held, count: stats.totalIncomplete, color: 'var(--color-band-muted)', dark: false },
     ],
   },
-  { title: T.byRoast, parts: shaded(stats.roastTypeCounts, (k) => localizedRoastType(k, lang) ?? k) },
+  {
+    title: T.byRoast,
+    parts: [
+      ...shaded(stats.roastTypeCounts, (k) => localizedRoastType(k, lang) ?? k),
+      {
+        label: localizedRoastType(ROAST_NOT_STATED, lang) ?? '',
+        count: stats.totalOk - sum(stats.roastTypeCounts),
+        color: 'var(--color-band-muted)',
+        dark: false,
+      },
+    ].filter((p) => p.count > 0),
+  },
   {
     title: T.byProcess,
     parts: [
@@ -136,7 +147,7 @@ const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + 
         ))}
       </div>
       {band.parts.some((p) => !isWide(p, band.parts)) && (
-        <p class="mt-3 mb-0 max-w-[90ch] text-muted-foreground">
+        <p class="mt-3 mb-0 max-w-[60ch] text-muted-foreground">
           {T.also}{' '}
           {band.parts
             .filter((p) => !isWide(p, band.parts))
@@ -144,7 +155,7 @@ const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + 
             .join(', ')}
         </p>
       )}
-      {band.note && <p class="mt-3 mb-0 max-w-[90ch] text-muted-foreground">{band.note}</p>}
+      {band.note && <p class="mt-3 mb-0 max-w-[60ch] text-muted-foreground">{band.note}</p>}
     </section>
   ))
 }

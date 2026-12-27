@@ -89,7 +89,7 @@ function ThemeToggle({ label, lang }: { label: string; lang: Lang }) {
           return <Icon key={key} data-active={key === theme || undefined} />;
         })}
       </span>
-      <span aria-hidden="true" className={cn(swap, 'max-sm:hidden')}>
+      <span aria-hidden="true" className={cn(swap, '@max-[37rem]:hidden')}>
         {themes.map((key) => (
           <span key={key} data-active={key === theme || undefined}>
             {names[key]}
@@ -172,13 +172,13 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
             </React.Suspense>
           )}
           <ThemeToggle label={labels.theme} lang={lang} />
-          <span className="hidden sm:inline-flex">{langSwitch}</span>
+          <span className="hidden @min-[37rem]:inline-flex">{langSwitch}</span>
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button type="button" size="sm" className="max-md:h-10 max-sm:w-10" aria-label={labels.menu}>
+              <Button type="button" size="sm" className="max-md:h-10 @max-[37rem]:w-10" aria-label={labels.menu}>
                 <MenuIcon aria-hidden="true" />
-                <span className="max-sm:hidden">{labels.menu}</span>
+                <span className="@max-[37rem]:hidden">{labels.menu}</span>
               </Button>
             </SheetTrigger>
             {/* The gate: two bands lead the panel in, then the links rise one
@@ -188,7 +188,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                 <div className="flex h-16 items-center justify-between">
                   <SheetTitle className="sr-only">{labels.menu}</SheetTitle>
                   <SheetDescription className="sr-only">{labels.menuDescription}</SheetDescription>
-                  <span className="sm:invisible">{langSwitch}</span>
+                  {langSwitch}
                   <SheetClose asChild>
                     <Button type="button" variant="outline" size="sm" className="max-md:h-10">
                       {labels.close}

@@ -4,10 +4,10 @@
 # CITY_COORDS (src/lib/mapData.ts); leave `url` out if there is no website.
 # A brand counts even if another company roasts its coffee, as long as it is
 # roasted in Slovakia; `city` is then the brand's own town.
-# Most were tried on 2026-12-27: their shop shows no roast type, no price or no
-# origin our rules can read, sells mostly other brands, refuses crawlers or
-# asks them for a pace too slow for a daily run (BARZZUZ, Caffé ORO), or
-# doesn't exist (docs/improving-extraction-rules.md says how to help one along).
+# Most were tried on 2026-12-27: their shop shows no roast type (which no longer
+# hides a coffee, so try those again first), no price or no origin our rules can
+# read, sells mostly other brands, refuses crawlers or asks them for a pace too
+# slow for a daily run (BARZZUZ, Caffé ORO), or doesn't exist.
 # Compiled 2026-12-26 from blogokave.sk/praziarne-kavy, kavickari.sk/zoznam-praziarni,
 # salkakavy.sk, specialtyatlas.com, blackcheckguide.com/sk/praziarne, azet.sk and OSM. Roasteries whose site was gone were left out.
 roasters:

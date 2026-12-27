@@ -3,8 +3,10 @@
 import csv
 from pathlib import Path
 
+import jsonschema
 import pytest
 
+import compare_rules
 import reporting
 import rules
 import scrape
@@ -26,6 +28,11 @@ def entry(**overrides):
 
 INCOMPLETE = entry(status="incomplete", roast_type=None, missing_fields=["roast_type"], last_seen=TODAY)
 FLAGGED = PageReading(COFFEE, [INCOMPLETE], ["roast_type"], "Rwanda")
+# How that same coffee is stored: on the site, with the gap still written down.
+NOT_STATED = dict(INCOMPLETE, status="ok")
+NO_ORIGIN = PageReading(
+    COFFEE, [dict(INCOMPLETE, origin=None, missing_fields=["origin", "roast_type"])], ["origin", "roast_type"], "Rwanda"
+)
 
 
 def test_a_full_reading_replaces_a_flagged_entry():
@@ -39,7 +46,40 @@ def test_last_good_facts_stay_for_21_days(last_seen, kept):
     if kept:
         assert stored == entry(last_seen=last_seen, flagged=["roast_type"])  # last_seen is not advanced
     else:
-        assert stored == INCOMPLETE
+        assert stored == NOT_STATED  # stays on the site, but no longer under a roast its page doesn't state
+
+
+@pytest.mark.parametrize("priors", [[], [INCOMPLETE], [dict(NOT_STATED, last_seen="2026-12-20")]])
+def test_a_coffee_missing_only_its_roast_type_is_published_without_one(priors):
+    [stored] = scrape.merge_reading(URL, priors, FLAGGED, TODAY)
+    assert stored == NOT_STATED
+    assert (stored["roast_type"], reporting.flagged_gaps(stored)) == (None, ["roast_type"])
+    storage.validate_entry(stored)
+
+
+def test_a_coffee_missing_anything_else_stays_off_the_site():
+    assert scrape.merge_reading(URL, [], NO_ORIGIN, TODAY) == NO_ORIGIN.entries
+    [kept] = scrape.merge_reading(URL, [NOT_STATED], NO_ORIGIN, TODAY)  # already published: 21 days, like any other
+    assert (kept["status"], kept["flagged"]) == ("ok", ["origin", "roast_type"])
+    storage.validate_entry(kept)
+
+
+def test_a_roast_found_later_replaces_the_entry_without_one():
+    fresh = [entry(last_seen=TODAY, roast_type=roast) for roast in ("filter", "espresso")]
+    assert scrape.merge_reading(URL, [NOT_STATED], PageReading(COFFEE, fresh, [], "Rwanda"), TODAY) == fresh
+
+
+@pytest.mark.parametrize("bad", [entry(roast_type=None), entry(missing_fields=["roast_type"])])
+def test_schema_wants_a_missing_roast_type_written_down(bad):
+    with pytest.raises(jsonschema.ValidationError):
+        storage.validate_entry(bad)
+
+
+def test_comparison_knows_a_coffee_published_without_its_roast_type():
+    full = PageReading(COFFEE, [entry()], [], "Rwanda")
+    assert compare_rules.compare_url([NOT_STATED], FLAGGED) == ("same", [])
+    assert compare_rules.compare_url([NOT_STATED], full) == ("differs", ["roast_type"])
+    assert compare_rules.compare_url([NOT_STATED], NO_ORIGIN) == ("lost", ["origin", "roast_type"])
 
 
 def test_both_roasts_of_a_flagged_coffee_are_kept():
@@ -100,10 +140,30 @@ def test_report_lists_new_pages_first_and_folds_the_known_ones():
     }
     report = reporting.build_flagged_report(products, [ROASTER], {"https://x.sk/2"})
     assert report.startswith("2 pages")
-    new, known = report.split("## Flagged before")
+    new, known = report.split("### Flagged before")
     assert "- [`@octocat 'kava'`](https://x.sk/1): price (still on the site until 2027-01-10)" in new
     assert "<summary>Shop (1)</summary>" in known
     assert "- [`Rwanda`](https://x.sk/2): roast type" in known
+
+
+def test_report_keeps_coffees_shown_without_a_roast_apart_from_hidden_ones():
+    products = {
+        "shop": [
+            dict(NOT_STATED, url="https://x.sk/shown"),
+            entry(url="https://x.sk/until", flagged=["roast_type"]),
+            dict(INCOMPLETE, url="https://x.sk/hidden", missing_fields=["origin"]),
+            dict(NOT_STATED, url="https://x.sk/leaving", flagged=["origin", "roast_type"], last_seen="2026-12-20"),
+        ]
+    }
+    report = reporting.build_flagged_report(products, [ROASTER], {"https://x.sk/shown"})
+    assert report.startswith("4 pages")
+    hidden, shown = report.split("## On the site, as \"Roast not stated\" (2)")
+    assert "## Off the site, or leaving it (2)" in hidden
+    assert "(https://x.sk/hidden): origin\n" in hidden
+    assert "(https://x.sk/leaving): origin, roast type (still on the site until 2027-01-10)" in hidden
+    new, known = shown.split("### Flagged before")
+    assert "(https://x.sk/until): roast type (shown with its last known roast until 2027-01-10)" in new
+    assert "(https://x.sk/shown): roast type\n" in known
 
 
 def test_report_is_empty_when_nothing_is_flagged():
@@ -140,6 +200,43 @@ def test_price_the_ai_misread_is_recorded_as_a_correction(tmp_path):
     known = {("shop", URL, 250, "", ""): 7.5, ("shop", "https://x.sk/b/", 250, "", ""): 7.5}
     rows = storage.build_price_history_rows(products, TODAY, known, {URL})
     assert {r["url"]: r["correction"] for r in rows} == {URL: "1", "https://x.sk/b/": ""}
+
+
+def test_a_missing_roast_type_never_starts_a_second_price_series():
+    def rows(known, *roasts):
+        return storage.build_price_history_rows({"shop": [entry(roast_type=r) for r in roasts]}, TODAY, known)
+
+    without = {("shop", URL, 250, "", ""): 9.0}
+    assert rows(without, "espresso") == rows(without, "filter", "espresso") == rows(without, None) == []
+    # Both roasts had their own rows; the one without a roast isn't a new coffee.
+    per_roast = {("shop", URL, 250, "", "filter"): 9.0, ("shop", URL, 250, "", "espresso"): 10.0}
+    assert [(r["roast_type"], r["correction"]) for r in rows(per_roast, None)] == [("", "1")]
+    # From then on, its price changes are real ones.
+    assert [r["correction"] for r in rows({**per_roast, ("shop", URL, 250, "", ""): 8.0}, None)] == [""]
+
+
+async def test_a_coffee_hidden_until_now_is_not_recorded_as_news(monkeypatch, tmp_path):
+    paths = {f"{k}_path": tmp_path / k for k in ("roasters", "products", "status", "history")}
+    paths["roasters_path"].write_text("roasters:\n- {name: Shop, slug: shop, url: u, scrape_url: u, metadata: {city: X}}\n")
+    storage.save_products({"shop": [INCOMPLETE]}, paths["products_path"])
+    paths["history_path"].write_text(f"{','.join(storage.PRICE_HISTORY_COLUMNS)}\n2026-07-14,shop,{URL},250,7.5,Rwanda,,,\n")
+    today = {"entries": [NOT_STATED, dict(NOT_STATED, url="https://x.sk/new/")]}
+
+    async def process(crawler, roaster, existing, day):
+        # Published before its page is read, so also when the shop can't be.
+        assert existing[0] == NOT_STATED
+        return today["entries"], "ok"
+
+    monkeypatch.setattr(scrape, "process_roaster", process)
+    await scrape.run(**paths)
+    cheaper = [{"weight_g": 250, "price": 8.0}]
+    today["entries"] = [dict(e, packaging=cheaper) for e in today["entries"]]
+    await scrape.run(**paths)
+    with open(paths["history_path"], newline="", encoding="utf-8") as f:
+        recorded = [(r["url"], r["price"], r["correction"]) for r in csv.DictReader(f)]
+    assert recorded[1:] == [
+        (URL, "9.0", "1"), ("https://x.sk/new/", "9.0", ""), (URL, "8.0", ""), ("https://x.sk/new/", "8.0", ""),
+    ]
 
 
 def test_stored_price_history_has_the_header_we_append_to():

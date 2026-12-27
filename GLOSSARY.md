@@ -154,9 +154,14 @@ _Avoid_: calling it a process; sudová káva
 ### Roast
 
 **Roast type**:
-What the coffee is roasted for or packed as: filter, espresso, Nespresso capsule or drip bag. Every published coffee has one.
+What the coffee is roasted for or packed as: filter, espresso, Nespresso capsule or drip bag.
 _Slovak_: praženie as a label; typ praženia in full sentences
 _Avoid_: roast level; stupeň praženia
+
+**Roast not stated**:
+A coffee whose shop doesn't say what it is roasted for. It is published, but never among coffees for one roast type.
+_Slovak_: praženie neuvedené
+_Avoid_: unknown roast, any roast; neznáme praženie
 
 **Roast degree**:
 How dark the coffee is roasted: light, medium or dark. It is not the roast type: a page that says only "medium" leaves the roast type missing.

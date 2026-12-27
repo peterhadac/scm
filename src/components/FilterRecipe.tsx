@@ -202,7 +202,7 @@ export default function FilterRecipe({ lang, coffees }: { lang: Lang; coffees: R
 
   return (
     <>
-      <div className="grid items-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
           <h1 id="q-taste" className="m-0 mb-8 text-center">{t.taste}</h1>
           <Fork step={0} run={run} labelledBy="q-taste" options={TASTES} value={taste} onChange={(v) => setChoice({ ...choice, taste: v })} render={card} />

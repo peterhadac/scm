@@ -307,29 +307,26 @@ def is_valid_tier(weight_g, price):
     )
 
 
-def extract_woocommerce_variations(soup):
-    """Tiers from a WooCommerce variable product's `data-product_variations` JSON.
+def woocommerce_variations(form):
+    """Records of a WooCommerce form's `data-product_variations` JSON, one per option."""
+    try:
+        variations = json.loads(form["data-product_variations"]) if form else []
+    except (ValueError, TypeError):
+        return []
+    # "false" when there are too many to embed.
+    return [v for v in variations if isinstance(v, dict)] if isinstance(variations, list) else []
 
-    The visible price is only the selected variant's; this attribute has them all.
+
+def extract_woocommerce_variations(soup):
+    """Tiers from a WooCommerce variable product's options.
+
+    The visible price is only the selected variant's; the embedded data has them all.
     Returns [{"weight_g", "price", "variant"}], `variant` only when there is a second
     axis such as grind, deduped by (weight_g, variant).
     """
-    form = soup.find(attrs={"data-product_variations": True})
-    if not form:
-        return []
-    raw_json = form["data-product_variations"]
-    try:
-        variations = json.loads(raw_json)
-    except (ValueError, TypeError):
-        return []
-    if not isinstance(variations, list):
-        return []
-
     tiers = []
     seen_tiers = set()
-    for variation in variations:
-        if not isinstance(variation, dict):
-            continue
+    for variation in woocommerce_variations(soup.find(attrs={"data-product_variations": True})):
         # Any malformed nested field here (non-dict attributes, a non-string
         # weight slug, ...) makes this one variation unusable — skip it
         # rather than adding another narrow isinstance check per field; this
@@ -742,8 +739,10 @@ def _deduplicate_packaging(packaging: list[dict]) -> list[dict]:
     return result
 
 
-# A variant that is a roast choice ("Praženie: Moderné espresso"), matched diacritic-free.
-ROAST_VARIANT_RE = re.compile(r"^(prazenie[^:]*:)?\s*(moderne|tradicne)?\s*(espresso|filter)\b(?:\s+(?:tmave|svetle)\b)?")
+# A variant that is a roast choice ("Praženie: Moderné espresso", "Nespresso original"), matched diacritic-free.
+ROAST_VARIANT_RE = re.compile(
+    r"^(prazenie[^:]*:)?\s*(moderne|tradicne)?\s*(espresso|filter|nespresso)\b(?:\s+(?:tmave|svetle|original)\b)?"
+)
 
 
 def split_roast_variant(variant):
@@ -910,7 +909,7 @@ def normalize_products(raw, url, today, hints=None):
     if groups:
         results = [
             normalize_product(raw, url, today, replace(hints, variation_tiers=groups[r]), r)
-            for r in ("filter", "espresso")
+            for r in ("filter", "espresso", "nespresso")
             if r in groups
         ]
     elif omni:

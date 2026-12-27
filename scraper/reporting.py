@@ -31,9 +31,7 @@ MAX_REPORT_CHARS = 60_000
 
 def flagged_gaps(entry):
     """What the rules couldn't read for this entry; empty when nothing is flagged."""
-    if entry.get("flagged"):
-        return entry["flagged"]
-    return entry.get("missing_fields", []) if entry.get("status") in ("incomplete", "unclear") else []
+    return entry.get("flagged") or entry.get("missing_fields") or []
 
 
 GAP_LABELS = {
@@ -46,39 +44,52 @@ def build_flagged_report(products, roasters, known_urls=frozenset()):
     """Markdown list of every page the rules couldn't fully read, or "" when there is none.
 
     Becomes one GitHub issue per run (scrape.yml). `known_urls` were flagged before this run.
+    Coffees that stay on the site without their roast type come last, on their own.
     """
-    new_lines, sections, total = [], [], 0
+    hidden, shown = {}, {}  # roaster name -> {url: line}
     for roaster in sorted(roasters, key=lambda r: r["name"].lower()):
-        lines = {}
         for entry in products.get(roaster["slug"], []):
             gaps = flagged_gaps(entry)
-            if not gaps or entry["url"] in lines:
+            if not gaps:
                 continue
             # Code formatting keeps a shop's text from mentioning GitHub users or breaking the list.
             name = " ".join((entry.get("name") or entry["url"]).replace("`", "'").split())
+            published = entry.get("status") == "ok"
+            stays = published and gaps == ["roast_type"]
             until = ""
-            if entry.get("status") == "ok":
+            if published and entry.get("flagged"):
                 last_day = date.fromisoformat(entry["last_seen"]) + timedelta(days=FLAGGED_GRACE_DAYS)
-                until = f" (still on the site until {last_day.isoformat()})"
+                until = f" ({'shown with its last known roast' if stays else 'still on the site'} until {last_day.isoformat()})"
             missing = ", ".join(GAP_LABELS.get(g, g) for g in gaps)
-            lines[entry["url"]] = f"- [`{name}`]({entry['url']}): {missing}{until}"
-        if lines:
-            total += len(lines)
+            lines = (shown if stays else hidden).setdefault(roaster["name"], {})
+            lines.setdefault(entry["url"], f"- [`{name}`]({entry['url']}): {missing}{until}")
+
+    def section(title, lines_by_roaster):
+        new_lines, known_lines = [], []
+        for roaster_name, lines in lines_by_roaster.items():
             new = sorted(line for url, line in lines.items() if url not in known_urls)
             known = sorted(line for url, line in lines.items() if url in known_urls)
-            new_lines += [f"### {roaster['name']}\n\n" + "\n".join(new)] if new else []
+            if new:
+                new_lines.append(f"#### {roaster_name}\n\n" + "\n".join(new))
             if known:
-                summary = f"<summary>{roaster['name']} ({len(known)})</summary>"
-                sections.append(f"<details>{summary}\n\n" + "\n".join(known) + "\n\n</details>")
-    if not total:
+                summary = f"<summary>{roaster_name} ({len(known)})</summary>"
+                known_lines.append(f"<details>{summary}\n\n" + "\n".join(known) + "\n\n</details>")
+        count = sum(map(len, lines_by_roaster.values()))
+        return (
+            f"## {title} ({count})\n\n### New since the last run\n\n" + ("\n\n".join(new_lines) or "Nothing new.")
+            + ("\n\n### Flagged before\n\n" + "\n\n".join(known_lines) if known_lines else "")
+        )
+
+    if not hidden and not shown:
         return ""
-    body = (
-        f"{total} pages where the extraction rules could not find every fact. Each line says what is missing.\n\n"
+    total = sum(len(lines) for group in (hidden, shown) for lines in group.values())
+    body = "\n\n".join([
+        f"{total} pages where the extraction rules could not find every fact. Each line says what is missing.",
         "To fix one, follow `docs/improving-extraction-rules.md`. If the page really doesn't state the fact, "
-        "leave it: the coffee stays off the site. The next run replaces this issue.\n\n"
-        "## New since the last run\n\n" + ("\n\n".join(new_lines) or "Nothing new.")
-        + ("\n\n## Flagged before\n\n" + "\n\n".join(sections) if sections else "")
-    )
+        "leave it. The next run replaces this issue.",
+        *([section("Off the site, or leaving it", hidden)] if hidden else []),
+        *([section('On the site, as "Roast not stated"', shown)] if shown else []),
+    ])
     if len(body) > MAX_REPORT_CHARS:
         body = body[:MAX_REPORT_CHARS].rsplit("\n", 1)[0] + "\n\nThe list is cut here because it is too long for one issue."
     return body + "\n"

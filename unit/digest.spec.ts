@@ -65,6 +65,36 @@ test('a coffee sold in both roasts is one change', () => {
   expect(d.drops).toHaveLength(1);
 });
 
+// The scraper marks the first price of a coffee that was hidden until now as a correction.
+test('a coffee now shown without its roast is no news, but its next price change is', () => {
+  const week = (rows: string[], roast_types: (string | null)[]) =>
+    withFiles(
+      {
+        ...catalogue([
+          ...['a', 'b', 'c'].map((url) => product({ url })),
+          ...roast_types.map((roast_type) => product({ url: 'shown', roast_type, packaging: [{ weight_g: 250, price: 9 }] })),
+        ]),
+        'data/price_history.csv': [
+          'date,roaster,url,weight_g,price,name,variant,roast_type,correction',
+          ...['a', 'b', 'c'].map((url) => `2026-02-01,goriffee,${url},250,10,K,,,`),
+          ...rows,
+        ].join('\n'),
+      },
+      () => buildDigest(NOW),
+    );
+  const appeared = '2026-03-05,goriffee,shown,250,9,K,,,1';
+  // Never recorded before, recorded at another price, and with a roast found the next day.
+  for (const d of [
+    week([appeared], [null]),
+    week(['2026-02-01,goriffee,shown,250,7,K,,,', appeared], [null]),
+    week([appeared], ['filter', 'espresso']),
+  ]) {
+    expect([d.newCoffees, d.drops, d.rises]).toEqual([[], [], []]);
+  }
+  const later = week(['2026-02-20,goriffee,shown,250,12,K,,,1', '2026-03-06,goriffee,shown,250,9,K,,,'], [null]);
+  expect(summary(later.drops)).toEqual([['shown', 12, 9, '2026-03-06']]);
+});
+
 test('without any history there is nothing to report', () => {
   const d = withFiles(catalogue([product()]), () => buildDigest(NOW));
   expect(d).toMatchObject({ hasHistory: false, isBaseline: false, newCoffees: [], drops: [], rises: [] });

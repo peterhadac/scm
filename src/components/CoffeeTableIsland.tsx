@@ -421,7 +421,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
               })}
             </TableRow>
           </TableHeader>
-          <TableBody ref={bodyRef}>
+          {/* Tabbing back, a control stops below the sticky toolbar and column headers. */}
+          <TableBody ref={bodyRef} className="[&_:is(a,button)]:scroll-mt-[calc(var(--ct-toolbar-h,3.5rem)+3rem)]">
             {visible.slice(0, drawn).map((r, i) => (
               <CoffeeTableRow
                 key={r.id}

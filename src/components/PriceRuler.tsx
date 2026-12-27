@@ -95,7 +95,7 @@ export function PriceRuler({ lang, prices, others, max, limit, onLimitChange }: 
               className:
                 'h-9 w-6 cursor-ew-resize rounded-sm border-2 border-spruce bg-signpost bg-[linear-gradient(90deg,transparent_6px,#10291f_6px_8px,transparent_8px_12px,#10291f_12px_14px,transparent_14px)] shadow-none',
             }}
-            className="absolute inset-y-0 -left-3 h-full w-[calc(100%+1.5rem)] touch-pan-y [&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:h-full! [&_[data-slot=slider-track]]:bg-transparent"
+            className="absolute inset-y-0 -left-3 h-full w-[calc(100%+1.5rem)] [&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:h-full! [&_[data-slot=slider-track]]:bg-transparent"
           />
         )}
       </div>

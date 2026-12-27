@@ -147,17 +147,20 @@ def build_price_history_rows(products, today, last_known, corrected_urls=frozens
     recorded price is still one of them, nothing changed; otherwise the first
     tier is recorded, which is also the one the site displays.
 
-    A URL in `corrected_urls` was last read by the old AI extraction, so a
-    different price is a corrected reading, not a price change. `correction`
-    tells the site not to report it as one.
+    A URL in `corrected_urls` was last read by the old AI extraction, or was on
+    sale but not published, so a different or first price is a corrected reading,
+    not a price change or a new coffee. `correction` tells the site not to report
+    it as one. The same goes for a pack recorded per roast type whose page states
+    no roast type any more.
     """
+    split_before = {key[:4] for key in last_known if key[4]}
     rows = []
     for slug in sorted(products):
         roast_types_by_url = {}
         for entry in products[slug]:
             roast_types_by_url.setdefault(entry["url"], set()).add(entry.get("roast_type"))
 
-        observations = {}  # key -> (entry name, [price, ...])
+        observations = {}  # key -> (entry, [price, ...])
         for entry in products[slug]:
             if entry.get("status") != "ok":
                 continue
@@ -166,13 +169,14 @@ def build_price_history_rows(products, today, last_known, corrected_urls=frozens
             roast_type = (entry.get("roast_type") or "") if is_split else ""
             for tier in entry.get("packaging", []):
                 key = (slug, url, tier["weight_g"], tier.get("variant") or "", roast_type)
-                observations.setdefault(key, (entry.get("name", ""), []))[1].append(tier["price"])
+                observations.setdefault(key, (entry, []))[1].append(tier["price"])
 
-        for key, (name, prices) in observations.items():
+        for key, (entry, prices) in observations.items():
             # A split URL's older rows were recorded without a roast type.
             last_price = last_known.get(key, last_known.get((*key[:4], "")))
             if last_price in prices:
                 continue
+            lost_roast = last_price is None and not entry.get("roast_type") and key[:4] in split_before
             _, url, weight_g, variant, roast_type = key
             rows.append(
                 {
@@ -181,10 +185,10 @@ def build_price_history_rows(products, today, last_known, corrected_urls=frozens
                     "url": url,
                     "weight_g": weight_g,
                     "price": prices[0],
-                    "name": name,
+                    "name": entry.get("name", ""),
                     "variant": variant,
                     "roast_type": roast_type,
-                    "correction": "1" if url in corrected_urls else "",
+                    "correction": "1" if url in corrected_urls or lost_roast else "",
                 }
             )
     return rows

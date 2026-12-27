@@ -49,6 +49,7 @@ Each roaster's run ends with one status. Only `ok` drops coffees, because only t
 - **Origin** is a country from `data/coffee_origins.yaml`, stated on the page or else in the name. Several countries, or a word for a blend without a country, give `Blend`, and the countries the page names go into `blend_origins`. A name and an origin row that disagree are a gap.
 - **Roast type**, in order: a capsule or drip-bag word in the name; the roasts the shop offers as options; espresso or filter in the name; what the page says; the category that lists the coffee, from `roast_type_urls` or the page itself. Grind options never count. An omni roast is listed as both filter and espresso, and a page selling both roasts becomes two entries with the same URL ([ADR 0004](./docs/adr/0004-blends-and-both-roasts.md)).
 - **Process** comes from a label or the name, and stays `null` when neither states it. A method we have no value for is `other`.
+- **Stock** comes only from shop data about this coffee (`find_stock()`): PrestaShop's total, WooCommerce's variations or product class, then schema.org offers in JSON-LD or microdata. A coffee is `out-of-stock` only when every option is. A coffee roasted to order is `in-stock`, because it can be bought. What the page doesn't state stays `null`; an order button alone states nothing.
 - **Other products on the page** are removed before reading (`own_content()`).
 
 ## What is stored
@@ -57,26 +58,27 @@ Each roaster's run ends with one status. Only `ok` drops coffees, because only t
 
 | Status | Meaning |
 |---|---|
-| `ok` | Name, origin, roast type and every pack's weight and price are known. Process may be `null`, because many roasters don't state it |
-| `incomplete` | A coffee without an origin, a roast type or a weight. `missing_fields` says which |
+| `ok` | Name, origin and every pack's weight and price are known. Process may be `null`, because many roasters don't state it. So may the roast type: `missing_fields` then says so, and the site shows "Roast not stated" |
+| `incomplete` | A coffee without an origin or a weight. `missing_fields` says what is missing, the roast type included |
 | `unclear` | The page gave no believable price or no sign that it is coffee, or the rules failed on it |
 | `not_a_product` | Not one coffee's product page |
 
 `merge_reading()` decides what a page's new reading does to the stored entry:
 
 - **Read in full:** stored as `ok`, `last_seen` moves to today.
+- **Only the roast type is missing:** stored as `ok` without one. If the coffee was published with a roast type, the next rule comes first; after its 21 days the coffee stays on the site, but as "Roast not stated".
 - **Not read in full, but published before:** the last good entry stays, marked `flagged` with what is missing. `last_seen` doesn't move. `FLAGGED_GRACE_DAYS` (21) after it, the coffee leaves the site.
 - **Not read in full, never published:** stored as `incomplete` or `unclear`.
 - **Not coffee by its name:** stored as `not_a_product` at once.
 
 A page that couldn't be fetched, or came back almost empty, changes nothing. Its coffee stays published however long that lasts, and `last_seen` shows its age.
 
-Every page is read on every run, so a better rule takes effect on the next one. `build_flagged_report()` lists every page that wasn't read in full, the new ones first. How to fix them: [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
+Every page is read on every run, so a better rule takes effect on the next one. `build_flagged_report()` lists every page that wasn't read in full, the new ones first, with the coffees shown as "Roast not stated" apart from those off the site. How to fix them: [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
 
 ## Histories and health
 
-- **Prices:** `data/price_history.csv` only grows. It gets a row when a pack's price is new or changed, so a run without changes adds nothing. A pack is identified by roaster, URL, weight and variant, plus the roast type when one URL holds both roasts. `correction` is `1` where the old AI extraction had recorded another price, so the site doesn't report it as a price change.
-- **Quality:** `data/quality_history.csv` gets a row when a roaster's counts change, so a row holds until the next one. A second run on the same day replaces that day's rows. `read` counts the product pages read in full in that run; the others count everything stored as flagged, incomplete, unclear or missing a fact. Counting every `ok` entry instead would hide a problem for up to 21 days. The site never reads this file.
+- **Prices:** `data/price_history.csv` only grows. It gets a row when a pack's price is new or changed, so a run without changes adds nothing. A pack is identified by roaster, URL, weight and variant, plus the roast type when one URL holds both roasts. `correction` is `1` where the old AI extraction had recorded another price, or where a coffee was on sale before we could show it, so the site doesn't report it as a price change or a new coffee.
+- **Quality:** `data/quality_history.csv` gets a row when a roaster's counts change, so a row holds until the next one. A second run on the same day replaces that day's rows. `read` counts the product pages read in full in that run; the others count everything stored as flagged, incomplete, unclear or missing a fact. A coffee published without its roast type counts only under `missing_roast_type`. Counting every `ok` entry instead would hide a problem for up to 21 days. The site never reads this file.
 - **Health:** `data/scrape_status.yaml` has each roaster's last status, date and product list, and `consecutive_non_ok`: how many runs in a row were not `ok`. A roaster left out of a run (`--only`) keeps its record.
 
 ## Politeness and limits

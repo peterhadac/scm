@@ -36,21 +36,22 @@ const towns = buildMapData()
 
 // Only the biggest towns are labelled, over the dots; the rest name themselves
 // on hover and in the list on the map page.
-const LABELS: Record<string, { side: 'left' | 'right' | 'above'; small?: true }> = {
-  Bratislava: { side: 'right' },
+const LABELS: Record<string, { side: 'left' | 'right' | 'above'; dy?: number; small?: true }> = {
+  Bratislava: { side: 'right', dy: 0 },
   Žilina: { side: 'above' },
-  Košice: { side: 'right' },
+  Košice: { side: 'right', dy: 9 },
   Prešov: { side: 'left', small: true },
   Trnava: { side: 'left', small: true },
   'Liptovský Mikuláš': { side: 'right', small: true },
 };
-const labels = towns.flatMap(({ city, x, y, r }) => {
-  const label = LABELS[city];
-  if (!label) return [];
-  const at = { left: [x - r - 5, y + 6, 'end'], right: [x + r + 5, y + 6, 'start'], above: [x, y - r - 5, 'middle'] } as const;
-  const [tx, ty, anchor] = at[label.side];
-  return [{ city, x: tx, y: ty, anchor, small: label.small }];
-});
+// Clear of the dot, however many coffees it stands for.
+const labelAt = ({ city, x, y, r }: (typeof towns)[number]) => {
+  const { side, dy = 6 } = LABELS[city];
+  if (side === 'above') return { x, y: y - r - 8, 'text-anchor': 'middle' } as const;
+  const right = side === 'right';
+  return { x: right ? x + r + 7 : x - r - 7, y: y + dy, 'text-anchor': right ? 'start' : 'end' } as const;
+};
+const labels = towns.filter(({ city }) => LABELS[city]).map((town) => ({ city: town.city, small: LABELS[town.city].small, at: labelAt(town) }));
 
 const T = {
   en: {
@@ -101,8 +102,8 @@ const T = {
           ))
         }
         <g aria-hidden="true" class="labels">
-          {labels.map(({ city, x, y, anchor, small }) => (
-            <text x={x} y={y} text-anchor={anchor} class:list={['font-display font-bold', small ? 'text-[18px] max-md:hidden' : 'text-[44px] md:text-[24px]']}>
+          {labels.map(({ city, small, at }) => (
+            <text {...at} class:list={['font-display font-bold', small ? 'text-[18px] max-md:hidden' : 'text-[37px] md:text-[24px]']}>
               {city}
             </text>
           ))}

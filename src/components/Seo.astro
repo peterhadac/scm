@@ -1,0 +1,77 @@
+---
+// What search engines and link previews read, in every page's <head>: the
+// page's address in both languages, its share image and its structured data.
+// All addresses come from `site` and `base` in astro.config.mjs.
+import { localePath } from '../lib/lang';
+import { shareCard } from '../lib/share';
+import type { Crumb } from '../lib/nav';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang: Lang;
+  // Without the base and /sk.
+  path: string;
+  // The breadcrumb below Home, each href with the base.
+  crumbs: Crumb[];
+  homeLabel: string;
+  // schema.org objects without "@context".
+  jsonLd?: object[];
+}
+const { title, description, lang, path, crumbs, homeLabel, jsonLd = [] } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const absolute = (href: string) => new URL(href, Astro.site).href;
+const url = (p: string, l: Lang) => absolute(base + localePath(p, l));
+const card = shareCard(path, lang);
+
+const graph = [
+  path === '/' && {
+    '@type': 'WebSite',
+    name: 'Slovak Coffee Map',
+    description,
+    url: url('/', lang),
+    inLanguage: lang,
+  },
+  crumbs.length > 0 && {
+    '@type': 'BreadcrumbList',
+    // Every step but the last needs an address, so menu groups without a page
+    // of their own ("Drinks") are left out.
+    itemListElement: [{ label: homeLabel, href: url('/', lang) }, ...crumbs]
+      .filter((c, i, all) => c.href || i === all.length - 1)
+      .map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: absolute(c.href ?? url(path, lang)) })),
+  },
+  ...jsonLd,
+].filter(Boolean);
+// "<" escaped, so that a coffee's name can't close the script.
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
+---
+
+{
+  // The 404 page answers at any address and holds both languages.
+  path.startsWith('/404') ? (
+    <meta name="robots" content="noindex" />
+  ) : (
+    <Fragment>
+      <link rel="canonical" href={url(path, lang)} />
+      <link rel="alternate" hreflang="en" href={url(path, 'en')} />
+      <link rel="alternate" hreflang="sk" href={url(path, 'sk')} />
+      <link rel="alternate" hreflang="x-default" href={url(path, 'en')} />
+      <meta property="og:url" content={url(path, lang)} />
+      {graph.length > 0 && <script is:inline type="application/ld+json" set:html={json} />}
+    </Fragment>
+  )
+}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Slovak Coffee Map" />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:locale" content={lang === 'sk' ? 'sk_SK' : 'en_GB'} />
+<meta property="og:locale:alternate" content={lang === 'sk' ? 'en_GB' : 'sk_SK'} />
+<meta property="og:image" content={absolute(base + card.file)} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={card.alt} />
+{/* X takes the title, description and image from the og: tags. */}
+<meta name="twitter:card" content="summary_large_image" />

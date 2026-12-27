@@ -228,6 +228,13 @@ html[data-theme='dark'],
     outline-offset: 2px;
   }
 
+  /* High-contrast mode drops box-shadows, which draw most focus rings. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 3px solid Highlight !important;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

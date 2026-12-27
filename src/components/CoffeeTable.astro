@@ -15,10 +15,10 @@ import {
   type CoffeeRow,
   type RoastType,
 } from '../lib/coffees';
-import { packRows, type TableRowData } from '../lib/coffeeTable';
+import { packRows, priceBins, pricePer100g as per100gOf, type PackData } from '../lib/coffeeTable';
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
-import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, UI, type Lang } from '../lib/i18n';
+import { localizedOrigin, localizedRoastType, UI, type Lang } from '../lib/i18n';
 import CoffeeKinds from './CoffeeKinds.astro';
 import CoffeeTableIsland from './CoffeeTableIsland';
 import { TipRibbon } from './TipRibbon';
@@ -69,42 +69,35 @@ const variantLabel = (v?: string) => {
   return /^\d+\s*g$/i.test(label) ? '' : label;
 };
 
-const PROCESS_VARIANTS = new Set(['washed', 'natural', 'honey']);
-
 const priceHistory = loadPriceHistory();
-const historyOf = (c: CoffeeRow): TableRowData['history'] => {
+const historyOf = (c: CoffeeRow): Pick<PackData, 'since' | 'moved'> => {
   const series = seriesFor(priceHistory, c);
-  if (series.length === 0) return null;
+  if (series.length === 0) return { since: null, moved: null };
   const moved = series.some((p) => p.price !== series[0].price);
-  return { first: series[0].price, since: series[0].date, points: moved ? sparklinePoints(series) : null };
+  return { since: series[0].date, moved: moved ? { first: series[0].price, points: sparklinePoints(series) } : null };
 };
 
-// One entry per pack; the island groups them into one row per coffee.
-const rows: TableRowData[] = coffees.map((c, i) => {
-  const per100g = c.weight_g ? (c.price / c.weight_g) * 100 : null;
+// One entry per pack; the island groups them into one row per coffee, and adds
+// what it can work out itself (unpackRows).
+const rows: PackData[] = coffees.map((c) => {
+  const per100g = per100gOf(c.price, c.weight_g);
   return {
-    id: String(i),
     name: c.name,
     url: safeUrl(c.url),
     roaster: c.roaster,
     origin: c.origin ?? '',
-    originLabel: localizedOrigin(c.origin, lang),
     // Blend composition (issue #93): component countries after the
     // "Blend"/"Zmes" label. Display text only; data-origin stays "Blend".
     blendComposition: (c.blend_origins ?? []).map((country) => localizedOrigin(country, lang) ?? country).join(' + '),
     process: c.process ?? '',
-    processLabel: localizedProcess(c.process, lang),
-    processVariant: (c.process && PROCESS_VARIANTS.has(c.process) ? c.process : 'process') as TableRowData['processVariant'],
     decaf: Boolean(c.is_decaffeinated),
-    stockLabel: localizedStockStatus(c.stock_status, lang),
+    stock: c.stock_status ?? null,
     roast: c.roast_type ?? ROAST_NOT_STATED,
-    roastLabel: localizedRoastType(c.roast_type ?? ROAST_NOT_STATED, lang) ?? '',
     variant: variantLabel(c.variant),
     weight: c.weight_g ?? null,
     price: c.price,
-    per100g,
     lastSeen: c.last_seen ?? '',
-    history: historyOf(c),
+    ...historyOf(c),
     priceUnclear: isSuspect(c),
     best: per100g !== null && bestPer100g !== null && !isSuspect(c) && per100g <= bestPer100g + 0.001,
   };
@@ -119,7 +112,9 @@ const byPrice = coffeesByPrice();
 const selected = selectCoffees(byPrice, { roastType, origin, blend, decaf });
 const prices = (roastType ? selected : selected.filter(isBag)).filter(oncePerCoffee).map(pricePer100g);
 const others = byPrice.filter(isBag).filter(oncePerCoffee).map(pricePer100g);
-const ruler = { prices, others, max: Math.ceil(Math.max(...others, ...prices)) + 1 };
+const max = Math.ceil(Math.max(...others, ...prices)) + 1;
+// The prices as text: Astro would wrap each number in a list of its own.
+const ruler = { prices: JSON.stringify(prices), others: JSON.stringify(priceBins(others, max)), max };
 const outline = origin ? countryOutline(origin, 120, 120) : null;
 
 const unstated = coffees.some((c) => !c.roast_type) ? [ROAST_NOT_STATED] : [];

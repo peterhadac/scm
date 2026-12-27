@@ -15,7 +15,7 @@ import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from
 import { CoffeeTableRow } from './CoffeeTableRow';
 import { CoffeeTableToolbar } from './CoffeeTableToolbar';
 import { CompareTray, COMPARE_MAX } from './CompareTray';
-import { PriceRuler, type RulerData } from './PriceRuler';
+import { PriceRuler } from './PriceRuler';
 import {
   NO_FILTERS,
   daysSince,
@@ -37,7 +37,8 @@ interface Props {
   title: string;
   // The country's shape on origin pages, as a path in a 120 x 120 box.
   outline: string | null;
-  ruler: RulerData;
+  // PriceRuler's data, its lists as JSON.
+  ruler: { prices: string; others: string; max: number };
   // Every pack, from packRows().
   packedRows: string;
   // Set on the roast-type pages: the Roast filter is hidden, since every
@@ -74,7 +75,11 @@ const topOf = (el: Element) => el.getBoundingClientRect().top;
 
 export default function CoffeeTableIsland({ lang, title, outline, ruler, packedRows, roastLocked, roastOptions, summary }: Props) {
   const t = UI[lang];
-  const rows = React.useMemo(() => unpackRows(packedRows), [packedRows]);
+  const rows = React.useMemo(() => unpackRows(packedRows, lang), [packedRows, lang]);
+  const rulerData = React.useMemo(
+    () => ({ prices: JSON.parse(ruler.prices) as number[], others: JSON.parse(ruler.others) as number[], max: ruler.max }),
+    [ruler],
+  );
   const eur = (n: number) => formatEur(n, lang);
   // Interactive only after hydration: #result-count stays empty in the
   // server HTML, so its text doubles as a "ready" signal (the e2e suite
@@ -116,11 +121,14 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
 
   React.useEffect(() => {
     // The server can't see the query string, so filters from a link apply here.
-    const view = viewFromSearch(window.location.search, rows);
-    setQuery(view.query);
-    setFilters(roastLocked ? { ...view.filters, roast: [] } : view.filters);
-    setLastFilters(view.filters);
-    changeLimit(view.limit);
+    // Without one, setting even empty filters would redraw every row.
+    if (window.location.search) {
+      const view = viewFromSearch(window.location.search, rows);
+      setQuery(view.query);
+      setFilters(roastLocked ? { ...view.filters, roast: [] } : view.filters);
+      setLastFilters(view.filters);
+      changeLimit(view.limit);
+    }
     setNow(Date.now());
     setReady(true);
   }, [rows, roastLocked]);
@@ -160,7 +168,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   );
 
   // A ticked coffee stays in the comparison when the filters hide its row.
-  const allCoffees = React.useMemo(() => groupByCoffee(rows), [rows]);
+  const comparing = compared.length > 0;
+  const allCoffees = React.useMemo(() => (comparing ? groupByCoffee(rows) : []), [rows, comparing]);
 
   const visible = React.useMemo(
     () => visibleCoffees(rows, { query: deferredQuery, filters, limit: deferredLimit, sort }, lang),
@@ -295,7 +304,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
             </svg>
           )}
         </div>
-        <PriceRuler lang={lang} {...ruler} limit={limit} onLimitChange={changeLimit} />
+        <PriceRuler lang={lang} {...rulerData} limit={limit} onLimitChange={changeLimit} />
       </div>
 
       {/* Each "·" belongs to the item after it, so a wrapped line never

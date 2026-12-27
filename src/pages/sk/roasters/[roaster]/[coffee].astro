@@ -1,0 +1,19 @@
+---
+import CoffeePage from '../../../../components/CoffeePage.astro';
+import { listCoffees } from '../../../../lib/coffeePages';
+import { coffeesByPrice } from '../../../../lib/coffees';
+import { loadPriceHistory } from '../../../../lib/priceHistory';
+
+export function getStaticPaths() {
+  const coffees = listCoffees();
+  const candidates = coffeesByPrice();
+  const history = loadPriceHistory();
+  const paths = new Map(coffees.map((c) => [c.main.url, c.path]));
+  return coffees.map((coffee) => {
+    const [, , roaster, slug] = coffee.path.split('/');
+    return { params: { roaster, coffee: slug }, props: { coffee, candidates, paths, history } };
+  });
+}
+---
+
+<CoffeePage {...Astro.props} lang="sk" />

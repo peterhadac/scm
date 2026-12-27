@@ -1,0 +1,220 @@
+---
+// One roaster we follow (#377): a signpost to its shop, whether we can read
+// that shop, what it roasts, and its coffees from the cheapest per 100 g.
+import { TriangleAlertIcon } from 'lucide-react';
+import Layout from '../layouts/Layout.astro';
+import Signpost from './Signpost.astro';
+import SignpostPole from './SignpostPole.astro';
+import StaleNote from './StaleNote.astro';
+import { TextLink } from './TextLink';
+import { Alert, AlertDescription } from './ui/alert';
+import { Badge } from './ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { readsShop, type Coffee, type RoasterPage } from '../lib/coffeePages';
+import { per100g, safeUrl } from '../lib/coffees';
+import { townSlug } from '../lib/mapData';
+import { breadcrumbs } from '../lib/nav';
+import { originSlug } from '../lib/origins';
+import { UI, formatDate, formatEur, localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  roaster: RoasterPage;
+}
+const { lang, roaster } = Astro.props;
+const { name, city, coffees, heldBack, lastRead, lastRun } = roaster;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+const ui = UI[lang];
+const eur = (n: number) => formatEur(n, lang);
+
+const T = {
+  en: {
+    kind: 'Coffee roaster in ',
+    shop: 'The roaster’s shop',
+    per100g: 'per 100 g',
+    lastRead: (date: string) => `We last read this shop on ${date}. We don’t sell coffee: the shop has the final word.`,
+    notYet: 'We haven’t read this shop yet. Its coffees appear after the next daily run.',
+    failed: (tried: string) => `Our last try to read this shop, on ${tried}, failed.`,
+    before: (read: string | null) => `We last read it ${read ? `on ${read}` : 'earlier that day'}`,
+    mayDiffer: ', so prices may have changed',
+    never: 'We haven’t managed to read it yet',
+    partly: (tried: string) => `On ${tried} we could read only part of this shop, so coffees may be missing here or out of date.`,
+    byRoast: 'By roast',
+    byOrigin: 'By origin',
+    twice: 'A coffee sold in two roasts counts in both.',
+    unstated: 'Not stated',
+    noProcess: 'process not stated',
+    noRoast: 'roast not stated',
+    coffees: 'From the cheapest per 100 g',
+    none: 'We list no coffee from this roaster right now.',
+    heldBack: (count: string) => `Not listed: ${count} whose page doesn’t state the price, weight, origin or roast.`,
+    empty: 'Either it has none on sale online, or we can’t read its pages yet.',
+    elsewhere: 'All coffees',
+    title: `${name}, coffee roaster in ${city}`,
+    description: (count: string) => `${count} from ${name} in ${city}, compared by price per 100 g, with every pack and price history.`,
+  },
+  sk: {
+    kind: 'Pražiareň, ',
+    shop: 'E-shop pražiarne',
+    per100g: 'za 100 g',
+    lastRead: (date: string) => `Tento e-shop sme naposledy prečítali ${date}. Kávu nepredávame: rozhoduje to, čo uvádza e-shop.`,
+    notYet: 'Tento e-shop sme ešte nečítali. Jeho kávy pribudnú po najbližšej dennej aktualizácii.',
+    failed: (tried: string) => `Posledný pokus prečítať tento e-shop (${tried}) zlyhal.`,
+    before: (read: string | null) => `Naposledy sa to podarilo ${read ?? 'skôr v ten istý deň'}`,
+    mayDiffer: ', takže ceny sa mohli zmeniť',
+    never: 'Zatiaľ sa nám ho nepodarilo prečítať',
+    partly: (tried: string) => `Z tohto e-shopu sme ${tried} prečítali len časť, takže tu kávy môžu chýbať alebo byť neaktuálne.`,
+    byRoast: 'Podľa praženia',
+    byOrigin: 'Podľa pôvodu',
+    twice: 'Káva predávaná v dvoch praženiach sa ráta v oboch.',
+    unstated: 'Neuvedené',
+    noProcess: 'spracovanie neuvedené',
+    noRoast: 'praženie neuvedené',
+    coffees: 'Od najlacnejšej za 100 g',
+    none: 'Od tejto pražiarne teraz neuvádzame žiadnu kávu.',
+    heldBack: (count: string) => `Nezobrazené: ${count}, lebo stránka e-shopu neuvádza cenu, hmotnosť, pôvod alebo praženie.`,
+    empty: 'Buď teraz online žiadnu nepredáva, alebo jej stránky zatiaľ nevieme prečítať.',
+    elsewhere: 'Všetky kávy',
+    title: `${name}, pražiareň (${city})`,
+    description: (count: string) => `${name}, ${city}: ${count} porovnané podľa ceny za 100 g, so všetkými baleniami a vývojom ceny.`,
+  },
+}[lang];
+
+const day = (iso: string) => formatDate(iso, lang);
+const shop = safeUrl(roaster.url);
+const cheapest = coffees.find((c) => !c.unclear);
+const count = ui.coffeeCount(coffees.length);
+const before = !lastRead ? T.never : `${T.before(lastRead === lastRun?.last_run ? null : day(lastRead))}${coffees.length > 0 ? T.mayDiffer : ''}`;
+const problem =
+  !lastRun ? T.notYet
+  : !readsShop(lastRun.status) ? `${T.failed(day(lastRun.last_run))} ${before}.`
+  : lastRun.status === 'ok' ? null
+  : T.partly(day(lastRun.last_run));
+
+const tally = <K,>(keys: K[]) => [...keys.reduce((n, k) => n.set(k, (n.get(k) ?? 0) + 1), new Map<K, number>())].sort((a, b) => b[1] - a[1]);
+const roasts = tally(coffees.flatMap((c) => c.roasts));
+const spreads = [
+  { title: T.byRoast, parts: roasts.map(([key, n]) => ({ label: localizedRoastType(key, lang) ?? T.unstated, n, href: undefined })) },
+  {
+    title: T.byOrigin,
+    parts: tally(coffees.map((c) => c.main.origin)).map(([key, n]) => ({ label: localizedOrigin(key, lang) ?? T.unstated, n, href: `${root}/origins/${originSlug(key)}/` })),
+  },
+];
+const facts = ({ main, roasts: own }: Coffee) =>
+  [
+    localizedOrigin(main.origin, lang),
+    localizedProcess(main.process, lang) ?? T.noProcess,
+    own.map((r) => localizedRoastType(r, lang) ?? T.noRoast).join(' / '),
+    main.is_decaffeinated && ui.decaf,
+  ].filter(Boolean).join(' · ');
+---
+
+<Layout
+  title={T.title}
+  crumb={name}
+  parents={[{ ...breadcrumbs('/map/', lang, '')[0], href: '/map/' }]}
+  description={coffees.length > 0 ? T.description(count) : `${T.title}. ${T.none}`}
+>
+  <div class="grid gap-x-16 gap-y-8 lg:grid-cols-[3fr_2fr]">
+    <div>
+      <p class="m-0 text-lg font-medium text-muted-foreground">
+        {T.kind}{city && <TextLink href={`${root}/map/#${townSlug(city)}`}>{city}</TextLink>}
+      </p>
+      <h1 class="mt-2 mb-0 text-[clamp(3.5rem,9vw,7rem)] leading-[0.86] break-words">{name}</h1>
+    </div>
+    <div>
+      <SignpostPole class="pt-4 pb-10">
+        <Signpost href={shop} target="_blank" rel="noopener noreferrer" size="lg" class="h-auto min-h-28 py-3">
+          <span class="min-w-0">
+            <span class="block text-sm font-semibold">{T.shop}</span>
+            <span class="mt-1 block font-display text-2xl leading-none font-extrabold break-words sm:text-3xl">{shop === '#' ? name : new URL(shop).hostname.replace(/^www\./, '')}</span>
+            <span class="sr-only"> {ui.opensNewTab}</span>
+          </span>
+          {cheapest && (
+            <span class="shrink-0 text-right tabular-nums">
+              <span class="block font-display text-5xl leading-none font-extrabold">
+                <span class="font-sans text-sm font-semibold">{ui.from} </span>{eur(per100g(cheapest.main))}
+              </span>
+              <span class="block text-sm font-semibold">{T.per100g}</span>
+            </span>
+          )}
+        </Signpost>
+      </SignpostPole>
+      {
+        problem ? (
+          <Alert role="note" data-shop-unread>
+            <TriangleAlertIcon aria-hidden="true" />
+            <AlertDescription><p class="m-0">{problem}</p></AlertDescription>
+          </Alert>
+        ) : (
+          <>
+            <p class="m-0 text-sm text-muted-foreground">{T.lastRead(day(lastRead))}</p>
+            <StaleNote lang={lang} date={lastRead} />
+          </>
+        )
+      }
+    </div>
+  </div>
+
+  {coffees.length > 0 ? (
+    <div class="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-[2fr_1fr]">
+      <section>
+        <h2 class="m-0 mb-4">{count}</h2>
+        <Table containerClassName="border-t">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="pl-0">{T.coffees}</TableHead>
+              <TableHead className="pr-0 text-right">{ui.per100g}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {coffees.map((c) => (
+              <TableRow>
+                <TableCell className="py-3 pl-0 whitespace-normal">
+                  <TextLink variant="quiet" className="text-base font-medium" href={`${root}${c.path}`}>{c.main.name}</TextLink>
+                  <span class="mt-0.5 block text-muted-foreground">{facts(c)}</span>
+                </TableCell>
+                <TableCell className="py-3 pr-0 text-right align-top tabular-nums">
+                  {c.unclear ? (
+                    <Badge variant="outline" className="border-destructive/40 font-normal text-destructive">{ui.priceUnclear}</Badge>
+                  ) : (
+                    <span class="text-lg leading-6 font-bold">{eur(per100g(c.main))}</span>
+                  )}
+                  <span class="block text-muted-foreground">{eur(c.main.price)} · {c.main.weight_g} g</span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {coffees.some((c) => c.unclear) && <p class="mt-3 mb-0 text-sm text-muted-foreground">{ui.priceUnclear}: {ui.priceUnclearTitle}</p>}
+        {heldBack > 0 && <p class="mt-3 mb-0 text-sm text-muted-foreground">{T.heldBack(ui.coffeeCount(heldBack))}</p>}
+      </section>
+      <div class="grid content-start gap-x-16 gap-y-12 sm:max-lg:grid-cols-2">
+        {spreads.map(({ title, parts }, i) => (
+          <section>
+            <h2 class="m-0 mb-4">{title}</h2>
+            <ul class="m-0 list-none p-0">
+              {parts.map(({ label, n, href }) => (
+                <li class="pb-3">
+                  <span class="flex items-baseline justify-between gap-4">
+                    <span class="font-medium">{href ? <TextLink variant="quiet" href={href}>{label}</TextLink> : label}</span>
+                    <span class="font-display text-2xl leading-none font-bold tabular-nums">{n}</span>
+                  </span>
+                  <span aria-hidden="true" class="mt-1 block h-1.5 bg-foreground" style={`width:${((n / coffees.length) * 100).toFixed(1)}%`} />
+                </li>
+              ))}
+            </ul>
+            {i === 0 && roasts.reduce((sum, [, n]) => sum + n, 0) > coffees.length && <p class="m-0 text-sm text-muted-foreground">{T.twice}</p>}
+          </section>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <section class="mt-12">
+      <h2 class="m-0">{T.none}</h2>
+      {/* Before the first read, and after a failed one, the note above says why. */}
+      {heldBack > 0 ? <p class="mt-3 mb-0">{T.heldBack(ui.coffeeCount(heldBack))}</p> : !problem && <p class="mt-3 mb-0">{T.empty}</p>}
+      <p class="mt-8 mb-0"><Signpost href={`${root}/coffees/`}>{T.elsewhere}</Signpost></p>
+    </section>
+  )}
+</Layout>

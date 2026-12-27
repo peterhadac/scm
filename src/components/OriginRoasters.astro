@@ -1,0 +1,38 @@
+---
+// Under the table of one origin: the same coffees by roaster, each leading to
+// its page here. The names in the table lead to the shops.
+import { TextLink } from './TextLink';
+import { listRoasters } from '../lib/coffeePages';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  // The canonical English key.
+  origin: string;
+}
+const { lang, origin } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+const T = {
+  en: { heading: 'By roaster', intro: 'Each coffee has a page with every pack, its price history and comparable coffees.' },
+  sk: { heading: 'Podľa pražiarne', intro: 'Každá káva má stránku so všetkými baleniami, vývojom ceny a podobnými kávami.' },
+}[lang];
+const roasters = listRoasters()
+  .map((r) => ({ ...r, coffees: r.coffees.filter((c) => c.main.origin === origin).sort((a, b) => a.main.name.localeCompare(b.main.name, lang)) }))
+  .filter((r) => r.coffees.length > 0)
+  .sort((a, b) => a.name.localeCompare(b.name, lang));
+---
+
+<section class="mt-16" aria-labelledby="by-roaster">
+  <h2 id="by-roaster" class="m-0">{T.heading}</h2>
+  <p class="mt-2 mb-6 max-w-[70ch] text-muted-foreground">{T.intro}</p>
+  <ul class="m-0 list-none gap-x-8 p-0 sm:columns-2 lg:columns-3">
+    {roasters.map((r) => (
+      <li class="mb-6 break-inside-avoid">
+        <h3 class="m-0 border-b pb-1 text-2xl"><TextLink variant="quiet" href={`${root}${r.path}`}>{r.name}</TextLink></h3>
+        <ul class="m-0 list-none p-0">
+          {r.coffees.map((c) => <li><TextLink variant="quiet" className="block py-1.5" href={`${root}${c.path}`}>{c.main.name}</TextLink></li>)}
+        </ul>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,82 @@
+---
+// How the price of each pack moved: a step chart with its values as a list,
+// or one line for the packs whose price never did.
+import { packName, type Pack } from '../lib/coffeePages';
+import { priceSteps, seriesFor, type PricePoint } from '../lib/priceHistory';
+import { UI, formatDate, formatEur, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  packs: Pack[];
+  // From loadPriceHistory().
+  history: Map<string, PricePoint[]>;
+}
+const { lang, packs, history } = Astro.props;
+const ui = UI[lang];
+const T = {
+  en: { first: (date: string) => `First price recorded on ${date}`, none: 'No price recorded yet.', until: (date: string) => `The line ends on ${date}, when we last read the price.` },
+  sk: { first: (date: string) => `Prvá zaznamenaná cena: ${date}`, none: 'Zatiaľ nemáme zaznamenanú žiadnu cenu.', until: (date: string) => `Čiara končí ${date}, keď sme cenu naposledy prečítali.` },
+}[lang];
+
+const eur = (n: number) => formatEur(n, lang);
+const day = (iso: string) => formatDate(iso, lang);
+
+const charts: { name: string; steps: ReturnType<typeof priceSteps>; until: string }[] = [];
+// The packs that never changed, by what there is to say about them.
+const still = new Map<string, string[]>();
+for (const { row } of packs) {
+  const series = seriesFor(history, row);
+  if (series.length === 0) continue;
+  const steps = priceSteps(series, row.last_seen);
+  if (steps.marks.length > 1) charts.push({ name: packName(row), steps, until: row.last_seen });
+  else {
+    const since = steps.marks[0].date;
+    // Read on one day only, so nothing could have changed yet.
+    const line = since === row.last_seen ? T.first(day(since)) : ui.priceSame(day(since));
+    still.set(line, [...(still.get(line) ?? []), packName(row)]);
+  }
+}
+---
+
+{
+  charts.map(({ name, steps, until }) => (
+    <figure class="m-0 border-t py-4" data-price-chart>
+      <figcaption class="font-medium">{name}</figcaption>
+      <div aria-hidden="true" class="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs text-muted-foreground tabular-nums">
+        <div class="-my-2 flex flex-col justify-between text-right leading-4">
+          <span>{eur(steps.high)}</span>
+          <span>{eur(steps.low)}</span>
+        </div>
+        <div class="relative h-24 border-y border-dashed">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible text-foreground" fill="none" stroke="currentColor">
+            <path d={steps.line} stroke-width="2" vector-effect="non-scaling-stroke" />
+            {steps.marks.map(({ x, y, date, price }) => (
+              <path d={`M${x} ${y}h0`} stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                <title>{`${day(date)}: ${eur(price)}`}</title>
+              </path>
+            ))}
+          </svg>
+        </div>
+        <span class="col-start-2 flex justify-between">
+          <span>{day(steps.marks[0].date)}</span>
+          <span>{day(until)}</span>
+        </span>
+      </div>
+      <ol class="m-0 mt-3 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 tabular-nums">
+        {steps.marks.map(({ date, price }) => (
+          <li><span class="text-sm text-muted-foreground">{day(date)}</span> <strong>{eur(price)}</strong></li>
+        ))}
+      </ol>
+    </figure>
+  ))
+}
+{
+  [...still].map(([line, names]) => (
+    <p class="m-0 border-t py-4">
+      <span class="font-medium">{names.join(' · ')}</span>
+      <span class="block text-muted-foreground">{line}</span>
+    </p>
+  ))
+}
+{charts.length > 0 && <p class="m-0 text-sm text-muted-foreground">{T.until(day(charts[0].until))}</p>}
+{charts.length + still.size === 0 && <p class="m-0 text-muted-foreground">{T.none}</p>}

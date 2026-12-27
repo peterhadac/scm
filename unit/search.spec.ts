@@ -22,6 +22,7 @@ const index = (lang: 'en' | 'sk') =>
         product({ name: 'Held back', url: 'https://shop.sk/held', status: 'incomplete' }),
       ]),
       'roasters.yaml': JSON.stringify({ roasters: [{ slug: 'goriffee', name: 'Goriffee', metadata: { city: 'Liptovský Mikuláš' } }] }),
+      'data/scrape_status.yaml': '{}',
       'other-roasters.yaml': JSON.stringify({ roasters: [{ name: 'Pražiareň Žaba', city: 'Nitra' }] }),
     },
     () => searchIndex(lang),
@@ -44,13 +45,13 @@ test('finds a coffee, roaster or country with and without diacritics', () => {
 
 test('lists each coffee on sale once, in order, and never links to a script', () => {
   expect(index('en').coffees).toEqual([
-    { label: 'Bad link', hint: 'Goriffee', href: '#' },
-    { label: 'Keňa AA', hint: 'Goriffee', href: 'https://shop.sk/kena' },
-    { label: 'Žltý Bourbon', hint: 'Goriffee', href: 'https://shop.sk/zlty' },
+    { label: 'Bad link', hint: 'Goriffee', href: '/scm/roasters/goriffee/alert-1/' },
+    { label: 'Keňa AA', hint: 'Goriffee', href: '/scm/roasters/goriffee/kena/' },
+    { label: 'Žltý Bourbon', hint: 'Goriffee', href: '/scm/roasters/goriffee/zlty/' },
   ]);
 });
 
-test('countries and roasters lead to their page in the same language', () => {
+test('countries and roasters lead to their page in the same language, other roasters to the map', () => {
   const links = (lang: 'en' | 'sk') => {
     const { origins, roasters } = index(lang);
     return [...origins, ...roasters].map((e) => [e.label, e.href]);
@@ -58,13 +59,13 @@ test('countries and roasters lead to their page in the same language', () => {
   expect(links('en')).toEqual([
     ['Kenya', '/scm/origins/kenya/'],
     ['Brazil', '/scm/origins/brazil/'],
-    ['Goriffee', '/scm/map/#liptovsky-mikulas'],
+    ['Goriffee', '/scm/roasters/goriffee/'],
     ['Pražiareň Žaba', '/scm/map/#nitra'],
   ]);
   expect(links('sk')).toEqual([
     ['Keňa', '/scm/sk/origins/kenya/'],
     ['Brazília', '/scm/sk/origins/brazil/'],
-    ['Goriffee', '/scm/sk/map/#liptovsky-mikulas'],
+    ['Goriffee', '/scm/sk/roasters/goriffee/'],
     ['Pražiareň Žaba', '/scm/sk/map/#nitra'],
   ]);
 });

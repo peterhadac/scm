@@ -1,0 +1,10 @@
+---
+import RoasterPage from '../../../../components/RoasterPage.astro';
+import { listRoasters } from '../../../../lib/coffeePages';
+
+export function getStaticPaths() {
+  return listRoasters().map((roaster) => ({ params: { roaster: roaster.slug }, props: { roaster } }));
+}
+---
+
+<RoasterPage roaster={Astro.props.roaster} lang="sk" />

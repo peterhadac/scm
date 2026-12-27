@@ -7,11 +7,13 @@ import '../styles/tailwind.css';
 import SiteHeader, { type HeaderEntry } from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter.astro';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { NAV, breadcrumbs, isNavGroup } from '../lib/nav';
+import { NAV, breadcrumbs, isNavGroup, type Crumb } from '../lib/nav';
 import { langFromPath, localePath } from '../lib/lang';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
+  // The pages above one the nav doesn't list, e.g. a coffee's roaster.
+  parents?: Crumb[];
   title: string;
   description?: string;
   // The page's name in the breadcrumb, where the title is too long for it.
@@ -67,7 +69,7 @@ const path = localePath(pathWithoutBase, 'en');
 const crumbs =
   path === '/' || path.startsWith('/404')
     ? []
-    : breadcrumbs(path, lang, crumb).map((c) => ({ ...c, href: c.href && `${base}${localePath(c.href, lang)}` }));
+    : [...(Astro.props.parents ?? []), ...breadcrumbs(path, lang, crumb)].map((c) => ({ ...c, href: c.href && `${base}${localePath(c.href, lang)}` }));
 
 const goatcounterCode = process.env.GOATCOUNTER_CODE;
 ---

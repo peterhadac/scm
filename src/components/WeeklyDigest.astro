@@ -12,7 +12,8 @@ import Signpost from './Signpost.astro';
 import SignpostPole from './SignpostPole.astro';
 import { TextLink } from './TextLink';
 import { UI, formatDate, formatEur, type Lang } from '../lib/i18n';
-import { flattenProducts, safeUrl } from '../lib/coffees';
+import { listCoffees } from '../lib/coffeePages';
+import { flattenProducts } from '../lib/coffees';
 
 interface Props {
   lang: Lang;
@@ -80,6 +81,8 @@ const drops = changesByCoffee(digest.drops);
 const rises = changesByCoffee(digest.rises);
 const moved = T.moved(drops.length, rises.length, digest.newCoffees.length);
 const root = `${base}${lang === 'sk' ? '/sk' : ''}`;
+// Each coffee's own page, by its URL at the shop.
+const paths = new Map(listCoffees().map((c) => [c.main.url, `${root}${c.path}`]));
 const headline = !digest.hasHistory ? T.title : unchecked ? T.unchecked(formatDate(lastChecked, lang)) : moved || T.still;
 
 const eur = (n: number) => formatEur(n, lang);
@@ -123,9 +126,7 @@ const sides = [
               return (
                 <li>
                   <Signpost
-                    href={safeUrl(main.row.url)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={paths.get(main.row.url)}
                     direction={right ? 'right' : 'left'}
                     tone={right ? 'yellow' : 'muted'}
                     size="lg"
@@ -138,7 +139,6 @@ const sides = [
                       <span class="mt-1 block text-sm leading-snug">
                         {[`${main.row.roaster} · ${bag(main)}, ${T.was(eur(main.prevPrice))}`, ...others.map((o) => `${bag(o)} ${T.now(eur(o.row.price))}`)].join(' · ')}
                       </span>
-                      <span class="sr-only"> {ui.opensNewTab}</span>
                     </span>
                     <span class:list={['shrink-0 tabular-nums', right ? 'text-right' : 'text-left']}>
                       <span class:list={['block font-display leading-none font-extrabold', biggest ? 'text-4xl md:text-6xl' : 'text-3xl']}>
@@ -160,7 +160,7 @@ const sides = [
   digest.newCoffees.length > 0 && (
     <section class="mt-12">
       <h2 class="m-0 mb-4">{T.newHeading}</h2>
-      <DigestTable rows={digest.newCoffees.map(({ row }) => row)} lang={lang} labels={labels} />
+      <DigestTable rows={digest.newCoffees.map(({ row }) => row)} paths={paths} lang={lang} labels={labels} />
     </section>
   )
 }

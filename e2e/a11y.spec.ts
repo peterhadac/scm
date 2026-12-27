@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { bigRoaster, poorCoffee, richCoffee, smallRoaster } from './examples';
 
 // Accessibility gate (issue #63): fail on serious/critical axe violations
 // on the pages that matter most — the table (the product) in both locales.
@@ -63,6 +64,12 @@ for (const path of [
   '/scm/brew-methods/v60/',
   '/scm/filter-recipe/',
   '/scm/404.html',
+  `/scm${richCoffee.path}`,
+  `/scm/sk${richCoffee.path}`,
+  `/scm${poorCoffee.path}`,
+  `/scm${bigRoaster.path}`,
+  `/scm/sk${bigRoaster.path}`,
+  `/scm/sk${smallRoaster.path}`,
 ]) {
   test(`${path} has no serious/critical a11y violations`, async ({ page }) => {
     await page.goto(path);

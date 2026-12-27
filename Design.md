@@ -49,6 +49,8 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | Page | Shape |
 |---|---|
 | Coffee tables, single origins | One short band with a price ruler from €0, drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
+| One coffee | A signpost to the roaster's shop with the price per 100 g as its number; below it the packs beside their price history, and a second post with comparable coffees, cheaper to the right and dearer to the left, all in Clearing so that the shop stays the one yellow way |
+| One roaster | The same signpost to its shop, a plain note when we couldn't read it, its coffees from the cheapest per 100 g, and bars for its roasts and origins |
 | Origins | The coffee belt, cropped just past the tropics; on phones it folds into three strips |
 | Drinks | One glass stays in view and fills as you scroll: each step pours its ingredient, and the finished drink points to the beans |
 | Brew methods | Coffee and water drawn to true scale; the method as a brewer that works through its steps as you scroll; a timer that counts up along the recipe's own steps while the poured water rises through it |
@@ -76,7 +78,7 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
 - The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere, through `Signpost.astro`. Plates are yellow; where one post points two ways, the lesser way is Clearing (`tone="muted"`), as for dearer coffees on This week.
 - The ridge (`RidgeWalk.tsx`) is the catalogue's own height profile: one step per coffee, sorted by price per 100 g. Never smooth it or draw a decorative one.
 - On wide screens the homepage hero is laid out on the map: the headline sits in central Slovakia, where there are hardly any roasteries. Check that gap when adding a town.
-- Price history is drawn only where coffees are compared (`Sparkline`), never in the main table: it was removed there as noise.
+- Price history is drawn only where coffees are compared (`Sparkline`) and on a coffee's own page (`PriceHistory.astro`, in steps, because a price holds until it changes), never in the main table: it was removed there as noise.
 - Prefer rules between rows to boxes around them. The coffee table is the exception.
 
 ## Motion

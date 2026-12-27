@@ -70,24 +70,33 @@ export function seriesFor(
   return series.slice(Math.max(0, series.findLastIndex((p) => p.corrected)));
 }
 
+function historyRows(relativePath: string): string[][] {
+  const file = path.join(process.cwd(), relativePath);
+  if (!fs.existsSync(file)) return [];
+  // Python's csv writer ends rows with \r\n; a plain '\n' split would leave
+  // the '\r' in the last column and give those rows a key nothing looks up.
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+  return lines.slice(1).filter((line) => line.trim()).map(splitCsvLine);
+}
+
+// What each coffee was called when it was first recorded, by URL, oldest
+// first. Rows are only ever added at the end, so neither changes later.
+export function firstNames(): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const [, , url, , , name] of historyRows('data/price_history.csv')) if (url && !names.has(url)) names.set(url, name);
+  return names;
+}
+
 export function loadPriceHistory(
   relativePath = 'data/price_history.csv',
 ): Map<string, PricePoint[]> {
   const series = new Map<string, PricePoint[]>();
-  const file = path.join(process.cwd(), relativePath);
-  if (!fs.existsSync(file)) return series;
-
-  // Python's csv writer ends rows with \r\n; a plain '\n' split would leave
-  // the '\r' in the last column and give those rows a key nothing looks up.
-  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   // Header order is a contract with the scraper's PRICE_HISTORY_COLUMNS:
   // date,roaster,url,weight_g,price,name,variant,roast_type,correction — a row
   // written before one of the last three columns existed simply lacks that field, so
   // it comes back `undefined` and falls through to "" below, same as an
   // explicitly blank value.
-  for (const line of lines.slice(1)) {
-    if (!line.trim()) continue;
-    const [date, , url, weightRaw, priceRaw, , variantRaw, roastTypeRaw, correctionRaw] = splitCsvLine(line);
+  for (const [date, , url, weightRaw, priceRaw, , variantRaw, roastTypeRaw, correctionRaw] of historyRows(relativePath)) {
     const weightG = Number.parseInt(weightRaw, 10);
     const price = Number.parseFloat(priceRaw);
     if (!date || !url || Number.isNaN(weightG) || Number.isNaN(price)) continue;
@@ -150,4 +159,23 @@ export function sparklinePoints(
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(' ');
+}
+
+// A price holds until the next one is recorded, so its line goes in steps and
+// ends on the day it was last confirmed. Everything in percent of the chart.
+export function priceSteps(points: PricePoint[], until: string) {
+  const changes = points.filter((p, i) => p.price !== points[i - 1]?.price);
+  const prices = changes.map((p) => p.price);
+  const high = Math.max(...prices);
+  const low = Math.min(...prices);
+  const start = Date.parse(changes[0].date);
+  const span = Date.parse(until) - start;
+  const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0);
+  const marks = changes.map(({ date, price }) => ({
+    date,
+    price,
+    x: percent(Date.parse(date) - start, span),
+    y: percent(high - price, high - low),
+  }));
+  return { marks, high, low, line: `${marks.map(({ x, y }, i) => (i ? `H${x}V${y}` : `M${x} ${y}`)).join('')}H100` };
 }

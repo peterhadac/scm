@@ -36,7 +36,7 @@ interface ProductTier {
   variant?: string;
 }
 
-interface ProductEntry {
+export interface ProductEntry {
   name: string;
   url: string;
   origin: string;
@@ -53,10 +53,11 @@ interface ProductEntry {
   stock_status?: string;
 }
 
-interface Roaster {
+export interface Roaster {
   name: string;
   slug: string;
   url: string;
+  metadata?: { city?: string };
 }
 
 export interface CoffeeRow {
@@ -78,8 +79,9 @@ export interface CoffeeRow {
   blend?: true;
   blend_origins?: string[];
   is_decaffeinated?: boolean;
-  // Only set on coffees that can be ordered but aren't in stock yet.
-  stock_status?: 'pre-order';
+  // Only set on coffees that can be ordered but aren't in stock yet, and on
+  // sold-out ones when asked for.
+  stock_status?: 'pre-order' | 'out-of-stock';
 }
 
 // Sold-out coffees aren't listed anywhere on the site (#142). The next scrape
@@ -87,9 +89,13 @@ export interface CoffeeRow {
 export const isListed = (product: { status: string; stock_status?: string | null }) =>
   product.status === 'ok' && product.stock_status !== 'out-of-stock';
 
-function loadYaml<T>(relativePath: string): T {
+// Parsed once: over a thousand pages read the catalogue, and parsing it takes
+// longer than drawing one of them. `pnpm dev` needs a restart to see new data.
+const parsed = new Map<string, unknown>();
+export function loadYaml<T>(relativePath: string): T {
   const file = path.join(process.cwd(), relativePath);
-  return load(fs.readFileSync(file, 'utf8')) as T;
+  if (!parsed.has(file)) parsed.set(file, load(fs.readFileSync(file, 'utf8')));
+  return parsed.get(file) as T;
 }
 
 // Decaf is a property of the coffee, not a roast type (issue #239). Entries
@@ -103,7 +109,9 @@ function isDecaf(product: ProductEntry): boolean {
 // with the roaster's display name from roasters.yaml by slug — mirrors
 // scraper/scrape.py's old flatten_to_coffees(), now run at site-build time
 // instead of by the Python scraper.
-export function flattenProducts(): CoffeeRow[] {
+// `soldOut` adds the coffees that aren't listed because they are sold out: only
+// their own pages show them.
+export function flattenProducts({ soldOut = false } = {}): CoffeeRow[] {
   const roasterList = loadYaml<{ roasters: Roaster[] }>('roasters.yaml').roasters;
   const roasterBySlug = new Map(roasterList.map((r) => [r.slug, r]));
   const products = loadYaml<Record<string, ProductEntry[]>>('data/products.yaml');
@@ -116,7 +124,7 @@ export function flattenProducts(): CoffeeRow[] {
     const roasterName = roasterBySlug.get(slug)?.name;
     if (roasterName === undefined) continue;
     for (const product of entries) {
-      if (!isListed(product)) continue;
+      if (!isListed(product) && !(soldOut && product.status === 'ok')) continue;
       for (const tier of product.packaging ?? []) {
         const key = `${product.url}|${tier.weight_g}|${product.roast_type}|${tier.variant ?? ''}`;
         if (seen.has(key)) continue;
@@ -137,7 +145,7 @@ export function flattenProducts(): CoffeeRow[] {
             ...(product.blend_origins?.length && { blend_origins: product.blend_origins }),
           }),
           ...(isDecaf(product) && { is_decaffeinated: true }),
-          ...(product.stock_status === 'pre-order' && { stock_status: 'pre-order' as const }),
+          ...((product.stock_status === 'pre-order' || product.stock_status === 'out-of-stock') && { stock_status: product.stock_status }),
         });
       }
     }

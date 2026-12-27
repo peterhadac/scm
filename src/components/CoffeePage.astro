@@ -1,0 +1,251 @@
+---
+// One coffee (#377): a signpost to the roaster's shop, what the shop states,
+// every pack, how the price moved, and what else to consider.
+import { cn } from 'cn';
+import Layout from '../layouts/Layout.astro';
+import PriceHistory from './PriceHistory.astro';
+import Signpost from './Signpost.astro';
+import SignpostPole from './SignpostPole.astro';
+import StaleNote from './StaleNote.astro';
+import { TextLink } from './TextLink';
+import { Badge } from './ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { comparableCoffees, packName, type Coffee } from '../lib/coffeePages';
+import { per100g, safeUrl, type CoffeeRow } from '../lib/coffees';
+import { breadcrumbs } from '../lib/nav';
+import { originSlug } from '../lib/origins';
+import type { PricePoint } from '../lib/priceHistory';
+import { UI, formatDate, formatEur, localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  coffee: Coffee;
+  // Every coffee on sale once, and the address of each by its URL.
+  candidates: CoffeeRow[];
+  paths: Map<string, string>;
+  history: Map<string, PricePoint[]>;
+}
+const { lang, coffee, candidates, paths, history } = Astro.props;
+const { main, packs, roasts, soldOut, unclear } = coffee;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+const ui = UI[lang];
+const eur = (n: number) => formatEur(n, lang);
+
+const T = {
+  en: {
+    buy: 'Buy in the roaster’s shop',
+    look: 'See it in the roaster’s shop',
+    per100g: 'per 100 g',
+    source: 'Facts and prices are from',
+    readOn: (date: string) => `, read on ${date}. We don’t sell coffee: the shop has the final word.`,
+    how: 'How we read the shops',
+    report: 'Report wrong data',
+    soldOut: 'Out of stock when we last looked. The prices are the last ones we read.',
+    facts: 'What the shop states',
+    unstated: 'Not stated',
+    countries: 'countries not stated',
+    packs: 'Packs',
+    comparable: 'Comparable coffees',
+    rule: 'From other roasters: the same roast, first the same origin at a similar price, then the closest price per 100 g.',
+    ruleNoRoast: 'From other roasters. The shop doesn’t state the roast, so they match only by origin and price.',
+    ruleNoPrice: 'From other roasters, the same origin first. The price per 100 g of this coffee is unclear, so they aren’t compared by it.',
+    cheaper: 'Costs less',
+    others: 'Costs the same or more',
+    all: (roaster: string) => `All coffees from ${roaster}`,
+    title: (name: string, roaster: string) => `${name} from ${roaster}`,
+    description: 'Every pack, its price history and comparable coffees.',
+  },
+  sk: {
+    buy: 'Kúpiť v e-shope pražiarne',
+    look: 'Pozrieť v e-shope pražiarne',
+    per100g: 'za 100 g',
+    source: 'Údaje a ceny sú z',
+    readOn: (date: string) => `, prečítané ${date}. Kávu nepredávame: rozhoduje to, čo uvádza e-shop.`,
+    how: 'Ako čítame e-shopy',
+    report: 'Nahlásiť nesprávne údaje',
+    soldOut: 'Pri poslednej kontrole bola vypredaná. Ceny sú posledné, ktoré sme prečítali.',
+    facts: 'Čo uvádza e-shop',
+    unstated: 'Neuvedené',
+    countries: 'krajiny neuvedené',
+    packs: 'Balenia',
+    comparable: 'Podobné kávy',
+    rule: 'Z iných pražiarní: rovnaké praženie, najprv rovnaký pôvod za podobnú cenu, potom najbližšia cena za 100 g.',
+    ruleNoRoast: 'Z iných pražiarní. E-shop neuvádza praženie, preto sa zhodujú len pôvodom a cenou.',
+    ruleNoPrice: 'Z iných pražiarní, najprv rovnaký pôvod. Cena za 100 g tejto kávy je nejasná, preto ich podľa nej neporovnávame.',
+    cheaper: 'Stojí menej',
+    others: 'Stojí rovnako alebo viac',
+    all: (roaster: string) => `Všetky kávy: ${roaster}`,
+    title: (name: string, roaster: string) => `${name}, ${roaster}`,
+    description: 'Všetky balenia, vývoj ceny a podobné kávy.',
+  },
+}[lang];
+
+const roasterPath = coffee.path.replace(/[^/]+\/$/, '');
+const roastLabel = (r: CoffeeRow['roast_type'] | null) => localizedRoastType(r, lang) ?? T.unstated;
+const originLabel = localizedOrigin(main.origin, lang) ?? T.unstated;
+const processLabel = localizedProcess(main.process, lang);
+const blendOf = main.blend_origins?.map((country) => localizedOrigin(country, lang)).join(' + ');
+const shop = safeUrl(main.url);
+const host = shop === '#' ? main.roaster : new URL(shop).hostname.replace(/^www\./, '');
+const from = packs.some((p) => !p.unclear && per100g(p.row) > per100g(main)) ? ui.from : '';
+const priceText = unclear ? ui.priceUnclear : `${from} ${eur(per100g(main))} ${T.per100g}`.trim();
+const facts = [originLabel, processLabel, ...roasts.map((r) => localizedRoastType(r, lang)), main.is_decaffeinated && ui.decaf].filter(Boolean);
+
+const { cheaper, others } = comparableCoffees(coffee, candidates);
+const sides = [
+  { heading: T.cheaper, coffees: cheaper, right: true },
+  // Without a price of its own, there is nothing to be dearer than.
+  { heading: unclear ? null : T.others, coffees: others, right: unclear },
+].filter((side) => side.coffees.length > 0);
+const reportHref = `https://github.com/peterhadac/scm/issues/new?template=wrong-data.yml&title=${encodeURIComponent(`Wrong data: ${main.name}`)}&product-url=${encodeURIComponent(main.url)}`;
+---
+
+<Layout
+  title={T.title(main.name, main.roaster)}
+  crumb={main.name}
+  parents={[{ ...breadcrumbs('/map/', lang, '')[0], href: '/map/' }, { label: main.roaster, href: roasterPath }]}
+  description={`${T.title(main.name, main.roaster)}: ${priceText}. ${facts.join(', ')}. ${T.description}`}
+>
+  <div class="grid gap-x-16 gap-y-8 lg:grid-cols-[3fr_2fr]">
+    <div>
+      <p class="m-0 text-lg font-medium"><TextLink href={`${root}${roasterPath}`}>{main.roaster}</TextLink></p>
+      <h1 class="mt-2 mb-0 break-words">{main.name}</h1>
+      {main.stock_status && <Badge variant="outline" className="mt-4 text-sm">{localizedStockStatus(main.stock_status, lang)}</Badge>}
+    </div>
+    <div>
+      <SignpostPole class="pt-4 pb-10">
+        <Signpost href={shop} target="_blank" rel="noopener noreferrer" size="lg" class="h-auto min-h-28 py-3">
+          <span class="min-w-0">
+            <span class="block text-sm font-semibold">{soldOut ? T.look : T.buy}</span>
+            <span class="mt-1 block font-display text-2xl leading-none font-extrabold sm:text-3xl">{main.roaster}</span>
+            <span class="sr-only"> {ui.opensNewTab}</span>
+          </span>
+          <span class="shrink-0 text-right tabular-nums">
+            {unclear ? (
+              <span class="font-semibold">{ui.priceUnclear}</span>
+            ) : (
+              <>
+                <span class="block font-display text-5xl leading-none font-extrabold">
+                  {from && <span class="font-sans text-sm font-semibold">{from} </span>}{eur(per100g(main))}
+                </span>
+                <span class="block text-sm font-semibold">{T.per100g}</span>
+              </>
+            )}
+          </span>
+        </Signpost>
+      </SignpostPole>
+      {soldOut && <p class="m-0 mb-2 font-medium">{T.soldOut}</p>}
+      <p class="m-0 text-sm text-muted-foreground">
+        {T.source} <TextLink variant="muted" href={shop}>{host}</TextLink>{T.readOn(formatDate(main.last_seen, lang))}{' '}
+        <TextLink variant="muted" href={`${root}/about-data/`}>{T.how}</TextLink> ·{' '}
+        <TextLink variant="muted" href={reportHref}>{T.report}</TextLink>
+      </p>
+      <StaleNote lang={lang} date={main.last_seen} />
+    </div>
+  </div>
+
+  <section class="mt-12">
+    <h2 class="sr-only">{T.facts}</h2>
+    <dl class="m-0 grid grid-cols-2 gap-x-8 gap-y-6 border-y py-6 sm:grid-cols-3">
+      <div>
+        <dt class="text-sm text-muted-foreground">{ui.origin}</dt>
+        <dd class="m-0 mt-1 font-display text-3xl leading-none font-bold">
+          <TextLink href={`${root}/origins/${originSlug(main.origin)}/`}>{originLabel}</TextLink>
+          {main.origin === 'Blend' && <span class="mt-1 block font-sans text-sm font-normal text-muted-foreground">{blendOf ?? T.countries}</span>}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted-foreground">{ui.process}</dt>
+        <dd class="m-0 mt-1 font-display text-3xl leading-none font-bold">
+          {main.process ? (
+            <Badge variant={main.process === 'washed' || main.process === 'natural' || main.process === 'honey' ? main.process : 'process'} className="shrink py-0 text-3xl leading-none font-bold whitespace-normal">
+              {processLabel}
+            </Badge>
+          ) : (
+            <span class="text-muted-foreground">{T.unstated}</span>
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted-foreground">{ui.roast}</dt>
+        <dd class:list={['m-0 mt-1 font-display text-3xl leading-none font-bold', roasts.includes(null) && 'text-muted-foreground']}>
+          {roasts.map(roastLabel).join(' / ')}
+          {main.is_decaffeinated && <span class="mt-1 block font-sans text-sm font-normal text-muted-foreground">{ui.decaf}</span>}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+    <section>
+      <h2 class="m-0 mb-4">{T.packs}</h2>
+      <Table containerClassName="border-t">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="pl-0">{ui.weight}</TableHead>
+            {roasts.length > 1 && <TableHead>{ui.roast}</TableHead>}
+            <TableHead className="text-right">{ui.price}</TableHead>
+            <TableHead className="pr-0 text-right">{ui.per100g}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {packs.map(({ row, roasts: packRoasts, unclear: packUnclear }) => (
+            <TableRow>
+              <TableCell className="py-3 pl-0 text-base whitespace-normal tabular-nums">{packName(row)}</TableCell>
+              {roasts.length > 1 && <TableCell className="py-3 whitespace-normal">{packRoasts.map(roastLabel).join(' / ')}</TableCell>}
+              <TableCell className="py-3 text-right text-base tabular-nums">{eur(row.price)}</TableCell>
+              <TableCell className="py-3 pr-0 text-right text-base font-bold tabular-nums">
+                {packUnclear ? <Badge variant="outline" className="border-destructive/40 font-normal text-destructive">{ui.priceUnclear}</Badge> : eur(per100g(row))}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {packs.some((p) => p.unclear) && <p class="mt-3 mb-0 text-sm text-muted-foreground">{ui.priceUnclearTitle}</p>}
+    </section>
+    <section>
+      <h2 class="m-0 mb-4">{ui.priceHistory}</h2>
+      <PriceHistory lang={lang} packs={packs} history={history} />
+    </section>
+  </div>
+
+  {sides.length > 0 && (
+    <section class="mt-16" aria-labelledby="comparable">
+      <h2 id="comparable" class="m-0">{T.comparable}</h2>
+      <p class="mt-2 mb-0 max-w-[70ch] text-muted-foreground">{unclear ? T.ruleNoPrice : roasts.includes(null) ? T.ruleNoRoast : T.rule}</p>
+      {/* Cheaper points right and dearer left, as on "This week". */}
+      <SignpostPole class="mt-6 grid gap-x-3 gap-y-8 pb-12 md:grid-cols-2">
+        {sides.map(({ heading, coffees, right }) => (
+          <div class:list={['relative min-w-0 md:row-start-1', right ? 'md:col-start-2' : 'md:col-start-1']}>
+            {heading && <h3 class:list={['m-0 bg-background px-6 pb-3', !right && 'text-right']}>{heading}</h3>}
+            <ul class="m-0 flex list-none flex-col gap-3 p-0">
+              {coffees.map((c) => (
+                <li>
+                  <Signpost
+                    href={`${root}${paths.get(c.url)}`}
+                    direction={right ? 'right' : 'left'}
+                    tone="muted"
+                    size="lg"
+                    class={cn('h-auto min-h-18 py-2', !right && 'flex-row-reverse text-right')}
+                  >
+                    <span class="min-w-0">
+                      <span class="block font-display text-2xl leading-none font-extrabold">{c.name}</span>
+                      <span class="mt-1 block text-sm leading-snug">
+                        {[c.roaster, localizedOrigin(c.origin, lang), localizedProcess(c.process, lang)].filter(Boolean).join(' · ')}
+                      </span>
+                    </span>
+                    <span class:list={['shrink-0 tabular-nums', right ? 'text-right' : 'text-left']}>
+                      <span class="block font-display text-3xl leading-none font-extrabold">{eur(per100g(c))}</span>
+                      <span class="block text-sm">{T.per100g}</span>
+                    </span>
+                  </Signpost>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </SignpostPole>
+    </section>
+  )}
+  <p class="mt-8 mb-0"><TextLink href={`${root}${roasterPath}`}>{T.all(main.roaster)}</TextLink></p>
+</Layout>

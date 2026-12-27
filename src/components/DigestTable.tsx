@@ -1,16 +1,18 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TextLink } from '@/components/TextLink';
-import { safeUrl, type CoffeeRow } from '@/lib/coffees';
+import type { CoffeeRow } from '@/lib/coffees';
 import { formatEur, type Lang } from '@/lib/i18n';
 
 interface Props {
   rows: CoffeeRow[];
+  // Each coffee's page, by its URL at the shop.
+  paths: Map<string, string>;
   lang: Lang;
   labels: { coffee: string; roaster: string; weight: string; price: string };
 }
 
 // The digest's new arrivals. Price changes are signpost plates instead.
-export default function DigestTable({ rows, lang, labels }: Props) {
+export default function DigestTable({ rows, paths, lang, labels }: Props) {
   return (
     <Table containerClassName="border-t">
       <TableHeader>
@@ -25,7 +27,7 @@ export default function DigestTable({ rows, lang, labels }: Props) {
         {rows.map((row) => (
           <TableRow key={row.url}>
             <TableCell className="px-4 py-3 whitespace-normal">
-              <TextLink variant="quiet" href={safeUrl(row.url)} className="font-medium">
+              <TextLink variant="quiet" href={paths.get(row.url)} className="font-medium">
                 {row.name}
               </TextLink>
               <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{row.roaster}</span>

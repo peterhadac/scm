@@ -1,0 +1,34 @@
+---
+// "Prices were last checked 12 days ago…", for a page about one coffee or
+// roaster. Counted from the visitor's clock, as in FreshnessBadge.astro: a
+// site whose scraper stops also stops being rebuilt.
+import { ClockAlertIcon } from 'lucide-react';
+import { Alert, AlertDescription } from './ui/alert';
+import { UI, formatDaysAgo, type Lang } from '../lib/i18n';
+import { daysSince, isDataStale } from '../lib/coffeeTable';
+
+interface Props {
+  lang: Lang;
+  // The day the prices were last read.
+  date: string;
+}
+const { lang, date } = Astro.props;
+const now = Date.now();
+const [before, after] = UI[lang].staleAlertBody('|').split('|');
+---
+
+<div class="mt-6" data-price-age={date} hidden={!isDataStale(date, now)}>
+  {/* A note, not an alert: it is there from the start. */}
+  <Alert role="note">
+    <ClockAlertIcon aria-hidden="true" />
+    <AlertDescription><p class="m-0">{before}<span data-ago>{formatDaysAgo(daysSince(date, now), lang)}</span>{after}</p></AlertDescription>
+  </Alert>
+</div>
+<script is:inline>
+  (function () {
+    var note = document.querySelector('[data-price-age]');
+    var days = Math.floor((Date.now() - Date.parse(note.dataset.priceAge)) / 86400000);
+    note.hidden = !(days > 8);
+    note.querySelector('[data-ago]').textContent = new Intl.RelativeTimeFormat(document.documentElement.lang, { numeric: 'auto' }).format(-days, 'day');
+  })();
+</script>

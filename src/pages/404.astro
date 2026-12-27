@@ -8,8 +8,10 @@
 import Layout from '../layouts/Layout.astro';
 import Signpost from '../components/Signpost.astro';
 import SignpostPole from '../components/SignpostPole.astro';
+import { listRoasters } from '../lib/coffeePages';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const roasters = Object.fromEntries(listRoasters().map((r) => [r.slug, r.name]));
 ---
 
 <Layout
@@ -23,12 +25,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <span data-lang-en>Page not found</span>
         <span data-lang-sk hidden>Stránka neexistuje</span>
       </h1>
-      <p class="mt-6 mb-0 max-w-[36ch] text-lg">
+      <p class="nf-why mt-6 mb-0 max-w-[36ch] text-lg">
         <span data-lang-en>Nothing lives at this address. It may have moved, or the coffee it was about was delisted.</span>
         <span data-lang-sk hidden>Na tejto adrese nič nie je. Stránka sa mohla presunúť alebo jej káva zmizla z ponuky.</span>
       </p>
     </div>
     <SignpostPole class="nf-actions flex flex-col gap-3 pt-6 pb-24">
+      {/* Only for a coffee's address: its roaster's page. */}
+      <Signpost data-roaster hidden size="lg" direction="left" class="w-[88%] self-start font-display text-4xl font-extrabold sm:text-5xl" />
       <Signpost href={`${base}/coffees/`} size="lg" class="w-[88%] self-end font-display text-4xl font-extrabold sm:text-5xl">
         <span data-lang-en>All coffees</span>
         <span data-lang-sk hidden>Všetky kávy</span>
@@ -55,9 +59,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         el.hidden = false;
       });
       // The two action links, positionally: [coffees, homepage].
-      var links = document.querySelectorAll('.nf-actions a');
+      var links = document.querySelectorAll('.nf-actions a:not([data-roaster])');
       if (links[0]) links[0].setAttribute('href', base + '/sk/coffees/');
       if (links[1]) links[1].setAttribute('href', base + '/sk/');
+    })();
+  </script>
+
+  <script is:inline define:vars={{ base, roasters }}>
+    // A delisted coffee has no page (docs/adr/0006): lead to its roaster's.
+    (function () {
+      var path = window.location.pathname;
+      var parts = path.slice(base.length).replace(/^\/sk\//, '/').split('/');
+      if (parts[1] !== 'roasters' || !parts[3] || !Object.hasOwn(roasters, parts[2])) return;
+      var name = roasters[parts[2]];
+      var plate = document.querySelector('[data-roaster]');
+      plate.href = path.slice(0, path.indexOf('/' + parts[2] + '/') + parts[2].length + 2);
+      plate.textContent = name;
+      plate.hidden = false;
+      var why = document.querySelectorAll('.nf-why span');
+      why[0].textContent = name + ' no longer sells this coffee, or we can no longer read its page. Its other coffees are one step away.';
+      why[1].textContent = 'Táto káva už nie je v ponuke, alebo sa jej stránka už nedá prečítať. Ďalšie kávy tej istej pražiarne sú o krok ďalej.';
     })();
   </script>
 </Layout>

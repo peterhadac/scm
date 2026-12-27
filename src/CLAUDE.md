@@ -62,6 +62,8 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 |---|---|---|
 | `index` | `HomePage.astro` | `coffeesByPrice()` in `lib/coffees.ts` |
 | `coffees/*`, `origins/[slug]` | `CoffeeTable.astro` | `selectCoffees()` in `lib/coffees.ts` |
+| `roasters/[roaster]` | `RoasterPage.astro` | `listRoasters()` in `lib/coffeePages.ts` |
+| `roasters/[roaster]/[coffee]` | `CoffeePage.astro` | `listCoffees()` in `lib/coffeePages.ts` |
 | `origins/index` | `OriginsChoropleth.astro`, `OriginList.astro` | `lib/origins.ts`, `lib/originsMap.ts` |
 | `drinks/[slug]` | `DrinkPage.astro` | `lib/drinks.ts` |
 | `brew-methods/[method]` | `BrewPage.astro` | `lib/recipes.ts` |
@@ -90,6 +92,10 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 - **This week:** one plate per coffee; `changesByCoffee()` joins its bag sizes, and a coffee sold in
   both roasts counts once. When no shop was read in the last 7 days, the page says so and shows the
   last week that was checked.
+- **Roaster and coffee pages:** [ADR 0006](../docs/adr/0006-addresses-of-coffee-pages.md) explains
+  their addresses; get one from `listCoffees()`, never build it yourself. There are over a thousand,
+  so keep them static and small, and read each data file once in `getStaticPaths`. A roaster has a page
+  from the day it is added, also without coffees or when its shop can't be read.
 - **Map:** every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
   one numbered dot per town. Tiles come from [OpenFreeMap](https://openfreemap.org/), which needs no
   key. `lib/spread.ts` keeps dots from covering each other. Its `gather()`
@@ -120,7 +126,7 @@ tested by `pnpm test:unit`.
 - The roast type sits under the name, except on the roast-type pages, so capsules and drip bags
   never pass for bags of beans.
 - Coffees the shop marks as sold out are left out of the whole site (`isListed()` in
-  `lib/coffees.ts`); a pre-order has a "Pre-order" badge under its name.
+  `lib/coffees.ts`), except for their own page; a pre-order has a "Pre-order" badge under its name.
 - "Decaf" shows whether or not the process is known.
 - "Best value" marks the lowest €/100 g, only on pages with 3 or more coffees.
 - Prices go through `formatEur(amount, lang)`: "€3.00" in English, "3,00 €" in Slovak.

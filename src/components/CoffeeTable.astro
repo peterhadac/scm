@@ -15,7 +15,7 @@ import {
   type CoffeeRow,
   type RoastType,
 } from '../lib/coffees';
-import { packRows, priceBins, pricePer100g as per100gOf, type PackData } from '../lib/coffeeTable';
+import { packRows, priceBins, rulerEnd, pricePer100g as per100gOf, type PackData } from '../lib/coffeeTable';
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
 import { localizedOrigin, localizedRoastType, UI, type Lang } from '../lib/i18n';
@@ -112,7 +112,7 @@ const byPrice = coffeesByPrice();
 const selected = selectCoffees(byPrice, { roastType, origin, blend, decaf });
 const prices = (roastType ? selected : selected.filter(isBag)).filter(oncePerCoffee).map(pricePer100g);
 const others = byPrice.filter(isBag).filter(oncePerCoffee).map(pricePer100g);
-const max = Math.ceil(Math.max(...others, ...prices)) + 1;
+const max = Math.max(rulerEnd(others), rulerEnd(prices));
 // The prices as text: Astro would wrap each number in a list of its own.
 const ruler = { prices: JSON.stringify(prices), others: JSON.stringify(priceBins(others, max)), max };
 const outline = origin ? countryOutline(origin, 120, 120) : null;

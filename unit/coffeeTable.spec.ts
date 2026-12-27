@@ -7,6 +7,7 @@ import {
   isRowStale,
   packRows,
   priceBins,
+  rulerEnd,
   searchFromView,
   uniqueOptions,
   unpackRows,
@@ -73,6 +74,15 @@ test('packs arrive in the browser unchanged, with what it can work out itself', 
 
 test('the ruler counts prices per half euro, with the dearest in the last bin', () => {
   expect(priceBins([0.2, 0.5, 0.99, 7], 2)).toEqual([1, 2, 0, 1]);
+});
+
+test('the ruler ends above all but the dearest 1%, and at least one', () => {
+  const usual = Array.from({ length: 198 }, (_, i) => 2 + i / 20);
+  expect(rulerEnd([...usual, 35, 38])).toBe(15);
+  expect(rulerEnd([4, 5, 38])).toBe(5);
+  expect(rulerEnd([16, 20, 32])).toBe(20);
+  expect(rulerEnd([4])).toBe(5);
+  expect(rulerEnd([])).toBe(5);
 });
 
 test('a coffee is one row at its cheapest pack, with every pack as an option', () => {

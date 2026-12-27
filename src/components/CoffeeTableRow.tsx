@@ -288,11 +288,10 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, ro
         {/* Mobile: the Weight and Per 100 g columns are hidden, so
             this cell carries all three, value first. */}
         <span className="flex flex-col items-end gap-0.5 lg:hidden">
-          {/* The unit wraps under the amount only on very narrow
-              screens (<400px), instead of widening the table. */}
+          {/* Narrow phones have no room for the unit; the column header states it. */}
           <span
             className={cn(
-              'flex items-center justify-end gap-x-1 text-base font-bold max-[399px]:flex-wrap',
+              'flex items-center justify-end gap-x-1 text-base font-bold',
               r.priceUnclear ? 'text-muted-foreground' : 'text-foreground',
             )}
           >
@@ -301,7 +300,7 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, ro
               {fromLabel}
               {r.per100g !== null ? eur(r.per100g) : eur(r.price)}
             </span>
-            {r.per100g !== null && <span className="whitespace-nowrap">/ 100 g</span>}
+            {r.per100g !== null && <span className="whitespace-nowrap max-[399px]:sr-only">/ 100 g</span>}
           </span>
           {r.per100g !== null && (
             <span className="text-xs text-muted-foreground">

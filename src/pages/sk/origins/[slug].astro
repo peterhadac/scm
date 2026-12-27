@@ -15,8 +15,6 @@ export function getStaticPaths() {
 const { summary } = Astro.props;
 const T = UI.sk;
 const label = localizedOrigin(summary.origin, 'sk') ?? summary.origin;
-const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
-const jsonLd = originJsonLd(summary.origin, pageUrl);
 const title = summary.origin === 'Blend' ? 'Kávové zmesi' : `Káva z krajiny ${label}`;
 // coffeeCount (distinct products) vs tierCount (packaging-tier rows, what
 // the table below actually lists a row per) can differ — say which is
@@ -40,8 +38,7 @@ const intro =
     : `Všetky kávy z krajiny ${label} aktuálne dostupné u slovenských pražiarní výberovej kávy — ${T.coffeeCount(summary.coffeeCount)}${packNote}, ${T.roasterCount(summary.roasterCount)}. Dáta sa snažíme obnovovať každý deň.`;
 ---
 
-<Layout title={title} description={intro} crumb={label}>
-  <script type="application/ld+json" set:html={jsonLd} />
+<Layout title={title} description={intro} crumb={label} jsonLd={[originJsonLd(summary.origin)]}>
   <CoffeeTable lang="sk" title={title} origin={summary.origin} />
   <OriginRoasters lang="sk" origin={summary.origin} />
 </Layout>

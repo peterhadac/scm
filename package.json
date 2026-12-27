@@ -7,6 +7,7 @@
     "scrape": "uv run --directory scraper python scrape.py",
     "scrape:setup": "uv run --directory scraper crawl4ai-setup",
     "typecheck": "astro check",
+    "share-images": "playwright test -c scripts/share-images.config.ts",
     "test": "uv run --directory scraper pytest",
     "test:unit": "playwright test -c playwright.unit.config.ts",
     "test:e2e": "playwright test",

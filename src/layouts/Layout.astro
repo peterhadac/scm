@@ -6,6 +6,7 @@ import '../styles/custom.css';
 import '../styles/tailwind.css';
 import SiteHeader, { type HeaderEntry } from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter.astro';
+import Seo from '../components/Seo.astro';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { NAV, breadcrumbs, isNavGroup, type Crumb } from '../lib/nav';
 import { langFromPath, localePath } from '../lib/lang';
@@ -18,8 +19,10 @@ interface Props {
   description?: string;
   // The page's name in the breadcrumb, where the title is too long for it.
   crumb?: string;
+  // The page's own schema.org objects (Seo.astro).
+  jsonLd?: object[];
 }
-const { title, description, crumb = title } = Astro.props;
+const { title, description, crumb = title, jsonLd } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pathname = Astro.url.pathname;
@@ -82,7 +85,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     <title>{title} · Slovak Coffee Map</title>
     {description && <meta name="description" content={description} />}
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
-    <link rel="alternate" hreflang={otherLang} href={otherLangHref} />
+    <Seo {title} {description} {lang} {path} {crumbs} homeLabel={T.home} {jsonLd} />
 
     <style is:inline>
       /* Page transitions (transitions.css). Inline because the browser can
@@ -135,7 +138,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       </script>
     )}
 
-    <script is:inline>
+    <script is:inline define:vars={{ BASE: base }}>
       // Persists the visited locale (localStorage — no server for a cookie)
       // and redirects to the stored locale's mirror of the current path on
       // load. Every page has a 1:1 /sk/ counterpart.
@@ -145,7 +148,6 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       // once a preference is stored, since the destination page would just
       // read the stale value and bounce straight back.
       (function () {
-        var BASE = '/scm';
         var KEY = 'scm-lang';
         var skPrefix = BASE + '/sk';
         var path = window.location.pathname;

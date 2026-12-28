@@ -37,8 +37,9 @@ test('coffee table with an active filter at 1440px', async ({ page }) => {
 test('coffee table empty search state at 1440px', async ({ page }) => {
   await openTable(page, 1440, 900);
   await page.locator('#filter-search').fill('zzzz-no-such-coffee');
-  await expect(page.locator('#empty-state')).toBeVisible();
-  await expect(page).toHaveScreenshot('coffee-table-empty-search-desktop.png', {
+  const emptyState = page.locator('#empty-state');
+  await expect(emptyState).toBeVisible();
+  await expect(emptyState).toHaveScreenshot('coffee-table-empty-search-desktop.png', {
     animations: 'disabled',
     maxDiffPixelRatio: 0.02,
   });

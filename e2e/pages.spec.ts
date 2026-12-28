@@ -247,9 +247,11 @@ test('the filter recipe follows the three choices', async ({ page }) => {
 test('enlarged text keeps the header on phone and tablet screens', async ({ page }) => {
   for (const [path, width] of [['/coffees/', 320], ['/sk/coffees/', 320], ['/coffees/', 375], ['/filter-recipe/', 375], ['/sk/filter-recipe/', 320], ['/sk/filter-recipe/', 1024], ['/sk/brew-methods/aeropress/', 320], ['/sk/brew-methods/french-press/', 320], ['/coffees/', 768]] as const) {
     await page.setViewportSize({ width, height: 760 });
+    await page.goto(path);
     for (const size of ['100%', '125%', '200%']) {
-      await page.goto(path);
-      await page.addStyleTag({ content: `html { font-size: ${size}; }` });
+      await page.evaluate((fontSize) => {
+        document.documentElement.style.fontSize = fontSize;
+      }, size);
       await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} ${width}px ${size}`).toBe(width);
       // The brew timer's clock stays on one line, inside its card.

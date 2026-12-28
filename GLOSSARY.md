@@ -25,8 +25,9 @@ A real coffee for which extraction could not find every required fact. It is fla
 _Avoid_: Failed product, broken product
 
 **Tracked roaster**:
-A roaster whose shop we read. The others are on the map only, because their shop can't be read automatically.
-_Slovak_: for the others "nedá sa načítať automaticky"
+A roaster whose shop we read. The others are on the map only; their note says whether scraping is disallowed, planned for a future version, or has no recorded status.
+_Slovak_: "automatické načítanie nie je povolené"; "zatiaľ sme scrapovanie neskúšali; môže pribudnúť v budúcej verzii";
+"stav scrapovania nie je zaznamenaný"
 _Avoid_: not tracked; nesledujeme
 
 ### The coffee and who sells it

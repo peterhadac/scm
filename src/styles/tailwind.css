@@ -163,6 +163,8 @@ html[data-theme='dark'],
   }
 
   html {
+    /* Keep transformed full-bleed content from widening the document. */
+    overflow-x: clip;
     scroll-padding-top: calc(var(--site-header-h, 5rem) + 1rem);
     scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
   }
@@ -226,6 +228,12 @@ html[data-theme='dark'],
 
   :focus-visible {
     outline-offset: 2px;
+  }
+
+  @media (max-width: 767px) {
+    main {
+      overflow-wrap: anywhere;
+    }
   }
 
   /* High-contrast mode drops box-shadows, which draw most focus rings. */

@@ -1,0 +1,16 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: other-roasters.yaml
+type: object
+required: [roasters]
+properties:
+  roasters:
+    type: array
+    items:
+      type: object
+      required: [name, city]
+      properties:
+        name: {type: string, minLength: 1}
+        city: {type: string, minLength: 1}
+        url: {type: string, minLength: 1, format: uri}
+      additionalProperties: false
+additionalProperties: false

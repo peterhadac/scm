@@ -64,7 +64,7 @@ def test_a_coffee_sold_in_both_roasts_counts_once():
 
 
 def test_every_fact_the_schema_allows_has_a_column():
-    schema = yaml.safe_load((data_quality.ROOT / "data/products.schema.yaml").read_text())["definitions"]
+    schema = yaml.safe_load((data_quality.ROOT / "data/products.schema.yaml").read_text())["$defs"]
     kinds = ("incomplete_product", "unclear_page")
     facts = {fact for kind in kinds for fact in schema[kind]["properties"]["missing_fields"]["items"]["enum"]}
     assert facts == set(data_quality.FACTS)

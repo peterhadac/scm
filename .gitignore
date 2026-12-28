@@ -61,7 +61,9 @@ lpt[1-9].*
 *.swo
 *~
 .idea/
-.vscode/
+.vscode/*
+!.vscode/
+!.vscode/settings.json
 *.code-workspace
 .next/
 build/

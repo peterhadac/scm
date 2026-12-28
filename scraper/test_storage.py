@@ -16,7 +16,19 @@ def test_load_products_coerces_yaml_date_back_to_string(tmp_path):
     # An unquoted "2026-07-04" scalar is parsed by PyYAML as a datetime.date,
     # not the str this pipeline stores it as — load_products must undo that.
     path = tmp_path / "products.yaml"
-    path.write_text("roaster:\n- url: https://x.sk/a\n  last_seen: 2026-07-04\n")
+    path.write_text(
+        "roaster:\n"
+        "- name: Example coffee\n"
+        "  url: https://x.sk/a\n"
+        "  origin: Ethiopia\n"
+        "  process: washed\n"
+        "  roast_type: filter\n"
+        "  status: ok\n"
+        "  last_seen: 2026-07-04\n"
+        "  packaging:\n"
+        "  - weight_g: 250\n"
+        "    price: 10\n"
+    )
     data = storage.load_products(path)
     assert data["roaster"][0]["last_seen"] == "2026-07-04"
     assert isinstance(data["roaster"][0]["last_seen"], str)
@@ -76,10 +88,10 @@ def test_roaster_schema_accepts_new_keys_and_rejects_bad_ones():
         extra_scrape_urls=["https://x.sk/filter/"],
         accept_delist_before="2026-12-24",
     )
-    storage.jsonschema.validate(roaster, storage.ROASTERS_SCHEMA)
+    storage.jsonschema.validate({"roasters": [roaster]}, storage.ROASTERS_SCHEMA)
     for bad in ({"extra_scrape_urls": []}, {"accept_delist_before": "yesterday"}):
         with pytest.raises(storage.jsonschema.ValidationError):
-            storage.jsonschema.validate(dict(roaster, **bad), storage.ROASTERS_SCHEMA)
+            storage.jsonschema.validate({"roasters": [dict(roaster, **bad)]}, storage.ROASTERS_SCHEMA)
 
 
 # --- validate_entry -------------------------------------------------------------
@@ -144,12 +156,21 @@ def test_validate_entry_rejects_bad_roast_type():
 def test_save_and_load_scrape_status_roundtrip(tmp_path):
     path = tmp_path / "scrape_status.yaml"
     records = {
-        "kavoholik": {"name": "Kavoholik", "status": "ok", "last_run": "2026-07-06", "consecutive_non_ok": 0},
+        "kavoholik": {
+            "name": "Kavoholik",
+            "status": "ok",
+            "last_run": "2026-07-06",
+            "consecutive_non_ok": 0,
+            "product_count": 1,
+            "product_urls": ["https://kavoholik.sk/kava"],
+        },
         "broken-roaster": {
             "name": "Broken Roaster",
             "status": "failed",
             "last_run": "2026-07-06",
             "consecutive_non_ok": 3,
+            "product_count": 0,
+            "product_urls": [],
         },
     }
     storage.save_scrape_status(records, path)
@@ -158,7 +179,14 @@ def test_save_and_load_scrape_status_roundtrip(tmp_path):
     assert loaded == records
     # Structural sanity check on the on-disk YAML shape.
     raw = yaml.safe_load(path.read_text())
-    assert set(raw["broken-roaster"]) == {"name", "status", "last_run", "consecutive_non_ok"}
+    assert set(raw["broken-roaster"]) == {
+        "name",
+        "status",
+        "last_run",
+        "consecutive_non_ok",
+        "product_count",
+        "product_urls",
+    }
 
 
 def test_load_scrape_status_missing_file_returns_empty_dict(tmp_path):
@@ -167,7 +195,15 @@ def test_load_scrape_status_missing_file_returns_empty_dict(tmp_path):
 
 def test_load_scrape_status_coerces_yaml_date_back_to_string(tmp_path):
     path = tmp_path / "scrape_status.yaml"
-    path.write_text("roaster:\n  name: Roaster\n  status: failed\n  last_run: 2026-07-06\n  consecutive_non_ok: 1\n")
+    path.write_text(
+        "roaster:\n"
+        "  name: Roaster\n"
+        "  status: failed\n"
+        "  last_run: 2026-07-06\n"
+        "  consecutive_non_ok: 1\n"
+        "  product_count: 0\n"
+        "  product_urls: []\n"
+    )
     loaded = storage.load_scrape_status(path)
     assert loaded["roaster"]["last_run"] == "2026-07-06"
     assert isinstance(loaded["roaster"]["last_run"], str)

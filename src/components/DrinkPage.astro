@@ -54,7 +54,7 @@ const T = {
       <span class="font-display text-3xl leading-none font-extrabold sm:text-4xl">{T.beans[drink.beans]}</span>
       {
         cheapest && (
-          <span class="shrink-0 text-right text-sm">
+          <span class="min-w-0 text-right text-sm">
             {T.from} <span class="font-display text-3xl leading-none font-bold">{formatEur(per100g(cheapest), lang)}</span>
             <span class="block">{T.per}</span>
           </span>

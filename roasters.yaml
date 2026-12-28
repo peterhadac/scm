@@ -664,3 +664,100 @@ roasters:
   scrape_url: https://www.viemcoffee.sk/obchod/
   slug: viem-coffee
   url: https://viemcoffee.sk/
+- metadata:
+    city: Kalná nad Hronom
+  name: 25COFFEE
+  scrape_url: https://www.25coffee.sk/product-tag/prazena-zrnkova-kava/
+  slug: 25coffee
+  url: https://www.25coffee.sk/
+- metadata:
+    city: Bratislava
+  name: Kavala
+  scrape_url: https://www.kavala.sk/obchod/
+  slug: kavala
+  url: https://www.kavala.sk/
+- metadata:
+    city: Bratislava
+  name: Ritual Coffee
+  scrape_url: https://www.ritualcoffee.eu/product-category/premiova-zrnkova-kava/
+  slug: ritual-coffee
+  url: https://www.ritualcoffee.eu/
+- metadata:
+    city: Dunajská Lužná
+  name: Jager Kaffee
+  scrape_url: https://jagerkaffee.com/produkty/
+  slug: jager-kaffee
+  url: https://jagerkaffee.com/
+- metadata:
+    city: Košice
+  name: Zarno
+  scrape_url: https://zarno.sk/
+  slug: zarno
+  url: https://zarno.sk/
+- metadata:
+    city: Košice
+  name: ZRNCO
+  scrape_url: https://www.zrnco.sk/obchod/
+  slug: zrnco
+  url: https://www.zrnco.sk/
+- metadata:
+    city: Prešov
+  name: Caffé Vivo
+  scrape_url: https://zivakava.sk/kava/
+  slug: caffe-vivo
+  url: https://zivakava.sk/
+- metadata:
+    city: Pezinok
+  name: Bozin Roastery
+  scrape_url: https://www.bozinroastery.sk/kava/
+  selectors:
+    name: .edgtf-single-product-title
+  slug: bozin-roastery
+  url: https://www.bozinroastery.sk/
+- metadata:
+    city: Spišská Nová Ves
+  name: Barista Café
+  scrape_url: https://730596.myshoptet.com/prazena-kava/
+  slug: barista-cafe
+  url: https://www.baristacafe.sk/
+- metadata:
+    city: Šamorín
+  name: Barcode
+  scrape_url: https://barcode-kava.sk/
+  slug: barcode
+  url: https://barcode-kava.sk/
+- metadata:
+    city: Brezno
+  name: Australian Coffee Company
+  scrape_url: https://australiancoffeecompany.sk/obchod/kava/
+  slug: australian-coffee-company
+  url: https://australiancoffeecompany.sk/
+- metadata:
+    city: Poprad
+  name: B.O.P. Pražiareň
+  scrape_url: https://www.popradske.sk/kava/bop-praziaren/
+  slug: bop-praziaren
+  url: https://www.popradske.sk/kava/bop-praziaren/
+- metadata:
+    city: Martin
+  name: Kocúr
+  scrape_url: https://www.kocurmt.sk/obchod-kava/
+  selectors:
+    name: .eltdf-single-product-title
+  slug: kocur
+  url: https://www.kocurmt.sk/
+- metadata:
+    city: Senica
+  extra_scrape_urls:
+  - https://kava.sk/blend/
+  - https://kava.sk/robusta/
+  name: Marihoca
+  scrape_url: https://kava.sk/arabica/
+  slug: marihoca
+  url: https://kava.sk/
+- metadata:
+    city: Považská Bystrica
+  name: NÔMAD
+  scrape_url: https://www.kavomil.sk/znacka/praziaren-nomad/
+  slug: nomad
+  url: https://nuomad.sk/

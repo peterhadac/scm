@@ -83,14 +83,40 @@ test('this week counts each coffee once, and its headline matches the signpost',
   }
 });
 
-test('the header fits phones and laptops', async ({ page }) => {
-  for (const width of [320, 390, 1280]) {
+test('the header fits phones, tablets, and laptops', async ({ page }) => {
+  for (const width of [320, 390, 600, 640, 768, 800, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     for (const path of ['/stats/', '/sk/stats/']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const spill = await page.locator('header > div').evaluate((bar) => bar.lastElementChild!.getBoundingClientRect().right - bar.getBoundingClientRect().right);
       expect(spill, `${width}px ${path}`).toBeLessThanOrEqual(0.5);
+    }
+  }
+});
+
+test('Ko-fi support is visible in the header and mobile menu in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+
+  for (const [headerLabel, menuLabel] of [
+    ['Support us on Ko-fi', 'Support us on Ko-fi'],
+    ['Podporte nás na Ko-fi', 'Podporte nás na Ko-fi'],
+  ]) {
+    const headerSupport = page.locator('header').getByRole('link', { name: new RegExp(headerLabel) });
+    await expect(headerSupport).toBeVisible();
+    await expect(page.locator('header').getByText('Ko-fi', { exact: true })).toBeVisible();
+    await expect(headerSupport).toHaveAttribute('href', 'https://ko-fi.com/slovakcoffeemap');
+    await expect(headerSupport).toHaveAttribute('target', '_blank');
+
+    await page.locator('header').getByRole('button', { name: 'Menu' }).click();
+    const menuSupport = page.getByRole('link', { name: new RegExp(menuLabel) });
+    await expect(menuSupport).toBeVisible();
+    await expect(menuSupport).toHaveAttribute('href', 'https://ko-fi.com/slovakcoffeemap');
+
+    if (headerLabel === 'Support us on Ko-fi') {
+      await page.getByRole('link', { name: 'Slovensky' }).click();
+      await expect(page).toHaveURL(/\/sk\/$/);
     }
   }
 });

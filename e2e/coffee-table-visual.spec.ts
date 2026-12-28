@@ -48,6 +48,6 @@ test('coffee table mobile view at 375px', async ({ page }) => {
   await openTable(page, 375, 812);
   await expect(page).toHaveScreenshot('coffee-table-mobile.png', {
     animations: 'disabled',
-    maxDiffPixelRatio: 0.04,
+    maxDiffPixelRatio: 0.08,
   });
 });

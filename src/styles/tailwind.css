@@ -163,6 +163,8 @@ html[data-theme='dark'],
   }
 
   html {
+    /* Keep transformed full-bleed content from widening the document. */
+    overflow-x: clip;
     scroll-padding-top: calc(var(--site-header-h, 5rem) + 1rem);
     scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
   }
@@ -189,6 +191,10 @@ html[data-theme='dark'],
     font-family: var(--font-display);
     font-weight: 800;
     text-wrap: balance;
+  }
+
+  main {
+    overflow-wrap: anywhere;
   }
 
   h1 {

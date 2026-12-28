@@ -1,4 +1,21 @@
 import { test, expect } from '@playwright/test';
+import { readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+
+function builtPageRoutes() {
+  const routes: string[] = [];
+  const visit = (directory: string) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const file = join(directory, entry.name);
+      if (entry.isDirectory()) visit(file);
+      else if (entry.name === 'index.html') {
+        routes.push(`/${relative('dist', file).split(sep).join('/').replace(/index\.html$/, '')}`);
+      }
+    }
+  };
+  visit('dist');
+  return routes.sort();
+}
 
 // Every page the header links to exists in both languages and fits a phone.
 test('all pages in the menu load and fit a phone screen', async ({ page }) => {
@@ -246,6 +263,46 @@ test('enlarged text keeps the header on phone and tablet screens', async ({ page
         expect(spill, `clock, ${path} ${width}px ${size}`).toBeLessThanOrEqual(1);
       }
     }
+  }
+});
+
+test('all pages reflow at 320px with 200% text', async ({ page }) => {
+  test.slow();
+  const routes = builtPageRoutes();
+  expect(routes.length).toBeGreaterThan(60);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.addInitScript(() => localStorage.removeItem('scm-lang'));
+
+  for (const path of routes) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    await page.evaluate(() => document.fonts.ready);
+    const overflow = await page.evaluate(() => {
+      const clips = (node: Element) => {
+        for (let parent: Element | null = node; parent && parent.tagName !== 'BODY'; parent = parent.parentElement) {
+          const style = getComputedStyle(parent);
+          if (parent.classList.contains('sr-only')) return true;
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return true;
+          if (['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX) || style.clipPath !== 'none') return true;
+        }
+        return false;
+      };
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.textContent?.trim() || clips(node.parentElement!)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) {
+          if (rect.left < -1 || rect.right > innerWidth + 1) {
+            return { text: node.textContent.trim().replace(/\s+/g, ' ').slice(0, 80), left: rect.left, right: rect.right };
+          }
+        }
+      }
+      return null;
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
+    expect(overflow, path).toBeNull();
   }
 });
 

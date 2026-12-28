@@ -45,11 +45,24 @@ for (const [path, width] of [['/map/', 1280], ['/sk/map/', 390]] as const) {
 
 test('a town opens its roasters, scraped or not', async ({ page }) => {
   await page.goto('/map/');
+  const banskaBystrica = page.locator('#banska-bystrica li').filter({ hasText: 'BARZZUZ' });
+  await expect(banskaBystrica).toContainText('Scraping not allowed');
+
   await page.getByRole('button', { name: /^Bratislava: \d+ roasters$/ }).press('Enter');
   const popup = page.getByRole('dialog', { name: 'Bratislava' });
   await expect(popup.getByRole('listitem').filter({ hasText: 'Goriffee' })).toContainText('coffee');
-  await expect(popup.getByRole('listitem').filter({ hasText: 'Kavala' })).toContainText('Can’t be read automatically');
+  await expect(popup.getByRole('listitem').filter({ hasText: 'Kavala' })).toContainText('Scraping status not recorded');
   await expect(popup.getByRole('link', { name: 'Kavala' })).toHaveAttribute('href', /kavala/);
   await page.keyboard.press('Escape');
   await expect(popup).toBeHidden();
+});
+
+test('the map gives scraping status in Slovak too', async ({ page }) => {
+  await page.goto('/sk/map/');
+  const banskaBystrica = page.locator('#banska-bystrica li').filter({ hasText: 'BARZZUZ' });
+  await expect(banskaBystrica).toContainText('Automatické načítanie nie je povolené');
+
+  await page.locator('#roaster-map [data-town="Bratislava"]').press('Enter');
+  const popup = page.getByRole('dialog', { name: 'Bratislava' });
+  await expect(popup.getByRole('listitem').filter({ hasText: 'Kavala' })).toContainText('Stav scrapovania nie je zaznamenaný');
 });

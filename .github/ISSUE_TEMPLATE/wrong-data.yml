@@ -1,5 +1,7 @@
 name: Wrong coffee data / Nesprávne údaje o káve
-description: A price, origin, weight, or availability on the site doesn't match the roaster's page. / Cena, pôvod, hmotnosť alebo dostupnosť na stránke nesedí s e-shopom pražiarne.
+description: >
+  A price, origin, weight, or availability on the site doesn't match the roaster's page. /
+  Cena, pôvod, hmotnosť alebo dostupnosť na stránke nesedí s e-shopom pražiarne.
 title: "Wrong data: "
 labels: [data]
 body:

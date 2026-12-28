@@ -64,6 +64,7 @@ Both halves rely on this about `data/products.yaml`. The rest is in
 uv sync --directory scraper
 uv run --directory scraper crawl4ai-setup   # installs browsers, for roasters with `scraper: playwright`
 uv run --directory scraper pytest           # no network needed
+pnpm lint:yaml                # YAML syntax and style checks
 # Scrape one roaster into a copy of the data. Without --data-dir it changes the real data/.
 uv run --directory scraper python scrape.py --only NAME --data-dir /tmp/trial --flagged-report /tmp/trial/flagged.md
 
@@ -73,7 +74,7 @@ pnpm dev                       # local server with live reload
 pnpm test:unit                 # the logic in src/lib, in seconds
 pnpm build && pnpm test:e2e    # the built site in a browser
 
-# Before a PR: type check, unit tests, scraper tests and build. Not e2e.
+# Before a PR: type check, unit tests, YAML lint, schema/scraper tests and build. Not e2e.
 pnpm check
 ```
 

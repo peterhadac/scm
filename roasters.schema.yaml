@@ -1,50 +1,57 @@
-$schema: "http://json-schema.org/draft-07/schema#"
-title: roasters.yaml entry
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: roasters.yaml
 type: object
-required: [name, slug, url, scrape_url, metadata]
+required: [roasters]
 properties:
-  name: {type: string, minLength: 1}
-  slug: {type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"}
-  url: {type: string, minLength: 1}
-  scrape_url: {type: string, minLength: 1}
-  scraper: {enum: [playwright]}
-  # Seconds between requests, where the shop's robots.txt asks for more than 1.
-  crawl_delay: {type: integer, minimum: 2}
-  # Further listing pages to union with scrape_url, for a site with no single
-  # page linking to every coffee.
-  extra_scrape_urls:
+  roasters:
     type: array
-    minItems: 1
-    items: {type: string, minLength: 1}
-  # One-off acceptance of a verified catalogue change that the mass-delist
-  # guard reports as "suspect": entries last seen before this date may be
-  # dropped. Must be quoted, or YAML reads it as a date rather than a string.
-  accept_delist_before: {type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
-  # CSS selectors for a shop whose pages no shared rule in scraper/rules.py can
-  # read. Each must match the element holding only that fact.
-  selectors:
+    items:
+      $ref: "#/$defs/roaster"
+$defs:
+  roaster:
     type: object
-    minProperties: 1
-    additionalProperties: false
+    required: [name, slug, url, scrape_url, metadata]
     properties:
       name: {type: string, minLength: 1}
-      price: {type: string, minLength: 1}
-      weight: {type: string, minLength: 1}
-  roast_type_urls:
-    type: object
-    minProperties: 1
-    additionalProperties: false
-    properties:
-      espresso: {type: string, minLength: 1}
-      filter: {type: string, minLength: 1}
-      nespresso: {type: string, minLength: 1}
-      drip-bag: {type: string, minLength: 1}
-  # city is required so every roaster can be placed on the roaster map
-  # (src/components/RoasterMap.astro / src/lib/mapData.ts) — a roaster
-  # missing it used to silently fall into the "not on the map yet" list
-  # instead of failing the scrape run.
-  metadata:
-    type: object
-    required: [city]
-    properties:
-      city: {type: string, minLength: 1}
+      slug: {type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"}
+      url: {type: string, minLength: 1, format: uri}
+      scrape_url: {type: string, minLength: 1, format: uri}
+      scraper: {enum: [playwright]}
+      # Seconds between requests, where the shop's robots.txt asks for more than 1.
+      crawl_delay: {type: integer, minimum: 2}
+      # Further listing pages to union with scrape_url, for a site with no single
+      # page linking to every coffee.
+      extra_scrape_urls:
+        type: array
+        minItems: 1
+        items: {type: string, minLength: 1, format: uri}
+      # One-off acceptance of a verified catalogue change that the mass-delist
+      # guard reports as "suspect": entries last seen before this date may be
+      # dropped. Must be quoted, or YAML reads it as a date rather than a string.
+      accept_delist_before: {type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+      # CSS selectors for a shop whose pages no shared rule in scraper/rules.py can
+      # read. Each must match the element holding only that fact.
+      selectors:
+        type: object
+        minProperties: 1
+        additionalProperties: false
+        properties:
+          name: {type: string, minLength: 1}
+          price: {type: string, minLength: 1}
+          weight: {type: string, minLength: 1}
+      roast_type_urls:
+        type: object
+        minProperties: 1
+        additionalProperties: false
+        properties:
+          espresso: {type: string, minLength: 1, format: uri}
+          filter: {type: string, minLength: 1, format: uri}
+          nespresso: {type: string, minLength: 1, format: uri}
+          drip-bag: {type: string, minLength: 1, format: uri}
+      # city is required so every roaster can be placed on the roaster map
+      # (src/components/RoasterMap.astro / src/lib/mapData.ts).
+      metadata:
+        type: object
+        required: [city]
+        properties:
+          city: {type: string, minLength: 1}

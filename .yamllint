@@ -1,0 +1,8 @@
+extends: relaxed
+rules:
+  line-length:
+    max: 160
+    level: error
+  truthy:
+    allowed-values: ["true", "false", "on", "off"]
+    check-keys: false

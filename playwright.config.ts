@@ -14,7 +14,7 @@ export default defineConfig({
   // Keep baselines shared between macOS developers and the Linux CI runner.
   snapshotPathTemplate: '{testDir}/{testFileDir}/{testFileName}-snapshots/{arg}{-projectName}{ext}',
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL: `http://127.0.0.1:${port}`,
   },
   // Without a graphics card (CI) each 3D frame costs a processor core about
   // 0.2 s, enough to make a test running beside it time out. So the recipes
@@ -24,8 +24,8 @@ export default defineConfig({
     { name: 'recipes', testMatch: 'recipes.spec.ts', dependencies: ['site'] },
   ],
   webServer: {
-    command: `npm run preview -- --port ${port}`,
-    url: `http://localhost:${port}/scm/`,
+    command: `npm run preview -- --host 127.0.0.1 --port ${port}`,
+    url: `http://127.0.0.1:${port}/scm/`,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },

@@ -156,12 +156,12 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
               <span className="max-sm:sr-only">{labels.coffees}</span>
             </a>
           </Button>
-          <Button asChild size="sm" className="max-md:h-10 @max-[48rem]:px-1">
+          <Button asChild size="sm" className="max-md:h-10 @max-[48rem]:px-1 @max-[17.5rem]:hidden">
             <a
               href={supportHref}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${labels.supportUs} ${labels.opensNewTab}`}
+              aria-label={`${labels.support} (Ko-fi) ${labels.opensNewTab}`}
               title={labels.supportUs}
             >
               <HeartIcon aria-hidden="true" />

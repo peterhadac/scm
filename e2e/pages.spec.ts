@@ -100,8 +100,8 @@ test('Ko-fi support is visible in the header and mobile menu in both languages',
   await page.goto('/');
 
   for (const [headerLabel, menuLabel] of [
-    ['Support us on Ko-fi', 'Support us on Ko-fi'],
-    ['Podporte nás na Ko-fi', 'Podporte nás na Ko-fi'],
+    ['Support', 'Support us on Ko-fi'],
+    ['Podpora', 'Podporte nás na Ko-fi'],
   ]) {
     const headerSupport = page.locator('header').getByRole('link', { name: new RegExp(headerLabel) });
     await expect(headerSupport).toBeVisible();
@@ -114,7 +114,7 @@ test('Ko-fi support is visible in the header and mobile menu in both languages',
     await expect(menuSupport).toBeVisible();
     await expect(menuSupport).toHaveAttribute('href', 'https://ko-fi.com/slovakcoffeemap');
 
-    if (headerLabel === 'Support us on Ko-fi') {
+    if (headerLabel === 'Support') {
       await page.getByRole('link', { name: 'Slovensky' }).click();
       await expect(page).toHaveURL(/\/sk\/$/);
     }

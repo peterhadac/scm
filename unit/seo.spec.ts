@@ -33,15 +33,19 @@ test('structured data lists the 20 cheapest coffees per 100 g and counts all', (
   expect(list.itemListElement[0].item.offers).toMatchObject({ lowPrice: '50.00', highPrice: '55.00', offerCount: 2 });
 });
 
-// A move to an own domain changes `site` and `base` in astro.config.mjs only.
+// Build addresses come from `site` and `base` in astro.config.mjs, not page code.
 test('no source file writes out the site’s address', () => {
   const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(astro|tsx?|mdx|css)$/.test(f));
   const found = files.flatMap((file) =>
     fs
       .readFileSync(path.join('src', file), 'utf8')
       .split('\n')
-      .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line) && /peterhadac\.github\.io|(^|[\s'"`(])\/scm\b/.test(line))
+      .filter(
+        (line) =>
+          !/^\s*(\/\/|\*|\/\*)/.test(line) &&
+          /peterhadac\.github\.io|slovakcoffeemap\.info|(^|[\s'"`(])\/scm\b/.test(line),
+      )
       .map((line) => `${file}: ${line.trim()}`),
   );
-  expect(found, 'build addresses from import.meta.env.BASE_URL and `site`; in MDX leave out /scm').toEqual([]);
+  expect(found, 'build addresses from Astro config; do not hard-code the site domain or deployment path').toEqual([]);
 });

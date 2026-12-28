@@ -5,9 +5,9 @@ async function openTable(page: Page, width: number, height: number) {
   await page.addInitScript(() => {
     localStorage.setItem('scm-lang', 'en');
   });
-  const response = await page.goto('/scm/coffees/', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto('/coffees/', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBeLessThan(400);
-  await expect(page).toHaveURL(/\/scm\/coffees\/(?:\?.*)?(?:#.*)?$/);
+  await expect(page).toHaveURL(/\/coffees\/(?:\?.*)?(?:#.*)?$/);
   await expect(page.locator('#result-count')).not.toBeEmpty({ timeout: 30_000 });
 }
 

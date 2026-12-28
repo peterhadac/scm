@@ -37,36 +37,36 @@ async function seriousViolations(page: import('@playwright/test').Page) {
 }
 
 test('coffees page has no serious/critical a11y violations', async ({ page }) => {
-  await page.goto('/scm/coffees/');
+  await page.goto('/coffees/');
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });
 
 test('Slovak coffees page has no serious/critical a11y violations', async ({ page }) => {
-  await page.goto('/scm/sk/coffees/');
+  await page.goto('/sk/coffees/');
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });
 
 for (const path of [
-  '/scm/',
-  '/scm/sk/',
-  '/scm/map/',
-  '/scm/origins/',
-  '/scm/origins/colombia/',
-  '/scm/this-week/',
-  '/scm/stats/',
-  '/scm/ai-coffee/',
-  '/scm/about-data/',
-  '/scm/knowledge/',
-  '/scm/knowledge/brewing/',
-  '/scm/drinks/',
-  '/scm/drinks/filterccino/',
-  '/scm/drinks/espresso-cube-tonic/',
-  '/scm/brew-methods/',
-  '/scm/brew-methods/v60/',
-  '/scm/filter-recipe/',
-  '/scm/404.html',
+  '/',
+  '/sk/',
+  '/map/',
+  '/origins/',
+  '/origins/colombia/',
+  '/this-week/',
+  '/stats/',
+  '/ai-coffee/',
+  '/about-data/',
+  '/knowledge/',
+  '/knowledge/brewing/',
+  '/drinks/',
+  '/drinks/filterccino/',
+  '/drinks/espresso-cube-tonic/',
+  '/brew-methods/',
+  '/brew-methods/v60/',
+  '/filter-recipe/',
+  '/404.html',
 ]) {
   test(`${path} has no serious/critical a11y violations`, async ({ page }) => {
     await page.goto(path);
@@ -77,7 +77,7 @@ for (const path of [
 
 test('open filter, comparison, menu and search have no serious/critical a11y violations', async ({ page }) => {
   // A short table: three scans of the full one take too long.
-  await page.goto('/scm/coffees/decaf/');
+  await page.goto('/coffees/decaf/');
   await expect(page.locator('#result-count')).not.toHaveText('');
   await page.locator('#filter-origin').click();
   await expect(page.locator('[data-slot="popover-content"] [role="option"]').first()).toBeVisible();

@@ -5,8 +5,8 @@ import { breadcrumbs } from '@/lib/nav';
 import { originSlug } from '@/lib/origins';
 
 test('langFromPath reads the language from the path below the base', () => {
-  for (const path of ['/scm/sk', '/scm/sk/', '/scm/sk/coffees/']) expect(langFromPath(path, '/scm'), path).toBe('sk');
-  for (const path of ['/scm', '/scm/', '/scm/coffees/', '/scm/skuska/']) expect(langFromPath(path, '/scm'), path).toBe('en');
+  for (const path of ['/sk', '/sk/', '/sk/coffees/']) expect(langFromPath(path, ''), path).toBe('sk');
+  for (const path of ['/', '/coffees/', '/skuska/']) expect(langFromPath(path, ''), path).toBe('en');
   expect(langFromPath('/sk/coffees/', '')).toBe('sk');
 });
 

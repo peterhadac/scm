@@ -5,11 +5,11 @@ test('all pages in the menu load and fit a phone screen', async ({ page }) => {
   // Some 18 of them draw in 3D, which CI does in software.
   test.slow();
   await page.setViewportSize({ width: 390, height: 800 });
-  for (const home of ['/scm/', '/scm/sk/']) {
+  for (const home of ['/', '/sk/']) {
     await page.goto(home);
     await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
     await page.locator('header').getByRole('button', { name: 'Menu' }).click();
-    const hrefs = await page.getByRole('navigation', { name: 'Menu' }).locator('a[href^="/scm/"]:not(.lang-switch)').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+    const hrefs = await page.getByRole('navigation', { name: 'Menu' }).locator('a[href^="/"]:not(.lang-switch)').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
     expect(hrefs.length).toBeGreaterThan(15);
     for (const href of hrefs) {
       const response = await page.goto(href);
@@ -22,7 +22,7 @@ test('all pages in the menu load and fit a phone screen', async ({ page }) => {
 
 test('the roaster map opens with every town in view on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto('/scm/map/');
+  await page.goto('/map/');
   const map = (await page.locator('#roaster-map').boundingBox())!;
   const markers = page.locator('#roaster-map [data-town]');
   await expect(markers.first()).toBeVisible();
@@ -40,7 +40,7 @@ test('the floating donate button never covers the page', async ({ page }) => {
   );
   for (const [width, drawn] of [[390, 0], [1440, 0], [1600, 1]]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/scm/coffees/', { waitUntil: 'load' });
+    await page.goto('/coffees/', { waitUntil: 'load' });
     // The script itself only loads where the button is drawn.
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { drawn?: number }).drawn ?? 0), { message: `${width}px` })
@@ -51,7 +51,7 @@ test('the floating donate button never covers the page', async ({ page }) => {
 
 test('on a phone the origins map shows every country without scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/scm/origins/');
+  await page.goto('/origins/');
   const countries = page.locator('main svg a');
   expect(await countries.count()).toBeGreaterThan(10);
   for (const country of await countries.all()) {
@@ -63,13 +63,13 @@ test('on a phone the origins map shows every country without scrolling', async (
 
 test('on a phone the homepage map is one link to the roaster map', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/scm/');
+  await page.goto('/');
   await page.locator('main svg path').first().click({ force: true });
-  await expect(page).toHaveURL(/\/scm\/map\/$/);
+  await expect(page).toHaveURL(/\/map\/$/);
 });
 
 test('this week counts each coffee once, and its headline matches the signpost', async ({ page }) => {
-  for (const path of ['/scm/this-week/', '/scm/sk/this-week/']) {
+  for (const path of ['/this-week/', '/sk/this-week/']) {
     await page.goto(path);
     const headline = await page.locator('main h1').innerText();
     for (const side of ['cheaper', 'dearer']) {
@@ -83,10 +83,10 @@ test('this week counts each coffee once, and its headline matches the signpost',
   }
 });
 
-test('the header fits phones and laptops', async ({ page }) => {
-  for (const width of [320, 390, 1280]) {
+test('the header fits phones, tablets, and laptops', async ({ page }) => {
+  for (const width of [320, 390, 600, 640, 768, 800, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ['/scm/stats/', '/scm/sk/stats/']) {
+    for (const path of ['/stats/', '/sk/stats/']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const spill = await page.locator('header > div').evaluate((bar) => bar.lastElementChild!.getBoundingClientRect().right - bar.getBoundingClientRect().right);
@@ -95,8 +95,34 @@ test('the header fits phones and laptops', async ({ page }) => {
   }
 });
 
+test('Ko-fi support is visible in the header and mobile menu in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+
+  for (const [headerLabel, menuLabel] of [
+    ['Support', 'Support us on Ko-fi'],
+    ['Podpora', 'Podporte nás na Ko-fi'],
+  ]) {
+    const headerSupport = page.locator('header').getByRole('link', { name: new RegExp(headerLabel) });
+    await expect(headerSupport).toBeVisible();
+    await expect(page.locator('header').getByText('Ko-fi', { exact: true })).toBeVisible();
+    await expect(headerSupport).toHaveAttribute('href', 'https://ko-fi.com/slovakcoffeemap');
+    await expect(headerSupport).toHaveAttribute('target', '_blank');
+
+    await page.locator('header').getByRole('button', { name: 'Menu' }).click();
+    const menuSupport = page.getByRole('link', { name: new RegExp(menuLabel) });
+    await expect(menuSupport).toBeVisible();
+    await expect(menuSupport).toHaveAttribute('href', 'https://ko-fi.com/slovakcoffeemap');
+
+    if (headerLabel === 'Support') {
+      await page.getByRole('link', { name: 'Slovensky' }).click();
+      await expect(page).toHaveURL(/\/sk\/$/);
+    }
+  }
+});
+
 test('the header search finds coffees, countries and guides on any page', async ({ page }) => {
-  await page.goto('/scm/sk/brew-methods/v60/');
+  await page.goto('/sk/brew-methods/v60/');
   await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
   const search = page.getByRole('dialog').getByRole('combobox');
   // The shortcut starts working a moment after hydration.
@@ -110,21 +136,21 @@ test('the header search finds coffees, countries and guides on any page', async 
   await expect.poll(() => options.count()).toBeGreaterThan(1);
   await expect(options.first()).toContainText('Kolumbia');
   await search.press('Enter');
-  await expect(page).toHaveURL(/\/scm\/sk\/origins\/colombia\/$/);
+  await expect(page).toHaveURL(/\/sk\/origins\/colombia\/$/);
 });
 
 test('the header search still offers pages when the coffees fail to load', async ({ page }) => {
   await page.route('**/search.json', (route) => route.abort());
-  await page.goto('/scm/');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('couldn’t be loaded');
   await page.getByRole('option', { name: 'Roaster map' }).click();
-  await expect(page).toHaveURL(/\/scm\/map\/$/);
+  await expect(page).toHaveURL(/\/map\/$/);
 });
 
 test('the brew timer follows the recipe, pauses and finishes', async ({ page }) => {
   await page.clock.install();
-  await page.goto('/scm/brew-methods/v60/');
+  await page.goto('/brew-methods/v60/');
   const timer = page.locator('section[aria-labelledby="timer"]');
   await timer.scrollIntoViewIfNeeded();
   await expect(page.locator('astro-island', { has: timer })).not.toHaveAttribute('ssr', '');
@@ -157,11 +183,11 @@ test('the brew timer follows the recipe, pauses and finishes', async ({ page }) 
 });
 
 for (const [path, name, trail, hrefs] of [
-  ['/scm/origins/colombia/', 'Breadcrumb', ['Home', 'Roasted coffee', 'By origin', 'Colombia'], ['/scm/', '/scm/coffees/', '/scm/origins/']],
-  ['/scm/sk/coffees/filter/', 'Omrvinková navigácia', ['Úvod', 'Pražená káva', 'Kávy na filter'], ['/scm/sk/', '/scm/sk/coffees/']],
-  ['/scm/brew-methods/v60/', 'Breadcrumb', ['Home', 'Brew Methods', 'V60'], ['/scm/', '/scm/brew-methods/']],
-  ['/scm/coffees/', 'Breadcrumb', ['Home', 'Roasted coffee'], ['/scm/']],
-  ['/scm/stats/', 'Breadcrumb', ['Home', 'What’s in the catalogue'], ['/scm/']],
+  ['/origins/colombia/', 'Breadcrumb', ['Home', 'Roasted coffee', 'By origin', 'Colombia'], ['/', '/coffees/', '/origins/']],
+  ['/sk/coffees/filter/', 'Omrvinková navigácia', ['Úvod', 'Pražená káva', 'Kávy na filter'], ['/sk/', '/sk/coffees/']],
+  ['/brew-methods/v60/', 'Breadcrumb', ['Home', 'Brew Methods', 'V60'], ['/', '/brew-methods/']],
+  ['/coffees/', 'Breadcrumb', ['Home', 'Roasted coffee'], ['/']],
+  ['/stats/', 'Breadcrumb', ['Home', 'What’s in the catalogue'], ['/']],
 ] as [string, string, string[], string[]][]) {
   test(`the breadcrumb leads back up from ${path}`, async ({ page }) => {
     await page.goto(path);
@@ -173,7 +199,7 @@ for (const [path, name, trail, hrefs] of [
 }
 
 test('the footer links to every page in the menu', async ({ page }) => {
-  await page.goto('/scm/sk/');
+  await page.goto('/sk/');
   await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
   const hrefs = (nav: import('@playwright/test').Locator) =>
     nav.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')).sort());
@@ -183,7 +209,7 @@ test('the footer links to every page in the menu', async ({ page }) => {
 });
 
 test('the filter recipe follows the three choices', async ({ page }) => {
-  await page.goto('/scm/filter-recipe/');
+  await page.goto('/filter-recipe/');
   const recipe = page.getByRole('region', { name: 'Your V60 recipe' });
   await expect(recipe.getByRole('status')).toHaveText('95 °C, 660 µm, 15 g : 240 g');
   await expect(page.locator('astro-island', { has: recipe })).not.toHaveAttribute('ssr', '');
@@ -202,7 +228,7 @@ test('the filter recipe follows the three choices', async ({ page }) => {
 });
 
 test('enlarged text keeps the header on phone and tablet screens', async ({ page }) => {
-  for (const [path, width] of [['/scm/coffees/', 320], ['/scm/sk/coffees/', 320], ['/scm/coffees/', 375], ['/scm/filter-recipe/', 375], ['/scm/sk/filter-recipe/', 320], ['/scm/sk/filter-recipe/', 1024], ['/scm/sk/brew-methods/aeropress/', 320], ['/scm/sk/brew-methods/french-press/', 320], ['/scm/coffees/', 768]] as const) {
+  for (const [path, width] of [['/coffees/', 320], ['/sk/coffees/', 320], ['/coffees/', 375], ['/filter-recipe/', 375], ['/sk/filter-recipe/', 320], ['/sk/filter-recipe/', 1024], ['/sk/brew-methods/aeropress/', 320], ['/sk/brew-methods/french-press/', 320], ['/coffees/', 768]] as const) {
     await page.setViewportSize({ width, height: 760 });
     for (const size of ['100%', '125%', '200%']) {
       await page.goto(path);
@@ -232,7 +258,7 @@ test('phones never contact Ko-fi, and a blocked Ko-fi breaks nothing', async ({ 
     return route.abort();
   });
   await page.setViewportSize({ width: 375, height: 760 });
-  await page.goto('/scm/', { waitUntil: 'load' });
+  await page.goto('/', { waitUntil: 'load' });
   expect(kofi).toEqual([]);
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.reload({ waitUntil: 'load' });
@@ -243,7 +269,7 @@ test('phones never contact Ko-fi, and a blocked Ko-fi breaks nothing', async ({ 
 test.describe('with touch', () => {
   test.use({ viewport: { width: 375, height: 760 }, hasTouch: true, isMobile: true });
 
-  for (const path of ['/scm/coffees/', '/scm/']) {
+  for (const path of ['/coffees/', '/']) {
     test(`a swipe over the slider scrolls, a drag and a tap move it: ${path}`, async ({ page }) => {
       await page.goto(path);
       const slider = page.getByRole('slider');
@@ -296,7 +322,7 @@ test.describe('with touch', () => {
 
 test('tabbing back through the table never hides focus behind the sticky bars', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 700 });
-  await page.goto('/scm/coffees/');
+  await page.goto('/coffees/');
   await expect(page.locator('#result-count')).not.toHaveText('');
   await page.locator('#page-size').selectOption('60');
   await page.locator('#coffee-table tbody tr').nth(30).getByRole('checkbox').focus();
@@ -309,7 +335,7 @@ test('tabbing back through the table never hides focus behind the sticky bars', 
 
 test('focus shows in high-contrast mode', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.goto('/scm/coffees/');
+  await page.goto('/coffees/');
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe('solid');

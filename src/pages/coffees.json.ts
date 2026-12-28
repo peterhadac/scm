@@ -1,5 +1,5 @@
 // Public data endpoint (issue #60): the same flattened rows the coffee
-// table renders, as a stable JSON artifact at /scm/coffees.json. Statically
+// table renders, as a stable JSON artifact at /coffees.json. Statically
 // prerendered at build time, so it refreshes with every deploy (daily, when the scrape succeeds) —
 // same freshness as the site itself. Documented on the "About the data"
 // page; treat field names as a public contract.

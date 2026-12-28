@@ -2,7 +2,7 @@
 
 A daily catalogue of the coffees sold by Slovak roasters. A Python scraper reads their online shops
 into YAML files, and an Astro site on GitHub Pages shows the result:
-<https://peterhadac.github.io/scm/>.
+<https://slovakcoffeemap.info/>.
 
 **Read first**, before you plan or change anything there. Claude Code loads the two `CLAUDE.md` files
 by itself only when you open a file in their folder.
@@ -29,7 +29,7 @@ data/
   products.schema.yaml, coffee_origins.yaml                    ← edited by hand
 src/                   ← the site (Astro, pnpm)
 unit/, e2e/            ← the site's unit and browser tests (Playwright)
-astro.config.mjs       ← keep `site` and `base: '/scm'`, or links on GitHub Pages are 404
+astro.config.mjs       ← canonical site is `https://slovakcoffeemap.info`, hosted at `/`
 skills/                ← the public skill people install to ask an agent about our data
 .agents/skills/, .claude/skills/  ← skills for working on this repo
 .github/workflows/     ← see "Workflows"

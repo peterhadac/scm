@@ -16,7 +16,7 @@ const signpostVariants = cva('relative items-center no-underline', {
     direction: { right: 'signpost pl-6', left: 'signpost-left pr-6' },
     size: {
       default: 'inline-flex h-14 font-display text-2xl font-bold',
-      lg: 'flex h-24 justify-between gap-4',
+      lg: 'flex h-auto min-h-24 flex-wrap justify-between gap-4',
     },
   },
   defaultVariants: { tone: 'yellow', direction: 'right', size: 'default' },

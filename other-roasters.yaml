@@ -4,6 +4,9 @@
 # CITY_COORDS (src/lib/mapData.ts); leave `url` out if there is no website.
 # A brand counts even if another company roasts its coffee, as long as it is
 # roasted in Slovakia; `city` is then the brand's own town.
+# Optional `scrape_status`: `not-allowed` for a documented restriction,
+# `planned` when scraping has not been tried but is intended for a future
+# version. When omitted, the attempt status is not recorded.
 # Most were tried on 2026-12-27: their shop shows no roast type (which no longer
 # hides a coffee, so try those again first), no price or no origin our rules can
 # read, sells mostly other brands, refuses crawlers or asks them for a pace too
@@ -12,6 +15,7 @@
 # salkakavy.sk, specialtyatlas.com, blackcheckguide.com/sk/praziarne, azet.sk and OSM. Roasteries whose site was gone were left out.
 roasters:
 - name: 'BARZZUZ'
+  scrape_status: not-allowed
   city: Banská Bystrica
   url: https://www.kafe.sk/
 - name: 'Coffee Factory'
@@ -220,6 +224,7 @@ roasters:
   city: Žilina
   url: https://habeshcoffee.sk/
 - name: 'Caffé ORO'
+  scrape_status: not-allowed
   city: Zvolen
   url: https://caffeoro.sk/
 - name: 'Michelle Bakery & Coffee'

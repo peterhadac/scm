@@ -96,11 +96,16 @@ pnpm check
 | `pages.yml` | Push to `main`, after a successful scrape, or by hand | Builds and deploys the site (Pages source in the repo settings: "GitHub Actions") |
 | `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
 | `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
+| `autorebase.yml` | A PR is merged into `main` | Rebases all open PRs targeting `main` |
 
 - **`main` takes only PRs** whose `site-build`, `scraper-tests` and `e2e` pass and that are up to date
-  with `main` (ruleset "Protect main" in the repo settings). Behind? `gh pr update-branch`, then wait
-  for the checks again. Lighthouse isn't required, so look at it yourself. Rename one of those jobs
-  and the ruleset has to change too, or no PR can merge.
+  with `main` (ruleset "Protect main" in the repo settings). `autorebase.yml` updates open PRs after
+  a merge; if a rebase conflicts, resolve it and update the PR manually. Checks must pass again after
+  a rebase. Lighthouse isn't required, so look at it yourself. Rename one of those jobs and the
+  ruleset has to change too, or no PR can merge.
+- **PR checks after an automated rebase:** `GITHUB_TOKEN` updates do not start PR checks automatically;
+  GitHub may hold those runs for approval. Set the optional `AUTOREBASE_TOKEN` Actions secret to a
+  token with pull-request write permission if rebases should trigger checks without approval.
 - **The daily scrape is the one exception.** It pushes with a deploy key (`SCRAPE_DEPLOY_KEY`) that the
   ruleset lets through. Never use that key for anything else.
 - **The scrape's own push starts no workflow:** its commit says `[skip ci]`. So `pages.yml` and

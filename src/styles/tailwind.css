@@ -193,10 +193,6 @@ html[data-theme='dark'],
     text-wrap: balance;
   }
 
-  main {
-    overflow-wrap: anywhere;
-  }
-
   h1 {
     font-size: clamp(3rem, 7vw, 5rem);
     line-height: 0.92;
@@ -232,6 +228,12 @@ html[data-theme='dark'],
 
   :focus-visible {
     outline-offset: 2px;
+  }
+
+  @media (max-width: 767px) {
+    main {
+      overflow-wrap: anywhere;
+    }
   }
 
   /* High-contrast mode drops box-shadows, which draw most focus rings. */

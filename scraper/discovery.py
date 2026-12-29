@@ -7,6 +7,7 @@ rules.py, and what to keep is decided by scrape.py.
 import asyncio
 import re
 from dataclasses import dataclass
+from typing import NamedTuple
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
@@ -528,6 +529,15 @@ def collapse_prestashop_variants(discovered, existing_entries):
     return collapsed
 
 
+class ListedUnder(NamedTuple):
+    """Where the shop's `roast_type_urls` listings show a coffee."""
+
+    # Of several listings, the last one read.
+    roast_type: str
+    # In this listing and not in the other, with the espresso and the filter listing both read to the end.
+    only: bool = False
+
+
 async def discover_roast_type_hints(crawler, roaster, max_pages=MAX_PAGES, throttle=None):
     """Crawl a roaster's optional `roast_type_urls` category pages for roast-type hints.
 
@@ -536,18 +546,20 @@ async def discover_roast_type_hints(crawler, roaster, max_pages=MAX_PAGES, throt
     product's own page never states "Filter" or "Espresso" at all. This is
     a best-effort hint, not authoritative: a fetch failure on one category
     just means no hints from it, not a roaster-level failure. Returns
-    {url: roast_type}; last-write-wins on the rare case a product genuinely
-    appears under both categories.
+    {url: ListedUnder}.
 
     `throttle` (issue #27) is shared with every other fetch made for this
     roaster — see `_politeness_wait`.
     """
-    hints = {}
+    listed, read = {}, set()
     for roast_type, url in (roaster.get("roast_type_urls") or {}).items():
-        urls, _, _ = await _crawl_listing_links(crawler, url, max_pages, throttle)
+        urls, first_page, status = await _crawl_listing_links(crawler, url, max_pages, throttle)
+        if urls and first_page.success and status == "complete":
+            read.add(roast_type)
         for discovered_url in urls:
-            hints[discovered_url] = roast_type
-    return hints
+            listed.setdefault(discovered_url, []).append(roast_type)
+    both_read = {"espresso", "filter"} <= read
+    return {url: ListedUnder(roasts[-1], both_read and len(roasts) == 1) for url, roasts in listed.items()}
 
 
 _NON_COFFEE_URL_PATHS_RAW = (

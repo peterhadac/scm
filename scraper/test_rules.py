@@ -516,13 +516,32 @@ def test_a_category_for_both_roasts_counts_only_when_nothing_else_states_the_roa
     both = '<span class="posted_in"><a>Pre espresso</a><a>Pre filter</a></span>'
 
     def roasts(body, listing=None):
-        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), category_roast_type=listing).entries]
+        listed = listing and discovery.ListedUnder(listing)
+        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), listed_under=listed).entries]
 
     assert roasts(both) == ["filter", "espresso"]
     # A listing names one category only, whichever was read last.
     assert roasts(both, listing="filter") == ["filter", "espresso"]
     assert roasts("", listing="filter") == ["filter"]
     assert roasts(f"{both}<p>Praženie: espresso</p>") == ["espresso"]
+
+def test_an_omni_roast_filed_only_under_espresso_is_an_espresso():
+    def roasts(body, listed=None):
+        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), listed_under=listed).entries]
+
+    omni = "<p>Stupeň praženia: omni roast</p>"
+    only_espresso, espresso = discovery.ListedUnder("espresso", True), discovery.ListedUnder("espresso")
+    # Coffee Sheep: Sheepresso is only in the espresso listing, Burundi Rama in both.
+    assert roasts(omni, only_espresso) == ["espresso"]
+    assert roasts(omni, espresso) == ["filter", "espresso"]
+    assert roasts(omni, discovery.ListedUnder("filter", True)) == ["filter", "espresso"]
+    assert roasts(omni) == ["filter", "espresso"]
+    # A breadcrumb shows one of the categories, so alone it settles nothing (mlsnacava.sk, or a listing that failed).
+    assert roasts(omni + '<nav class="breadcrumb"><a>Moderné espresso</a></nav>') == ["filter", "espresso"]
+    assert roasts(omni + '<span class="posted_in"><a>Espresso</a><a>Filter</a></span>', only_espresso) == ["filter", "espresso"]
+    # Naming both roasts is a recommendation, wherever the coffee is filed. The second is Grand Roastery's.
+    for both in ("Praženie: espresso / filter", "Stupeň praženia: Omni - stredne tmavé (Espresso, Filter)", "Praženie: omni, vhodné na filter aj na espresso"):
+        assert roasts(f"<p>{both}</p>", only_espresso) == ["filter", "espresso"], both
 
 
 # --- the visible price (issue #395) ------------------------------------------

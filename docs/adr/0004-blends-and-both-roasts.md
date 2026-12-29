@@ -1,6 +1,6 @@
 # How blends and coffees for both roasts are stored
 
-Each entry in `data/products.yaml` has one `origin` and one `roast_type`, the values the site filters by. A blend has no single source country, so its origin is the word `Blend`, and the countries its page names go into `blend_origins`, which is shown but not filtered by (#91). A coffee sold for both filter and espresso gets one entry per roast type, because each roast can have its own packs and prices. An omni roast also gets both entries, by the owner's decision (#311).
+Each entry in `data/products.yaml` has one `origin` and one `roast_type`, the values the site filters by. A blend has no single source country, so its origin is the word `Blend`, and the countries its page names go into `blend_origins`, which is shown but not filtered by (#91). A coffee sold for both filter and espresso gets one entry per roast type, because each roast can have its own packs and prices. An omni roast also gets both entries, by the owner's decision (#311), unless the shop files it under espresso and not under filter. Some shops write "omni" for how dark a coffee is, and don't recommend it for filter: Coffee Sheep's espresso blend Sheepresso is one.
 
 ## Considered options
 

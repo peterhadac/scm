@@ -333,7 +333,8 @@ def find_origin(soup, own, lines, name):
                 return "Blend", countries
     if not normalize_origin(None, name):
         countries = _countries_in(_fold(_page_title(soup)))
-        if len(countries) == 1:
+        # A set's title can name one of its coffees: "Set espresso káv - Brazília, B50, B80".
+        if len(countries) == 1 and not SET_RE.search(_fold(name)):
             return countries[0], []
         # Two species mixed are a blend, whatever the countries. Several different mixes belong to several coffees.
         # A line with a bag size is a product's name, maybe another one's.

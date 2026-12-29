@@ -482,6 +482,21 @@ def test_a_wordpress_page_promoting_a_coffee_is_not_a_product():
     assert read(html.replace("<body>", '<body class="page page-id-17358">')).outcome == rules.NOT_COFFEE
 
 
+def test_a_listing_is_not_a_product_though_its_data_holds_products():
+    html = (FIXTURES / "listing_product_group.html").read_text()
+    assert read(html).outcome == rules.NOT_COFFEE
+    assert read(html.replace("product.group", "product")).outcome == rules.COFFEE
+
+
+def test_general_advice_about_a_lighter_roast_is_not_this_coffees_roast():
+    # Caffé Vivo prints this under every coffee, dark ones and robustas included.
+    advice = "<p>Svetlé praženie je vhodnejšie na filter, stredné a tmavé praženie sa viac používa na prípravu espresa.</p><p>Hmotnosť: 250 g</p>"
+    [entry] = read(page(advice)).entries
+    assert entry["roast_type"] is None
+    [entry] = read(page("<p>Káva je vhodná na espresso.</p>" + advice)).entries
+    assert entry["roast_type"] == "espresso"
+
+
 def test_a_set_naming_the_country_of_one_coffee_is_a_blend():
     facts_ = "<p>Praženie: espresso</p>"
     duo = read(page(facts_, name="Bezkofeínové DUO 400g (Fit káva + Decaf Kolumbia)"))

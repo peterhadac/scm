@@ -59,6 +59,8 @@ The command is in the root [`CLAUDE.md`](../CLAUDE.md#commands).
 - `--data-dir` copies the stored data there on first use and writes only to the copy. Without it, the
   run changes the real `data/`. Delete the folder to start again from the real data.
 - Use absolute paths: `--directory scraper` makes relative ones start in `scraper/`.
+- `compare_versions.py --pages DIR` compares your rules with `origin/main` on saved shop pages, without
+  network. Put its first line and its news list in the PR of every rule change.
 - `--only` takes part of a roaster's name. Leave it out for a full run.
 - `roaster_health.py --dry-run` prints which issues it would open, update or close. It and
   `data_quality.py` always use the real `data/`, not the copy.

@@ -13,18 +13,32 @@ export function postingTime(now: Date): string {
 }
 
 interface SentPost {
+  id: number;
   status: string;
+  createdAt: string;
   scheduledAt?: string | null;
+  publishedAt?: string | null;
   mediaFiles?: { fileName: string }[];
   postPlatforms?: { status: string }[];
 }
 
+// The Monday of this week, or the 1st of this month.
+function periodStart(cadence: string, now: Date): number {
+  const day = new Date(postingTime(now).slice(0, 10));
+  if (cadence === 'monthly') return day.setUTCDate(1);
+  return day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+}
+
 // Told by the pictures' names, not the caption: that changes with the day's data, or when someone edits it.
-function isThisPost(post: SentPost, cadence: string, now: Date): boolean {
+function isThisPeriodsPost(post: SentPost, cadence: string, now: Date): boolean {
   // "unconfirmed": it may be on Instagram although BulkPublish got no answer.
   const mayBeLive = !['draft', 'failed'].includes(post.status) || post.postPlatforms?.some((p) => p.status === 'unconfirmed');
-  const recent = Date.parse(post.scheduledAt ?? '') > now.getTime() - 5 * 86_400_000;
-  return Boolean(mayBeLive && recent && post.mediaFiles?.some((f) => f.fileName.startsWith(`${cadence}-`)));
+  if (!mayBeLive || Date.parse(post.publishedAt ?? post.scheduledAt ?? post.createdAt) < periodStart(cadence, now)) return false;
+  // Better no post than two.
+  if (!post.mediaFiles?.every((f) => typeof f?.fileName === 'string')) {
+    throw new Error(`BulkPublish doesn't name the pictures of post ${post.id}, so it can't be told whether it is this one`);
+  }
+  return post.mediaFiles.some((f) => f.fileName.startsWith(`${cadence}-`));
 }
 
 export async function publish(folder: string, cadence: string, status: string, key: string, now = new Date(), fetch = globalThis.fetch) {
@@ -44,7 +58,7 @@ export async function publish(folder: string, cadence: string, status: string, k
   if (instagram.length !== 1) throw new Error(`Expected one connected Instagram account in BulkPublish, found ${instagram.length}`);
 
   const { posts } = await call(`/posts?channelId=${instagram[0].id}&limit=50`);
-  if (posts.some((p: SentPost) => isThisPost(p, cadence, now))) return 'already there';
+  if (posts.some((p: SentPost) => isThisPeriodsPost(p, cadence, now))) return 'already there';
 
   const mediaFiles: number[] = [];
   for (const picture of pictures) {

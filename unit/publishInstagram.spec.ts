@@ -45,19 +45,33 @@ test('schedules the Slovak pictures, in order, as one post', async () => {
   ]);
 });
 
-test('running the job again does not post twice', async () => {
-  const sent = { content: 'Edited', status: 'scheduled', scheduledAt: '2027-01-11T17:00:00Z', mediaFiles: [{ fileName: 'weekly-1-a-sk.jpg' }] };
-  const made = async (post: object) => {
-    const { fake, created } = service({ posts: [post] });
-    await publish(folder(), 'weekly', 'scheduled', 'key', now, fake);
+test('makes one post a week or month, however the last one was sent', async () => {
+  const files = (cadence: string) => ({ mediaFiles: [{ fileName: `${cadence}-1-a-sk.jpg` }] });
+  const made = async (post: object, cadence = 'weekly', day = '2027-01-11') => {
+    const dir = folder();
+    fs.writeFileSync(path.join(dir, 'monthly-4-d-sk.jpg'), '');
+    fs.writeFileSync(path.join(dir, 'monthly-sk.txt'), 'Pôvod');
+    const { fake, created } = service({ posts: [{ id: 1, status: 'published', createdAt: '2027-01-01T06:00:00Z', ...files(cadence), ...post }] });
+    await publish(dir, cadence, 'scheduled', 'key', new Date(`${day}T06:00:00Z`), fake);
     return created.length;
   };
-  expect(await made(sent)).toBe(0);
-  expect(await made({ ...sent, status: 'failed', postPlatforms: [{ status: 'unconfirmed' }] })).toBe(0);
-  expect(await made({ ...sent, status: 'failed' })).toBe(1);
-  expect(await made({ ...sent, status: 'published', scheduledAt: '2027-01-04T17:00:00Z' })).toBe(1);
-  expect(await made({ ...sent, mediaFiles: [{ fileName: 'monthly-3-c-sk.jpg' }] })).toBe(1);
-  expect(await made({ content: null, status: 'published' })).toBe(1);
+  const monday = { scheduledAt: '2027-01-11T17:00:00Z' };
+  expect(await made({ ...monday, status: 'scheduled', content: 'Edited' })).toBe(0);
+  expect(await made({ ...monday, status: 'failed', postPlatforms: [{ status: 'unconfirmed' }] })).toBe(0);
+  expect(await made({ ...monday, status: 'failed' })).toBe(1);
+  expect(await made({ ...monday, status: 'draft' })).toBe(1);
+  expect(await made({ ...monday, ...files('monthly') })).toBe(1);
+  // A draft published by hand has no time it was scheduled for.
+  expect(await made({ scheduledAt: null, publishedAt: '2027-01-12T09:00:00Z' }, 'weekly', '2027-01-13')).toBe(0);
+  // Sent late last week, or late this week.
+  expect(await made({ publishedAt: '2027-01-08T18:00:00Z' })).toBe(1);
+  expect(await made(monday, 'weekly', '2027-01-17')).toBe(0);
+  // Sent early this month, or last month.
+  expect(await made({ publishedAt: '2027-09-01T17:00:00Z' }, 'monthly', '2027-09-07')).toBe(0);
+  expect(await made({ publishedAt: '2027-08-31T17:00:00Z' }, 'monthly', '2027-09-07')).toBe(1);
+  // A post it can't recognise stops it.
+  await expect(made({ ...monday, mediaFiles: [12, 13] })).rejects.toThrow("doesn't name the pictures");
+  await expect(made({ ...monday, mediaFiles: undefined })).rejects.toThrow("doesn't name the pictures");
 });
 
 test('a late job still posts in the future', () => {

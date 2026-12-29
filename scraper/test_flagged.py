@@ -254,3 +254,47 @@ def test_the_scraper_uses_no_ai():
     ):
         assert "openai" not in (folder / name).read_text().lower(), name
     assert "OPENROUTER" not in (folder.parent / ".github/workflows/scrape.yml").read_text()
+
+
+def test_a_checked_page_is_only_counted_until_something_else_is_missing():
+    checked = {URL: ["roast_type"]}
+    products = {"shop": [NOT_STATED, dict(NOT_STATED, url="https://x.sk/other", name="Other")]}
+    report = reporting.build_flagged_report(products, [ROASTER], checked=checked)
+    assert URL + ")" not in report and "https://x.sk/other" in report and "1 more pages" in report
+    for listed in (dict(NOT_STATED, missing_fields=["price", "roast_type"]), entry(flagged=["roast_type"])):
+        assert URL + ")" in reporting.build_flagged_report({"shop": [listed]}, [ROASTER], checked=checked)
+    assert reporting.build_flagged_report({"shop": [NOT_STATED]}, [ROASTER], checked=checked) == ""
+
+
+def test_a_cut_report_says_how_many_pages_it_leaves_out():
+    products = {"shop": [dict(NOT_STATED, url=f"https://x.sk/{i}/" + "a" * 100) for i in range(900)]}
+    report = reporting.build_flagged_report(products, [ROASTER])
+    assert f"{900 - report.count(chr(10) + '- [')} more pages are not shown" in report
+
+
+@pytest.mark.parametrize("text", ["- https://x.sk/", "https://x.sk/: roast_type", "https://x.sk/: [a]\nhttps://x.sk/: [b]", "a: ["])
+def test_a_broken_checked_pages_file_is_an_error(tmp_path, text):
+    path = tmp_path / "checked_pages.yaml"
+    path.write_text(text)
+    with pytest.raises(Exception):
+        storage.load_checked_pages(path)
+
+
+async def test_a_broken_checked_pages_file_costs_only_the_filter(tmp_path, monkeypatch, capsys):
+    def broken():
+        raise ValueError("typo")
+
+    monkeypatch.setattr(scrape, "load_checked_pages", broken)
+    for name, text in (("roasters", "roasters: []"), ("products", "{}")):
+        (tmp_path / f"{name}.yaml").write_text(text)
+    report = tmp_path / "flagged.md"
+    await scrape.run(
+        roasters_path=tmp_path / "roasters.yaml", products_path=tmp_path / "products.yaml",
+        status_path=tmp_path / "status.yaml", history_path=tmp_path / "history.csv", flagged_path=report,
+    )
+    assert report.exists() and "::warning::" in capsys.readouterr().out
+
+
+def test_the_checked_pages_file_names_known_facts():
+    checked = storage.load_checked_pages()
+    assert checked and all(facts and set(facts) <= set(reporting.GAP_LABELS) for facts in checked.values())

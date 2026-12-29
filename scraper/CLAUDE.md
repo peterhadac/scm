@@ -91,7 +91,8 @@ to miss. These show it:
   isn't `ok`, and an error from the third such run in a row. `data_quality.py` adds the totals and
   their change.
 - **"Flagged coffees: <date>" issue** (`build_flagged_report()`): every page the rules couldn't read in
-  full. Coffees shown as "Roast not stated" are listed apart from those off the site. Each run opens a new one and closes the last.
+  full, except pages in `data/checked_pages.yaml`, which somebody has read and which don't state the fact.
+  Coffees shown as "Roast not stated" are listed apart from those off the site. Each run opens a new one and closes the last.
 - **"Roaster health: <name>" issue** (`roaster_health.py`): one open issue per roaster that
   - was not `ok` for 3 or more runs in a row,
   - is `ok` but has no published coffee, or

@@ -12,6 +12,7 @@ from normalize import _UniqueKeyLoader
 ROOT = Path(__file__).resolve().parent.parent
 ROASTERS_PATH = ROOT / "roasters.yaml"
 ROASTERS_SCHEMA_PATH = ROOT / "roasters.schema.yaml"
+CHECKED_PAGES_PATH = ROOT / "data" / "checked_pages.yaml"
 PRODUCTS_PATH = ROOT / "data" / "products.yaml"
 SCHEMA_PATH = ROOT / "data" / "products.schema.yaml"
 STATUS_PATH = ROOT / "data" / "scrape_status.yaml"
@@ -37,6 +38,14 @@ def load_roasters(path=ROASTERS_PATH):
     data = yaml.load(path.read_text(), _UniqueKeyLoader)
     jsonschema.validate(data, ROASTERS_SCHEMA, format_checker=jsonschema.FormatChecker())
     return data["roasters"]
+
+
+def load_checked_pages(path=CHECKED_PAGES_PATH):
+    """{url: facts somebody has checked the page doesn't state}. Edited by hand."""
+    checked = (yaml.load(path.read_text(), _UniqueKeyLoader) if path.exists() else None) or {}
+    if not isinstance(checked, dict) or not all(isinstance(facts, list) for facts in checked.values()):
+        raise ValueError(f"{path.name} must map each page to a list of facts")
+    return checked
 
 
 def load_products(path=PRODUCTS_PATH):

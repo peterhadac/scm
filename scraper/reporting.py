@@ -40,17 +40,23 @@ GAP_LABELS = {
 }
 
 
-def build_flagged_report(products, roasters, known_urls=frozenset()):
+def build_flagged_report(products, roasters, known_urls=frozenset(), checked=None):
     """Markdown list of every page the rules couldn't fully read, or "" when there is none.
 
     Becomes one GitHub issue per run (scrape.yml). `known_urls` were flagged before this run.
     Coffees that stay on the site without their roast type come last, on their own.
+    `checked` (data/checked_pages.yaml) holds the facts a page is known not to state: those are only counted.
     """
-    hidden, shown = {}, {}  # roaster name -> {url: line}
+    checked = checked or {}
+    hidden, shown, left_out = {}, {}, set()  # roaster name -> {url: line}
     for roaster in sorted(roasters, key=lambda r: r["name"].lower()):
         for entry in products.get(roaster["slug"], []):
             gaps = flagged_gaps(entry)
             if not gaps:
+                continue
+            # `flagged`: a coffee about to leave the site is always listed.
+            if not entry.get("flagged") and set(gaps) <= set(checked.get(entry["url"], ())):
+                left_out.add(entry["url"])
                 continue
             # Code formatting keeps a shop's text from mentioning GitHub users or breaking the list.
             name = " ".join((entry.get("name") or entry["url"]).replace("`", "'").split())
@@ -86,12 +92,15 @@ def build_flagged_report(products, roasters, known_urls=frozenset()):
     body = "\n\n".join([
         f"{total} pages where the extraction rules could not find every fact. Each line says what is missing.",
         "To fix one, follow `docs/improving-extraction-rules.md`. If the page really doesn't state the fact, "
-        "leave it. The next run replaces this issue.",
+        "add it to `data/checked_pages.yaml`. The next run replaces this issue.",
+        *([f"{len(left_out)} more pages are in that file and left out here."] if left_out else []),
         *([section("Off the site, or leaving it", hidden)] if hidden else []),
         *([section('On the site, as "Roast not stated"', shown)] if shown else []),
     ])
     if len(body) > MAX_REPORT_CHARS:
-        body = body[:MAX_REPORT_CHARS].rsplit("\n", 1)[0] + "\n\nThe list is cut here because it is too long for one issue."
+        cut = body[:MAX_REPORT_CHARS].rsplit("\n", 1)[0]
+        missing = total - cut.count("\n- [")
+        body = cut + f"\n\nThe list is cut here because it is too long for one issue: {missing} more pages are not shown."
     return body + "\n"
 
 

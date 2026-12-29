@@ -5,16 +5,13 @@ import { test } from '@playwright/test';
 import { buildMapData } from '../src/lib/mapData';
 import { SHARE_CARDS } from '../src/lib/share';
 import { projectSlovakia } from '../src/lib/slovakia';
+import { fontCss } from './fonts';
 
-const fonts = 'node_modules/@fontsource-variable/sofia-sans-extra-condensed/';
-const fontCss = fs
-  .readFileSync(`${fonts}wght.css`, 'utf8')
-  .replace(/url\(\.\/(\S+?)\)/g, (_, file) => `url(data:font/woff2;base64,${fs.readFileSync(fonts + file, 'base64')})`);
 const logo = fs.readFileSync('public/logo-mark.svg', 'utf8');
 
 // Colours and the shape of a plate: Design.md.
 const css = `
-  ${fontCss}
+  ${fontCss('sofia-sans-extra-condensed')}
   * { box-sizing: border-box; margin: 0 }
   body { height: 630px; overflow: hidden; background: #10291f; white-space: nowrap;
     font: 800 104px/1 'Sofia Sans Extra Condensed Variable' }

@@ -5,8 +5,8 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://peterhadac.github.io',
-  base: '/scm',
+  site: 'https://slovakcoffeemap.info',
+  base: '/',
   integrations: [mdx(), sitemap(), react()],
   vite: {
     plugins: [tailwindcss()],

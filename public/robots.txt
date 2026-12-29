@@ -1,5 +1,5 @@
 # Robots.txt for Slovak Coffee Map
-# https://peterhadac.github.io/scm/
+# https://slovakcoffeemap.info/
 
 # Allow all robots to access the site
 User-agent: *
@@ -10,7 +10,7 @@ Disallow: /api/
 Disallow: /sk/api/
 
 # Sitemap location
-Sitemap: https://peterhadac.github.io/scm/sitemap.xml
+Sitemap: https://slovakcoffeemap.info/sitemap-index.xml
 
 # Link to llms.txt for AI agents
-# https://peterhadac.github.io/scm/llms.txt
+# https://slovakcoffeemap.info/llms.txt

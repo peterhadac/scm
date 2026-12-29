@@ -15,7 +15,7 @@ the dataset is the only source of truth.
 Fetch the full current catalogue (one JSON file, ~600 rows):
 
 ```
-https://peterhadac.github.io/scm/coffees.json
+https://slovakcoffeemap.info/coffees.json
 ```
 
 Shape: `{ generated, source, license, count, coffees: [...] }`. Each row in
@@ -35,7 +35,7 @@ Shape: `{ generated, source, license, count, coffees: [...] }`. Each row in
 | `blend`, `blend_origins` | Present on blends only; `blend_origins` lists component countries when known |
 
 Weekly-updated price-change feed (optional, for "anything on sale?"):
-`https://peterhadac.github.io/scm/digest.xml` (RSS; `↓` items are drops).
+`https://slovakcoffeemap.info/digest.xml` (RSS; `↓` items are drops).
 
 ## How to recommend
 

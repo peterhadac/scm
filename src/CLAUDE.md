@@ -66,7 +66,8 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
   origin pages list 20 coffees and the number of all.
 - A share image belongs to a kind of page, the first part of its path. Add its words to `lib/share.ts`,
   run `pnpm share-images` and commit `public/share/`; without one a page shows the homepage's.
-- Never write out the domain or `/scm`: addresses come from `site` and `base` in `astro.config.mjs`.
+- Never hard-code the site domain or deployment base path: addresses come from `site` and `base` in
+  `astro.config.mjs`.
   In MDX, link to `/coffees/` and the base is added.
 
 | Route | Component | Data |
@@ -165,6 +166,21 @@ have no value, and never count as "Best value".
   `price_history.csv`.
 - The header search (⌘K / Ctrl+K, every page) is separate: `SearchMenu.tsx` and `search.json` load
   the first time it opens.
+
+**UI change verification**
+
+Before finishing any UI change, run `pnpm dev` and use the Playwright MCP browser to open
+`http://localhost:4321/scm/coffees/`. Inspect and screenshot the coffee table at **375 px** and
+**1440 px** wide, then verify that applying a filter changes the matching rows and that sorting
+changes their order. Review the screenshots visually; passing automated tests alone is not enough.
+
+Claude Code's Playwright MCP is configured per developer. If it is not available, configure it once
+with `claude mcp add playwright -- npx @playwright/mcp@latest`.
+
+Keep the browser regression coverage in `e2e/coffee-table-visual.spec.ts` current: it snapshots the
+default desktop table, active filters, empty search results, and the mobile table. Run
+`pnpm build && pnpm test:e2e` after changing table behavior or presentation; update snapshots only
+when the visual change is intentional.
 
 **Layout**
 - The full seven columns need about 1024px, so the switch to the compact layout is at `lg`, not `md`.

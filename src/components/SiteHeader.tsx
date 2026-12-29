@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { BugIcon, CoffeeIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon, XIcon } from 'lucide-react';
+import { BugIcon, CoffeeIcon, HeartIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon, XIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,7 +34,8 @@ interface Props {
   searchIndexHref: string;
   coffeesHref: string;
   bugHref: string;
-  labels: { coffees: string; allCoffees: string; bug: string; search: string; switchTo: string; theme: string; menu: string; menuDescription: string; close: string };
+  supportHref: string;
+  labels: { coffees: string; allCoffees: string; bug: string; support: string; supportUs: string; opensNewTab: string; search: string; switchTo: string; theme: string; menu: string; menuDescription: string; close: string };
 }
 
 type Theme = 'auto' | 'light' | 'dark';
@@ -107,7 +108,7 @@ function isCurrent(href: string, currentPath: string) {
   return href === currentPath;
 }
 
-export default function SiteHeader({ entries, homeHref, currentPath, otherLangHref, lang, otherLang, searchIndexHref, coffeesHref, bugHref, labels }: Props) {
+export default function SiteHeader({ entries, homeHref, currentPath, otherLangHref, lang, otherLang, searchIndexHref, coffeesHref, bugHref, supportHref, labels }: Props) {
   const [open, setOpen] = React.useState(false);
   // null until first opened, which is when the menu's code is fetched.
   const [searchOpen, setSearchOpen] = React.useState<boolean | null>(null);
@@ -143,9 +144,9 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
       <div className="mx-auto flex h-16 max-w-[69rem] items-center gap-1 @max-[9rem]:-mx-3 @min-[20.5rem]:gap-1.5 sm:gap-2">
         <Wordmark href={homeHref} />
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 @min-[20.5rem]:gap-1.5 sm:gap-2">
-          {/* Much enlarged text leaves room for three buttons; the menu has this link too. */}
-          <Button asChild variant="outline" size="sm" className="max-md:h-10 max-sm:w-10 @max-[16rem]:hidden">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          {/* All coffees stays in the menu on compact screens to make room for support. */}
+          <Button asChild variant="outline" size="sm" className="max-md:h-10 max-sm:w-10 @max-[48rem]:hidden">
             <a
               href={coffeesHref}
               title={labels.allCoffees}
@@ -153,6 +154,19 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
             >
               <CoffeeIcon aria-hidden="true" />
               <span className="max-sm:sr-only">{labels.coffees}</span>
+            </a>
+          </Button>
+          <Button asChild size="sm" className="max-md:h-10 @max-[48rem]:px-1 @max-[17.5rem]:hidden">
+            <a
+              href={supportHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${labels.support} (Ko-fi) ${labels.opensNewTab}`}
+              title={labels.supportUs}
+            >
+              <HeartIcon aria-hidden="true" />
+              <span className="hidden @min-[48rem]:inline">{labels.support}</span>
+              <span className="@min-[48rem]:hidden">Ko-fi</span>
             </a>
           </Button>
           <Button
@@ -173,7 +187,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
             </React.Suspense>
           )}
           <ThemeToggle label={labels.theme} lang={lang} />
-          <span className="hidden @min-[37rem]:inline-flex">{langSwitch}</span>
+          <span className="hidden @min-[48rem]:inline-flex">{langSwitch}</span>
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -241,6 +255,13 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                   <a href={bugHref} target="_blank" rel="noopener noreferrer">
                     <BugIcon aria-hidden="true" />
                     {labels.bug}
+                  </a>
+                </Button>
+                <Button asChild className="mt-4">
+                  <a href={supportHref} target="_blank" rel="noopener noreferrer">
+                    <HeartIcon aria-hidden="true" />
+                    {labels.supportUs}
+                    <span className="sr-only"> {labels.opensNewTab}</span>
                   </a>
                 </Button>
               </div>

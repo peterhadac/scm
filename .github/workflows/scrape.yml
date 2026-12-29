@@ -146,7 +146,9 @@ jobs:
             fi
             exit 0
           fi
-          body="The scrape didn't succeed. Result: $RESULT (a run that hits the time limit also counts as cancelled). The site may miss new data until a run succeeds. See the run: $RUN_URL"
+          body="The scrape didn't succeed. Result: $RESULT (a run that hits the time limit also counts as cancelled)."
+          body+=" The site may miss new data until a run succeeds."
+          body+=" See the run: $RUN_URL"
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else

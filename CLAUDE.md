@@ -2,7 +2,7 @@
 
 A daily catalogue of the coffees sold by Slovak roasters. A Python scraper reads their online shops
 into YAML files, and an Astro site on GitHub Pages shows the result:
-<https://peterhadac.github.io/scm/>.
+<https://slovakcoffeemap.info/>.
 
 **Read first**, before you plan or change anything there. Claude Code loads the two `CLAUDE.md` files
 by itself only when you open a file in their folder.
@@ -29,7 +29,7 @@ data/
   products.schema.yaml, coffee_origins.yaml, checked_pages.yaml ← edited by hand
 src/                   ← the site (Astro, pnpm)
 unit/, e2e/            ← the site's unit and browser tests (Playwright)
-astro.config.mjs       ← keep `site` and `base: '/scm'`, or links on GitHub Pages are 404
+astro.config.mjs       ← canonical site is `https://slovakcoffeemap.info`, hosted at `/`
 skills/                ← the public skill people install to ask an agent about our data
 .agents/skills/, .claude/skills/  ← skills for working on this repo
 .github/workflows/     ← see "Workflows"
@@ -64,6 +64,7 @@ Both halves rely on this about `data/products.yaml`. The rest is in
 uv sync --directory scraper
 uv run --directory scraper crawl4ai-setup   # installs browsers, for roasters with `scraper: playwright`
 uv run --directory scraper pytest           # no network needed
+pnpm lint:yaml                # YAML syntax and style checks
 # Scrape one roaster into a copy of the data. Without --data-dir it changes the real data/.
 uv run --directory scraper python scrape.py --only NAME --data-dir /tmp/trial --flagged-report /tmp/trial/flagged.md
 
@@ -73,7 +74,7 @@ pnpm dev                       # local server with live reload
 pnpm test:unit                 # the logic in src/lib, in seconds
 pnpm build && pnpm test:e2e    # the built site in a browser
 
-# Before a PR: type check, unit tests, scraper tests and build. Not e2e.
+# Before a PR: type check, unit tests, YAML lint, schema/scraper tests and build. Not e2e.
 pnpm check
 ```
 
@@ -95,11 +96,16 @@ pnpm check
 | `pages.yml` | Push to `main`, after a successful scrape, or by hand | Builds and deploys the site (Pages source in the repo settings: "GitHub Actions") |
 | `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
 | `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
+| `autorebase.yml` | A PR is merged into `main` | Rebases all open PRs targeting `main` |
 
 - **`main` takes only PRs** whose `site-build`, `scraper-tests` and `e2e` pass and that are up to date
-  with `main` (ruleset "Protect main" in the repo settings). Behind? `gh pr update-branch`, then wait
-  for the checks again. Lighthouse isn't required, so look at it yourself. Rename one of those jobs
-  and the ruleset has to change too, or no PR can merge.
+  with `main` (ruleset "Protect main" in the repo settings). `autorebase.yml` updates open PRs after
+  a merge; if a rebase conflicts, resolve it and update the PR manually. Checks must pass again after
+  a rebase. Lighthouse isn't required, so look at it yourself. Rename one of those jobs and the
+  ruleset has to change too, or no PR can merge.
+- **PR checks after an automated rebase:** `GITHUB_TOKEN` updates do not start PR checks automatically;
+  GitHub may hold those runs for approval. Set the optional `AUTOREBASE_TOKEN` Actions secret to a
+  token with pull-request write permission if rebases should trigger checks without approval.
 - **The daily scrape is the one exception.** It pushes with a deploy key (`SCRAPE_DEPLOY_KEY`) that the
   ruleset lets through. Never use that key for anything else.
 - **The scrape's own push starts no workflow:** its commit says `[skip ci]`. So `pages.yml` and

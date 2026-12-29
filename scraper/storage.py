@@ -16,6 +16,7 @@ CHECKED_PAGES_PATH = ROOT / "data" / "checked_pages.yaml"
 PRODUCTS_PATH = ROOT / "data" / "products.yaml"
 SCHEMA_PATH = ROOT / "data" / "products.schema.yaml"
 STATUS_PATH = ROOT / "data" / "scrape_status.yaml"
+STATUS_SCHEMA_PATH = ROOT / "data" / "scrape_status.schema.yaml"
 HISTORY_PATH = ROOT / "data" / "price_history.csv"
 
 
@@ -34,10 +35,9 @@ def load_roasters(path=ROASTERS_PATH):
     would otherwise silently fall into the map's "not on the map yet" list)
     fails the run immediately rather than limping through with bad data.
     """
-    roasters = yaml.load(path.read_text(), _UniqueKeyLoader)["roasters"]
-    for roaster in roasters:
-        jsonschema.validate(roaster, ROASTERS_SCHEMA)
-    return roasters
+    data = yaml.load(path.read_text(), _UniqueKeyLoader)
+    jsonschema.validate(data, ROASTERS_SCHEMA, format_checker=jsonschema.FormatChecker())
+    return data["roasters"]
 
 
 def load_checked_pages(path=CHECKED_PAGES_PATH):
@@ -51,15 +51,16 @@ def load_checked_pages(path=CHECKED_PAGES_PATH):
 def load_products(path=PRODUCTS_PATH):
     if not path.exists():
         return {}
-    data = yaml.safe_load(path.read_text()) or {}
+    data = yaml.load(path.read_text(), _UniqueKeyLoader) or {}
     # PyYAML's implicit resolver parses an unquoted "2026-07-04" scalar back
     # into a datetime.date object, not the str this pipeline stores it as —
     # coerce it back at the load boundary so every caller sees a plain string.
-    for entries in data.values():
-        for entry in entries:
-            last_seen = entry.get("last_seen")
-            if isinstance(last_seen, date):
-                entry["last_seen"] = last_seen.isoformat()
+    if isinstance(data, dict):
+        for entries in data.values():
+            if isinstance(entries, list):
+                for entry in entries:
+                    if isinstance(entry, dict) and isinstance(entry.get("last_seen"), date):
+                        entry["last_seen"] = entry["last_seen"].isoformat()
     return data
 
 
@@ -77,13 +78,12 @@ def load_scrape_status(path=STATUS_PATH):
     """
     if not path.exists():
         return {}
-    data = yaml.safe_load(path.read_text()) or {}
-    for record in data.values():
-        if not isinstance(record, dict):
-            continue
-        last_run = record.get("last_run")
-        if isinstance(last_run, date):
-            record["last_run"] = last_run.isoformat()
+    data = yaml.load(path.read_text(), _UniqueKeyLoader) or {}
+    if isinstance(data, dict):
+        for record in data.values():
+            if isinstance(record, dict) and isinstance(record.get("last_run"), date):
+                record["last_run"] = record["last_run"].isoformat()
+    jsonschema.validate(data, STATUS_SCHEMA, format_checker=jsonschema.FormatChecker())
     return data
 
 
@@ -91,6 +91,7 @@ def save_scrape_status(records, path=STATUS_PATH):
     """Write data/scrape_status.yaml. Same dump style as save_products()
     (sorted keys, allow_unicode) for consistency between the two committed
     artifacts."""
+    jsonschema.validate(records, STATUS_SCHEMA, format_checker=jsonschema.FormatChecker())
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(records, allow_unicode=True, sort_keys=True) or "")
 
@@ -226,6 +227,13 @@ def load_schema(path=SCHEMA_PATH):
 PRODUCT_SCHEMA = load_schema()
 
 
+def load_status_schema(path=STATUS_SCHEMA_PATH):
+    return yaml.safe_load(path.read_text())
+
+
+STATUS_SCHEMA = load_status_schema()
+
+
 def validate_entry(entry):
     """Validate one products.yaml entry against data/products.schema.yaml.
 
@@ -233,4 +241,8 @@ def validate_entry(entry):
     doesn't allow — a bug in this module, not bad website content — so it
     raises rather than being caught and swallowed.
     """
-    jsonschema.validate(entry, PRODUCT_SCHEMA)
+    jsonschema.validate(
+        {"validation": [entry]},
+        PRODUCT_SCHEMA,
+        format_checker=jsonschema.FormatChecker(),
+    )

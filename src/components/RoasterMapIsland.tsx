@@ -20,7 +20,6 @@ const LABELS = {
     error: 'The map can’t be shown here. The list below has every town.',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
-    other: 'Can’t be read automatically',
     group: (city: string, roasters: string) => `${city} and nearby: ${roasters}, zoom in`,
     locale: {
       'Map.Title': 'Map of roasters',
@@ -35,7 +34,6 @@ const LABELS = {
     error: 'Mapu tu nevieme zobraziť. Všetky mestá nájdete v zozname nižšie.',
     zoomIn: 'Priblížiť',
     zoomOut: 'Oddialiť',
-    other: 'Nedá sa načítať automaticky',
     group: (city: string, roasters: string) => `${city} a okolie: ${roasters}, priblížiť`,
     locale: {
       'Map.Title': 'Mapa pražiarní',
@@ -168,7 +166,9 @@ function Towns({ towns, lang }: Pick<Props, 'towns' | 'lang'>) {
                       <RoasterName lang={lang} roaster={r} />
                     </span>
                     <span className="text-right text-muted-foreground tabular-nums">
-                      {r.coffeeCount === undefined ? LABELS[lang].other : UI[lang].coffeeCount(r.coffeeCount)}
+                      {r.coffeeCount === undefined
+                        ? UI[lang].roasterScrapeStatus(r.scrapeStatus ?? 'unrecorded')
+                        : UI[lang].coffeeCount(r.coffeeCount)}
                     </span>
                   </li>
                 ))}

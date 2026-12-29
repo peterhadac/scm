@@ -49,13 +49,13 @@ async function choose(page: Page, filter: string, ...keys: string[]) {
 }
 
 test('table renders rows from products.yaml', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
 });
 
 test('the table shows 15 coffees a page, or as many as chosen', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   const total = await matching(page);
   expect(total).toBeGreaterThan(120);
   const rows = visibleRows(page);
@@ -100,7 +100,7 @@ test('the table shows 15 coffees a page, or as many as chosen', async ({ page })
 });
 
 test('origin filter narrows rows to the selected origin only', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   const total = await matching(page);
   // Option values are the rows' canonical data-origin keys.
   const [firstOrigin] = await choose(page, 'origin');
@@ -116,7 +116,7 @@ test('origin filter narrows rows to the selected origin only', async ({ page }) 
 });
 
 test('table defaults to best value per 100 g, and the price header sorts and flips', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   const column = (attr: 'price' | 'per100g') =>
     visibleRows(page).evaluateAll(
       (trs, a) => trs.map((tr) => (tr as HTMLElement).dataset[a as string] || ''),
@@ -144,7 +144,7 @@ test('table defaults to best value per 100 g, and the price header sorts and fli
 });
 
 test('Slovak locale renders the table and filters still match on English keys', async ({ page }) => {
-  await gotoTable(page, '/scm/sk/coffees/');
+  await gotoTable(page, '/sk/coffees/');
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
 
@@ -161,7 +161,7 @@ test('Slovak locale renders the table and filters still match on English keys', 
 });
 
 test('each filter button shows its choice, and Clear resets them all', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   const total = await matching(page);
   const roast = page.locator('#filter-roast');
   await choose(page, 'roast', 'filter');
@@ -174,7 +174,7 @@ test('each filter button shows its choice, and Clear resets them all', async ({ 
 });
 
 test('a filter takes several choices, found without diacritics', async ({ page }) => {
-  await gotoTable(page, '/scm/sk/coffees/');
+  await gotoTable(page, '/sk/coffees/');
   await choose(page, 'origin', 'Colombia', 'Ethiopia');
   await expect(page.locator('#filter-origin')).toContainText('+1');
   await showAll(page);
@@ -189,7 +189,7 @@ test('a filter takes several choices, found without diacritics', async ({ page }
 for (const [name, width] of [['desktop', 1280], ['phone', 390]] as const) {
   test(`ticked coffees compare side by side: ${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await gotoTable(page, '/scm/coffees/');
+    await gotoTable(page, '/coffees/');
     const ticks = visibleRows(page).getByRole('checkbox');
     const compare = page.getByRole('button', { name: 'Compare', exact: true });
     await ticks.nth(0).click();
@@ -211,8 +211,8 @@ for (const [name, width] of [['desktop', 1280], ['phone', 390]] as const) {
 
 // All the buttons, Clear and the count stay on one line.
 for (const [width, path] of [
-  [1024, '/scm/sk/coffees/'],
-  [1280, '/scm/coffees/'],
+  [1024, '/sk/coffees/'],
+  [1280, '/coffees/'],
 ] as const) {
   test(`the filter row stays on one line at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -231,7 +231,7 @@ for (const [width, path] of [
 
 test('applied filters show as chips that remove their filter', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   const total = await matching(page);
   await openFilters(page);
   await choose(page, 'origin');
@@ -247,7 +247,7 @@ test('applied filters show as chips that remove their filter', async ({ page }) 
 });
 
 test('a search with no matches says what was searched and offers a way back', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   await page.locator('#filter-search').fill('zzzz-no-such-coffee');
   const empty = page.locator('#empty-state');
   await expect(empty).toContainText('zzzz-no-such-coffee');
@@ -257,7 +257,7 @@ test('a search with no matches says what was searched and offers a way back', as
 });
 
 test('decaf page lists decaffeinated coffees of any roast type', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/decaf/');
+  await gotoTable(page, '/coffees/decaf/');
   const rows = await visibleRows(page).count();
   expect(rows).toBeGreaterThan(0);
   await expect(page.locator('#coffee-table .ct-decaf-tag')).toHaveCount(rows);
@@ -267,7 +267,7 @@ test('decaf page lists decaffeinated coffees of any roast type', async ({ page }
 for (const width of [1024, 1280]) {
   test(`no table cell spills out of its column in Slovak at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await gotoTable(page, '/scm/sk/coffees/');
+    await gotoTable(page, '/sk/coffees/');
     await showAll(page);
     const spilling = await page
       .locator('#coffee-table th, #coffee-table td')
@@ -281,7 +281,7 @@ for (const [name, width, height, limit] of [
   ['desktop', 1440, 900, 480],
   ['phone', 390, 844, 740],
 ] as const) {
-  for (const path of ['/scm/sk/coffees/', '/scm/sk/origins/colombia/']) {
+  for (const path of ['/sk/coffees/', '/sk/origins/colombia/']) {
     test(`the first coffee is on the first screen: ${name} ${path}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await gotoTable(page, path);
@@ -292,9 +292,9 @@ for (const [name, width, height, limit] of [
 }
 
 test('homepage and table agree on how many coffees there are', async ({ page }) => {
-  await page.goto('/scm/');
+  await page.goto('/');
   const count = (await page.locator('main').innerText()).match(/(\d+) coffees from/)![1];
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   await expect(page.locator('main')).toContainText(`${count} coffees`);
   // The ruler leaves out capsules and drip bags, but never counts one twice.
   await page.getByRole('slider').press('PageDown');
@@ -306,7 +306,7 @@ const shownPrices = (page: Page) =>
   visibleRows(page).evaluateAll((trs) => trs.map((tr) => Number((tr as HTMLElement).dataset.per100g)));
 
 test('dragging the price ruler limits the table, and its chip lifts the limit', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   const total = await matching(page);
   const handle = page.getByRole('slider');
   await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
@@ -333,7 +333,7 @@ test('dragging the price ruler limits the table, and its chip lifts the limit', 
 });
 
 test('the handle lifts a limit from a link that is beyond the end of the ruler', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/?max=500');
+  await gotoTable(page, '/coffees/?max=500');
   const handle = page.getByRole('slider');
   await expect(handle).toHaveAttribute('aria-valuetext', /500/);
   await handle.press('End');
@@ -341,7 +341,7 @@ test('the handle lifts a limit from a link that is beyond the end of the ruler',
 });
 
 test('the price limit works from the keyboard and with Clear', async ({ page }) => {
-  await gotoTable(page, '/scm/sk/coffees/');
+  await gotoTable(page, '/sk/coffees/');
   const total = await matching(page);
   const handle = page.getByRole('slider');
   await handle.press('Home');
@@ -366,26 +366,26 @@ test('sorting glides the rows, but not under reduced motion', async ({ page, req
       );
     });
   // All on one page before and after the sort: several rows glide.
-  const { coffees } = await (await request.get('/scm/coffees.json')).json();
+  const { coffees } = await (await request.get('/coffees.json')).json();
   const urls: Record<string, Set<string>> = {};
   for (const c of coffees) (urls[c.roaster] ??= new Set()).add(c.url);
   const roaster = Object.keys(urls).find((name) => urls[name].size >= 8 && urls[name].size <= 15)!;
-  await gotoTable(page, `/scm/coffees/?${new URLSearchParams({ roaster })}`);
+  await gotoTable(page, `/coffees/?${new URLSearchParams({ roaster })}`);
   await expect(page.locator('#page-size')).toHaveCount(0);
   expect(await runningAfterSort()).toBeGreaterThan(1);
 
   // Another page of coffees after the sort: a cross-fade.
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   expect(await runningAfterSort()).toBeGreaterThan(0);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoTable(page, '/scm/coffees/decaf/');
+  await gotoTable(page, '/coffees/decaf/');
   expect(await runningAfterSort()).toBe(0);
 });
 
 test('the Ko-fi button makes way for an open sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   // A stand-in with the widget's id prefix, so the test needs no third party.
   await page.evaluate(() => {
     const widget = document.createElement('div');
@@ -402,7 +402,7 @@ test('the Ko-fi button makes way for an open sheet', async ({ page }) => {
 });
 
 test('each coffee is one row, at its cheapest pack, with the rest under options', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   await showAll(page);
   const urls = await visibleRows(page)
     .locator('td:first-child a[target="_blank"]:not([aria-label])')
@@ -424,7 +424,7 @@ test('each coffee is one row, at its cheapest pack, with the rest under options'
 });
 
 test('options follow the roast filter', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   await choose(page, 'roast', 'espresso');
   await showAll(page);
   const roasts = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => (tr as HTMLElement).dataset.roast));
@@ -433,9 +433,9 @@ test('options follow the roast filter', async ({ page }) => {
   await expect(visibleRows(page).filter({ hasText: 'Filter / Espresso' })).toHaveCount(0);
 });
 
-for (const [root, label] of [['/scm', 'Roast not stated'], ['/scm/sk', 'Praženie neuvedené']] as const) {
+for (const [root, label] of [['', 'Roast not stated'], ['/sk', 'Praženie neuvedené']] as const) {
   test(`coffees without a stated roast can be picked out, and promise none: ${root}`, async ({ page, request }) => {
-    const { coffees } = await (await request.get('/scm/coffees.json')).json();
+    const { coffees } = await (await request.get('/coffees.json')).json();
     const unstated = new Set<string>(coffees.filter((c: { roast_type: string | null }) => c.roast_type === null).map((c: { url: string }) => c.url));
     test.skip(unstated.size === 0, 'every coffee in this data has a roast type');
 
@@ -458,7 +458,7 @@ for (const [root, label] of [['/scm', 'Roast not stated'], ['/scm/sk', 'Praženi
 }
 
 test('a coffee sold in both roasts stays ticked for comparison when a filter changes its pack', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/');
+  await gotoTable(page, '/coffees/');
   await showAll(page);
   const both = visibleRows(page).filter({ hasText: /Filter \/ Espresso|Espresso \/ Filter/ }).first();
   const name = (await both.getAttribute('data-name'))!;
@@ -472,7 +472,7 @@ test('a coffee sold in both roasts stays ticked for comparison when a filter cha
 });
 
 test('the options button sits under the name, also where no roast line separates them', async ({ page }) => {
-  await gotoTable(page, '/scm/coffees/espresso/');
+  await gotoTable(page, '/coffees/espresso/');
   await showAll(page);
   const beside = await visibleRows(page).evaluateAll((trs) =>
     trs.filter((tr) => {
@@ -486,28 +486,28 @@ test('the options button sits under the name, also where no roast line separates
 });
 
 test('a link can filter the table, and the filters go into the address', async ({ page }) => {
-  await page.goto('/scm/map/');
+  await page.goto('/map/');
   await page.locator('main li[id]').getByRole('link', { name: 'Goriffee', exact: true }).click();
-  await expect(page).toHaveURL(/\/scm\/coffees\/\?roaster=Goriffee$/);
+  await expect(page).toHaveURL(/\/coffees\/\?roaster=Goriffee$/);
   await expect(page.locator('#result-count')).not.toHaveText('');
   await showAll(page);
   const roasters = await page.locator('#coffee-table tbody tr').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));
   expect(new Set(roasters)).toEqual(new Set(['Goriffee']));
   // The other language keeps the filter.
   await page.locator('header .lang-switch').first().click();
-  await expect(page).toHaveURL(/\/scm\/sk\/coffees\/\?roaster=Goriffee$/);
+  await expect(page).toHaveURL(/\/sk\/coffees\/\?roaster=Goriffee$/);
   await expect(page.locator('#result-count')).not.toHaveText('');
   await page.getByRole('button', { name: 'Zrušiť' }).first().click();
-  await expect(page).toHaveURL(/\/scm\/sk\/coffees\/$/);
+  await expect(page).toHaveURL(/\/sk\/coffees\/$/);
 });
 
 test('a link can filter by a roaster whose coffees are not in the server HTML', async ({ page, request }) => {
-  const { coffees } = await (await request.get('/scm/coffees.json')).json();
-  const drawn = await (await request.get('/scm/coffees/')).text();
+  const { coffees } = await (await request.get('/coffees.json')).json();
+  const drawn = await (await request.get('/coffees/')).text();
   const late = coffees.map((c: { roaster: string }) => c.roaster).find((name: string) => !drawn.includes(`data-roaster="${name}"`) && /^[\w ]+$/.test(name));
   expect(late).toBeTruthy();
 
-  const address = `/scm/coffees/?${new URLSearchParams({ roaster: late })}`;
+  const address = `/coffees/?${new URLSearchParams({ roaster: late })}`;
   await gotoTable(page, address);
   await showAll(page);
   const roasters = await visibleRows(page).evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));

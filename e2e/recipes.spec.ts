@@ -12,7 +12,7 @@ for (const width of [390, 1280]) {
   test(`a recipe pours itself as you scroll, and back (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const step = (i: number) => page.locator('[data-stage] svg').evaluate((svg, n) => Number((svg as SVGElement).style.getPropertyValue(`--t${n}`)), i);
-    for (const path of ['/scm/drinks/filterccino/', '/scm/sk/brew-methods/v60/']) {
+    for (const path of ['/drinks/filterccino/', '/sk/brew-methods/v60/']) {
       await page.goto(path);
       await drawn(page, path);
       const steps = page.locator('[data-build] li');
@@ -34,7 +34,7 @@ for (const width of [390, 1280]) {
 
 test('every recipe has a drawing', async ({ page }) => {
   test.slow();
-  await page.goto('/scm/');
+  await page.goto('/');
   const hrefs = await page.locator('footer a[href*="/drinks/"], footer a[href*="/brew-methods/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!).filter((href) => !/\/(drinks|brew-methods)\/$/.test(href)));
   expect(hrefs.length).toBe(9);
   for (const href of hrefs) {
@@ -54,7 +54,7 @@ for (const [method, readings] of [
   ['cold-brew', [['70', '0:00'], ['1000', '0:00'], ['', ''], ['', ''], ['', '']]],
 ] as const) {
   test(`the scale weighs the coffee, then weighs and times each pour: ${method}`, async ({ page }) => {
-    await page.goto(`/scm/brew-methods/${method}/`);
+    await page.goto(`/brew-methods/${method}/`);
     const canvas = page.locator('[data-stage] canvas');
     await expect(canvas).toHaveAttribute('data-grams', /^0?$/, IN_3D);
     for (const [i, [grams, time]] of readings.entries()) {
@@ -71,14 +71,14 @@ for (const [method, readings] of [
 
 test('a recipe is still readable when its drawing cannot load', async ({ page }) => {
   await page.route('**/recipeScene*.js', (route) => route.abort());
-  await page.goto('/scm/drinks/filterccino/');
+  await page.goto('/drinks/filterccino/');
   await expect(page.locator('[data-stage]')).toBeHidden();
   await expect(page.locator('[data-build] li')).toHaveText([/Brew filter coffee/, /Top with hot milk/]);
 });
 
 test('with reduced motion a recipe step is only ever done or not done', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/scm/drinks/filterccino/');
+  await page.goto('/drinks/filterccino/');
   const seen = await page.evaluate(async () => {
     const svg = document.querySelector<SVGElement>('[data-stage] svg')!;
     const values = new Set<number>();

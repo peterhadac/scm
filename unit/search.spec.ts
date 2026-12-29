@@ -7,7 +7,7 @@ import { catalogue, product, withFiles } from './files';
 let searchIndex: (lang: 'en' | 'sk') => SearchIndex;
 test.beforeAll(async () => {
   const { runnerImport } = await import(require.resolve('vite', { paths: [require.resolve('astro/package.json')] }));
-  ({ searchIndex } = (await runnerImport('./src/lib/search.ts', { base: '/scm/' })).module);
+  ({ searchIndex } = (await runnerImport('./src/lib/search.ts', { base: '/' })).module);
 });
 
 const index = (lang: 'en' | 'sk') =>
@@ -57,15 +57,15 @@ test('countries and roasters lead to their page in the same language', () => {
   };
   // A roaster with coffees opens them; the others open their town on the map.
   expect(links('en')).toEqual([
-    ['Kenya', '/scm/origins/kenya/'],
-    ['Brazil', '/scm/origins/brazil/'],
-    ['Goriffee', '/scm/coffees/?roaster=Goriffee'],
-    ['Pražiareň Žaba', '/scm/map/#nitra'],
+    ['Kenya', '/origins/kenya/'],
+    ['Brazil', '/origins/brazil/'],
+    ['Goriffee', '/coffees/?roaster=Goriffee'],
+    ['Pražiareň Žaba', '/map/#nitra'],
   ]);
   expect(links('sk')).toEqual([
-    ['Keňa', '/scm/sk/origins/kenya/'],
-    ['Brazília', '/scm/sk/origins/brazil/'],
-    ['Goriffee', '/scm/sk/coffees/?roaster=Goriffee'],
-    ['Pražiareň Žaba', '/scm/sk/map/#nitra'],
+    ['Keňa', '/sk/origins/kenya/'],
+    ['Brazília', '/sk/origins/brazil/'],
+    ['Goriffee', '/sk/coffees/?roaster=Goriffee'],
+    ['Pražiareň Žaba', '/sk/map/#nitra'],
   ]);
 });

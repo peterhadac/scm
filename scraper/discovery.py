@@ -16,7 +16,7 @@ from normalize import HTML_PARSER, is_coffee, strip_diacritics
 
 # Says who we are, so a shop can recognise, allow or block us. "Mozilla/5.0
 # (compatible; ...)" is the usual form for crawlers.
-USER_AGENT = "Mozilla/5.0 (compatible; SlovakCoffeeMap/1.0; +https://peterhadac.github.io/scm/)"
+USER_AGENT = "Mozilla/5.0 (compatible; SlovakCoffeeMap/1.0; +https://slovakcoffeemap.info/)"
 
 # Safety cap so a mis-detected "next" link (e.g. one that loops) can't spin
 # forever. Discovery pages are cheap (raw HTML only), so this is

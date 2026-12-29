@@ -1,17 +1,17 @@
 import { test, expect } from '@playwright/test';
 
 test('every town on the homepage map leads to its entry on the roaster map', async ({ page }) => {
-  await page.goto('/scm/');
+  await page.goto('/');
   const hrefs = await page.locator('a.town').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
   expect(hrefs.length).toBeGreaterThan(0);
-  await page.goto('/scm/map/');
+  await page.goto('/map/');
   for (const href of hrefs) {
     await expect(page.locator(`[id="${href.split('#')[1]}"]`)).toBeVisible();
   }
 });
 
 test('walking the ridge goes from the cheapest coffee to the dearest', async ({ page }) => {
-  await page.goto('/scm/');
+  await page.goto('/');
   const slider = page.getByRole('slider');
   await slider.scrollIntoViewIfNeeded();
   // Hydrated once visible: until then keys do nothing.

@@ -516,13 +516,31 @@ def test_a_category_for_both_roasts_counts_only_when_nothing_else_states_the_roa
     both = '<span class="posted_in"><a>Pre espresso</a><a>Pre filter</a></span>'
 
     def roasts(body, listing=None):
-        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), category_roast_type=listing).entries]
+        listed = listing and discovery.ListedUnder(listing)
+        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), listed_under=listed).entries]
 
     assert roasts(both) == ["filter", "espresso"]
     # A listing names one category only, whichever was read last.
     assert roasts(both, listing="filter") == ["filter", "espresso"]
     assert roasts("", listing="filter") == ["filter"]
     assert roasts(f"{both}<p>Praženie: espresso</p>") == ["espresso"]
+
+def test_an_omni_roast_filed_only_under_espresso_is_an_espresso():
+    def roasts(body, listed=None):
+        return [e["roast_type"] for e in read(page(f"{body}<p>Hmotnosť: 250 g</p>"), listed_under=listed).entries]
+
+    omni = "<p>Stupeň praženia: omni roast</p>"
+    only_espresso, espresso = discovery.ListedUnder("espresso", True), discovery.ListedUnder("espresso")
+    # Coffee Sheep: Sheepresso is only in the espresso listing, Burundi Rama in both.
+    assert roasts(omni, only_espresso) == ["espresso"]
+    assert roasts(omni, espresso) == ["filter", "espresso"]
+    assert roasts(omni, discovery.ListedUnder("filter", True)) == ["filter", "espresso"]
+    assert roasts(omni) == ["filter", "espresso"]
+    # The page's own category counts like a listing (mlsnacava.sk).
+    assert roasts(omni + '<span class="posted_in"><a>Káva na espresso</a></span>') == ["espresso"]
+    assert roasts(omni + '<span class="posted_in"><a>Espresso</a><a>Filter</a></span>', only_espresso) == ["filter", "espresso"]
+    # Naming both roasts is a recommendation, wherever the coffee is filed.
+    assert roasts("<p>Praženie: espresso / filter</p>", only_espresso) == ["filter", "espresso"]
 
 
 # --- the visible price (issue #395) ------------------------------------------

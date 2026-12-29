@@ -14,6 +14,7 @@ from itertools import takewhile
 from bs4 import BeautifulSoup
 
 from normalize import (
+    OMNI_RE,
     BLEND_KEYWORDS,
     COFFEE_WORD_RE,
     HTML_PARSER,
@@ -574,8 +575,8 @@ def is_product_page(soup, product, selectors=None):
     )
 
 
-def read_page(html, url, today, category_roast_type=None, selectors=None):
-    """Read one product page's HTML."""
+def read_page(html, url, today, listed_under=None, selectors=None):
+    """Read one product page's HTML. `listed_under`: its discovery.ListedUnder, if the shop has listings per roast."""
     soup = BeautifulSoup(html or "", HTML_PARSER)
     product = json_ld_product(soup)
     name = find_name(soup, product, selectors)
@@ -622,11 +623,15 @@ def read_page(html, url, today, category_roast_type=None, selectors=None):
         "stock_status": find_stock(soup, product, tiers, selectors),
     }
     own_category = find_category_roast(soup)
+    listed_roast = listed_under.roast_type if listed_under else None
+    # A listing says "not for filter" only when the coffee is missing from the filter one.
+    filed = {own_category, listed_roast if not listed_under or listed_under.only else "omni"} - {None}
     hints = Hints(
         variation_tiers=tiers or None,
         roast_type=roast_type,
         # The product's own categories settle "both"; a listing's links can't, because they include recommended coffees.
-        category_roast_type="omni" if own_category == "omni" else category_roast_type or own_category,
+        category_roast_type="omni" if own_category == "omni" else listed_roast or own_category,
+        only_espresso=filed == {"espresso"} and bool(OMNI_RE.search(_fold(own.get_text(" ")))),
     )
     entries = normalize_products(raw, url, today, hints)
     gaps = sorted({gap for e in entries for gap in e.get("missing_fields", [])})

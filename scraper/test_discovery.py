@@ -360,12 +360,12 @@ async def test_discover_roast_type_hints_tags_urls_by_category():
         {
             "https://x.sk/espresso/": fake_result(
                 html=html_a,
-                links={"internal": [{"href": "https://x.sk/rwanda/", "text": "Rwanda"}]},
+                links={"internal": [{"href": "https://x.sk/rwanda/", "text": "Rwanda"}, {"href": "https://x.sk/peru/", "text": "Peru"}]},
                 url="https://x.sk/espresso/",
             ),
             "https://x.sk/filter/": fake_result(
                 html=html_b,
-                links={"internal": [{"href": "https://x.sk/kenya/", "text": "Kenya"}]},
+                links={"internal": [{"href": "https://x.sk/kenya/", "text": "Kenya"}, {"href": "https://x.sk/peru/", "text": "Peru"}]},
                 url="https://x.sk/filter/",
             ),
         }
@@ -376,7 +376,7 @@ async def test_discover_roast_type_hints_tags_urls_by_category():
         "roast_type_urls": {"espresso": "https://x.sk/espresso/", "filter": "https://x.sk/filter/"},
     }
     hints = await discovery.discover_roast_type_hints(crawler, roaster)
-    assert hints == {"https://x.sk/rwanda/": "espresso", "https://x.sk/kenya/": "filter"}
+    assert hints == {"https://x.sk/rwanda/": ("espresso", True), "https://x.sk/kenya/": ("filter", True), "https://x.sk/peru/": ("filter", False)}
 
 
 @pytest.mark.asyncio
@@ -407,7 +407,8 @@ async def test_discover_roast_type_hints_failed_category_contributes_nothing():
         "roast_type_urls": {"espresso": "https://x.sk/unreachable/", "filter": "https://x.sk/filter/"},
     }
     hints = await discovery.discover_roast_type_hints(crawler, roaster)
-    assert hints == {"https://x.sk/kenya/": "filter"}
+    # Not "only": it could be in the listing nobody could read.
+    assert hints == {"https://x.sk/kenya/": ("filter", False)}
 
 
 # --- politeness delay (issue #27) --------------------------------------------

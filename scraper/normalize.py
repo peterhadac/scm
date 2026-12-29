@@ -862,11 +862,13 @@ class Hints:
     `variation_tiers`: every bag size with its own price, from the shop's embedded data.
     `roast_type`: the roast the page states; a capsule, drip-bag, espresso or filter word in the name beats it.
     `category_roast_type`: the roast of the category listing the coffee, "omni" when the page files it under both; used only when nothing else says.
+    `only_espresso`: the page says omni, but the shop files the coffee under espresso and not under filter.
     """
 
     variation_tiers: list | None = None
     roast_type: str | None = None
     category_roast_type: str | None = None
+    only_espresso: bool = False
 
 
 def _process_in_name(name):
@@ -947,7 +949,8 @@ def normalize_products(raw, url, today, hints=None):
     """normalize_product(), once per roast type the page sells.
 
     Structured tiers split when every tier's variant names a roast type; grind or
-    other options don't split. An omni roast is made for both, so it is listed under both.
+    other options don't split. An omni roast is listed under both, unless the shop files it only
+    under espresso: there "omni" says how dark it is, not that the shop recommends it for filter.
     """
     hints = hints or Hints()
     if not raw:
@@ -971,7 +974,8 @@ def normalize_products(raw, url, today, hints=None):
             if r in groups
         ]
     elif omni:
-        results = [normalize_product(raw, url, today, hints, r) for r in ("filter", "espresso")]
+        roasts = ("espresso",) if hints.only_espresso else ("filter", "espresso")
+        results = [normalize_product(raw, url, today, hints, r) for r in roasts]
     else:
         results = [normalize_product(raw, url, today, hints)]
         if hints.category_roast_type == "omni" and results[0] and not results[0]["roast_type"]:

@@ -184,7 +184,7 @@ Two styles of espresso roast: lighter and fruitier, or darker and more bitter. B
 _Slovak_: moderné espresso, tradičné espresso
 
 **Omni roast**:
-One roast meant for both filter and espresso. The site lists it under both.
+One roast meant for both filter and espresso. The site lists it under both, unless the shop files it only under espresso: there the word says how dark the coffee is.
 _Slovak_: omni praženie
 _Avoid_: universal roast; univerzálne praženie
 

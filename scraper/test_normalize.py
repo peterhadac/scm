@@ -1266,6 +1266,8 @@ def test_a_box_of_coffees_or_a_flavour_stays_a_coffee(name):
 def test_words_that_only_look_like_a_country():
     assert normalize._countries_in("indie blend") == []
     assert normalize._countries_in("zmes z brazilie, ako v kaviarnach v australii") == ["Brazil"]
+    assert normalize._countries_in("supremo | australian coffee company, know-how z australie") == []
+    assert normalize._countries_in("australia skybury plantation") == ["Australia"]
     assert normalize._countries_in("arabika z brazilie a indie") == ["Brazil", "India"]
 
 

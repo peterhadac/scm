@@ -70,6 +70,11 @@ test('the number of coffees is compared with a month ago, without those we only 
   const products = ['a', 'b', 'c'].map((u) => at(u, 5, seen));
   expect(thenAndNow(then, products, 'origins')).toEqual(['▲ 1']);
   expect(thenAndNow([], products, 'origins')).toEqual([undefined]);
+  // Nor those we read worse.
+  const worse = [at('a', 5, seen), at('b', 5, { ...seen, status: 'incomplete' })];
+  expect(thenAndNow([at('a', 5, { last_seen: '2027-01-10' }), at('b', 5, { last_seen: '2027-01-10' })], worse, 'origins')).toEqual(['=']);
+  // A roaster that sold only a blend then was read then.
+  expect(thenAndNow([at('blend', 5, { origin: 'Blend', last_seen: '2027-01-10' })], [at('a', 5, seen)], 'origins')).toEqual(['▲ 1']);
 });
 
 test('a coffee nobody has seen for three weeks is not counted', () => {

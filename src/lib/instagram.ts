@@ -70,10 +70,11 @@ export function trendDay(cadence: Post['cadence']): string | null {
   return day >= COMPARABLE_FROM ? day : null;
 }
 
-// The catalogue on a post's trendDay().
+// The catalogue on one day, such as a post's trendDay().
 export interface Past {
   rows: CoffeeRow[];
-  // Pages stored but not readable as a coffee: one that is now was read better, it isn't new.
+  // Pages stored but not readable as a coffee. One readable on only one of two days was read
+  // better or worse: it neither came nor went.
   unread: Set<string>;
 }
 export function readPast(): Past {
@@ -111,14 +112,19 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
   const caption = (...lines: string[]) => [...lines, more, TAGS].join('\n\n') + '\n';
 
   const history = loadPriceHistory();
+  const days = { weekly: trendDay('weekly'), monthly: trendDay('monthly') };
+  const listedOn = {
+    weekly: past.weekly && new Set(past.weekly.rows.map((r) => r.url)),
+    monthly: past.monthly && new Set(past.monthly.rows.map((r) => r.url)),
+  };
   // The price history doesn't say when a coffee was off sale, so it must have been listed that day.
   const per100gOn = (c: CoffeeRow, cadence: Post['cadence']) => {
-    const day = past[cadence]?.rows.some((r) => r.url === c.url) && trendDay(cadence);
+    const day = listedOn[cadence]?.has(c.url) && days[cadence];
     const price = day && seriesFor(history, c).filter((p) => p.date <= day).at(-1)?.price;
     return price ? (price / c.weight_g) * 100 : null;
   };
   const cents = (n: number) => n.toLocaleString(lang === 'sk' ? 'sk-SK' : 'en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const [weekAgo, monthDay] = [trendDay('weekly'), trendDay('monthly')];
+  const { weekly: weekAgo, monthly: monthDay } = days;
   // Said only on a post that shows some trend.
   const changes = (rows: PostRow[], day: string | null) =>
     day && rows.some((r) => r.trend) ? t(`, change since ${formatDate(day, lang)}`, `, zmena od ${formatDate(day, lang)}`) : '';
@@ -166,10 +172,11 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
     };
   };
 
-  const onSale = (rows: CoffeeRow[], day: number) => rows.filter((r) => r.origin !== 'Blend' && daysSince(r.last_seen, day) <= 21);
+  const onSale = (rows: CoffeeRow[], day: number) => rows.filter((r) => daysSince(r.last_seen, day) <= 21);
   const current = onSale(flattenProducts(), now);
   const count = (rows: CoffeeRow[], origin: string) => new Set(rows.filter((r) => r.origin === origin).map((r) => r.url)).size;
   const countries = [...new Set(current.map((r) => r.origin))]
+    .filter((origin) => origin !== 'Blend')
     .map((origin) => ({ origin, coffeeCount: count(current, origin) }))
     .sort((a, b) => b.coffeeCount - a.coffeeCount || a.origin.localeCompare(b.origin));
   // Countries tied with the first one left out are left out too.
@@ -177,7 +184,8 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
   // Only at roasters read both then and now: a newly added one isn't new coffee on the market.
   const before = monthDay && past.monthly ? onSale(past.monthly.rows, Date.parse(monthDay)) : [];
   const [readThen, readNow] = [before, current].map((rows) => new Set(rows.map((r) => r.roaster)));
-  const then = before.filter((r) => readNow.has(r.roaster));
+  const { unread } = readPast();
+  const then = before.filter((r) => readNow.has(r.roaster) && !unread.has(r.url));
   const comparable = current.filter((r) => readThen.has(r.roaster) && !past.monthly?.unread.has(r.url));
   const originRows = top.map(
     (o): PostRow => ({

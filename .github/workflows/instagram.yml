@@ -58,7 +58,8 @@ jobs:
   # Same dedup pattern as pages.yml's alert-on-failure.
   alert-on-failure:
     needs: draw
-    if: failure() && github.event_name == 'schedule'
+    # Not failure(): a job that hits its time limit ends as "cancelled".
+    if: always() && needs.draw.result != 'success' && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

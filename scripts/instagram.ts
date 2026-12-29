@@ -3,8 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { test } from '@playwright/test';
-import { flattenProducts } from '../src/lib/coffees';
-import { buildPosts, flag, trendDay, type Post } from '../src/lib/instagram';
+import { buildPosts, flag, readPast, trendDay, type Post } from '../src/lib/instagram';
 import { countryOutline } from '../src/lib/originsMap';
 import { withFiles } from '../unit/files';
 import { fontCss } from './fonts';
@@ -15,17 +14,17 @@ const host = fs.readFileSync('public/CNAME', 'utf8').trim();
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1e8 });
 
 // The catalogue as it was committed on that day.
-function catalogueOn(day: string) {
+function catalogueOn(day: string | null) {
+  if (!day) return undefined;
   const commit = git('rev-list', '-1', `--before=${day}T23:59:59Z`, 'HEAD', '--', 'data/products.yaml').trim();
   if (!commit) throw new Error(`No data from ${day}: this needs the full git history.`);
   const files = {
     'roasters.yaml': fs.readFileSync('roasters.yaml', 'utf8'),
     'data/products.yaml': git('show', `${commit}:data/products.yaml`),
   };
-  return withFiles(files, flattenProducts);
+  return withFiles(files, readPast);
 }
-const monthDay = trendDay('monthly');
-const monthAgo = monthDay ? catalogueOn(monthDay) : [];
+const past = { weekly: catalogueOn(trendDay('weekly')), monthly: catalogueOn(trendDay('monthly')) };
 
 const logo = fs.readFileSync('public/logo-mark.svg', 'utf8');
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -107,7 +106,7 @@ function wheel({ rows }: Post) {
 }
 
 for (const lang of ['sk', 'en'] as const) {
-  for (const post of buildPosts(lang, host, Date.now(), monthAgo)) {
+  for (const post of buildPosts(lang, host, Date.now(), past)) {
     test(`${post.cadence} ${post.slug}-${lang}`, async ({ page }) => {
       await page.setContent(`<html lang="${lang}"><style>${css}</style><body>
         <header><h1><span>${post.title}</span></h1><p>${post.subtitle}</p></header>

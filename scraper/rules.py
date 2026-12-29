@@ -62,6 +62,11 @@ RELATED_CSS = ".related, .upsells, .up-sells, .cross-sells, .products-related, .
 OWN_FACTS_RE = re.compile(r"(?<![a-z])popis(?![a-z])")
 BLEND_SENTENCE_RE = re.compile(r"(?<![a-z])(?:blend|zmes|povodov|spaja|spojen)")
 OMNI_SENTENCE_RE = re.compile(r"praz\w+ (?:\w+ ){0,3}omni")
+# "Omni - stredne tmavé (Espresso, Filter)", "vhodné na espresso aj na filter".
+BOTH_ROASTS_RE = re.compile(
+    r"(?<![a-z])(?:espresso\s*(?:[,/+&|]|a|aj|i|alebo)\s*(?:aj\s+)?(?:(?:na|pre)\s+)?filter"
+    r"|filter\s*(?:[,/+&|]|a|aj|i|alebo)\s*(?:aj\s+)?(?:(?:na|pre)\s+)?espresso)(?![a-z])"
+)
 STOCK_BY_SCHEMA = {"InStock": "in-stock", "LimitedAvailability": "in-stock", "OutOfStock": "out-of-stock",
                    "SoldOut": "out-of-stock", "PreOrder": "pre-order", "BackOrder": "pre-order"}
 # WooCommerce also counts a coffee roasted to order ("Na objednávku, doručenie 3 - 7 dní") as in stock.
@@ -624,14 +629,18 @@ def read_page(html, url, today, listed_under=None, selectors=None):
     }
     own_category = find_category_roast(soup)
     listed_roast = listed_under.roast_type if listed_under else None
-    # A listing says "not for filter" only when the coffee is missing from the filter one.
-    filed = {own_category, listed_roast if not listed_under or listed_under.only else "omni"} - {None}
+    text = _fold(own.get_text(" "))
+    # Only the shop's two listings can show that a coffee isn't filed under filter: a breadcrumb is one path of several.
+    only_espresso = bool(
+        listed_under and listed_under.only and listed_roast == "espresso" and own_category in (None, "espresso")
+        and OMNI_RE.search(text) and not BOTH_ROASTS_RE.search(text)
+    )
     hints = Hints(
         variation_tiers=tiers or None,
         roast_type=roast_type,
         # The product's own categories settle "both"; a listing's links can't, because they include recommended coffees.
         category_roast_type="omni" if own_category == "omni" else listed_roast or own_category,
-        only_espresso=filed == {"espresso"} and bool(OMNI_RE.search(_fold(own.get_text(" ")))),
+        only_espresso=only_espresso,
     )
     entries = normalize_products(raw, url, today, hints)
     gaps = sorted({gap for e in entries for gap in e.get("missing_fields", [])})

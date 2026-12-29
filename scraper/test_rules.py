@@ -536,11 +536,12 @@ def test_an_omni_roast_filed_only_under_espresso_is_an_espresso():
     assert roasts(omni, espresso) == ["filter", "espresso"]
     assert roasts(omni, discovery.ListedUnder("filter", True)) == ["filter", "espresso"]
     assert roasts(omni) == ["filter", "espresso"]
-    # The page's own category counts like a listing (mlsnacava.sk).
-    assert roasts(omni + '<span class="posted_in"><a>Káva na espresso</a></span>') == ["espresso"]
+    # A breadcrumb shows one of the categories, so alone it settles nothing (mlsnacava.sk, or a listing that failed).
+    assert roasts(omni + '<nav class="breadcrumb"><a>Moderné espresso</a></nav>') == ["filter", "espresso"]
     assert roasts(omni + '<span class="posted_in"><a>Espresso</a><a>Filter</a></span>', only_espresso) == ["filter", "espresso"]
-    # Naming both roasts is a recommendation, wherever the coffee is filed.
-    assert roasts("<p>Praženie: espresso / filter</p>", only_espresso) == ["filter", "espresso"]
+    # Naming both roasts is a recommendation, wherever the coffee is filed. The second is Grand Roastery's.
+    for both in ("Praženie: espresso / filter", "Stupeň praženia: Omni - stredne tmavé (Espresso, Filter)", "Praženie: omni, vhodné na filter aj na espresso"):
+        assert roasts(f"<p>{both}</p>", only_espresso) == ["filter", "espresso"], both
 
 
 # --- the visible price (issue #395) ------------------------------------------

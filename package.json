@@ -1,6 +1,7 @@
 {
   "packageManager": "pnpm@10.33.4",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

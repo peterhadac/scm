@@ -72,8 +72,9 @@ WEIGHT_TOKEN_RE = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)?\s*(?:kg|gr|g)\b", re.I
 # Not a country, so normalize_origin() leaves the origin missing.
 CONFLICT = "conflicting origins"
 # "ideálna voľba pre prípravu espressa": a recommendation in running text.
+# Not "svetlé praženie je vhodnejšie na filter": general advice that Caffé Vivo prints under every coffee.
 RECOMMENDED_RE = re.compile(
-    r"(?:idealn\w+|odporucame ju|odporucame|vhodn\w+|hodi|volb\w+)\s+(?:\w+\s+){0,2}?(?:na|pre)\s+(?:pripravu\s+)?(espress|filt)"
+    r"(?:idealn\w+|odporucame ju|odporucame|vhodn(?!ejs)\w+|hodi|volb\w+)\s+(?:\w+\s+){0,2}?(?:na|pre)\s+(?:pripravu\s+)?(espress|filt)"
 )
 # "Odporúčaná príprava: Skvele vynikne ako espresso, ale aj na filter": advice in a
 # sentence. As in a list of methods, the first one named counts.
@@ -532,6 +533,8 @@ def is_product_page(soup, product, selectors=None):
     """True when the page's markup says it sells one product."""
     if soup.body and "type-category" in soup.body.get("class", []):
         return False  # a Shoptet listing, which has add-to-cart forms too
+    if _meta(soup, "og:type") == "product.group":
+        return False  # a listing on popradske.sk, whose JSON-LD holds the products it lists
     if soup.body and any(re.fullmatch(r"page-id-\d+", c) for c in soup.body.get("class", [])):
         return False  # a WordPress page that promotes a coffee; the coffee has its own product page
     return bool(

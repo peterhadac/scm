@@ -12,6 +12,21 @@ export function postingTime(now: Date): string {
   return new Date(Math.max(evening, now.getTime() + 30 * 60_000)).toISOString();
 }
 
+interface SentPost {
+  status: string;
+  scheduledAt?: string | null;
+  mediaFiles?: { fileName: string }[];
+  postPlatforms?: { status: string }[];
+}
+
+// Told by the pictures' names, not the caption: that changes with the day's data, or when someone edits it.
+function isThisPost(post: SentPost, cadence: string, now: Date): boolean {
+  // "unconfirmed": it may be on Instagram although BulkPublish got no answer.
+  const mayBeLive = !['draft', 'failed'].includes(post.status) || post.postPlatforms?.some((p) => p.status === 'unconfirmed');
+  const recent = Date.parse(post.scheduledAt ?? '') > now.getTime() - 5 * 86_400_000;
+  return Boolean(mayBeLive && recent && post.mediaFiles?.some((f) => f.fileName.startsWith(`${cadence}-`)));
+}
+
 export async function publish(folder: string, cadence: string, status: string, key: string, now = new Date(), fetch = globalThis.fetch) {
   const call = async (path: string, init: RequestInit = {}) => {
     const response = await fetch(API + path, { ...init, headers: { ...init.headers, Authorization: `Bearer ${key}` } });
@@ -28,11 +43,8 @@ export async function publish(folder: string, cadence: string, status: string, k
   const instagram = channels.filter((c: { platform: string; isActive: boolean }) => c.platform === 'instagram' && c.isActive);
   if (instagram.length !== 1) throw new Error(`Expected one connected Instagram account in BulkPublish, found ${instagram.length}`);
 
-  // The caption holds the day of the data, so the same one again means this job was run again.
   const { posts } = await call(`/posts?channelId=${instagram[0].id}&limit=50`);
-  if (posts.some((p: { content: string; status: string }) => p.content.trim() === content && p.status !== 'failed' && p.status !== 'draft')) {
-    return 'already there';
-  }
+  if (posts.some((p: SentPost) => isThisPost(p, cadence, now))) return 'already there';
 
   const mediaFiles: number[] = [];
   for (const picture of pictures) {

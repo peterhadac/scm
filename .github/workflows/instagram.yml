@@ -17,6 +17,7 @@ on:
         description: Send them to BulkPublish?
         type: choice
         options: ['no', draft, scheduled]
+        default: 'no'
   pull_request:
     paths:
       - src/lib/instagram.ts
@@ -27,6 +28,10 @@ on:
 
 permissions:
   contents: read
+
+# Two runs at once could both find no post yet.
+concurrency:
+  group: instagram-${{ github.event_name == 'pull_request' && github.ref || 'post' }}
 
 jobs:
   draw:
@@ -64,7 +69,7 @@ jobs:
           if-no-files-found: ${{ github.event.schedule == '0 5 * * 2' && 'ignore' || 'error' }}
           retention-days: 90
       # Never from a pull request: its code hasn't been reviewed yet.
-      - if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.bulkpublish != 'no')
+      - if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["draft", "scheduled"]'), inputs.bulkpublish))
         env:
           BULKPUBLISH_API_KEY: ${{ secrets.BULKPUBLISH_API_KEY }}
           STATUS: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.bulkpublish }}
@@ -89,6 +94,7 @@ jobs:
         run: |
           title="Instagram posts failing"
           body="The scheduled Instagram posts could not be drawn or handed to BulkPublish. See the failed run: $RUN_URL"
+          body+=" - start the workflow by hand instead of rerunning it: a rerun on a later day can skip the monthly post."
           existing=$(gh issue list --state open --json number,title \
             --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
           if [ -n "$existing" ]; then

@@ -46,9 +46,18 @@ test('schedules the Slovak pictures, in order, as one post', async () => {
 });
 
 test('running the job again does not post twice', async () => {
-  const { fake, uploaded, created } = service({ posts: [{ content: 'Kávy', status: 'scheduled' }] });
-  expect(await publish(folder(), 'weekly', 'scheduled', 'key', now, fake)).toBe('already there');
-  expect([uploaded, created]).toEqual([[], []]);
+  const sent = { content: 'Edited', status: 'scheduled', scheduledAt: '2027-01-11T17:00:00Z', mediaFiles: [{ fileName: 'weekly-1-a-sk.jpg' }] };
+  const made = async (post: object) => {
+    const { fake, created } = service({ posts: [post] });
+    await publish(folder(), 'weekly', 'scheduled', 'key', now, fake);
+    return created.length;
+  };
+  expect(await made(sent)).toBe(0);
+  expect(await made({ ...sent, status: 'failed', postPlatforms: [{ status: 'unconfirmed' }] })).toBe(0);
+  expect(await made({ ...sent, status: 'failed' })).toBe(1);
+  expect(await made({ ...sent, status: 'published', scheduledAt: '2027-01-04T17:00:00Z' })).toBe(1);
+  expect(await made({ ...sent, mediaFiles: [{ fileName: 'monthly-3-c-sk.jpg' }] })).toBe(1);
+  expect(await made({ content: null, status: 'published' })).toBe(1);
 });
 
 test('a late job still posts in the future', () => {

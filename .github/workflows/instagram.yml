@@ -1,16 +1,22 @@
-name: Draw Instagram posts
+name: Instagram posts
 
 on:
   # Early, from the previous day's scrape: GitHub starts scheduled runs hours late.
   schedule:
     - cron: '0 5 * * 1'   # weekly posts, on Mondays
-    - cron: '0 5 1 * *'   # monthly posts, on the 1st
+    # Monthly posts, on the first Tuesday: a small BulkPublish plan takes one new post a day,
+    # and the 1st can be a Monday. Cron can't say "first Tuesday", so the job checks the date.
+    - cron: '0 5 * * 2'
   workflow_dispatch:
     inputs:
       posts:
         description: Which posts to draw
         type: choice
         options: [weekly, monthly]
+      bulkpublish:
+        description: Send them to BulkPublish?
+        type: choice
+        options: ['no', draft, scheduled]
   pull_request:
     paths:
       - src/lib/instagram.ts
@@ -28,8 +34,10 @@ jobs:
     timeout-minutes: 15
     env:
       WEEKLY: ${{ github.event_name == 'pull_request' || inputs.posts == 'weekly' || github.event.schedule == '0 5 * * 1' }}
-      MONTHLY: ${{ github.event_name == 'pull_request' || inputs.posts == 'monthly' || github.event.schedule == '0 5 1 * *' }}
+      MONTHLY: ${{ github.event_name == 'pull_request' || inputs.posts == 'monthly' }}
     steps:
+      - if: github.event.schedule == '0 5 * * 2'
+        run: if [ "$(date -u +%-d)" -le 7 ]; then echo "MONTHLY=true" >> "$GITHUB_ENV"; fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The monthly posts read last month's data from the git history.
@@ -52,8 +60,17 @@ jobs:
         with:
           name: instagram-posts
           path: instagram/
-          if-no-files-found: error
+          # On the other Tuesdays there is nothing to keep.
+          if-no-files-found: ${{ github.event.schedule == '0 5 * * 2' && 'ignore' || 'error' }}
           retention-days: 90
+      # Never from a pull request: its code hasn't been reviewed yet.
+      - if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.bulkpublish != 'no')
+        env:
+          BULKPUBLISH_API_KEY: ${{ secrets.BULKPUBLISH_API_KEY }}
+          STATUS: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.bulkpublish }}
+        run: |
+          if [ "$WEEKLY" = true ]; then node scripts/publish-instagram.ts weekly "$STATUS"; fi
+          if [ "$MONTHLY" = true ]; then node scripts/publish-instagram.ts monthly "$STATUS"; fi
 
   # Same dedup pattern as pages.yml's alert-on-failure.
   alert-on-failure:
@@ -71,7 +88,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Instagram posts failing"
-          body="The scheduled Instagram posts could not be drawn. See the failed run: $RUN_URL"
+          body="The scheduled Instagram posts could not be drawn or handed to BulkPublish. See the failed run: $RUN_URL"
           existing=$(gh issue list --state open --json number,title \
             --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
           if [ -n "$existing" ]; then

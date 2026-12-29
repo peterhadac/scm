@@ -1,9 +1,9 @@
 // `pnpm instagram:weekly` and `:monthly` draw the posts of src/lib/instagram.ts, in both languages, into
-// instagram/<date>/: a JPEG (the only format Instagram's API takes) and its caption.
+// instagram/<date>/: JPEGs (the only format Instagram's API takes) in the order to post them, and a caption for all.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { test } from '@playwright/test';
-import { buildPosts, flag, readPast, trendDay, type Post } from '../src/lib/instagram';
+import { buildPosts, captionFor, flag, readPast, trendDay, type Post } from '../src/lib/instagram';
 import { countryOutline } from '../src/lib/originsMap';
 import { withFiles } from '../unit/files';
 import { fontCss } from './fonts';
@@ -105,8 +105,17 @@ function wheel({ rows }: Post) {
     <circle r="${R + 22}" fill="#fffdf8" stroke="#c9d6c6" stroke-width="4"/>${slices.join('')}</svg>`;
 }
 
+const folder = `instagram/${new Date().toISOString().slice(0, 10)}`;
+
 for (const lang of ['sk', 'en'] as const) {
-  for (const post of buildPosts(lang, host, Date.now(), past)) {
+  const posts = buildPosts(lang, Date.now(), past);
+  for (const cadence of ['weekly', 'monthly'] as const) {
+    test(`${cadence} caption-${lang}`, () => {
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(`${folder}/${cadence}-${lang}.txt`, captionFor(posts.filter((p) => p.cadence === cadence), lang, host));
+    });
+  }
+  for (const [i, post] of posts.entries()) {
     test(`${post.cadence} ${post.slug}-${lang}`, async ({ page }) => {
       await page.setContent(`<html lang="${lang}"><style>${css}</style><body>
         <header><h1><span>${post.title}</span></h1><p>${post.subtitle}</p></header>
@@ -118,9 +127,7 @@ for (const lang of ['sk', 'en'] as const) {
         const width = title.firstElementChild!.getBoundingClientRect().width;
         title.style.fontSize = `${Math.min(128, (128 * (title.clientWidth - 120)) / width)}px`;
       });
-      const file = `instagram/${new Date().toISOString().slice(0, 10)}/${post.slug}-${lang}`;
-      await page.screenshot({ path: `${file}.jpg`, type: 'jpeg', quality: 95 });
-      fs.writeFileSync(`${file}.txt`, post.caption);
+      await page.screenshot({ path: `${folder}/${post.cadence}-${i + 1}-${post.slug}-${lang}.jpg`, type: 'jpeg', quality: 95 });
     });
   }
 }

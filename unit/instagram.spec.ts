@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { ORIGIN_LABELS } from '@/lib/i18n';
-import { buildPosts, flag, readPast, trendDay } from '@/lib/instagram';
+import { buildPosts, captionFor, flag, readPast, trendDay } from '@/lib/instagram';
 import { catalogue, product, withFiles } from './files';
 
 const now = Date.parse('2026-03-12T00:00:00Z');
 const post = (products: object[], slug: string) =>
-  withFiles(catalogue(products), () => buildPosts('en', 'coffee.example', now)).find((p) => p.slug === slug)!;
+  withFiles(catalogue(products), () => buildPosts('en', now)).find((p) => p.slug === slug)!;
 const at = (url: string, price: number, over: object = {}) =>
   product({ url: `https://shop.sk/${url}`, name: url, packaging: [{ weight_g: 100, price }], ...over });
 
@@ -37,7 +37,7 @@ const history = (...rows: [day: string, url: string, price: number][]) => ({
 });
 const thenAndNow = (then: object[], products: object[], slug: string, prices = {}) => {
   const past = withFiles(catalogue(then), readPast);
-  const posts = withFiles({ ...catalogue(products), ...prices }, () => buildPosts('en', 'coffee.example', later, { weekly: past, monthly: past }));
+  const posts = withFiles({ ...catalogue(products), ...prices }, () => buildPosts('en', later, { weekly: past, monthly: past }));
   return posts.find((p) => p.slug === slug)!.rows.map((r) => r.trend);
 };
 
@@ -52,7 +52,7 @@ test('a price is compared with the one a week ago', () => {
 
 test('a price not read this week is not on the weekly list', () => {
   const products = [at('unread', 1, { last_seen: '2027-02-03' }), at('read', 5, seen)];
-  const posts = withFiles(catalogue(products), () => buildPosts('en', 'coffee.example', later));
+  const posts = withFiles(catalogue(products), () => buildPosts('en', later));
   expect(posts[0].rows.map((r) => r.name)).toEqual(['read']);
 });
 
@@ -87,6 +87,15 @@ test('nothing is compared with the time before the shops were read reliably', ()
   expect(on('2027-01-04')).toEqual([null, null]);
   expect(on('2027-01-05')).toEqual(['2026-12-29', null]);
   expect(on('2027-01-28')).toEqual(['2027-01-21', '2026-12-29']);
+});
+
+test('pictures posted together share one caption with one question', () => {
+  const products = [at('a', 5), at('b', 5, { roast_type: 'espresso' })];
+  const posts = withFiles(catalogue(products), () => buildPosts('en', now)).filter((p) => p.cadence === 'weekly');
+  const caption = captionFor(posts, 'en', 'coffee.example');
+  expect(caption.match(/We compared/g)).toHaveLength(1);
+  expect(caption.match(/\?/g)).toHaveLength(1);
+  expect(caption).toContain('Every coffee and price: coffee.example\n');
 });
 
 test('old data makes no posts', () => {

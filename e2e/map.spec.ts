@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // The roaster map (issue #59): one numbered dot per town over OpenFreeMap
 // tiles. The dots don't wait for the tiles, so this needs no network.
 
-for (const [path, width] of [['/scm/map/', 1280], ['/scm/sk/map/', 390]] as const) {
+for (const [path, width] of [['/map/', 1280], ['/sk/map/', 390]] as const) {
   test(`every town is on the map with its number of roasters: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
@@ -44,12 +44,25 @@ for (const [path, width] of [['/scm/map/', 1280], ['/scm/sk/map/', 390]] as cons
 }
 
 test('a town opens its roasters, scraped or not', async ({ page }) => {
-  await page.goto('/scm/map/');
+  await page.goto('/map/');
+  const banskaBystrica = page.locator('#banska-bystrica li').filter({ hasText: 'BARZZUZ' });
+  await expect(banskaBystrica).toContainText('Scraping not allowed');
+
   await page.getByRole('button', { name: /^Bratislava: \d+ roasters$/ }).press('Enter');
   const popup = page.getByRole('dialog', { name: 'Bratislava' });
   await expect(popup.getByRole('listitem').filter({ hasText: 'Goriffee' })).toContainText('coffee');
-  await expect(popup.getByRole('listitem').filter({ hasText: 'Kavala' })).toContainText('Can’t be read automatically');
+  await expect(popup.getByRole('listitem').filter({ hasText: 'Kavala' })).toContainText('Scraping status not recorded');
   await expect(popup.getByRole('link', { name: 'Kavala' })).toHaveAttribute('href', /kavala/);
   await page.keyboard.press('Escape');
   await expect(popup).toBeHidden();
+});
+
+test('the map gives scraping status in Slovak too', async ({ page }) => {
+  await page.goto('/sk/map/');
+  const banskaBystrica = page.locator('#banska-bystrica li').filter({ hasText: 'BARZZUZ' });
+  await expect(banskaBystrica).toContainText('Automatické načítanie nie je povolené');
+
+  await page.locator('#roaster-map [data-town="Bratislava"]').press('Enter');
+  const popup = page.getByRole('dialog', { name: 'Bratislava' });
+  await expect(popup.getByRole('listitem').filter({ hasText: 'Kavala' })).toContainText('Stav scrapovania nie je zaznamenaný');
 });

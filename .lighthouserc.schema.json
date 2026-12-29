@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lighthouse CI configuration",
+  "type": "object",
+  "required": ["ci"],
+  "properties": {
+    "ci": {
+      "type": "object",
+      "required": ["collect", "assert", "upload"],
+      "properties": {
+        "collect": {
+          "type": "object",
+          "required": ["startServerCommand", "startServerReadyPattern", "url", "numberOfRuns", "settings"],
+          "properties": {
+            "startServerCommand": {"type": "string", "minLength": 1},
+            "startServerReadyPattern": {"type": "string", "minLength": 1},
+            "url": {"type": "array", "minItems": 1, "items": {"type": "string", "format": "uri"}},
+            "numberOfRuns": {"type": "integer", "minimum": 1},
+            "settings": {
+              "type": "object",
+              "required": ["onlyCategories"],
+              "properties": {
+                "onlyCategories": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {"enum": ["performance", "accessibility", "best-practices", "seo", "pwa"]}
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "assert": {
+          "type": "object",
+          "required": ["assertions"],
+          "properties": {
+            "assertions": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {"enum": ["error", "warn", "off"]},
+                  {
+                    "type": "object",
+                    "properties": {
+                      "minScore": {"type": "number", "minimum": 0, "maximum": 1}
+                    },
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "upload": {
+          "type": "object",
+          "required": ["target"],
+          "properties": {
+            "target": {"enum": ["temporary-public-storage", "filesystem"]}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

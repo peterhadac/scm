@@ -36,6 +36,9 @@ const T = {
     coffees: 'Coffee',
     allCoffees: 'All coffees',
     bug: 'Report a bug',
+    support: 'Support',
+    supportUs: 'Support us on Ko-fi',
+    opensNewTab: '(opens in a new tab)',
     search: 'Search',
     theme: 'Theme',
     menu: 'Menu',
@@ -50,6 +53,9 @@ const T = {
     coffees: 'Káva',
     allCoffees: 'Všetky kávy',
     bug: 'Nahlásiť chybu',
+    support: 'Podpora',
+    supportUs: 'Podporte nás na Ko-fi',
+    opensNewTab: '(otvorí sa v novej karte)',
     search: 'Hľadať',
     theme: 'Téma',
     menu: 'Menu',
@@ -80,6 +86,7 @@ const crumbs =
 
 // GitHub's bug form (.github/ISSUE_TEMPLATE/bug-report.yml), with this page filled in.
 const bugHref = `https://github.com/peterhadac/scm/issues/new?template=bug-report.yml&page=${encodeURIComponent(new URL(pathname, Astro.site).href)}`;
+const supportHref = 'https://ko-fi.com/slovakcoffeemap';
 
 const goatcounterCode = process.env.GOATCOUNTER_CODE;
 ---
@@ -204,7 +211,8 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       searchIndexHref={`${base}${localePath('/search.json', lang)}`}
       coffeesHref={`${base}${localePath('/coffees/', lang)}`}
       bugHref={bugHref}
-      labels={{ coffees: T.coffees, allCoffees: T.allCoffees, bug: T.bug, search: T.search, switchTo: T.switchTo, theme: T.theme, menu: T.menu, menuDescription: T.menuDescription, close: T.close }}
+      supportHref={supportHref}
+      labels={{ coffees: T.coffees, allCoffees: T.allCoffees, bug: T.bug, support: T.support, supportUs: T.supportUs, opensNewTab: T.opensNewTab, search: T.search, switchTo: T.switchTo, theme: T.theme, menu: T.menu, menuDescription: T.menuDescription, close: T.close }}
     />
     {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} homeHref={homeHref} labels={{ home: T.home, breadcrumb: T.breadcrumb }} />}
     <main id="content" class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">

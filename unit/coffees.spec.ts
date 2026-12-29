@@ -24,7 +24,7 @@ const row = (over: Partial<CoffeeRow> = {}): CoffeeRow => ({
   ...over,
 });
 
-for (const url of ['https://shop.sk/kava?a=1#b', 'http://shop.sk/', '/scm/coffees/']) {
+for (const url of ['https://shop.sk/kava?a=1#b', 'http://shop.sk/', '/coffees/']) {
   test(`safeUrl keeps ${url}`, () => expect(safeUrl(url)).toBe(url));
 }
 

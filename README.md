@@ -4,7 +4,7 @@
 
 Daily-scraped catalogue of coffees available on the Slovak market, scraped from roaster websites, stored as YAML, and published via GitHub Pages (plain Astro, custom layout).
 
-**Live site:** https://peterhadac.github.io/scm/
+**Live site:** https://slovakcoffeemap.info/
 
 ## How it works
 

@@ -80,12 +80,12 @@ const T = {
       <p class="mt-10 mb-0">
         <code
           id="skill-command"
-          class="block font-display text-[clamp(2.75rem,7.6vw,7.4rem)] leading-[0.95] font-extrabold lg:whitespace-nowrap"
+          class="block wrap-break-word font-display text-[clamp(2.75rem,7.6vw,7.4rem)] leading-[0.95] font-extrabold lg:whitespace-nowrap"
           >{COMMAND}</code
         >
       </p>
       <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-        <Button id="copy-command" type="button" size="lg" className="h-12 text-base" data-copied={T.copied}>{T.copy}</Button>
+        <Button id="copy-command" type="button" size="lg" className="h-12 min-w-0 max-w-full text-base whitespace-normal" data-copied={T.copied}>{T.copy}</Button>
         <p class="m-0 text-white/85">
           {T.works}{' '}
           <TextLink href="https://github.com/vercel-labs/skills" className="text-white">skills</TextLink>.

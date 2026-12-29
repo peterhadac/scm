@@ -28,7 +28,8 @@ Vietnam: [vietnam, langbiang, lang biang]
 # substring-based and "bali" sits inside diacritic-stripped "balíček"
 # (bundle), which would misclassify every coffee-bundle product.
 Indonesia: [indonesia, indonézia, indonezia, indonézie, indonezie, sumatra]
-India: [india]
+# Not a bare "indie": it is also an English word in names.
+India: [india, z indie, zo indie, a indie]
 Yemen: [yemen, jemen]
 China: [china, čína, cina]
 Tanzania: [tanzani, tanzánia]
@@ -47,6 +48,8 @@ Philippines: [philippines, filipíny, filipiny]
 Thailand: [thailand, thajsko]
 Myanmar: [myanmar, mjanmarsko]
 Laos: [laos]
+# Not a bare "austrália": it also starts "Australian Coffee Company", the name of a roaster in Brezno.
+Australia: [skybury]
 Timor-Leste: [timor-leste, timor leste, "east timor"]
 Nepal: [nepal]
 Zimbabwe: [zimbabwe]

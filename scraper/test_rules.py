@@ -417,6 +417,47 @@ def test_free_bag_offer_has_no_weight():
     assert read(page("<p>Hmotnosť: 500 g</p>", name="Colombia Espresso 90+10")).gaps == []
 
 
+def test_free_bag_offer_whose_options_count_the_bags_has_their_whole_weight():
+    # "5+1 (1000g)" is six bags. An option that names only a size may still be one of several bags.
+    tiers = [{"weight_g": 1000, "price": 149.5, "variant": "5+1 ( )"}, {"weight_g": 250, "price": 46.0, "variant": "5+1 ( )"}]
+    text = "cele balenie obsahuje 6x 1000 alebo 6x 250g kavy"
+    assert rules.whole_offers(tiers, text) == [{"weight_g": 6000, "price": 149.5}, {"weight_g": 1500, "price": 46.0}]
+    assert rules.whole_offers([tiers[0], {"weight_g": 250, "price": 46.0}], text) == []
+    assert rules.whole_offers([dict(tiers[0], variant="1+1+1")], text) == []
+    # "2+1 (750g)" can be the weight of all three bags.
+    assert rules.whole_offers([{"weight_g": 750, "price": 28.0, "variant": "2+1 ( )"}], "balenie 3x 250g") == []
+    assert rules.whole_offers([{"weight_g": 1000, "price": 95.0, "variant": "2+1 ( )"}], "3 x 1 kg")[0]["weight_g"] == 3000
+    reading = read((FIXTURES / "upgates_free_bag.html").read_text())
+    assert facts(reading) == [("Blend", None, "espresso", [(6000, 149.5), (1500, 46.0)])]
+
+
+def test_a_blend_takes_its_countries_from_the_fullest_sentence():
+    body = "<p>Zmes: robusta z Indie a Indonézie.</p><p>Zmes spája štyri krajiny: Brazília, Kolumbia, India a Indonézia.</p><p>Hmotnosť: 1 kg</p>"
+    [entry] = read(page(body, name="Baristocrat espresso")).entries
+    assert (entry["origin"], len(entry["blend_origins"])) == ("Blend", 4)
+    # Coffeein prints reviews: this one is about other coffees.
+    review = "<p>Pred touto zmesou som pil Kubu, Mexiko, Brazíliu a Peru.</p>"
+    [entry] = read(page("<p>Zmes tvorí 50 % Brazília a 50 % Kostarika.</p><p>Hmotnosť: 1 kg</p>" + review, name="Moderna espresso")).entries
+    assert set(entry["blend_origins"]) == {"Brazil", "Costa Rica"}
+
+
+@pytest.mark.parametrize(
+    "sentence, origin",
+    [
+        ("Jednodruhová 100% arabika z Indie určená pre firmy.", "India"),  # Trip Coffee Roasters
+        ("Vyberte si 100 % arabiku z Brazílie alebo 100 % arabiku z Peru.", None),
+        ("Espresso zo 100% arabiky z Brazílie, Kolumbie a Etiópie.", None),
+        ("Vyrobená zo 100% arabiky z vysoko položených fariem Brazílie a Kolumbie", None),
+        # Živá káva prints this under every coffee.
+        ("Arabika z afrických hôr sa inak praží ako variety z Brazílie alebo robusty z Vietnamu.", None),
+        ("Zmes troch výberových arabík z Brazílie a robusty Kaapi Royale.", None),
+    ],
+)
+def test_origin_of_a_pure_arabica(sentence, origin):
+    [entry] = read(page(f"<p>{sentence}</p><p>Hmotnosť: 1 kg</p>", name="OFFICE TIME espresso")).entries
+    assert entry["origin"] == origin
+
+
 # --- issue #388 ---------------------------------------------------------------
 
 

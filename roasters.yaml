@@ -692,6 +692,9 @@ roasters:
     city: Košice
   name: Zarno
   scrape_url: https://zarno.sk/
+  selectors:
+    # The attribute table states 275 g for a 250 g bag.
+    weight: .woocommerce-product-details__short-description
   slug: zarno
   url: https://zarno.sk/
 - metadata:

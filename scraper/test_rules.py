@@ -497,6 +497,12 @@ def test_general_advice_about_a_lighter_roast_is_not_this_coffees_roast():
     assert entry["roast_type"] == "espresso"
 
 
+def test_a_set_does_not_take_its_origin_from_the_page_title():
+    html = page("<p>Praženie: espresso</p><p>Hmotnosť: 2 kg</p>", name="NAME", price="49.00").replace("<title>NAME", "<title>Káva Brazília, B50, B80")
+    assert read(html.replace("NAME", "Office")).entries[0]["origin"] == "Brazil"
+    assert all(e["origin"] is None for e in read(html.replace("NAME", "Set espresso Nômad")).entries)
+
+
 def test_a_set_naming_the_country_of_one_coffee_is_a_blend():
     facts_ = "<p>Praženie: espresso</p>"
     duo = read(page(facts_, name="Bezkofeínové DUO 400g (Fit káva + Decaf Kolumbia)"))

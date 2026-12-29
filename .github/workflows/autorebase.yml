@@ -1,0 +1,54 @@
+name: Autorebase open PRs
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: autorebase-main
+  cancel-in-progress: false
+
+jobs:
+  autorebase:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # This job only uses GitHub's API. Never check out or run PR code here.
+      - name: Rebase open PRs targeting main
+        env:
+          GH_TOKEN: ${{ secrets.AUTOREBASE_TOKEN || github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          owner="${GH_REPO%%/*}"
+          repo="${GH_REPO#*/}"
+          stale_prs=$(gh api graphql --paginate \
+            -f query="query(\$owner: String!, \$repo: String!, \$endCursor: String) {
+              repository(owner: \$owner, name: \$repo) {
+                pullRequests(first: 100, states: OPEN, baseRefName: \"main\", after: \$endCursor) {
+                  nodes { number mergeStateStatus }
+                  pageInfo { hasNextPage endCursor }
+                }
+              }
+            }" \
+            -F owner="$owner" \
+            -F repo="$repo" \
+            --jq '.data.repository.pullRequests.nodes[] | select(.mergeStateStatus == "BEHIND") | .number')
+
+          if [ -z "$stale_prs" ]; then
+            echo "No open PRs targeting main need rebasing."
+            exit 0
+          fi
+
+          failed=0
+          for number in $stale_prs; do
+            echo "Rebasing PR #$number"
+            if ! gh pr update-branch "$number" --rebase; then
+              echo "::error::Could not rebase PR #$number. Resolve conflicts or update it manually."
+              failed=1
+            fi
+          done
+          exit "$failed"

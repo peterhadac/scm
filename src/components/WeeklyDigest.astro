@@ -132,7 +132,7 @@ const sides = [
                     class={cn('h-auto min-h-18 py-2', biggest && 'md:min-h-28', !right && 'flex-row-reverse text-right')}
                   >
                     <span class="min-w-0">
-                      <span class:list={['block font-display leading-none font-extrabold', biggest ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl']}>
+                      <span class:list={['block wrap-break-word font-display leading-none font-extrabold', biggest ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl']}>
                         {main.row.name}
                       </span>
                       <span class="mt-1 block text-sm leading-snug">
@@ -172,7 +172,7 @@ const sides = [
 
 <p class="mt-12 mb-0 flex flex-wrap items-center gap-4">
   <Signpost href={`${root}/coffees/`}>{T.table}</Signpost>
-  <a href={`${base}/digest.xml`} class={cn(buttonVariants({ variant: 'outline' }), 'h-14 px-6 text-base')}>
+  <a href={`${base}/digest.xml`} class={cn(buttonVariants({ variant: 'outline' }), 'h-14 max-w-full px-6 text-base whitespace-normal')}>
     <RssIcon aria-hidden="true" />
     {T.rss}
   </a>

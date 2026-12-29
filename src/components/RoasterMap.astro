@@ -20,17 +20,15 @@ const towns = markers.sort((a, b) => a.lng - b.lng);
 const T = {
   en: {
     tracked: 'Town with a roaster whose prices we track',
-    others: 'Town with only roasters whose shops can’t be read automatically',
+    others: 'Town with only roasters we don’t scrape',
     group: 'Several towns, tap to zoom in',
     unmappedIntro: 'Not on the map yet (roastery town unknown):',
-    other: 'Can’t be read automatically',
   },
   sk: {
     tracked: 'Mesto s pražiarňou, ktorej ceny sledujeme',
-    others: 'Mesto len s pražiarňami, ktoré sa nedajú načítať automaticky',
+    others: 'Mesto len s pražiarňami, ktoré nescrapujeme',
     group: 'Viac miest, ťuknutím priblížite',
     unmappedIntro: 'Zatiaľ nie sú na mape (nepoznáme mesto pražiarne):',
-    other: 'Nedá sa načítať automaticky',
   },
 }[lang];
 ---
@@ -66,13 +64,20 @@ const T = {
       <h2 class="m-0 text-2xl">{m.city}</h2>
       <ul class="m-0 mt-1 list-none p-0">
         {m.roasters.map((r) => (
-          <li class="flex items-baseline justify-between gap-4 border-b py-2">
-            <span class="font-medium">
+          <li class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b py-2">
+            <span class="min-w-0 flex-1 wrap-break-word font-medium">
               <span class="roaster-dot mr-2" data-tracked={r.coffeeCount !== undefined || undefined} aria-hidden="true" />
               <RoasterName lang={lang} roaster={{ ...r, url: r.url && safeUrl(r.url) }} />
             </span>
-            <span class="text-right text-sm text-muted-foreground tabular-nums">
-              {r.coffeeCount === undefined ? T.other : UI[lang].coffeeCount(r.coffeeCount)}
+            <span
+              class:list={[
+                'max-w-[45%] min-w-0 wrap-break-word text-right text-sm text-muted-foreground tabular-nums',
+                r.coffeeCount === undefined && 'max-sm:basis-full max-sm:max-w-full max-sm:text-left',
+              ]}
+            >
+              {r.coffeeCount === undefined
+                ? UI[lang].roasterScrapeStatus(r.scrapeStatus ?? 'unrecorded')
+                : UI[lang].coffeeCount(r.coffeeCount)}
             </span>
           </li>
         ))}

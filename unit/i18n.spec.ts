@@ -14,7 +14,7 @@ import {
 } from '@/lib/i18n';
 
 const yaml = (file: string) => load(fs.readFileSync(file, 'utf8')) as any;
-const okProduct = yaml('data/products.schema.yaml').definitions.ok_product.properties;
+const okProduct = yaml('data/products.schema.yaml').$defs.ok_product.properties;
 
 // The contract with the scraper: a value it may write has a label in both
 // languages. Without one the English key shows up on the Slovak page.

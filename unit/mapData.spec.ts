@@ -35,17 +35,23 @@ test('roasters share their town’s dot, and one in an unknown town is reported,
         { slug: 'lost', name: 'Lost', url: 'https://lost.sk', metadata: { city: 'Atlantída' } },
       ],
     }),
-    'other-roasters.yaml': JSON.stringify({ roasters: [{ name: 'Bean Up', city: 'Nitra' }] }),
+    'other-roasters.yaml': JSON.stringify({
+      roasters: [
+        { name: 'Bean Up', city: 'Nitra', scrape_status: 'planned' },
+        { name: 'Unrecorded', city: 'Nitra' },
+      ],
+    }),
   };
   const goriffee = { name: 'Goriffee', url: 'https://goriffee.sk', coffeeCount: 2 };
   const empty = { name: 'Empty', url: 'https://empty.sk', coffeeCount: 0 };
   const lost = { name: 'Lost', url: 'https://lost.sk', coffeeCount: 0 };
+  const beanUp = { name: 'Bean Up', url: undefined, scrapeStatus: 'planned' };
+  const unrecorded = { name: 'Unrecorded', url: undefined, scrapeStatus: 'unrecorded' };
 
   const all = withFiles(files, () => buildMapData({ all: true }));
   expect(all).toEqual({
     markers: [
-      // No coffee count: we don't scrape it.
-      { city: 'Nitra', ...CITY_COORDS.Nitra, roasters: [{ name: 'Bean Up', url: undefined }, goriffee] },
+      { city: 'Nitra', ...CITY_COORDS.Nitra, roasters: [beanUp, goriffee, unrecorded] },
       { city: 'Žilina', ...CITY_COORDS['Žilina'], roasters: [empty] },
     ],
     unmapped: [lost],
@@ -53,4 +59,17 @@ test('roasters share their town’s dot, and one in an unknown town is reported,
 
   const tracked = withFiles(files, () => buildMapData());
   expect(tracked.markers.map((m) => m.roasters)).toEqual([[goriffee], [empty]]);
+});
+
+test('an unknown scrape status fails instead of showing a missing label', () => {
+  const files = {
+    ...catalogue([]),
+    'roasters.yaml': JSON.stringify({ roasters: [] }),
+    'other-roasters.yaml': JSON.stringify({
+      roasters: [{ name: 'Invalid', city: 'Nitra', scrape_status: 'unknown-value' }],
+    }),
+  };
+  expect(() => withFiles(files, () => buildMapData({ all: true }))).toThrow(
+    'Unknown scrape_status in other-roasters.yaml: unknown-value',
+  );
 });

@@ -10,6 +10,8 @@ import path from 'node:path';
 import { load } from 'js-yaml';
 import { flattenProducts } from './coffees';
 
+export type ScrapeStatus = 'not-allowed' | 'planned' | 'unrecorded';
+
 export const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
   'Banská Bystrica': { lat: 48.7354, lng: 19.1457 },
   Bardejov: { lat: 49.2927, lng: 21.2756 },
@@ -94,6 +96,7 @@ export interface MapRoaster {
   url?: string;
   /** Missing for a roastery we don't scrape. */
   coffeeCount?: number;
+  scrapeStatus?: ScrapeStatus;
 }
 
 export interface CityMarker {
@@ -106,6 +109,12 @@ export interface CityMarker {
 export interface MapData {
   markers: CityMarker[];
   unmapped: MapRoaster[];
+}
+
+function otherScrapeStatus(status?: string): ScrapeStatus {
+  if (status === undefined) return 'unrecorded';
+  if (status === 'not-allowed' || status === 'planned' || status === 'unrecorded') return status;
+  throw new Error(`Unknown scrape_status in other-roasters.yaml: ${status}`);
 }
 
 // Anchor of a town's entry in the list on the map page.
@@ -146,8 +155,13 @@ export function buildMapData({ all = false } = {}): MapData {
     place({ name: r.name, url: r.url, coffeeCount: countByRoaster.get(r.name)?.size ?? 0 }, r.metadata?.city);
   }
   if (all) {
-    for (const { name, url, city } of readRoasters<{ name: string; url?: string; city: string }>('other-roasters.yaml')) {
-      place({ name, url }, city);
+    for (const { name, url, city, scrape_status } of readRoasters<{
+      name: string;
+      url?: string;
+      city: string;
+      scrape_status?: string;
+    }>('other-roasters.yaml')) {
+      place({ name, url, scrapeStatus: otherScrapeStatus(scrape_status) }, city);
     }
   }
 

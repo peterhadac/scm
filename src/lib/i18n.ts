@@ -4,6 +4,8 @@
 // translation already (see node_modules/@astrojs/starlight/translations/sk.json)
 // and needs nothing here. Scraped proper nouns (coffee `name`, `roaster`) are
 // never translated — they link out to the roaster's own untranslated page.
+import type { ScrapeStatus } from './mapData';
+
 export type Lang = 'en' | 'sk';
 
 // Slovak nouns decline by count (1 / 2-4 / 0,5+) unlike English's simple
@@ -83,6 +85,12 @@ export const UI = {
     packCount: (n: number) => `${n} pack${n !== 1 ? 's' : ''}`,
     optionCount: (n: number) => `${n} option${n !== 1 ? 's' : ''}`,
     roasterCount: (n: number) => `${n} roaster${n !== 1 ? 's' : ''}`,
+    roasterScrapeStatus: (status: ScrapeStatus) =>
+      ({
+        'not-allowed': 'Scraping not allowed',
+        planned: 'Not tried yet; scraping may be added in a future version',
+        unrecorded: 'Scraping status not recorded',
+      })[status],
     priceDrop: 'price drop',
     priceDropTitle: (prev: string, date: string) => `Price dropped — was ${prev} on ${date}`,
     sparklineLabel: (from: string) => `Price history since ${from}`,
@@ -164,6 +172,12 @@ export const UI = {
     packCount: (n: number) => `${n} ${skCount(n, 'balenie', 'balenia', 'balení')}`,
     optionCount: (n: number) => `${n} ${skCount(n, 'variant', 'varianty', 'variantov')}`,
     roasterCount: (n: number) => `${n} ${skCount(n, 'pražiareň', 'pražiarne', 'pražiarní')}`,
+    roasterScrapeStatus: (status: ScrapeStatus) =>
+      ({
+        'not-allowed': 'Automatické načítanie nie je povolené',
+        planned: 'Zatiaľ sme scrapovanie neskúšali; môže pribudnúť v budúcej verzii',
+        unrecorded: 'Stav scrapovania nie je zaznamenaný',
+      })[status],
     priceDrop: 'pokles ceny',
     priceDropTitle: (prev: string, date: string) => `Cena klesla — predtým ${prev} (${date})`,
     sparklineLabel: (from: string) => `História ceny od ${from}`,

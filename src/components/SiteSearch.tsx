@@ -107,6 +107,9 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
 
   function pick(entry: SearchEntry) {
     setOpen(false);
+    // While the field has the focus, a jump within the page ignores the sticky
+    // header (tailwind.css), so the place would land under it.
+    input.current?.blur();
     follow(entry);
   }
 

@@ -1,16 +1,14 @@
 ---
-// The homepage's roasters: logo, name and whether we track their prices, in a
-// row that drifts by. After UI Layouts' Autoscroll Slider on 21st.dev
+// The homepage's roasters: logo and name, in a row that drifts by. After UI Layouts' Autoscroll Slider on 21st.dev
 // (https://21st.dev/@uilayout.contact/components/autoscroll-slider), as a plain
 // scroller: it can be swiped, and without the script it just stands still.
 import { PauseIcon, PlayIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { TextLink } from './TextLink';
 import { buttonVariants } from './ui/button';
-import { StatusBadge } from './ui/status-badge';
 import { featuredRoasters } from '../lib/featuredRoasters';
 import { roasterCoffeesHref } from '../lib/roasterHref';
-import { UI, type Lang } from '../lib/i18n';
+import type { Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
@@ -22,18 +20,14 @@ const root = `${base}${lang === 'sk' ? '/sk' : ''}`;
 const T = {
   en: {
     heading: 'Roasters',
-    note: 'Some of the Slovak roasters on the map. Pick one to see its coffees or its shop.',
-    tracked: 'Prices tracked',
-    untracked: 'Not tracked yet',
+    note: 'Some of the Slovak roasters whose prices we track. Pick one to see its coffees.',
     all: 'All roasters on the map',
     pause: 'Stop the logos',
     play: 'Let the logos drift',
   },
   sk: {
     heading: 'Pražiarne',
-    note: 'Niektoré zo slovenských pražiarní na mape. Vyberte si a pozrite si jej kávy alebo e-shop.',
-    tracked: 'Ceny sledujeme',
-    untracked: 'Zatiaľ nesledujeme',
+    note: 'Niektoré zo slovenských pražiarní, ktorých ceny sledujeme. Vyberte si jednu a pozrite si jej kávy.',
     all: 'Všetky pražiarne na mape',
     pause: 'Zastaviť logá',
     play: 'Rozbehnúť logá',
@@ -41,31 +35,22 @@ const T = {
 }[lang];
 ---
 
-<section class="mt-16 lg:mt-24" aria-labelledby="roasters-heading">
+<section class="mt-12" aria-labelledby="roasters-heading">
   <h2 id="roasters-heading" class="m-0">{T.heading}</h2>
   <p class="mt-2 mb-6 text-muted-foreground">{T.note}</p>
   <ul data-drift class="relative m-0 flex list-none gap-4 overflow-x-auto p-0 [scrollbar-width:none]">
     {
-      featuredRoasters().map(({ name, logo, url, tracked }) => (
+      featuredRoasters().map(({ name, logo, dark }) => (
         <li class="w-48 shrink-0 sm:w-56">
           <a
-            href={tracked ? roasterCoffeesHref(name, lang) : url}
-            {...(tracked ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+            href={roasterCoffeesHref(name, lang)}
             class="t-hover flex h-full flex-col rounded-lg border bg-card no-underline outline-none hover:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
           >
-            {/* White in the dark theme too: the logos were drawn for it. */}
-            <span class="flex h-28 items-center justify-center rounded-t-lg border-b bg-white p-4">
-              {logo ? (
-                <img src={`${base}/logos/${logo}.webp`} alt="" width="128" height="80" loading="lazy" class="h-20 w-32 object-contain" />
-              ) : (
-                <span aria-hidden="true" class="text-center font-display text-2xl leading-none font-extrabold text-spruce">{name}</span>
-              )}
+            {/* The same in both themes: the ground each logo was drawn for. */}
+            <span class={cn('flex h-28 items-center justify-center rounded-t-lg border-b p-4', dark ? 'bg-black' : 'bg-white')}>
+              <img src={`${base}/logos/${logo}.webp`} alt="" width="128" height="80" loading="lazy" class="h-20 w-32 object-contain" />
             </span>
-            <span class="flex flex-1 flex-col items-start justify-between gap-2 p-3">
-              <span class="leading-tight font-medium">{name}</span>
-              <StatusBadge on={tracked} label={tracked ? T.tracked : T.untracked} />
-              {!tracked && <span class="sr-only">{UI[lang].opensNewTab}</span>}
-            </span>
+            <span class="p-3 leading-tight font-medium">{name}</span>
           </a>
         </li>
       ))

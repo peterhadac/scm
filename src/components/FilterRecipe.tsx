@@ -301,7 +301,7 @@ export default function FilterRecipe({ lang, coffees }: { lang: Lang; coffees: R
         servings={[[1, COFFEE_G, recipe.water]]}
       />
       {matching.count > 0 && (
-        <section aria-labelledby="coffees" className="mt-16">
+        <section aria-labelledby="coffees" className="mt-12">
           <h2 id="coffees" className="m-0">{t.coffees[process]}</h2>
           <p className="mt-4 mb-4 max-w-[60ch] text-muted-foreground">{t.coffeesNote(matching.cheapest.length, matching.count)}</p>
           <ul key={process} className="t-soft m-0 list-none p-0">

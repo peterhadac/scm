@@ -101,7 +101,7 @@ const sides = [
 
 {
   unchecked && (
-    <p class="mt-16 mb-0 font-display text-3xl leading-tight font-bold">
+    <p class="mt-12 mb-0 font-display text-3xl leading-tight font-bold">
       {T.period(formatDate(digest.from, lang), formatDate(digest.to, lang))}: {moved || T.still}
     </p>
   )
@@ -171,7 +171,7 @@ const sides = [
   )
 }
 
-<p class="mt-12 mb-0 flex flex-wrap items-center gap-4">
+<p class="mt-8 mb-0 flex flex-wrap items-center gap-4">
   <Signpost href={`${root}/coffees/`}>{T.table}</Signpost>
   <a href={`${base}/digest.xml`} class={cn(buttonVariants({ variant: 'outline' }), 'h-14 max-w-full px-6 text-base whitespace-normal')}>
     <RssIcon aria-hidden="true" />

@@ -44,7 +44,7 @@ Rules for the Astro site. The data, workflows and test commands are in the root
   - DropdownMenu: only the parts we use, the tick after the label, and `asChild` items keep it.
   - Button: the shape, sizes and disabled state of Shugar's Button (21st.dev).
   - Accordion: closed answers stay in the HTML, hidden by `t-accordion`.
-  - `map.tsx`, `comparison-table.tsx`, `status-badge.tsx` (all adapted from 21st.dev) and `sparkline.tsx` are not
+  - `map.tsx`, `comparison-table.tsx` (both adapted from 21st.dev) and `sparkline.tsx` are not
     shadcn files.
 - **Static by default:** without a `client:*` directive a component renders to plain HTML and ships
   no JS. Six islands hydrate: `SiteHeader` (every page), `CoffeeTableIsland`, `FilterRecipe`,
@@ -98,8 +98,10 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   scenes in `scripts/carousel.html`), `RoasterWall.astro`, the price signs, `HomeFaq.tsx`.
   `PriceSigns.astro` is plain plates until you scroll near; then `lib/signpostScene.ts` (three.js) draws the
   hiking post, and the same links lie over its plates as clear panes.
-  `lib/featuredRoasters.ts` lists the roasters the owner chose; their logos are in `public/logos/`, and
-  whether one is tracked comes from `roasters.yaml`. The answers repeat our guides: change both. The price signs skip probable scrape errors through `coffeesByPrice()`.
+  **The roaster row ("Roasters" / "Pražiarne") never shows a roaster we don't scrape, and shows only
+  original logos:** the file from the roaster's own site, never recoloured, inverted, redrawn or replaced
+  by the name. No original logo, no place in the row. `lib/featuredRoasters.ts` lists the ones the owner
+  chose, their logos are in `public/logos/`, and one missing from `roasters.yaml` is left out. The answers repeat our guides: change both. The price signs skip probable scrape errors through `coffeesByPrice()`.
 - **Drink and brew drawings:** both pages share `RecipeBuild.astro`, a three.js drawing that stays put
   and is poured by scrolling. Its script turns the scroll into one number (0 to 1) per step;
   `lib/recipeScene.ts` derives every position from those and renders only when they change. three.js

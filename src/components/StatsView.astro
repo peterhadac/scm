@@ -161,7 +161,7 @@ const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + 
   ))
 }
 
-<p class="mt-12 text-sm text-muted-foreground">
+<p class="mt-12 mb-0 text-sm text-muted-foreground">
   {T.generated} <time datetime={stats.generatedAt}>{formatDate(stats.generatedAt.slice(0, 10), lang)}</time> ·{' '}
   <TextLink variant="muted" href={`${base}/api/stats.json`}>{T.json}</TextLink>
 </p>

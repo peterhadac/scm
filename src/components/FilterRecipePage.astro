@@ -64,7 +64,7 @@ const T = {
 <Layout title={T.title} description={T.description}>
   <FilterRecipe client:load lang={lang} coffees={coffees} />
 
-  <section class="mt-16" aria-labelledby="fix">
+  <section class="mt-12" aria-labelledby="fix">
     <h2 id="fix" class="m-0">{T.fix}</h2>
     <dl class="m-0 mt-6 grid gap-x-12 sm:grid-cols-2">
       {
@@ -79,7 +79,7 @@ const T = {
     <p class="mt-4 mb-0 text-sm text-muted-foreground">{T.fixNote}</p>
   </section>
 
-  <section class="mt-16" aria-labelledby="sources">
+  <section class="mt-12" aria-labelledby="sources">
     <h2 id="sources" class="m-0">{T.sources}</h2>
     <p class="mt-4 mb-4 max-w-[60ch]">{T.sourcesNote}</p>
     <ul class="m-0 list-none p-0">
@@ -91,7 +91,7 @@ const T = {
     </ul>
   </section>
 
-  <div class="mt-16 flex flex-wrap items-center gap-x-8 gap-y-4">
+  <div class="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
     <Signpost href={`${root}/coffees/filter/`}>{T.buy}</Signpost>
     <TextLink variant="quiet" href={`${root}/brew-methods/v60/`}>{T.v60}</TextLink>
   </div>

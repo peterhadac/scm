@@ -107,7 +107,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
   const faceClass = 'flex flex-col justify-center py-8 pr-16 pl-4 @max-[12rem]:pr-4 sm:pr-24 sm:pl-10';
 
   return (
-    <section aria-labelledby="timer" className="mt-16">
+    <section aria-labelledby="timer" className="mt-12">
       <h2 id="timer" className="m-0">{t.heading}</h2>
       {servings.length > 1 && (
         <div role="group" aria-labelledby="cups" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">

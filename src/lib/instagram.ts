@@ -25,7 +25,8 @@ export interface Post {
   title: string;
   subtitle: string;
   rows: PostRow[];
-  caption: string;
+  // Its paragraphs, the last one a question. captionFor() makes the whole text.
+  caption: string[];
 }
 
 // Flags are the two letters of the country's ISO code.
@@ -101,15 +102,20 @@ const isMilkBlend = (c: CoffeeRow) => {
 
 const TAGS = '#vyberovakava #kava #slovenskepraziarne #specialtycoffee #slovakia #coffeelovers';
 
-export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Partial<Record<Post['cadence'], Past>> = {}): Post[] {
+// One caption for pictures posted together: what they share is said once, and one question ends it.
+export function captionFor(posts: Post[], lang: Lang, host: string): string {
+  const said = posts.flatMap((p) => p.caption.slice(0, -1));
+  const more = lang === 'sk' ? `Všetky kávy a ceny: ${host}/sk` : `Every coffee and price: ${host}`;
+  return [...new Set(said), posts.at(-1)!.caption.at(-1), more, TAGS].join('\n\n') + '\n';
+}
+
+export function buildPosts(lang: Lang, now = Date.now(), past: Partial<Record<Post['cadence'], Past>> = {}): Post[] {
   const t = (en: string, sk: string) => (lang === 'sk' ? sk : en);
   // A price nobody has confirmed for three weeks doesn't go in a picture that can't be corrected.
   const fresh = coffeesByPrice().filter((c) => isBag(c) && daysSince(c.last_seen, now) <= 21);
   if (!fresh.length) throw new Error('No coffee was read in the last 21 days: update data/ first.');
   const latest = lastRead(fresh);
   const asOf = formatDate(latest, lang);
-  const more = t(`Every coffee and price: ${host}`, `Všetky kávy a ceny: ${host}/sk`);
-  const caption = (...lines: string[]) => [...lines, more, TAGS].join('\n\n') + '\n';
 
   const history = loadPriceHistory();
   const days = { weekly: trendDay('weekly'), monthly: trendDay('monthly') };
@@ -158,7 +164,7 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
       subtitle:
         t(`Price per 100 g, one per roaster, ${asOf}`, `Cena za 100 g, jedna z pražiarne, ${asOf}`) + changes(rows, weekAgo),
       rows,
-      caption: caption(
+      caption: [
         t(`${title} from Slovak roasters ☕`, `${title} zo slovenských pražiarní ☕`),
         t(
           `We compared the price per 100 g and took each roaster's cheapest coffee, at its cheapest pack. Prices as of ${asOf}.`,
@@ -168,7 +174,7 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
           ? t('We left out sets, and coffees whose name gives a share of robusta or says cappuccino.', 'Vynechali sme sady a kávy, ktoré majú v názve podiel robusty alebo cappuccino.')
           : t('We left out sets of several coffees.', 'Sady viacerých káv sme vynechali.'),
         t('Which one have you tried?', 'Ktorú z nich ste už pili?'),
-      ),
+      ],
     };
   };
 
@@ -206,7 +212,7 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
       `Počet jednodruhových káv, ${asOf}`,
     ) + changes(originRows, monthDay),
     rows: originRows,
-    caption: caption(
+    caption: [
       t('Where does the coffee from Slovak roasters come from? 🌍', 'Odkiaľ pochádza káva zo slovenských pražiarní? 🌍'),
       t(
         `The number of single origins on sale from each country, blends not counted. As of ${asOf}.`,
@@ -219,7 +225,7 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
         ? [t('The change counts only roasters we already followed a month ago.', 'Zmenu počítame len v pražiarňach, ktoré sme sledovali už pred mesiacom.')]
         : []),
       t('Which country is your favourite?', 'Ktorá krajina je vaša obľúbená?'),
-    ),
+    ],
   };
 
   const onePerCoffee = firstPer(fresh, (c) => c.url);
@@ -250,7 +256,7 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
     title: t('What coffee costs by origin', 'Koľko stojí káva podľa pôvodu'),
     subtitle: t(`Middle price per 100 g, ${asOf}`, `Stredná cena za 100 g, ${asOf}`) + changes(priceRows, monthDay),
     rows: priceRows,
-    caption: caption(
+    caption: [
       t('What does coffee cost, country by country? ☕', 'Koľko stojí káva z jednotlivých krajín? ☕'),
       t(
         `The 12 origins Slovak roasters sell most. Half of the coffees cost less than the price shown, half cost more, each at its cheapest pack. As of ${asOf}.`,
@@ -260,7 +266,7 @@ export function buildPosts(lang: Lang, host: string, now = Date.now(), past: Par
         ? [t('The change compares only coffees that were on sale a month ago too.', 'Zmena porovnáva len kávy, ktoré boli v ponuke už pred mesiacom.')]
         : []),
       t('Does the order surprise you?', 'Prekvapilo vás poradie?'),
-    ),
+    ],
   };
 
   return [cheapest('filter'), cheapest('espresso'), origins, wheel];

@@ -154,6 +154,29 @@ test('the header search finds coffees, countries and guides on any page', async 
   await expect(page).toHaveURL(/\/sk\/origins\/colombia\/$/);
 });
 
+test('typing in the search leaves a scrolled page where it is', async ({ page }) => {
+  await page.goto('/coffees/');
+  await expect(page.locator('#result-count')).not.toHaveText('');
+  await page.evaluate(() => scrollTo(0, 1200));
+  const search = page.getByRole('search').getByRole('combobox');
+  await search.click();
+  const before = await page.evaluate(() => scrollY);
+  await search.pressSequentially('kenya');
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('the search and the other language still work', async ({ page }) => {
+    await page.goto('/map/');
+    await page.getByRole('search').getByRole('combobox').fill('kenya');
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(page).toHaveURL(/\/coffees\/\?q=kenya$/);
+    await page.locator('footer').getByRole('link', { name: 'Slovensky' }).click();
+    await expect(page).toHaveURL(/\/sk\/coffees\/$/);
+  });
+});
+
 test('the search button opens the coffee table with the typed text', async ({ page }) => {
   await page.goto('/map/');
   await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');

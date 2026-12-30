@@ -169,6 +169,12 @@ html[data-theme='dark'],
     scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
   }
 
+  /* Typing in the sticky header's search would else scroll the page, letter by
+     letter, to bring the field out from under the header it is in. */
+  html:has(.site-header :focus) {
+    scroll-padding-top: 0;
+  }
+
   body {
     @apply bg-background font-sans text-foreground antialiased;
     line-height: 1.6;

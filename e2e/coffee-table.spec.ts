@@ -528,7 +528,7 @@ test('a link can filter the table, and the filters go into the address', async (
   expect(new Set(roasters)).toEqual(new Set(['Goriffee']));
   // The other language keeps the filter.
   await page.getByRole('button', { name: /^Language/ }).click();
-  await page.locator('a.lang-switch').click();
+  await page.getByRole('menuitemradio', { name: /Slovensky/ }).click();
   await expect(page).toHaveURL(/\/sk\/coffees\/\?roaster=Goriffee$/);
   await expect(page.locator('#result-count')).not.toHaveText('');
   await page.getByRole('button', { name: 'Vymazať' }).first().click();

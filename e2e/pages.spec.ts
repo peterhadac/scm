@@ -357,7 +357,7 @@ test('enlarged text keeps the header on phone and tablet screens', async ({ page
 
 test('all pages reflow at 320px with 200% text', async ({ page }) => {
   test.slow();
-  const routes = builtPageRoutes();
+  const routes = [...builtPageRoutes(), '/404.html'];
   expect(routes.length).toBeGreaterThan(60);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.addInitScript(() => localStorage.removeItem('scm-lang'));
@@ -392,6 +392,14 @@ test('all pages reflow at 320px with 200% text', async ({ page }) => {
     });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
     expect(overflow, path).toBeNull();
+    // A signpost plate cuts off whatever doesn't fit it. Over the 3D signpost the links are clear panes.
+    // 10 px, because the tight lines of the large plates let a letter's empty edges stick out.
+    const cut = await page.locator(':is(.signpost, .signpost-left):not([data-drawn] *)').evaluateAll((plates) =>
+      plates.filter((p) => p.scrollHeight > p.clientHeight + 10 || p.scrollWidth > p.clientWidth + 1).map((p) => p.textContent!.trim().replace(/\s+/g, ' ')));
+    expect(cut, path).toEqual([]);
+    // On This week the price goes below a name it would squeeze to a letter a line.
+    const names = await page.locator('li > :is(.signpost, .signpost-left):not([data-plate]) > :first-child').evaluateAll((all) => all.map((name) => name.getBoundingClientRect().width));
+    expect(Math.min(Infinity, ...names), path).toBeGreaterThanOrEqual(150);
   }
 });
 

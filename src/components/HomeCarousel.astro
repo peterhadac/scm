@@ -132,7 +132,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             role="group"
             aria-roledescription="slide"
             aria-label={T.slide(i + 1, slides.length)}
-            class={cn('grid w-full shrink-0 snap-center items-center max-lg:grid-rows-[auto_1fr] lg:content-center gap-8 rounded-lg p-6 sm:p-10 lg:min-h-[26rem] lg:grid-cols-2 lg:gap-12 lg:px-16', s.ground)}
+            class={cn('grid w-full shrink-0 snap-center grid-cols-[minmax(0,1fr)] items-center max-lg:grid-rows-[auto_1fr] lg:content-center gap-8 rounded-lg p-[24px] sm:p-10 lg:min-h-[26rem] lg:grid-cols-2 lg:gap-12 lg:px-16', s.ground)}
           >
             <div>
               <Heading class="m-0 text-5xl leading-[0.9] sm:text-6xl">
@@ -175,12 +175,13 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             {s.id === 'week' && (
               <ul class="m-0 list-none divide-y p-0">
                 {moves.map(({ row, prevPrice }) => (
-                  <li class="flex items-center justify-between gap-4 py-3 max-sm:last:hidden">
-                    <span class="min-w-0">
+                  <li class="flex flex-wrap items-center justify-between gap-x-4 py-3 max-sm:last:hidden">
+                    {/* The price goes below when large text leaves the name under 7rem. */}
+                    <span class="min-w-0 flex-[1_1_7rem]">
                       <span class="block truncate font-medium">{row.name}</span>
                       <span class="block truncate text-sm text-muted-foreground">{row.roaster} · {row.weight_g} g</span>
                     </span>
-                    <span class="shrink-0 text-right">
+                    <span class="ml-auto shrink-0 text-right">
                       <span class={cn(big, 'block text-3xl')}>{formatEur(row.price, lang)}</span>
                       <span class="text-sm text-muted-foreground">{T.was} {formatEur(prevPrice, lang)}</span>
                     </span>

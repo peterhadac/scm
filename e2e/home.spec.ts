@@ -37,6 +37,17 @@ test('the carousel changes slides by itself until told to stop', async ({ page }
   await expect(carousel.locator('[role="group"]:not([inert]) :is(h1, h2)')).toHaveText(['A V60 recipe for your coffee']);
 });
 
+for (const path of ['/', '/sk/']) {
+  test(`every slide fits a phone with 200% text: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(path);
+    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    const slides = page.locator('[data-track] > [role="group"]');
+    const overflow = await slides.evaluateAll((all) => all.map((slide) => slide.scrollWidth - slide.clientWidth));
+    expect(overflow).toEqual(overflow.map(() => 0));
+  });
+}
+
 test('the roasteries are ones we track, and lead to their coffees', async ({ page }) => {
   await page.goto('/');
   const list = page.getByRole('region', { name: 'Roasters' });

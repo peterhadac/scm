@@ -13,9 +13,10 @@ const signpostVariants = cva('relative items-center no-underline', {
       muted: 't-hover bg-muted text-foreground hover:bg-spruce hover:text-signpost dark:hover:bg-white dark:hover:text-spruce',
       spruce: 't-press bg-spruce text-signpost',
     },
-    direction: { right: 'signpost pl-6', left: 'signpost-left pr-6' },
+    // In px, like the point: growing with the text, they would leave it no room.
+    direction: { right: 'signpost pl-[24px]', left: 'signpost-left pr-[24px]' },
     size: {
-      default: 'inline-flex h-14 font-display text-2xl font-bold',
+      default: 'inline-flex min-h-14 py-2 font-display text-2xl font-bold',
       lg: 'flex h-auto min-h-24 flex-wrap justify-between gap-4',
     },
   },

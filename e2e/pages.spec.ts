@@ -392,6 +392,11 @@ test('all pages reflow at 320px with 200% text', async ({ page }) => {
     });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
     expect(overflow, path).toBeNull();
+    // A signpost plate cuts off whatever doesn't fit it. Over the 3D signpost the links are clear panes.
+    // 10 px, because the tight lines of the large plates let a letter's empty edges stick out.
+    const cut = await page.locator(':is(.signpost, .signpost-left):not([data-drawn] *)').evaluateAll((plates) =>
+      plates.filter((p) => p.scrollHeight > p.clientHeight + 10 || p.scrollWidth > p.clientWidth + 1).map((p) => p.textContent!.trim().replace(/\s+/g, ' ')));
+    expect(cut, path).toEqual([]);
   }
 });
 

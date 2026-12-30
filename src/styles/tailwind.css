@@ -389,13 +389,13 @@ html[data-theme='dark'],
   /* A Slovak hiking signpost plate: straight at the pole, pointed at the
      other end. The clip also cuts outlines, so focus is drawn inside. */
   .signpost {
-    clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 50%, calc(100% - 1.25rem) 100%, 0 100%);
-    padding-right: 2.5rem;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
+    padding-right: 40px;
   }
 
   .signpost-left {
-    clip-path: polygon(1.25rem 0, 100% 0, 100% 100%, 1.25rem 100%, 0 50%);
-    padding-left: 2.5rem;
+    clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 50%);
+    padding-left: 40px;
   }
 
   .signpost:focus-visible,

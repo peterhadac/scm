@@ -37,7 +37,7 @@ const { kind, slug, steps } = Astro.props;
       {
         steps.map((s, i) => (
           // Not shorter: drawing one step takes 63% of the window (see `to` below).
-          <li class="flex min-h-[52svh] flex-col justify-center py-8 md:min-h-[65svh]">
+          <li class="flex min-h-[52svh] flex-col justify-center py-8 md:min-h-[65lvh]">
             {s.heading && <h2 class="m-0 text-[clamp(2.75rem,6vw,5rem)] leading-[0.9]">{s.heading}</h2>}
             {s.note && <p class="mt-3 mb-0 text-lg text-muted-foreground">{s.note}</p>}
             <p class:list={['m-0 flex items-baseline gap-4 text-xl leading-snug sm:text-2xl', s.heading && 'mt-6']}>
@@ -48,7 +48,8 @@ const { kind, slug, steps } = Astro.props;
         ))
       }
     </ol>
-    <div><slot /></div>
+    {/* On short screens the drawing stays in view until the last step is done. */}
+    <div class="short:min-h-[40svh]"><slot /></div>
   </div>
 </div>
 

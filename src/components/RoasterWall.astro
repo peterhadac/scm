@@ -1,0 +1,142 @@
+---
+// The homepage's roasters: logo, name and whether we track their prices, in a
+// row that drifts by. After UI Layouts' Autoscroll Slider on 21st.dev
+// (https://21st.dev/@uilayout.contact/components/autoscroll-slider), as a plain
+// scroller: it can be swiped, and without the script it just stands still.
+import { PauseIcon, PlayIcon } from 'lucide-react';
+import { cn } from 'cn';
+import { TextLink } from './TextLink';
+import { buttonVariants } from './ui/button';
+import { StatusBadge } from './ui/status-badge';
+import { featuredRoasters } from '../lib/featuredRoasters';
+import { roasterCoffeesHref } from '../lib/roasterHref';
+import { UI, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const root = `${base}${lang === 'sk' ? '/sk' : ''}`;
+
+const T = {
+  en: {
+    heading: 'Roasters',
+    note: 'Some of the Slovak roasters on the map. Pick one to see its coffees or its shop.',
+    tracked: 'Prices tracked',
+    untracked: 'Not tracked yet',
+    all: 'All roasters on the map',
+    pause: 'Stop the logos',
+    play: 'Let the logos drift',
+  },
+  sk: {
+    heading: 'Pražiarne',
+    note: 'Niektoré zo slovenských pražiarní na mape. Vyberte si a pozrite si jej kávy alebo e-shop.',
+    tracked: 'Ceny sledujeme',
+    untracked: 'Zatiaľ nesledujeme',
+    all: 'Všetky pražiarne na mape',
+    pause: 'Zastaviť logá',
+    play: 'Rozbehnúť logá',
+  },
+}[lang];
+---
+
+<section class="mt-16 lg:mt-24" aria-labelledby="roasters-heading">
+  <h2 id="roasters-heading" class="m-0">{T.heading}</h2>
+  <p class="mt-2 mb-6 text-muted-foreground">{T.note}</p>
+  <ul data-drift class="relative m-0 flex list-none gap-4 overflow-x-auto p-0 [scrollbar-width:none]">
+    {
+      featuredRoasters().map(({ name, logo, url, tracked }) => (
+        <li class="w-48 shrink-0 sm:w-56">
+          <a
+            href={tracked ? roasterCoffeesHref(name, lang) : url}
+            {...(tracked ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+            class="t-hover flex h-full flex-col rounded-lg border bg-card no-underline outline-none hover:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
+          >
+            {/* White in the dark theme too: the logos were drawn for it. */}
+            <span class="flex h-28 items-center justify-center rounded-t-lg border-b bg-white p-4">
+              {logo ? (
+                <img src={`${base}/logos/${logo}.webp`} alt="" width="128" height="80" loading="lazy" class="h-20 w-32 object-contain" />
+              ) : (
+                <span aria-hidden="true" class="text-center font-display text-2xl leading-none font-extrabold text-spruce">{name}</span>
+              )}
+            </span>
+            <span class="flex flex-1 flex-col items-start justify-between gap-2 p-3">
+              <span class="leading-tight font-medium">{name}</span>
+              <StatusBadge on={tracked} label={tracked ? T.tracked : T.untracked} />
+              {!tracked && <span class="sr-only">{UI[lang].opensNewTab}</span>}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="mt-4 flex items-center justify-between gap-4">
+    <TextLink href={`${root}/map/`} className="font-medium">{T.all}</TextLink>
+    <button type="button" data-drift-toggle data-pause={T.pause} data-play={T.play} aria-label={T.pause} class={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'group invisible')}>
+      <PauseIcon aria-hidden="true" className="group-data-[stopped]:hidden" />
+      <PlayIcon aria-hidden="true" className="hidden group-data-[stopped]:block" />
+    </button>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var track = document.querySelector('[data-drift]');
+    var toggle = document.querySelector('[data-drift-toggle]');
+    var first = track.children[0];
+    // A second set closes the loop; only the first one is read out or tabbed to.
+    [].slice.call(track.children).forEach(function (item) {
+      var copy = item.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelector('a').tabIndex = -1;
+      track.append(copy);
+    });
+    var again = track.children[track.children.length / 2];
+    var on;
+    var seen = false;
+    var running = false;
+    var touched = 0;
+    var last = 0;
+    // Kept here because some browsers round scrollLeft to whole pixels.
+    var x = 0;
+
+    function drift(value) {
+      on = value;
+      toggle.toggleAttribute('data-stopped', !on);
+      toggle.setAttribute('aria-label', on ? toggle.dataset.pause : toggle.dataset.play);
+      run();
+    }
+    // Off screen it rests.
+    function run() {
+      if (!on || !seen || running) return;
+      running = true;
+      requestAnimationFrame(step);
+    }
+    function step(now) {
+      running = false;
+      if (!on || !seen) return;
+      // 40 px a second; a long gap (another tab) doesn't make it jump.
+      var moved = Math.min(now - last, 50) * 0.04;
+      last = now;
+      var held = track.matches(':hover') || track.contains(document.activeElement) || now - touched < 3000;
+      x = held ? track.scrollLeft : x + moved;
+      var loop = again.offsetLeft - first.offsetLeft;
+      if (x >= loop) x -= loop;
+      if (!held || x !== track.scrollLeft) track.scrollLeft = x;
+      run();
+    }
+
+    new IntersectionObserver(function (entries) {
+      seen = entries[entries.length - 1].isIntersecting;
+      run();
+    }).observe(track);
+    // A swipe goes on for a while after the finger has left.
+    ['touchstart', 'touchmove', 'touchend'].forEach(function (type) {
+      track.addEventListener(type, function () { touched = performance.now(); }, { passive: true });
+    });
+    toggle.addEventListener('click', function () { drift(!on); });
+    toggle.classList.remove('invisible');
+    drift(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  })();
+</script>

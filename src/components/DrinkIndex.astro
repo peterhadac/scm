@@ -25,6 +25,7 @@ const T = {
 const pages = Object.entries(DRINKS).map(([slug, d]) => ({
   href: `${root}/drinks/${slug}/`,
   title: d.title,
+  drawing: `drink-${slug}`,
   description: d.description[lang],
 }));
 ---

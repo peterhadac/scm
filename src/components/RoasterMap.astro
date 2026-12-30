@@ -1,6 +1,7 @@
 ---
 // Every roaster we know of (issue #59): a map with one numbered dot per town,
 // and the same towns as a list, readable without the map or JavaScript.
+import { ChevronDownIcon } from 'lucide-react';
 import { RoasterMapIsland, townDot } from './RoasterMapIsland';
 import { RoasterName } from './RoasterName';
 import { TextLink } from './TextLink';
@@ -20,13 +21,13 @@ const towns = markers.sort((a, b) => a.lng - b.lng);
 const T = {
   en: {
     tracked: 'Town with a roaster whose prices we track',
-    others: 'Town with only roasters we don’t scrape',
+    others: 'Town with only roasters whose prices we don’t track yet',
     group: 'Several towns, tap to zoom in',
     unmappedIntro: 'Not on the map yet (roastery town unknown):',
   },
   sk: {
     tracked: 'Mesto s pražiarňou, ktorej ceny sledujeme',
-    others: 'Mesto len s pražiarňami, ktoré nescrapujeme',
+    others: 'Mesto len s pražiarňami, ktorých ceny zatiaľ nesledujeme',
     group: 'Viac miest, ťuknutím priblížite',
     unmappedIntro: 'Zatiaľ nie sú na mape (nepoznáme mesto pražiarne):',
   },
@@ -49,7 +50,7 @@ const T = {
       city,
       lat,
       lng,
-      roasters: roasters.map((r) => ({ name: r.name, url: r.url && safeUrl(r.url), coffeeCount: r.coffeeCount })),
+      roasters: roasters.map((r) => ({ name: r.name, url: r.url && safeUrl(r.url), coffeeCount: r.coffeeCount, scrapeStatus: r.scrapeStatus })),
     }))}
   />
 </div>
@@ -59,32 +60,56 @@ const T = {
   {towns.map((m) => (
     <li
       id={townSlug(m.city)}
-      class="mb-8 -ml-1 break-inside-avoid border-l-4 border-transparent target:border-foreground target:pl-4"
+      class="-ml-1 break-inside-avoid border-l-4 border-transparent target:border-foreground target:pl-4"
     >
-      <h2 class="m-0 text-2xl">{m.city}</h2>
-      <ul class="m-0 mt-1 list-none p-0">
-        {m.roasters.map((r) => (
-          <li class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b py-2">
-            <span class="min-w-0 flex-1 wrap-break-word font-medium">
-              <span class="roaster-dot mr-2" data-tracked={r.coffeeCount !== undefined || undefined} aria-hidden="true" />
-              <RoasterName lang={lang} roaster={{ ...r, url: r.url && safeUrl(r.url) }} />
-            </span>
-            <span
-              class:list={[
-                'max-w-[45%] min-w-0 wrap-break-word text-right text-sm text-muted-foreground tabular-nums',
-                r.coffeeCount === undefined && 'max-sm:basis-full max-sm:max-w-full max-sm:text-left',
-              ]}
-            >
-              {r.coffeeCount === undefined
-                ? UI[lang].roasterScrapeStatus(r.scrapeStatus ?? 'unrecorded')
-                : UI[lang].coffeeCount(r.coffeeCount)}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <details open class="t-details group">
+        <summary class="flex cursor-pointer list-none items-center gap-3 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring min-h-12 border-b hover:bg-accent [&::-webkit-details-marker]:hidden">
+          <h2 class="m-0 min-w-0 flex-1 text-2xl">{m.city}</h2>
+          <span class="text-sm text-muted-foreground">{UI[lang].roasterCount(m.roasters.length)}</span>
+          <ChevronDownIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" />
+        </summary>
+        <ul class="m-0 mt-1 list-none p-0 pb-6">
+          {m.roasters.map((r) => (
+            <li class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b py-2">
+              <span class="min-w-0 flex-1 wrap-break-word font-medium">
+                <span class="roaster-dot mr-2" data-tracked={r.coffeeCount !== undefined || undefined} aria-hidden="true" />
+                <RoasterName lang={lang} roaster={{ ...r, url: r.url && safeUrl(r.url) }} />
+              </span>
+              <span
+                class:list={[
+                  'max-w-[45%] min-w-0 wrap-break-word text-right text-sm text-muted-foreground tabular-nums',
+                  r.coffeeCount === undefined && 'max-sm:basis-full max-sm:max-w-full max-sm:text-left',
+                ]}
+              >
+                {r.coffeeCount === undefined
+                  ? UI[lang].roasterScrapeStatus(r.scrapeStatus ?? 'unrecorded')
+                  : UI[lang].coffeeCount(r.coffeeCount)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
     </li>
   ))}
 </ul>
+<script is:inline>
+  // The towns start folded, but for the one the address names. Without
+  // JavaScript every town stays open.
+  (function () {
+    var named = function () {
+      return location.hash && document.getElementById(location.hash.slice(1));
+    };
+    document.querySelectorAll('main li[id] > details').forEach(function (town) {
+      town.open = town.parentElement === named();
+    });
+    window.addEventListener('hashchange', function () {
+      var town = named();
+      if (!town || !town.matches('main li[id]')) return;
+      town.firstElementChild.open = true;
+      town.scrollIntoView();
+    });
+  })();
+</script>
 
 {unmapped.length > 0 && (
   <p class="mt-4 text-xs text-muted-foreground">

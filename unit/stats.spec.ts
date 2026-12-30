@@ -28,6 +28,25 @@ test('every published entry is counted once in each breakdown, and nothing else 
   expect(stats.processCounts).toEqual({ washed: 1, natural: 1 });
 });
 
+test('a coffee sold in both roasts is two entries and one coffee', () => {
+  const files = catalogue([
+    product({ url: '1' }),
+    product({ url: '1', roast_type: 'espresso' }),
+    product({ url: '1', roast_type: 'nespresso', status: 'incomplete' }),
+    product({ url: '2', status: 'incomplete' }),
+    product({ url: '2', status: 'incomplete' }),
+  ]);
+  expect(withFiles(files, buildStats)).toMatchObject({
+    totalOk: 2,
+    totalCoffees: 1,
+    totalCoffeesIncomplete: 1,
+    totalRoasters: 1,
+    totalRoastersInStock: 1,
+    coffeesByOrigin: { Kenya: 1 },
+    coffeesByProcess: { washed: 1 },
+  });
+});
+
 test('a catalogue with no coffees has no prices, not endless ones', () => {
   expect(withFiles(catalogue([]), buildStats)).toMatchObject({ totalOk: 0, totalIncomplete: 0, priceRange: { min: 0, max: 0 } });
 });

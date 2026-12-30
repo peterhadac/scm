@@ -293,11 +293,11 @@ for (const [name, width, height, limit] of [
 
 test('homepage and table agree on how many coffees there are', async ({ page }) => {
   await page.goto('/');
-  const count = (await page.locator('main').innerText()).match(/(\d+) coffees from/)![1];
+  const count = (await page.locator('main .t-count').first().locator('..').innerText()).match(/\d+/)![0];
   await gotoTable(page, '/coffees/');
   await expect(page.locator('main')).toContainText(`${count} coffees`);
   // The ruler leaves out capsules and drip bags, but never counts one twice.
-  await page.getByRole('slider').press('PageDown');
+  await page.locator('#price-limit').press('PageDown');
   const onRuler = (await page.locator('main').innerText()).match(/ of (\d+) coffees/)![1];
   expect(Number(onRuler)).toBeLessThanOrEqual(Number(count));
 });
@@ -308,7 +308,7 @@ const shownPrices = (page: Page) =>
 test('dragging the price ruler limits the table, and its chip lifts the limit', async ({ page }) => {
   await gotoTable(page, '/coffees/');
   const total = await matching(page);
-  const handle = page.getByRole('slider');
+  const handle = page.locator('#price-limit');
   await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
 
   const box = (await handle.boundingBox())!;
@@ -332,9 +332,41 @@ test('dragging the price ruler limits the table, and its chip lifts the limit', 
   await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
 });
 
+test('the two price handles leave the coffees between them, also from a link', async ({ page }) => {
+  await gotoTable(page, '/coffees/?min=5&max=8');
+  await expect.poll(async () => Math.min(...(await shownPrices(page)))).toBeGreaterThanOrEqual(5);
+  await showAll(page);
+  const prices = await shownPrices(page);
+  expect(prices.length).toBeGreaterThan(0);
+  expect(Math.min(...prices)).toBeGreaterThanOrEqual(5);
+  expect(Math.max(...prices)).toBeLessThanOrEqual(8);
+  await page.locator('#price-floor').press('ArrowRight');
+  await expect(page).toHaveURL(/min=5\.1&max=8/);
+  await page.getByRole('list', { name: 'Active filters' }).getByRole('button', { name: /€5\.10 to €8\.00/ }).click();
+  await expect(page).toHaveURL(/\/coffees\/$/);
+});
+
+test('columns can be hidden, and a row\'s menu filters by its roaster', async ({ page }) => {
+  await gotoTable(page, '/coffees/');
+  const headers = page.locator('#coffee-table').getByRole('columnheader');
+  await expect(headers).toHaveCount(8);
+  await page.getByRole('button', { name: 'Columns' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Weight' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Process' }).click();
+  await page.keyboard.press('Escape');
+  await expect(headers).toHaveCount(6);
+
+  const row = visibleRows(page).nth(1);
+  const roaster = (await row.getAttribute('data-roaster'))!;
+  await row.getByRole('button', { name: /^Actions for/ }).click();
+  await expect(page.getByRole('menuitem', { name: /Report wrong data/ })).toHaveAttribute('href', /wrong-data\.yml/);
+  await page.getByRole('menuitem', { name: `Only ${roaster}`, exact: true }).click();
+  await expect.poll(() => visibleRows(page).evaluateAll((rows) => [...new Set(rows.map((r) => r.getAttribute('data-roaster')))])).toEqual([roaster]);
+});
+
 test('the handle lifts a limit from a link that is beyond the end of the ruler', async ({ page }) => {
   await gotoTable(page, '/coffees/?max=500');
-  const handle = page.getByRole('slider');
+  const handle = page.locator('#price-limit');
   await expect(handle).toHaveAttribute('aria-valuetext', /500/);
   await handle.press('End');
   await expect(handle).toHaveAttribute('aria-valuetext', 'No limit');
@@ -343,8 +375,9 @@ test('the handle lifts a limit from a link that is beyond the end of the ruler',
 test('the price limit works from the keyboard and with Clear', async ({ page }) => {
   await gotoTable(page, '/sk/coffees/');
   const total = await matching(page);
-  const handle = page.getByRole('slider');
-  await handle.press('Home');
+  const handle = page.locator('#price-limit');
+  // Below the cheapest coffee, €1 a press.
+  for (let left = 20; left && Number(await handle.getAttribute('aria-valuenow')) > 1; left--) await handle.press('PageDown');
   await expect(page.locator('#empty-state')).toBeVisible();
   await page.locator('#clear-filters').click();
   await expect.poll(() => matching(page)).toBe(total);
@@ -486,7 +519,7 @@ test('the options button sits under the name, also where no roast line separates
 });
 
 test('a link can filter the table, and the filters go into the address', async ({ page }) => {
-  await page.goto('/map/');
+  await page.goto('/map/#bratislava');
   await page.locator('main li[id]').getByRole('link', { name: 'Goriffee', exact: true }).click();
   await expect(page).toHaveURL(/\/coffees\/\?roaster=Goriffee$/);
   await expect(page.locator('#result-count')).not.toHaveText('');
@@ -498,7 +531,7 @@ test('a link can filter the table, and the filters go into the address', async (
   await page.getByRole('menuitemradio', { name: /Slovensky/ }).click();
   await expect(page).toHaveURL(/\/sk\/coffees\/\?roaster=Goriffee$/);
   await expect(page.locator('#result-count')).not.toHaveText('');
-  await page.getByRole('button', { name: 'Zrušiť' }).first().click();
+  await page.getByRole('button', { name: 'Vymazať' }).first().click();
   await expect(page).toHaveURL(/\/sk\/coffees\/$/);
 });
 

@@ -73,6 +73,7 @@ pnpm install
 pnpm dev                       # local server with live reload
 pnpm test:unit                 # the logic in src/lib, in seconds
 pnpm build && pnpm test:e2e    # the built site in a browser
+pnpm drawings                  # pictures on the Drinks and Brew methods pages, from a running preview
 
 # Instagram posts from today's data: pictures and captions in instagram/<date>/ (not committed)
 pnpm instagram:weekly          # filter and espresso prices, with the change in a week

@@ -2,6 +2,7 @@
 // roasters.yaml and flattens ok-status products into one row per packaging
 // tier. Lives outside the component so another view (per-roaster page, map)
 // can reuse it, and so it's unit-testable without rendering.
+import { tidyName } from './tidyName';
 import fs from 'node:fs';
 import path from 'node:path';
 import { load } from 'js-yaml';
@@ -126,7 +127,7 @@ export function flattenProducts(): CoffeeRow[] {
         if (seen.has(key)) continue;
         seen.add(key);
         rows.push({
-          name: product.name,
+          name: tidyName(product.name),
           roaster: roasterName,
           origin: product.origin,
           process: product.process,

@@ -12,35 +12,35 @@ zoznamu a žiadna pražiareň si nemôže upravovať vlastné údaje.
 
 ## Odkiaľ pochádzajú dáta
 
-Raz denne sa scraper pokúsi navštíviť verejný e-shop každej pražiarne, nájsť
-produktové stránky a extrahovať názov kávy, krajinu pôvodu, spôsob
-spracovania, typ praženia a každú veľkosť balenia s cenou. Celý pipeline je
-open source — presný postup si môžete prečítať v [GitHub
+Raz denne sa náš program pokúsi navštíviť verejný e-shop každej pražiarne,
+nájsť stránky produktov a prečítať z nich názov kávy, krajinu pôvodu,
+spracovanie, typ praženia a každú veľkosť balenia s cenou. Celý kód je open
+source, takže presný postup si môžete prečítať v [GitHub
 repozitári](https://github.com/peterhadac/scm).
 
-Niekoľko zásad poctivosti, ktorými sa pipeline riadi:
+Niekoľko zásad poctivosti, ktorými sa riadi:
 
-- **Ceny sa čítajú priamo zo stránky pražiarne** — nikdy sa neodhadujú,
+- **Ceny sa čítajú priamo zo stránky pražiarne.** Nikdy sa neodhadujú,
   neprepočítavajú ani neupravujú. Všetky ceny sú v EUR tak, ako sú
   zverejnené.
 - **Neúplné produkty sa skrývajú, nie dopĺňajú.** Ak stránka neuvádza pôvod
-  alebo použiteľnú cenu, káva sa v tabuľke nezobrazí — radšej, než aby sa
-  objavila s vymyslenými hodnotami. Jedinou výnimkou je typ praženia: mnohé
+  alebo použiteľnú cenu, káva sa v tabuľke nezobrazí. Vymyslené
+  hodnoty nedopĺňame. Jedinou výnimkou je typ praženia: mnohé
   e-shopy uvádzajú len to, ako tmavo je káva upražená, nie či je na filter alebo
   na espresso. Takú kávu označujeme „Praženie neuvedené“ a na stránkach s kávou
   na filter či na espresso ju nenájdete.
 - **Zastarané dáta sú označené.** Ak sa stránku pražiarne nepodarilo
-  niekoľko týždňov prečítať, jej riadky zobrazujú malú výstražnú ikonu —
+  niekoľko týždňov prečítať, jej riadky zobrazujú malú ikonu hodín:
   cena môže byť neaktuálna.
 - **Vyradenie z ponuky sa rešpektuje.** Káva, ktorá zmizne z e-shopu
-  pražiarne, zmizne z mapy po najbližšom úspešnom behu.
+  pražiarne, zmizne z mapy po najbližšom úspešnom načítaní.
 - **Vypredané kávy nezobrazujeme**, ak to stránka e-shopu uvádza, a vrátia sa,
   keď budú opäť skladom. Mnohé e-shopy to neuvádzajú.
 
 ## Ako čerstvé sú dáta?
 
-Scraper je nastavený tak, aby bežal **raz denne**, a stránka sa po každom
-úspešnom behu prebuduje. Je to pokus, nie záruka: beh môže zlyhať alebo
+E-shopy čítame **raz denne** a stránka sa po každom úspešnom načítaní
+obnoví. Je to pokus, nie záruka: načítanie môže zlyhať alebo
 e-shop pražiarne nemusí byť dostupný, takže niektoré dáta môžu byť staršie.
 Každý riadok nesie dátum, kedy bol naposledy potvrdený na stránke pražiarne.
 
@@ -54,7 +54,7 @@ Jeden objekt na (kávu, veľkosť balenia) s týmito poľami:
 
 <FieldSpecimen lang="sk" />
 
-Pokojne ho použite na výskum, aplikácie či porovnávanie cien — odkaz späť
+Pokojne ho použite na výskum, aplikácie či porovnávanie cien. Odkaz späť
 na Slovak Coffee Map poteší. Ak na ňom niečo postavíte alebo potrebujete
 historické dáta o cenách, [otvorte issue na
 GitHube](https://github.com/peterhadac/scm/issues) alebo sa ozvite.

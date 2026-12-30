@@ -12,8 +12,9 @@ function Slider({
   onValueChange,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
-  // Accessible name and value text live on the thumb, the focusable part.
-  thumbProps?: React.ComponentProps<typeof SliderPrimitive.Thumb>
+  // One per handle: the accessible name and value text live on the thumb,
+  // the focusable part.
+  thumbProps?: React.ComponentProps<typeof SliderPrimitive.Thumb>[]
 }) {
   const _values = React.useMemo(
     () =>
@@ -77,12 +78,12 @@ function Slider({
           )}
         />
       </SliderPrimitive.Track>
-      {Array.from({ length: _values.length }, (_, index) => (
+      {Array.from({ length: _values.length }, (_, index) => thumbProps?.[index]).map((props, index) => (
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          {...thumbProps}
-          className={cn("block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50", thumbProps?.className)}
+          {...props}
+          className={cn("block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50", props?.className)}
         />
       ))}
     </SliderPrimitive.Root>

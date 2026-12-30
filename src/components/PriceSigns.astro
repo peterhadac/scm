@@ -1,7 +1,9 @@
 ---
 // Homepage signpost: one pole, one plate per category, each showing the
 // lowest price per 100 g that way. One rule for every roaster (lowest price),
-// so it never reads as an editorial pick.
+// so it never reads as an editorial pick. The plates below are what search
+// engines, screen readers and browsers without WebGL get; the script draws the
+// post in 3D (lib/signpostScene.ts) and lays the same links over its plates.
 import { coffeesByPrice, flattenProducts, per100g, type CoffeeRow } from '../lib/coffees';
 import Signpost from './Signpost.astro';
 import SignpostPole from './SignpostPole.astro';
@@ -29,41 +31,186 @@ const plates = [
 const T = {
   en: {
     heading: 'Which way?',
-    note: `Each sign shows the lowest price per 100 g in that direction. Prices last checked ${formatDate(updated, 'en')}.`,
+    note: `Each sign shows the lowest price per 100 g in that direction. Prices last checked ${formatDate(updated, 'en').replaceAll(' ', '\u00a0')}.`,
     from: 'from',
+    checked: `Prices checked ${formatDate(updated, 'en')}`,
   },
   sk: {
     heading: 'Ktorým smerom?',
-    note: `Každá tabuľa ukazuje najnižšiu cenu za 100 g v danom smere. Ceny naposledy overené ${formatDate(updated, 'sk')}.`,
+    note: `Každá tabuľa ukazuje najnižšiu cenu za 100 g v danom smere. Ceny naposledy overené ${formatDate(updated, 'sk').replaceAll(' ', '\u00a0')}.`,
     from: 'od',
+    checked: `Ceny overené ${formatDate(updated, 'sk')}`,
   },
 }[lang];
 ---
 
-<section class="mt-16 grid grid-cols-1 gap-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" aria-labelledby="signs-heading">
-  <div>
-    <h2 id="signs-heading" class="m-0">{T.heading}</h2>
-    <p class="mt-4 mb-0 max-w-[36ch] text-muted-foreground">{T.note}</p>
+<section class="mt-16 lg:mt-24" aria-labelledby="signs-heading">
+  <h2 id="signs-heading" class="m-0">{T.heading}</h2>
+  <p class="mt-2 mb-6 max-w-[60ch] text-pretty text-muted-foreground">{T.note}</p>
+  {/* As tall before the drawing as with it, so nothing jumps. */}
+  <div data-signs data-place={JSON.stringify(['Slovak Coffee Map', T.checked])} class="signs relative -mx-4 min-h-[34rem] max-w-4xl sm:mx-auto sm:min-h-[36rem]">
+    <canvas aria-hidden="true" class="absolute inset-0 hidden size-full"></canvas>
+    {/* Plates alternate sides of the pole, as on a real crossroads. */}
+    <SignpostPole class="px-4 pt-6 pb-16 sm:px-0">
+      <ul class="m-0 flex list-none flex-col gap-3 p-0">
+        {
+          plates.map((p, i) => (
+            <li class:list={['relative w-[88%]', i % 2 ? 'self-start' : 'self-end']}>
+              <Signpost
+                href={`${root}/coffees/${p.href}/`}
+                size="lg"
+                direction={i % 2 ? 'left' : 'right'}
+                data-plate={JSON.stringify({ name: p[lang], coffee: p.coffee!.name, price: formatEur(per100g(p.coffee!), lang), left: i % 2 === 1 })}
+              >
+                <span class="min-w-0">
+                  <span class="block font-display text-4xl leading-none font-extrabold sm:text-5xl">{p[lang]}</span>
+                  <span class="block truncate text-sm">{p.coffee!.name}</span>
+                </span>
+                <span class="shrink-0 font-display text-4xl leading-none font-bold tabular-nums sm:text-5xl">
+                  <span class="sr-only">{T.from} </span>
+                  {formatEur(per100g(p.coffee!), lang)}
+                </span>
+              </Signpost>
+            </li>
+          ))
+        }
+      </ul>
+    </SignpostPole>
   </div>
-  {/* Plates alternate sides of the pole, as on a real crossroads. */}
-  <SignpostPole class="pt-6 pb-16">
-    <ul class="m-0 flex list-none flex-col gap-3 p-0">
-      {
-        plates.map((p, i) => (
-          <li class:list={['relative w-[88%]', i % 2 ? 'self-start' : 'self-end']}>
-            <Signpost href={`${root}/coffees/${p.href}/`} size="lg" direction={i % 2 ? 'left' : 'right'}>
-              <span class="min-w-0">
-                <span class="block font-display text-4xl leading-none font-extrabold sm:text-5xl">{p[lang]}</span>
-                <span class="block truncate text-sm">{p.coffee!.name}</span>
-              </span>
-              <span class="shrink-0 font-display text-4xl leading-none font-bold tabular-nums sm:text-5xl">
-                <span class="sr-only">{T.from} </span>
-                {formatEur(per100g(p.coffee!), lang)}
-              </span>
-            </Signpost>
-          </li>
-        ))
-      }
-    </ul>
-  </SignpostPole>
 </section>
+
+<style is:global>
+  /* With the drawing there, the links are clear panes over its plates. */
+  .signs[data-drawn] canvas {
+    display: block;
+    /* The land fades into the page at the sides and below. */
+    mask:
+      linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent) intersect,
+      linear-gradient(to top, transparent, #000 12%);
+    --fade: 4%;
+  }
+  @media (min-width: 40rem) {
+    .signs[data-drawn] canvas {
+      --fade: 14%;
+    }
+  }
+  .signs[data-drawn] > div {
+    position: static;
+    padding: 0;
+  }
+  .signs[data-drawn] > div > span {
+    display: none;
+  }
+  .signs[data-drawn] li {
+    position: absolute;
+    width: auto;
+  }
+  .signs[data-drawn] a {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding: 0;
+    clip-path: none;
+    overflow: hidden;
+    background: none;
+    color: transparent;
+    border-radius: var(--radius-md);
+  }
+  .signs[data-drawn] a:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  import type { Plate } from '../lib/signpostScene';
+
+  const stage = document.querySelector<HTMLElement>('[data-signs]')!;
+  const links = [...stage.querySelectorAll<HTMLAnchorElement>('[data-plate]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+
+  // three.js is big: only for those who scroll this far.
+  const near = new IntersectionObserver(
+    async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      try {
+        const { createSignpostScene } = await import('../lib/signpostScene');
+        const plates = links.map((a) => JSON.parse(a.dataset.plate!) as Plate);
+        start(await createSignpostScene(stage.querySelector('canvas')!, plates, JSON.parse(stage.dataset.place!)));
+      } catch (error) {
+        // No WebGL, or the file didn't load: the plain plates stay.
+        console.error(error);
+        delete stage.dataset.drawn;
+      }
+    },
+    { rootMargin: '200px' },
+  );
+  near.observe(stage);
+
+  function start(render: Awaited<ReturnType<typeof import('../lib/signpostScene').createSignpostScene>>) {
+    let pointer = 0;
+    let lit = -1;
+    let turn: number | undefined;
+    let queued = false;
+
+    function draw() {
+      queued = false;
+      if (stage.dataset.drawn === undefined) return;
+      const box = stage.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) return;
+      // Passing it on the page turns the post a little, and so does the pointer.
+      const passed = (box.top + box.height / 2) / innerHeight - 0.5;
+      const goal = still.matches ? 0 : Math.max(-1, Math.min(1, passed)) * 0.35 + pointer * 0.16;
+      turn = turn === undefined || still.matches ? goal : turn + (goal - turn) * 0.14;
+      const { boxes, moving } = render(turn, lit, still.matches);
+      boxes.forEach((b, i) => {
+        Object.assign(links[i].parentElement!.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+      });
+      if (moving || Math.abs(goal - turn) > 0.001) queue();
+    }
+    function queue() {
+      if (!queued) requestAnimationFrame(draw);
+      queued = true;
+    }
+
+    stage.dataset.drawn = '';
+    // The browser may take the graphics card away: the plain plates step in.
+    const canvas = stage.querySelector('canvas')!;
+    canvas.addEventListener('webglcontextlost', () => {
+      delete stage.dataset.drawn;
+      for (const link of links) link.parentElement!.removeAttribute('style');
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      stage.dataset.drawn = '';
+      queue();
+    });
+    addEventListener('scroll', queue, { passive: true });
+    new ResizeObserver(queue).observe(stage);
+    still.addEventListener('change', queue);
+    dark.addEventListener('change', queue);
+    new MutationObserver(queue).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const box = stage.getBoundingClientRect();
+      pointer = ((e.clientX - box.left) / box.width) * 2 - 1;
+      queue();
+    });
+    stage.addEventListener('pointerleave', () => {
+      pointer = 0;
+      queue();
+    });
+    links.forEach((link, i) => {
+      const light = (on: boolean) => () => {
+        lit = on ? i : lit === i ? -1 : lit;
+        queue();
+      };
+      link.addEventListener('pointerenter', light(true));
+      link.addEventListener('pointerleave', light(false));
+      link.addEventListener('focus', light(true));
+      link.addEventListener('blur', light(false));
+    });
+    queue();
+  }
+</script>

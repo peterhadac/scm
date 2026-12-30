@@ -56,34 +56,45 @@ function ComparisonTable<T extends { id: string }>({
   renderHead: (option: T) => React.ReactNode
 }) {
   const pinned = "sticky left-0 z-[1] bg-background pr-4 pl-0 text-left"
+  // On phones each label gets a line of its own above the values, so nothing
+  // scrolls sideways. The roles are spelled out: `display: grid` drops them.
+  const row =
+    "hover:bg-transparent max-sm:grid max-sm:grid-cols-[repeat(var(--options),minmax(0,1fr))]"
   return (
-    <Table data-slot="comparison-table">
+    <Table
+      data-slot="comparison-table"
+      role="table"
+      className="max-sm:block"
+      style={{ "--options": options.length } as React.CSSProperties}
+    >
       <TableCaption className="sr-only">{caption}</TableCaption>
-      <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          <TableHead className={cn(pinned, "w-28 sm:w-40")}>
+      <TableHeader role="rowgroup" className="max-sm:block">
+        <TableRow role="row" className={row}>
+          <TableHead role="columnheader" className={cn(pinned, "w-40 max-sm:sr-only")}>
             <span className="sr-only">{attributeLabel}</span>
           </TableHead>
           {options.map((o) => (
             <TableHead
               key={o.id}
-              className="h-auto min-w-40 px-3 py-3 align-top whitespace-normal"
+              role="columnheader"
+              className="h-auto px-3 py-3 align-top wrap-break-word whitespace-normal max-sm:pr-2 max-sm:pl-0 sm:min-w-40"
             >
               {renderHead(o)}
             </TableHead>
           ))}
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody role="rowgroup" className="max-sm:block">
         {attributes.map((a) => {
           const best = lowestIds(options, a.lowest)
           return (
-            <TableRow key={a.key} className="hover:bg-transparent">
+            <TableRow key={a.key} role="row" className={row}>
               <TableHead
                 scope="row"
+                role="rowheader"
                 className={cn(
                   pinned,
-                  "font-normal whitespace-normal text-muted-foreground"
+                  "font-normal whitespace-normal text-muted-foreground max-sm:col-span-full max-sm:h-auto max-sm:pt-3 max-sm:text-sm"
                 )}
               >
                 {a.label}
@@ -91,8 +102,9 @@ function ComparisonTable<T extends { id: string }>({
               {options.map((o) => (
                 <TableCell
                   key={o.id}
+                  role="cell"
                   className={cn(
-                    "px-3 py-3 whitespace-normal tabular-nums",
+                    "px-3 py-3 wrap-break-word whitespace-normal tabular-nums max-sm:pt-1 max-sm:pr-2 max-sm:pl-0",
                     best.includes(o.id) && "font-bold"
                   )}
                 >

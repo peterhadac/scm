@@ -25,10 +25,12 @@ A real coffee for which extraction could not find every required fact. It is fla
 _Avoid_: Failed product, broken product
 
 **Tracked roaster**:
-A roaster whose shop we read. The others are on the map only; their note says whether scraping is disallowed, planned for a future version, or has no recorded status.
-_Slovak_: "automatické načítanie nie je povolené"; "zatiaľ sme scrapovanie neskúšali; môže pribudnúť v budúcej verzii";
-"stav scrapovania nie je zaznamenaný"
-_Avoid_: not tracked; nesledujeme
+A roaster whose shop we read. The others are on the map only; their note says whether the shop doesn't allow price tracking, we haven't tried yet, or the reason isn't recorded. Visitors never read "scrape".
+_Slovak_: "obchod nepovoľuje sledovanie cien"; "sledovanie cien sme zatiaľ neskúšali; môže pribudnúť neskôr";
+"bez sledovania cien; dôvod nie je zaznamenaný"
+As a badge on the homepage: "Prices tracked" or "Not tracked yet".
+_Slovak_: "Ceny sledujeme"; "Zatiaľ nesledujeme"
+_Avoid_: elsewhere, not tracked; nesledujeme
 
 ### The coffee and who sells it
 

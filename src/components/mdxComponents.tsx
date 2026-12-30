@@ -13,7 +13,8 @@ export const mdxComponents = {
   table: (props: React.ComponentProps<'table'>) => (
     <Table containerClassName="my-6 rounded-xl border bg-card" {...props} />
   ),
-  thead: (props: React.ComponentProps<'thead'>) => <TableHeader className="bg-muted" {...props} />,
+  // Markdown can't leave the header row out, only empty.
+  thead: (props: React.ComponentProps<'thead'>) => <TableHeader className="bg-muted not-has-[th:not(:empty)]:hidden" {...props} />,
   tbody: TableBody,
   tr: TableRow,
   th: (props: React.ComponentProps<'th'>) => <TableHead className="px-4" {...props} />,

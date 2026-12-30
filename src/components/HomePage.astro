@@ -1,12 +1,11 @@
 ---
 // The homepage, both languages (src/pages/index.astro, src/pages/sk/index.astro).
 import Layout from '../layouts/Layout.astro';
-import { TextLink } from './TextLink';
-import HomeHero from './HomeHero.astro';
+import HomeCarousel from './HomeCarousel.astro';
+import HomeFaq, { type Question } from './HomeFaq';
 import PriceSigns from './PriceSigns.astro';
-import RidgeWalk from './RidgeWalk';
-import { coffeesByPrice, isBag, per100g, safeUrl } from '../lib/coffees';
-import OriginList from './OriginList.astro';
+import RoasterWall from './RoasterWall.astro';
+import { RECIPES } from '../lib/recipes';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
@@ -20,82 +19,118 @@ const T = {
     title: 'Compare Slovak specialty coffee',
     description:
       'Compare specialty coffee from Slovak roasters by price per 100 g, origin and process, then buy straight from the roaster.',
-    origins: 'Where it grows',
-    originsNote: 'Coffees in stock, by country of origin.',
-    guides: 'New to specialty coffee?',
-    guidesBody: 'Start with how you brew. Each guide gives you the dose, grind and time.',
-    ai: 'Or let the AI picker suggest one',
-    how: 'Nobody pays to be listed',
-    howBody:
-      'A script reads each roaster’s shop, aiming for once a day. When a price can’t be confirmed, the table says so. You always buy from the roaster, never from us.',
-    about: 'How the data is collected',
-    week: 'What changed this week',
+    faq: 'What else you’ll find here',
   },
   sk: {
     title: 'Porovnanie slovenskej výberovej kávy',
     description:
       'Porovnajte výberovú kávu slovenských pražiarní podľa ceny za 100 g, pôvodu a spracovania a kúpte ju priamo u pražiarne.',
-    origins: 'Kde rastie',
-    originsNote: 'Kávy v ponuke podľa krajiny pôvodu.',
-    guides: 'Začínate s výberovou kávou?',
-    guidesBody: 'Začnite tým, ako si kávu pripravujete. Každý návod uvádza dávku, mletie aj čas.',
-    ai: 'Alebo si nechajte poradiť od AI',
-    how: 'Za zaradenie nikto neplatí',
-    howBody:
-      'Skript číta e-shopy pražiarní, spravidla raz denne. Keď sa cena nedá overiť, tabuľka to uvedie. Kupujete vždy od pražiarne, nikdy nie od nás.',
-    about: 'Ako zbierame dáta',
-    week: 'Čo sa zmenilo tento týždeň',
+    faq: 'Čo ešte tu nájdete',
   },
 }[lang];
 
-const brews = [
-  { label: 'V60', href: 'v60' },
-  { label: 'Aeropress', href: 'aeropress' },
-  { label: 'French Press', href: 'french-press' },
-  { label: 'Cold brew', href: 'cold-brew' },
-];
-// Bags of beans only: a capsule's price per 100 g isn't comparable.
-const ridge = coffeesByPrice()
-  .filter(isBag)
-  // One step per coffee, even when it is sold in both roasts.
-  .filter((r, i, all) => all.findIndex((o) => o.url === r.url) === i)
-  .map((r) => ({
-    name: r.name,
-    url: safeUrl(r.url),
-    roaster: r.roaster,
-    price: r.price,
-    weight: r.weight_g,
-    per100g: per100g(r),
-  }));
+// Short answers from our own guides, each with a link to the whole one.
+const v60 = RECIPES.v60;
+const [, grams, water] = v60.servings.rows[1];
+const QUESTIONS: Record<Lang, (Omit<Question, 'link'> & { link: string; to: string })[]> = {
+  en: [
+    {
+      q: 'How do I brew filter coffee?',
+      a: `For two cups on a V60, take ${grams} g of coffee ground ${v60.grindLabel.en} and ${water} g of water at ${v60.temp}. Wet the coffee with twice its weight in water, wait 45 seconds, then pour the rest slowly in circles. It should be through in ${v60.time} minutes.`,
+      link: 'The V60 recipe with a timer',
+      to: '/brew-methods/v60/',
+    },
+    {
+      q: 'Which coffee should I buy?',
+      a: 'For a V60, Aeropress or French press take a filter roast; for a machine or a moka pot an espresso roast. If you like acidity, try a washed coffee from Kenya or Ethiopia. If not, a medium roast from Brazil.',
+      link: 'How to choose a coffee',
+      to: '/knowledge/choosing/',
+    },
+    {
+      q: 'Why does my coffee taste sour or bitter?',
+      a: 'Sour means the water took too little from the coffee: grind finer, use hotter water or brew longer. Bitter means it took too much: do the opposite. Change one thing at a time.',
+      link: 'Brewing basics',
+      to: '/knowledge/brewing/',
+    },
+    {
+      q: 'How long does coffee stay fresh?',
+      a: 'Filter roasts are best from 5 to 14 days after roasting, espresso roasts from 7 to 14 days, and both stay good for 6 to 8 weeks. Keep the bag closed in a cupboard, not in the fridge.',
+      link: 'Freshness and storage',
+      to: '/knowledge/freshness/',
+    },
+    {
+      q: 'What do washed, natural and honey mean?',
+      a: 'They say how the fruit came off the bean. Washed coffees are clear and bright, naturals sweeter and fruitier, and honey sits in between. There is no honey in it.',
+      link: 'Processing explained',
+      to: '/knowledge/processing/',
+    },
+    {
+      q: 'How do I compare prices when every bag is a different size?',
+      a: 'By the price per 100 g, which is how our table is sorted. At €5 per 100 g, a cup from 15 g of coffee costs €0.75.',
+      link: 'All coffees by price per 100 g',
+      to: '/coffees/',
+    },
+    {
+      q: 'Where do the prices come from, and who pays you?',
+      a: 'A script reads each roaster’s shop, aiming for once a day. When a price can’t be confirmed, the table says so. Nobody pays to be listed, and you always buy from the roaster, never from us.',
+      link: 'How the data is collected',
+      to: '/about-data/',
+    },
+  ],
+  sk: [
+    {
+      q: 'Ako si pripraviť filtrovanú kávu?',
+      a: `Na dve šálky cez V60 si vezmite ${grams} g kávy, mletie ${v60.grindLabel.sk}, a ${water} g vody s teplotou ${v60.temp}. Kávu zalejte dvojnásobkom jej hmotnosti vody, počkajte 45 sekúnd a zvyšok pomaly dolejte krúživým pohybom. Pretiecť má za ${v60.time} minúty.`,
+      link: 'Recept na V60 s časovačom',
+      to: '/brew-methods/v60/',
+    },
+    {
+      q: 'Akú kávu si mám kúpiť?',
+      a: 'Na V60, Aeropress či French press si vezmite kávu na filter, do kávovaru alebo moka kanvičky kávu na espresso. Ak máte radi aciditu, skúste premytú kávu z Kene alebo Etiópie. Ak nie, stredne praženú z Brazílie.',
+      link: 'Ako vybrať kávu',
+      to: '/knowledge/choosing/',
+    },
+    {
+      q: 'Prečo je moja káva kyslá alebo horká?',
+      a: 'Kyslá znamená, že sa z kávy rozpustilo málo: meľte jemnejšie, použite teplejšiu vodu alebo lúhujte dlhšie. Horká znamená, že priveľa: urobte opak. Meňte vždy len jednu vec.',
+      link: 'Základy prípravy',
+      to: '/knowledge/brewing/',
+    },
+    {
+      q: 'Ako dlho je káva čerstvá?',
+      a: 'Káva na filter je najlepšia od 5 až 14 dní po pražení, káva na espresso od 7 až 14 dní a obe vydržia dobré 6 až 8 týždňov. Vrecko nechajte zatvorené v skrinke, nie v chladničke.',
+      link: 'Čerstvosť a skladovanie',
+      to: '/knowledge/freshness/',
+    },
+    {
+      q: 'Čo znamená premytá, naturálna a honey?',
+      a: 'Hovorí to, ako sa zo zrnka odstránilo ovocie. Premyté kávy sú čisté a svieže, naturálne sladšie a ovocnejšie a honey je niekde medzi nimi. Med v nej nie je.',
+      link: 'Viac o spracovaní',
+      to: '/knowledge/processing/',
+    },
+    {
+      q: 'Ako porovnať ceny, keď má každé balenie inú veľkosť?',
+      a: 'Podľa ceny za 100 g. Tak je zoradená aj naša tabuľka. Pri cene 5 € za 100 g vyjde šálka z 15 g kávy na 0,75 €.',
+      link: 'Všetky kávy podľa ceny za 100 g',
+      to: '/coffees/',
+    },
+    {
+      q: 'Odkiaľ sú ceny a kto vám platí?',
+      a: 'Skript číta e-shopy pražiarní, spravidla raz denne. Keď sa cena nedá overiť, tabuľka to uvedie. Za zaradenie nikto neplatí a kupujete vždy od pražiarne, nikdy nie od nás.',
+      link: 'Ako zbierame dáta',
+      to: '/about-data/',
+    },
+  ],
+};
+const questions = QUESTIONS[lang].map(({ to, link, ...rest }) => ({ ...rest, link: { label: link, href: `${root}${to}` } }));
 ---
 
 <Layout title={T.title} description={T.description}>
-  <HomeHero lang={lang} />
-  <RidgeWalk client:visible lang={lang} coffees={ridge} />
+  <HomeCarousel lang={lang} />
+  <RoasterWall lang={lang} />
   <PriceSigns lang={lang} />
-
-  <section class="mt-16 lg:mt-24" aria-labelledby="origins-heading">
-    <h2 id="origins-heading" class="m-0">{T.origins}</h2>
-    <p class="mt-2 mb-6 text-muted-foreground">{T.originsNote}</p>
-    <OriginList lang={lang} />
+  <section class="mt-16 lg:mt-24" aria-labelledby="faq-heading">
+    <h2 id="faq-heading" class="mt-0 mb-6">{T.faq}</h2>
+    <HomeFaq client:visible questions={questions} />
   </section>
-
-  <div class="mt-16 grid gap-12 md:grid-cols-2 lg:mt-24">
-    <section aria-labelledby="guides-heading">
-      <h2 id="guides-heading" class="m-0">{T.guides}</h2>
-      <p class="mt-4 mb-4 max-w-[48ch]">{T.guidesBody}</p>
-      <ul class="m-0 mb-4 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
-        {brews.map((b) => <li><TextLink href={`${root}/brew-methods/${b.href}/`} className="font-medium">{b.label}</TextLink></li>)}
-      </ul>
-      <TextLink href={`${root}/ai-coffee/`} className="font-medium">{T.ai}</TextLink>
-    </section>
-    <section aria-labelledby="how-heading">
-      <h2 id="how-heading" class="m-0">{T.how}</h2>
-      <p class="mt-4 mb-4 max-w-[48ch]">{T.howBody}</p>
-      <p class="m-0 flex flex-wrap gap-x-6 gap-y-2">
-        <TextLink href={`${root}/about-data/`} className="font-medium">{T.about}</TextLink>
-        <TextLink href={`${root}/this-week/`} className="font-medium">{T.week}</TextLink>
-      </p>
-    </section>
-  </div>
 </Layout>

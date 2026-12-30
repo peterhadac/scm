@@ -53,7 +53,7 @@ const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
 
 type View = Parameters<typeof visibleCoffees>[1];
 const show = (rows: TableRowData[], view: Partial<View> = {}, lang: Lang = 'en') =>
-  visibleCoffees(rows, { query: '', filters: NO_FILTERS, limit: null, sort: { key: 'per100g', dir: 'asc' }, ...view }, lang);
+  visibleCoffees(rows, { query: '', filters: NO_FILTERS, floor: null, limit: null, sort: { key: 'per100g', dir: 'asc' }, ...view }, lang);
 const urls = (rows: TableRowData[], view?: Partial<View>, lang?: Lang) => show(rows, view, lang).map((c) => c.url);
 
 test('packs arrive in the browser unchanged, with what it can work out itself', () => {
@@ -220,14 +220,23 @@ test('a price is stale after three weeks, or when it missed the last update of a
 
 test('a filtered table survives the trip through its address', () => {
   const rows = [pack('a', { roaster: 'Pražiareň Rýdze' }), pack('b', { origin: 'Peru' })];
-  const view = { query: 'geša & co', filters: { ...NO_FILTERS, roaster: ['Pražiareň Rýdze'], origin: ['Kenya', 'Peru'] }, limit: 6.5 };
+  const view = { query: 'geša & co', filters: { ...NO_FILTERS, roaster: ['Pražiareň Rýdze'], origin: ['Kenya', 'Peru'] }, floor: 2, limit: 6.5 };
   expect(viewFromSearch(searchFromView(view), rows)).toEqual(view);
-  expect(searchFromView({ query: ' ', filters: NO_FILTERS, limit: null })).toBe('');
+  expect(searchFromView({ query: ' ', filters: NO_FILTERS, floor: null, limit: null })).toBe('');
   // Someone else's parameters stay, old filters don't.
-  expect(searchFromView({ query: '', filters: NO_FILTERS, limit: null }, '?utm_source=x&roaster=Old')).toBe('?utm_source=x');
+  expect(searchFromView({ query: '', filters: NO_FILTERS, floor: null, limit: null }, '?utm_source=x&roaster=Old')).toBe('?utm_source=x');
 });
 
 test('an address with unknown or broken values filters by nothing', () => {
-  expect(viewFromSearch('?roaster=Closed&process=&max=abc', [pack('a')])).toEqual({ query: '', filters: NO_FILTERS, limit: null });
-  expect(viewFromSearch('?max=-1', [pack('a')]).limit).toBeNull();
+  expect(viewFromSearch('?roaster=Closed&process=&max=abc', [pack('a')])).toEqual({ query: '', filters: NO_FILTERS, floor: null, limit: null });
+  expect(viewFromSearch('?min=8&max=5', [pack('a')])).toMatchObject({ floor: 5, limit: 8 });
+  expect(viewFromSearch('?max=-1&min=x', [pack('a')])).toMatchObject({ floor: null, limit: null });
+});
+
+test('the search matches every word in the name, the roaster or the country', () => {
+  const rows = [pack('a', { name: 'Žltý Bourbon', roaster: 'Goriffee', origin: 'Kenya', originLabel: 'Keňa' }), pack('b', { name: 'Kenya look-alike', roaster: 'Other', origin: 'Peru', originLabel: 'Peru' })];
+  expect(urls(rows, { query: 'zlty goriffee' })).toEqual(['a']);
+  expect(urls(rows, { query: 'keňa' })).toEqual(['a']);
+  expect(urls(rows, { query: ' kenya ' }).sort()).toEqual(['a', 'b']);
+  expect(urls(rows, { query: 'goriffee peru' })).toEqual([]);
 });

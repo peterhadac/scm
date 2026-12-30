@@ -1,7 +1,7 @@
 // The coffee table's rules, without its UI: what one row is, which rows match
 // the filters, their order, and when a price is too old to trust. Used by
 // CoffeeTableIsland.tsx in the browser; tested in unit/coffeeTable.spec.ts.
-import { fold } from './fold';
+import { matchWords } from './fold';
 import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, type Lang } from './i18n';
 
 // One pack of one coffee, as the page sends it.
@@ -132,10 +132,12 @@ export type Filters = Record<FilterKey, string[]>;
 
 export const NO_FILTERS: Filters = { roaster: [], origin: [], process: [], roast: [] };
 
-// What the address can hold: ?roaster=Goriffee&origin=Kenya&origin=Peru&q=geisha&max=6
+// What the address can hold: ?roaster=Goriffee&origin=Kenya&origin=Peru&q=geisha&min=3&max=6
 export interface UrlView {
   query: string;
   filters: Filters;
+  // The least and the most to pay per 100 g; null = no limit.
+  floor: number | null;
   limit: number | null;
 }
 const FILTER_KEYS = Object.keys(NO_FILTERS) as FilterKey[];
@@ -144,7 +146,13 @@ const FILTER_KEYS = Object.keys(NO_FILTERS) as FilterKey[];
 // rather than an empty table.
 export function viewFromSearch(search: string, rows: TableRowData[]): UrlView {
   const params = new URLSearchParams(search);
-  const max = Number(params.get('max'));
+  const price = (name: string) => {
+    const value = Number(params.get(name));
+    return value > 0 && Number.isFinite(value) ? value : null;
+  };
+  // Given the wrong way round, the two still mean the same range.
+  const [floor, limit] = [price('min'), price('max')];
+  const swap = floor !== null && limit !== null && floor > limit;
   return {
     query: params.get('q') ?? '',
     filters: Object.fromEntries(
@@ -153,16 +161,18 @@ export function viewFromSearch(search: string, rows: TableRowData[]): UrlView {
         return [key, [...new Set(params.getAll(key))].filter((v) => v && values.has(v))];
       }),
     ) as Filters,
-    limit: max > 0 && Number.isFinite(max) ? max : null,
+    floor: swap ? limit : floor,
+    limit: swap ? floor : limit,
   };
 }
 
 // `search` with this view in it. Other parameters stay as they are.
-export function searchFromView({ query, filters, limit }: UrlView, search = ''): string {
+export function searchFromView({ query, filters, floor, limit }: UrlView, search = ''): string {
   const params = new URLSearchParams(search);
-  for (const key of ['q', 'max', ...FILTER_KEYS]) params.delete(key);
+  for (const key of ['q', 'min', 'max', ...FILTER_KEYS]) params.delete(key);
   if (query.trim()) params.set('q', query.trim());
   for (const key of FILTER_KEYS) for (const value of filters[key]) params.append(key, value);
+  if (floor !== null) params.set('min', String(floor));
   if (limit !== null) params.set('max', String(limit));
   return params.size ? `?${params}` : '';
 }
@@ -222,27 +232,23 @@ export function uniqueOptions(rows: TableRowData[], key: 'roaster' | 'origin' | 
 // The table's rows: the coffees with a pack that matches, in order.
 export function visibleCoffees(
   rows: TableRowData[],
-  { query, filters, limit, sort }: {
-    query: string;
-    filters: Filters;
-    // The most to pay per 100 g; null = no limit.
-    limit: number | null;
+  { query, filters, floor, limit, sort }: UrlView & {
     sort: { key: SortKey; dir: 'asc' | 'desc' };
   },
   lang: Lang,
 ): CoffeeGroup[] {
-  const q = fold(query.trim());
   const matched = rows.filter(
     (r) =>
-      (!q || fold(`${r.name} ${r.roaster}`).includes(q)) &&
+      matchWords('', query.trim(), [r.name, r.roaster, r.originLabel ?? '', r.origin]) &&
       allows(filters.roaster, r.roaster) &&
       allows(filters.origin, r.origin) &&
       allows(filters.process, r.process) &&
       allows(filters.roast, r.roast),
   );
-  // The limit applies to the coffee's cheapest pack, so its options stay
-  // complete. An unclear price can't be shown to be within the limit.
-  const coffees = groupByCoffee(matched).filter((c) => limit === null || trustedPer100g(c) <= limit);
+  // The limits apply to the coffee's cheapest pack, so its options stay
+  // complete. An unclear price (Infinity) can't be shown to be within them.
+  const within = (price: number) => price >= (floor ?? 0) && price <= (limit ?? Number.MAX_VALUE);
+  const coffees = groupByCoffee(matched).filter((c) => (floor === null && limit === null) || within(trustedPer100g(c)));
   const factor = sort.dir === 'asc' ? 1 : -1;
   return coffees.sort((a, b) => {
     const va = sortValue(a, sort.key);

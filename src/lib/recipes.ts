@@ -250,14 +250,14 @@ export const RECIPES: Record<string, Recipe> = {
         'Pour all {500} g of water, steep 4 minutes.',
         'Stir the crust, scoop off the foam and floating grounds.',
         'Rest another 5–8 minutes so fines settle.',
-        'Press the plunger only to the surface — don\'t plunge through — and pour gently.',
+        'Press the plunger only to the surface, don\'t plunge through, and pour gently.',
       ],
       sk: [
         'Nasypte do french pressu {coffee} g kávy.',
         'Zalejte všetkých {500} g vody a lúhujte 4 minúty.',
         'Premiešajte kôrku a zoberte penu s plávajúcimi časticami.',
         'Nechajte ešte 5–8 minút odstáť, aby jemné častice klesli.',
-        'Piest zatlačte len po hladinu — nepretláčajte — a nalievajte opatrne.',
+        'Piest zatlačte len po hladinu, nepretláčajte ho a nalievajte opatrne.',
       ],
     },
     times: {

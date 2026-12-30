@@ -35,7 +35,7 @@ function isThisPeriodsPost(post: SentPost, cadence: string, now: Date): boolean 
   const mayBeLive = !['draft', 'failed'].includes(post.status) || post.postPlatforms?.some((p) => p.status === 'unconfirmed');
   if (!mayBeLive || Date.parse(post.publishedAt ?? post.scheduledAt ?? post.createdAt) < periodStart(cadence, now)) return false;
   // Better no post than two.
-  if (!post.mediaFiles?.every((f) => typeof f?.fileName === 'string')) {
+  if (!post.mediaFiles?.length || !post.mediaFiles.every((f) => typeof f?.fileName === 'string')) {
     throw new Error(`BulkPublish doesn't name the pictures of post ${post.id}, so it can't be told whether it is this one`);
   }
   return post.mediaFiles.some((f) => f.fileName.startsWith(`${cadence}-`));

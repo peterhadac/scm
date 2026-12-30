@@ -72,6 +72,7 @@ test('makes one post a week or month, however the last one was sent', async () =
   // A post it can't recognise stops it.
   await expect(made({ ...monday, mediaFiles: [12, 13] })).rejects.toThrow("doesn't name the pictures");
   await expect(made({ ...monday, mediaFiles: undefined })).rejects.toThrow("doesn't name the pictures");
+  await expect(made({ ...monday, mediaFiles: [] })).rejects.toThrow("doesn't name the pictures");
 });
 
 test('a late job still posts in the future', () => {

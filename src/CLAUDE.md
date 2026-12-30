@@ -94,7 +94,8 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 - **Data is read at build time**, straight from `data/products.yaml` and `roasters.yaml`. There is
   no generated JSON in between, and a new scrape shows only after a rebuild.
 - **Home:** `HomeCarousel.astro` (a scroller that snaps, plus a small script; five slides, and the week's
-  only when a price moved), `RoasterWall.astro`, the price signs, `HomeFaq.tsx`.
+  only when a price moved; the pictures in `public/carousel/` are drawn by `pnpm carousel` from the three.js
+  scenes in `scripts/carousel.html`), `RoasterWall.astro`, the price signs, `HomeFaq.tsx`.
   `PriceSigns.astro` is plain plates until you scroll near; then `lib/signpostScene.ts` (three.js) draws the
   hiking post, and the same links lie over its plates as clear panes.
   `lib/featuredRoasters.ts` lists the roasters the owner chose; their logos are in `public/logos/`, and

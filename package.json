@@ -11,6 +11,7 @@
     "lint:yaml": "uv run --project scraper yamllint -c .yamllint .github data roasters.yaml roasters.schema.yaml other-roasters.yaml",
     "share-images": "playwright test -c scripts/share-images.config.ts share-images.ts",
     "drawings": "playwright test -c scripts/share-images.config.ts drawings.ts",
+    "carousel": "playwright test -c scripts/share-images.config.ts carousel.ts",
     "instagram:weekly": "playwright test -c scripts/share-images.config.ts instagram.ts -g weekly",
     "instagram:monthly": "playwright test -c scripts/share-images.config.ts instagram.ts -g monthly",
     "test": "uv run --directory scraper pytest",

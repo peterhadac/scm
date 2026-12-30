@@ -28,9 +28,7 @@ _Avoid_: Failed product, broken product
 A roaster whose shop we read. The others are on the map only; their note says whether the shop doesn't allow price tracking, we haven't tried yet, or the reason isn't recorded. Visitors never read "scrape".
 _Slovak_: "obchod nepovoľuje sledovanie cien"; "sledovanie cien sme zatiaľ neskúšali; môže pribudnúť neskôr";
 "bez sledovania cien; dôvod nie je zaznamenaný"
-As a badge on the homepage: "Prices tracked" or "Not tracked yet".
-_Slovak_: "Ceny sledujeme"; "Zatiaľ nesledujeme"
-_Avoid_: elsewhere, not tracked; nesledujeme
+_Avoid_: not tracked; nesledujeme
 
 ### The coffee and who sells it
 

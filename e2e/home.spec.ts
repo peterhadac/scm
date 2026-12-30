@@ -37,12 +37,12 @@ test('the carousel changes slides by itself until told to stop', async ({ page }
   await expect(carousel.locator('[role="group"]:not([inert]) :is(h1, h2)')).toHaveText(['A V60 recipe for your coffee']);
 });
 
-test('the roasteries say whether we track them, and lead to their coffees or their shop', async ({ page }) => {
+test('the roasteries are ones we track, and lead to their coffees', async ({ page }) => {
   await page.goto('/');
   const list = page.getByRole('region', { name: 'Roasters' });
   // The copies that close the loop are only for the eye.
-  await expect(list.getByRole('listitem')).toHaveCount(15);
-  await expect(list.locator('li')).toHaveCount(30);
+  await expect(list.getByRole('listitem')).toHaveCount(12);
+  await expect(list.locator('li')).toHaveCount(24);
   // It drifts by itself, until told to stop.
   const track = list.locator('[data-drift]');
   const left = () => track.evaluate((el) => el.scrollLeft);
@@ -54,8 +54,7 @@ test('the roasteries say whether we track them, and lead to their coffees or the
   const stopped = await left();
   await page.waitForTimeout(400);
   expect(await left()).toBe(stopped);
-  await expect(list.getByRole('link', { name: /Surfin Bird Not tracked yet/ })).toHaveAttribute('href', 'https://surfinbird.coffee/');
-  await list.getByRole('link', { name: /Goriffee Prices tracked/ }).click();
+  await list.getByRole('link', { name: 'Goriffee' }).click();
   await expect(page).toHaveURL(/\/coffees\/\?roaster=Goriffee$/);
 });
 

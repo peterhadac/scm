@@ -23,9 +23,8 @@ test('coffee table with an active filter at 1440px', async ({ page }) => {
   await openTable(page, 1440, 900);
   const initialCount = await page.locator('#result-count').innerText();
   await page.locator('#filter-origin').click();
-  const options = page.locator('[data-slot="popover-content"][data-state="open"] [role="option"]');
-  await expect(options.first()).toBeVisible();
-  await options.first().click();
+  // By name: which origin comes first changes with the day's data.
+  await page.locator('[data-slot="popover-content"][data-state="open"]').getByRole('option', { name: /^Blend/ }).click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#result-count')).not.toHaveText(initialCount);
   await expect(page).toHaveScreenshot('coffee-table-active-filter-desktop.png', {

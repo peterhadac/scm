@@ -124,4 +124,4 @@ Never animated: focus rings, table rows while filtering, content on first load (
 
 ## Spacing Grid
 
-All spacing is a multiple of **8 px**, with 4 px for micro gaps: `4 8 16 24 32 48 64 96 px`.
+All spacing is a multiple of **8 px**, with 4 px for micro gaps: `4 8 16 24 32 48 64 96 px`. Between two sections of a page there are 48 px, and 32 px above and below the edge of the footer. More than that reads as unused space; only the steps of a recipe are further apart, because scrolling draws them.

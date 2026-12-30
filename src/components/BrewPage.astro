@@ -141,7 +141,7 @@ const beanScales = [
     )
   }
 
-  <section class="full-bleed mt-16 bg-spruce py-12 text-white dark:bg-muted" aria-labelledby="grind">
+  <section class="full-bleed mt-12 bg-spruce py-8 text-white dark:bg-muted" aria-labelledby="grind">
     <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-4 px-4 sm:px-6">
       <h2 id="grind" class="m-0">{T.grind}: {recipe.grindLabel[lang]}</h2>
       <dl class="m-0 flex flex-wrap gap-x-10 gap-y-2">
@@ -172,7 +172,7 @@ const beanScales = [
     </div>
   </section>
 
-  <section class="mt-16" aria-labelledby="amounts">
+  <section class="mt-12" aria-labelledby="amounts">
     <h2 id="amounts" class="m-0">{T.amounts}</h2>
     <p class="mt-3 mb-6 max-w-[60ch] text-muted-foreground">{recipe.note[lang]}</p>
     <Table>
@@ -204,7 +204,7 @@ const beanScales = [
     </Table>
   </section>
 
-  <nav class="mt-16 flex flex-wrap items-center gap-x-8 gap-y-4" aria-label={T.others}>
+  <nav class="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4" aria-label={T.others}>
     <Signpost href={`${root}/coffees/filter/`}>{T.buy}</Signpost>
     {
       Object.entries(RECIPES)

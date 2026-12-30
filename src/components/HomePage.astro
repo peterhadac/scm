@@ -129,7 +129,7 @@ const questions = QUESTIONS[lang].map(({ to, link, ...rest }) => ({ ...rest, lin
   <HomeCarousel lang={lang} />
   <RoasterWall lang={lang} />
   <PriceSigns lang={lang} />
-  <section class="mt-16 lg:mt-24" aria-labelledby="faq-heading">
+  <section class="mt-12" aria-labelledby="faq-heading">
     <h2 id="faq-heading" class="mt-0 mb-6">{T.faq}</h2>
     <HomeFaq client:visible questions={questions} />
   </section>

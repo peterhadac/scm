@@ -5,6 +5,7 @@ import { Map, MapControls, MapMarker, useMap } from '@/components/ui/map';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { UI, type Lang } from '@/lib/i18n';
 import type { CityMarker } from '@/lib/mapData';
+import { darkMapPaint } from '@/lib/mapPaint';
 import { gather, spread } from '@/lib/spread';
 import { RoasterName } from './RoasterName';
 
@@ -71,7 +72,17 @@ function CountryOutline({ country }: { country: Geometry }) {
   // Runs again after a theme switch, which drops every layer.
   React.useEffect(() => {
     if (!isLoaded) return;
-    const color = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim();
+    const theme = getComputedStyle(document.documentElement);
+    const role = (name: string) => theme.getPropertyValue(name).trim();
+    const color = role('--foreground');
+    if (theme.colorScheme === 'dark') {
+      for (const layer of map.getStyle().layers) {
+        for (const [property, value] of darkMapPaint(layer, role)) {
+          const [, name, to] = [layer.id, property, value] as Parameters<typeof map.setPaintProperty>;
+          map.setPaintProperty(layer.id, name, to);
+        }
+      }
+    }
     map.addSource('country', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: country } });
     map.addLayer({ id: 'country-fill', type: 'fill', source: 'country', paint: { 'fill-color': color, 'fill-opacity': 0.08 } });
     map.addLayer({ id: 'country-line', type: 'line', source: 'country', paint: { 'line-color': color, 'line-width': 2 } });

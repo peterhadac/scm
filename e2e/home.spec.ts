@@ -15,11 +15,15 @@ test('the carousel turns with its arrows and dots, and stops turning by itself',
   // Around the end.
   await carousel.getByRole('button', { name: 'Previous slide' }).click();
   await expect(heading).toHaveText(['Let your AI pick a coffee']);
+  // At rest first: Playwright scrolls to what it clicks, which turns a moving carousel back.
+  await expect.poll(() => carousel.locator('[data-track]').evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThan(1);
   await carousel.locator('[role="group"]:not([inert])').getByRole('link').click();
   await expect(page).toHaveURL(/\/ai-coffee\/$/);
 });
 
 test('the carousel changes slides by itself until told to stop', async ({ page }) => {
+  // The fake clock would ask the moving backgrounds for hundreds of frames at once, and they hold up the page.
+  await page.route(/MapRadar|RecipeRings|WeekRays|SlideGalaxy/, (route) => route.abort());
   await page.clock.install();
   await page.goto('/');
   const carousel = page.getByRole('region', { name: 'What you can do here' });
@@ -35,6 +39,53 @@ test('the carousel changes slides by itself until told to stop', async ({ page }
   await page.mouse.move(0, 0);
   await page.clock.runFor(8000);
   await expect(carousel.locator('[role="group"]:not([inert]) :is(h1, h2)')).toHaveText(['A V60 recipe for your coffee']);
+});
+
+// The AI slide is the last, one step back from the first; the week's isn't there every week.
+for (const [name, button, rests] of [['radar', 'Go to slide 2', 7500], ['rings', 'Go to slide 3', 5000], ['stars', 'Previous slide', 5000]] as const) {
+  test(`the ${name} on a slide move when it comes, then rest`, async ({ page }) => {
+    await page.goto('/');
+    const carousel = page.getByRole('region', { name: 'What you can do here' });
+    await carousel.getByRole('button', { name: button }).click();
+    const drawing = carousel.locator('[role="group"]:not([inert]) astro-island canvas');
+    await expect(drawing).toBeVisible();
+    await page.mouse.move(0, 0);
+    const picture = async () => (await drawing.screenshot()).toString('base64');
+    const before = await picture();
+    await expect.poll(picture).not.toBe(before);
+    await page.waitForTimeout(rests + 1500);
+    const still = await picture();
+    await page.waitForTimeout(400);
+    expect(await picture()).toBe(still);
+  });
+}
+
+test('the pause button stops the radar', async ({ page }) => {
+  await page.goto('/');
+  const carousel = page.getByRole('region', { name: 'What you can do here' });
+  await carousel.getByRole('button', { name: 'Stop changing slides' }).click();
+  await carousel.getByRole('button', { name: 'Go to slide 2' }).click();
+  const drawing = carousel.locator('[role="group"]:not([inert]) astro-island canvas');
+  await expect(drawing).toBeVisible();
+  await page.mouse.move(0, 0);
+  const picture = async () => (await drawing.screenshot()).toString('base64');
+  // Its rings are still drawn, for about 2 seconds; the sweep never starts.
+  await page.waitForTimeout(3500);
+  const still = await picture();
+  await page.waitForTimeout(400);
+  expect(await picture()).toBe(still);
+});
+
+test('the question to the AI is typed once, and is whole for screen readers', async ({ page }) => {
+  await page.goto('/');
+  const carousel = page.getByRole('region', { name: 'What you can do here' });
+  const letter = carousel.locator('.t-type > span').last();
+  await expect(letter).toHaveCSS('opacity', '0');
+  await carousel.getByRole('button', { name: 'Previous slide' }).click();
+  await expect(carousel.locator('.sr-only', { hasText: '“Something fruity for my V60. What’s the best value right now?”' })).toBeAttached();
+  await expect(letter).toHaveCSS('opacity', '1');
+  await carousel.getByRole('button', { name: 'Previous slide' }).click();
+  await expect(letter).toHaveCSS('opacity', '1');
 });
 
 test('the roasteries say whether we track them, and lead to their coffees or their shop', async ({ page }) => {

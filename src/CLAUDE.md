@@ -44,11 +44,14 @@ Rules for the Astro site. The data, workflows and test commands are in the root
   - DropdownMenu: only the parts we use, the tick after the label, and `asChild` items keep it.
   - Button: the shape, sizes and disabled state of Shugar's Button (21st.dev).
   - Accordion: closed answers stay in the HTML, hidden by `t-accordion`.
+  - `radar.tsx`, `magic-rings.tsx`, `light-rays.tsx` and `galaxy.tsx` (unedited) and `specular-button.tsx`
+    (adapted, a link) are from React Bits; keep their licence notes.
   - `map.tsx`, `comparison-table.tsx`, `status-badge.tsx` (all adapted from 21st.dev) and `sparkline.tsx` are not
     shadcn files.
 - **Static by default:** without a `client:*` directive a component renders to plain HTML and ships
-  no JS. Six islands hydrate: `SiteHeader` (every page), `CoffeeTableIsland`, `FilterRecipe`,
-  `RoasterMapIsland`, and, only once visible, `HomeFaq` and `BrewTimer`.
+  no JS. Ten islands hydrate: `SiteHeader` (every page), `CoffeeTableIsland`, `FilterRecipe`,
+  `RoasterMapIsland`, and, only once visible, `HomeFaq`, `BrewTimer` and the carousel's
+  `MapRadar`, `RecipeRings`, `WeekRays` and `SlideGalaxy`.
 - **`asChild` doesn't work in `.astro` files:** Astro wraps slotted children, so Radix `Slot` never
   reaches the `<a>` and the link silently loses its classes. Style the link with
   `class={cn(buttonVariants({...}), ...)}` instead. In `.tsx` files `asChild` is fine.

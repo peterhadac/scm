@@ -9,6 +9,13 @@
   initial-value: 0;
 }
 
+/* The whole euros of a price in cents (t-price). */
+@property --euros {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
 :root {
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-pop: cubic-bezier(0.34, 1.36, 0.64, 1);
@@ -102,6 +109,41 @@
 
   .t-count::after {
     content: counter(n);
+  }
+
+  /* The same for a price in cents, from the old one to the new, once its slide
+     in the carousel has been shown. Without a script no slide is inert. */
+  .t-price {
+    --n: var(--to);
+    /* Becomes a whole number by rounding, so half less rounds it down. */
+    --euros: calc(var(--n) / 100 - 0.5);
+    counter-reset: euros var(--euros) cents calc(var(--n) - 100 * var(--euros));
+  }
+
+  .t-price::after {
+    content: '€' counter(euros) '.' counter(cents, decimal-leading-zero);
+  }
+
+  .t-price:lang(sk)::after {
+    content: counter(euros) ',' counter(cents, decimal-leading-zero) '\a0€';
+  }
+
+  [inert]:not([data-shown]) .t-price {
+    --n: var(--from);
+  }
+
+  [data-shown] .t-price {
+    animation: t-price 1.5s 600ms var(--motion-ease) backwards;
+  }
+
+  /* A line typed letter by letter, once its slide has been shown. The letters
+     keep their room from the start, so nothing moves. */
+  [inert]:not([data-shown]) .t-type > span {
+    opacity: 0;
+  }
+
+  [data-shown] .t-type > span {
+    animation: t-type 1ms calc(600ms + var(--i) * 40ms) backwards;
   }
 
   /* Tabs sliding: the plate behind the category under the cursor. */
@@ -475,5 +517,17 @@
 @keyframes t-count {
   from {
     --n: 0;
+  }
+}
+
+@keyframes t-price {
+  from {
+    --n: var(--from);
+  }
+}
+
+@keyframes t-type {
+  from {
+    opacity: 0;
   }
 }

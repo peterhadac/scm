@@ -1,0 +1,81 @@
+name: Draw Instagram posts
+
+on:
+  # Early, from the previous day's scrape: GitHub starts scheduled runs hours late.
+  schedule:
+    - cron: '0 5 * * 1'   # weekly posts, on Mondays
+    - cron: '0 5 1 * *'   # monthly posts, on the 1st
+  workflow_dispatch:
+    inputs:
+      posts:
+        description: Which posts to draw
+        type: choice
+        options: [weekly, monthly]
+  pull_request:
+    paths:
+      - src/lib/instagram.ts
+      - scripts/fonts.ts
+      - scripts/instagram.ts
+      - scripts/share-images.config.ts
+      - .github/workflows/instagram.yml
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WEEKLY: ${{ github.event_name == 'pull_request' || inputs.posts == 'weekly' || github.event.schedule == '0 5 * * 1' }}
+      MONTHLY: ${{ github.event_name == 'pull_request' || inputs.posts == 'monthly' || github.event.schedule == '0 5 1 * *' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The monthly posts read last month's data from the git history.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          run_install: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      # --with-deps also installs the font with the flags.
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: env.WEEKLY == 'true'
+        run: pnpm instagram:weekly
+      - if: env.MONTHLY == 'true'
+        run: pnpm instagram:monthly
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instagram-posts
+          path: instagram/
+          if-no-files-found: error
+          retention-days: 90
+
+  # Same dedup pattern as pages.yml's alert-on-failure.
+  alert-on-failure:
+    needs: draw
+    # Not failure(): a job that hits its time limit ends as "cancelled".
+    if: always() && needs.draw.result != 'success' && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Instagram posts failing"
+          body="The scheduled Instagram posts could not be drawn. See the failed run: $RUN_URL"
+          existing=$(gh issue list --state open --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

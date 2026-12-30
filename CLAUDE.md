@@ -74,6 +74,10 @@ pnpm dev                       # local server with live reload
 pnpm test:unit                 # the logic in src/lib, in seconds
 pnpm build && pnpm test:e2e    # the built site in a browser
 
+# Instagram posts from today's data: pictures and captions in instagram/<date>/ (not committed)
+pnpm instagram:weekly          # filter and espresso prices, with the change in a week
+pnpm instagram:monthly         # origins and their prices, with the change in a month
+
 # The scraper tests also run before each push, if `pnpm install` has set the hook and scraper/.venv exists.
 # Before a PR: type check, unit tests, YAML lint, schema/scraper tests and build. Not e2e.
 pnpm check
@@ -97,6 +101,7 @@ pnpm check
 | `pages.yml` | Push to `main`, after a successful scrape, or by hand | Builds and deploys the site (Pages source in the repo settings: "GitHub Actions") |
 | `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
 | `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
+| `instagram.yml` | Mondays (prices) and the 1st of the month (origins), a PR that changes the posts, or by hand | Draws the Instagram posts, kept for 90 days as the run's artifacts. Nothing is posted |
 | `autorebase.yml` | A PR is merged into `main` | Rebases all open PRs targeting `main` |
 
 - **`main` takes only PRs** whose `site-build`, `scraper-tests` and `e2e` pass and that are up to date
@@ -113,7 +118,7 @@ pnpm check
   `e2e.yml` wait for the workflow named "Scrape coffee data" to finish. Rename it in all three files,
   or new data no longer reaches the site.
 - **Alerts are issues:** "Daily scrape failing" (closed by the next good run; a run GitHub never
-  started isn't reported), "Site deploy failing" and "E2E tests failing after scrape", next to the
+  started isn't reported), "Site deploy failing", "Instagram posts failing" and "E2E tests failing after scrape", next to the
   scraper's own ("Health and quality checks" in `scraper/CLAUDE.md`).
 
 ## Which roasters belong on the site

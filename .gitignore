@@ -27,6 +27,9 @@ venv/
 test-results/
 playwright-report/
 
+# Instagram posts, drawn by `pnpm instagram:weekly` and `:monthly`
+/instagram/
+
 # Worktrees (isolated dev branches)
 .worktrees/
 

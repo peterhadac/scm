@@ -13,7 +13,7 @@ const FEATURED: { name: string; logo?: string }[] = [
   { name: 'Suca Roastery', logo: 'suca-roastery' },
   { name: 'Verticcio', logo: 'verticcio' },
   { name: 'Grand Roastery', logo: 'grand-roastery' },
-  { name: 'Spojka Roastery' },
+  { name: 'Spojka Roastery', logo: 'spojka-roastery' },
   { name: 'Kaffa Roastery', logo: 'kaffa-roastery' },
   { name: 'Concept Coffee Roasters', logo: 'concept-coffee-roasters' },
   { name: 'Goriffee', logo: 'goriffee' },

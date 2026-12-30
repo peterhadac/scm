@@ -77,6 +77,7 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
 - Corners are nearly square (2-12 px). No pills.
 - The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere, through `Signpost.astro`. Plates are yellow; where one post points two ways, the lesser way is Clearing (`tone="muted"`), as for dearer coffees on This week.
 - Buttons (`ui/button.tsx`) follow Shugar's Button on 21st.dev, chosen by the owner: flat, 6 px corners, 32, 40 or 48 px high, solid grey when disabled. The colours are ours: yellow for the main action, a white or dark card with a border for the rest.
+- The homepage carousel's pictures (coffee bags, a V60, a cup with coffee cherries) are 3D drawings on a clear ground, never yellow. The bags carry no roaster's name.
 - Roasters' logos stand on white in both themes. Only on the homepage. The status badge beside them is used nowhere else.
 - Price history is drawn only where coffees are compared (`Sparkline`), never in the main table: it was removed there as noise.
 - Prefer rules between rows to boxes around them. The coffee table is the exception.

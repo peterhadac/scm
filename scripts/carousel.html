@@ -1,0 +1,266 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- The scenes behind the homepage carousel's pictures. carousel.ts opens this page and saves them. -->
+<script type="importmap">
+  { "imports": { "three": "/three/build/three.module.js", "three/": "/three/" } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+  const CREAM = '#efe9da';
+  const KRAFT = '#b98d5f';
+  const GREEN = '#3f7a63';
+  const SPRUCE = '#10291f';
+  const HILLS = '#2c5a48';
+  const COFFEE = '#2a1710';
+
+  // Always the same "random" numbers, so a second run draws the same pictures.
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const smooth = THREE.MathUtils.smoothstep;
+  const paint = (color, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.4, ...more });
+  const lathe = (points) => new THREE.LatheGeometry(new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(points.length * 10), 128);
+  const tube = (points, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), 80, r, 20);
+
+  function add(parent, geometry, material, at = [0, 0, 0]) {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(...at);
+    mesh.castShadow = mesh.receiveShadow = !material.transparent;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  // Moves every vertex of a geometry with `move`.
+  function shape(geometry, move) {
+    const p = geometry.getAttribute('position');
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      move(v.fromBufferAttribute(p, i));
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  // The bag's front: its weight above a mountain ridge.
+  function label(paper, ink, weight, ratio, middle) {
+    const c = document.createElement('canvas');
+    c.width = 800;
+    c.height = 800 * ratio;
+    const pen = c.getContext('2d');
+    pen.fillStyle = paper;
+    pen.fillRect(0, 0, c.width, c.height);
+    pen.fillStyle = HILLS;
+    const ridge = (points) => {
+      pen.beginPath();
+      pen.moveTo(0, c.height);
+      for (const [x, y] of points) pen.lineTo(x * 800, c.height * (1 - y));
+      pen.lineTo(800, c.height);
+      pen.fill();
+    };
+    pen.globalAlpha = 0.45;
+    ridge([[0, 0.24], [0.16, 0.33], [0.3, 0.26], [0.55, 0.42], [0.7, 0.32], [0.84, 0.37], [1, 0.27]]);
+    pen.globalAlpha = 1;
+    ridge([[0, 0.14], [0.2, 0.25], [0.34, 0.17], [0.46, 0.22], [0.72, 0.1], [0.9, 0.2], [1, 0.15]]);
+    pen.fillStyle = ink;
+    pen.font = '800 230px "Sofia Sans Extra Condensed"';
+    pen.textAlign = 'center';
+    pen.fillText(weight, 400, c.height * middle);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 16;
+    return map;
+  }
+
+  function bag(parent, { w, h, d, paper, ink, weight, middle = 0.53, x, z, turn }) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = turn;
+    parent.add(g);
+    const plain = paint(paper, { roughness: 0.62, side: THREE.DoubleSide });
+    const front = paint('#ffffff', { roughness: 0.62, map: label(paper, ink, weight, h / w, middle) });
+    const phase = random() * 9;
+    const body = shape(new THREE.BoxGeometry(w, h, d, 60, 90, 30).translate(0, h / 2, 0), (v) => {
+      const up = v.y / h;
+      const [across, deep] = [v.x / (w / 2), v.z / (d / 2)];
+      // Full below, pressed flat towards the seal.
+      const flat = smooth(up, 0.55, 0.93);
+      v.z *= 1 - 0.95 * flat;
+      // The coffee pushes the front out; the paper creases as it closes.
+      const belly = Math.sin(Math.PI * Math.min(1, up / 0.86)) * (1 - across ** 2);
+      const crease = Math.sin(across * 5 + up * 13 + phase) * Math.sin(up * 24 - across * 4) * smooth(up, 0.35, 0.7) * (1 - smooth(up, 0.86, 0.93));
+      v.z += Math.sign(deep) * Math.abs(deep) ** 2 * (belly * d * 0.13 + crease * d * 0.022);
+      // The gusset folds in at the sides.
+      v.x -= Math.sign(across) * Math.abs(across) ** 8 * (1 - Math.abs(deep)) * w * (0.03 + 0.13 * Math.sin(Math.PI * smooth(up, 0.35, 1)));
+      // Soft lower edges.
+      const low = 1 - smooth(up, 0, 0.05);
+      v.x *= 1 - low * 0.03;
+      v.z *= 1 - low * 0.06;
+    });
+    add(g, body, [plain, plain, plain, plain, front, plain]);
+    // The seal, pressed in ribs.
+    add(g, shape(new THREE.BoxGeometry(w, h * 0.05, d * 0.06, 4, 48, 1), (v) => (v.z += Math.sign(v.z) * Math.sin((v.y / h) * 900) * 0.006)), plain, [0, h * 0.965, 0]);
+    // The valve that lets the gas out.
+    const valve = add(g, new THREE.CylinderGeometry(0.1, 0.1, 0.03, 40), paint(ink), [0, h * 0.75, d * 0.37]);
+    valve.rotation.x = Math.PI / 2 - 0.3;
+  }
+
+  const beanShape = shape(new THREE.SphereGeometry(0.17, 40, 28), (v) => {
+    const groove = Math.exp(-((v.y + Math.sin(v.x * 16) * 0.012) ** 2) / 0.0005);
+    v.y *= 0.72;
+    v.z = v.z > 0 ? v.z * 0.36 - groove * 0.034 : v.z * 0.62;
+  });
+  // Beans lying on the table, none inside another or inside `keep` circles.
+  function beans(parent, count, [x0, x1, z0, z1], keep = []) {
+    const placed = [...keep];
+    for (let tries = 0; count > 0 && tries < 4000; tries++) {
+      const [x, z] = [x0 + random() * (x1 - x0), z0 + random() * (z1 - z0)];
+      if (placed.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + 0.16)) continue;
+      placed.push([x, z, 0.16]);
+      count--;
+      const color = new THREE.Color('#5a3420').lerp(new THREE.Color('#3a1f13'), random());
+      const bean = add(parent, beanShape, paint(color, { roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.4 }), [x, 0.09, z]);
+      bean.rotation.set((random() < 0.65 ? -1 : 1) * Math.PI / 2 + (random() - 0.5) * 0.5, (random() - 0.5) * 0.5, random() * 7);
+    }
+  }
+
+  const glass = () => paint('#ffffff', { transparent: true, opacity: 0.16, roughness: 0.03, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+  const ceramic = () => paint(CREAM, { roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.15, side: THREE.DoubleSide });
+
+  const SCENES = {
+    bags(root) {
+      bag(root, { w: 2.3, h: 4.5, d: 1.35, paper: GREEN, ink: CREAM, weight: '1 kg', middle: 0.43, x: 0.62, z: -0.9, turn: -0.12 });
+      bag(root, { w: 1.75, h: 3.2, d: 1.05, paper: KRAFT, ink: SPRUCE, weight: '500 g', x: -1.0, z: 0.45, turn: 0.28 });
+      bag(root, { w: 1.4, h: 2.35, d: 0.85, paper: CREAM, ink: SPRUCE, weight: '250 g', x: 1.05, z: 1.15, turn: -0.22 });
+      beans(root, 24, [-1.75, 1.75, 1.3, 2.7], [[-1.0, 0.45, 1.05], [0.95, 1.15, 0.85]]);
+      return { size: [760, 900], look: [0, 1.95, 0], from: [0, 3.6, 15], fov: 21 };
+    },
+    v60(root) {
+      // The server, with coffee in it.
+      add(root, lathe([[0, 0.03], [1.1, 0.03], [1.28, 0.2], [1.2, 1.1], [0.85, 1.95], [0.8, 2.2], [0.86, 2.3]]), glass()).renderOrder = 3;
+      add(root, lathe([[0, 0.08], [1.05, 0.08], [1.21, 0.22], [1.17, 0.8], [1.08, 1.22]]), paint('#4a2413', { roughness: 0.15 }));
+      add(root, new THREE.CircleGeometry(1.08, 96).rotateX(-Math.PI / 2), paint('#3d1d0f', { roughness: 0.25 }), [0, 1.22, 0]);
+      const handle = paint(HILLS, { roughness: 0.5 });
+      add(root, tube([[1.12, 1.35, 0], [1.75, 1.4, 0], [1.85, 0.85, 0], [1.24, 0.5, 0]], 0.09), handle);
+      for (const at of [[1.12, 1.35, 0], [1.24, 0.5, 0]]) add(root, new THREE.SphereGeometry(0.13, 24, 16), handle, at);
+      // The dripper on it.
+      const white = ceramic();
+      add(root, new THREE.CylinderGeometry(1.25, 1.2, 0.12, 96), white, [0, 2.38, 0]);
+      add(root, lathe([[0.42, 2.4], [0.46, 2.62], [0.95, 3.4], [1.5, 4.2], [1.56, 4.24], [1.5, 4.26], [1.42, 4.18], [0.86, 3.4], [0.36, 2.62]]), white);
+      add(root, tube([[1.12, 3.72, 0], [1.75, 3.85, 0], [1.88, 3.3, 0], [1.3, 2.85, 0], [0.5, 2.9, 0]], 0.1), white);
+      // The paper, a little higher than the cone, and the wet coffee in it.
+      const paper = shape(new THREE.CylinderGeometry(1.58, 0.3, 1.95, 160, 30, true).translate(0, 3.55, 0), (v) => {
+        const k = 1 + Math.sin(Math.atan2(v.z, v.x) * 9) * 0.012 * smooth(v.y, 3.9, 4.5);
+        v.x *= k * 0.96;
+        v.z *= k * 0.96;
+      });
+      add(root, paper, paint('#fbf8f0', { roughness: 0.9, side: THREE.DoubleSide }));
+      add(root, new THREE.CircleGeometry(1.29, 96).rotateX(-Math.PI / 2), paint('#6d4128', { roughness: 0.25 }), [0, 4.14, 0]);
+      for (let i = 0; i < 70; i++) {
+        const [a, r] = [random() * 7, 0.25 + 0.88 * Math.sqrt(random())];
+        const bubble = add(root, new THREE.SphereGeometry(0.02 + random() * 0.05, 16, 10), paint('#a8764f', { roughness: 0.15 }), [Math.cos(a) * r, 4.14, Math.sin(a) * r]);
+        bubble.scale.y = 0.5;
+      }
+      // Water from the kettle's neck.
+      const steel = paint('#c3cbc7', { metalness: 0.9, roughness: 0.22 });
+      add(root, tube([[-0.12, 5.55, 0], [-0.32, 5.72, 0], [-0.75, 5.62, 0], [-1.15, 5.05, 0], [-1.75, 4.75, 0], [-2.6, 4.7, 0]], 0.11), steel);
+      add(root, new THREE.CylinderGeometry(0.035, 0.026, 1.5, 24), paint('#bfe0dd', { roughness: 0.05, transparent: true, opacity: 0.8 }), [-0.1, 4.78, 0]);
+      beans(root, 7, [-1.6, 1.6, 0.6, 1.6], [[0, 0, 1.45]]);
+      return { size: [600, 860], fade: 0.14, look: [0, 2.65, 0], from: [0, 7.2, 15.5], fov: 23 };
+    },
+    cup(root) {
+      const white = ceramic();
+      add(root, lathe([[0, 0.1], [0.9, 0.1], [1.0, 0.06], [1.6, 0.2], [2.05, 0.38], [2.08, 0.42], [2.02, 0.43], [1.55, 0.27], [1.0, 0.16], [0, 0.16]]), white);
+      add(root, lathe([[0, 0.24], [0.66, 0.2], [0.74, 0.26], [1.05, 0.62], [1.28, 1.2], [1.36, 1.85], [1.33, 1.89], [1.29, 1.85], [1.2, 1.2], [0.98, 0.7], [0, 0.4]]), white);
+      add(root, tube([[1.3, 1.5, 0], [1.8, 1.62, 0], [1.95, 1.2, 0], [1.65, 0.8, 0], [1.1, 0.75, 0]], 0.1), white);
+      add(root, new THREE.CircleGeometry(1.27, 96).rotateX(-Math.PI / 2), paint(COFFEE, { roughness: 0.08 }), [0, 1.62, 0]);
+      add(root, new THREE.TorusGeometry(1.235, 0.03, 12, 96).rotateX(Math.PI / 2), paint('#8a5530', { roughness: 0.3 }), [0, 1.62, 0]);
+      // Coffee cherries on a twig.
+      const leaf = (at, turn, size) => {
+        const blade = shape(new THREE.PlaneGeometry(2, 1, 60, 24), (v) => {
+          const [u, side] = [(v.x + 1) / 2, v.y * 2];
+          v.y = side * 0.42 * Math.sin(Math.PI * u ** 0.8) ** 0.9 * (1 - 0.25 * u);
+          v.z = Math.abs(side) * 0.16 + Math.sin(u * 26) * 0.018 * Math.abs(side) - (u - 0.3) ** 2 * 0.5;
+          v.x = u * 2;
+        });
+        const m = add(root, blade, paint('#2f7048', { roughness: 0.32, clearcoat: 0.4, side: THREE.DoubleSide }), at);
+        m.scale.setScalar(size);
+        m.rotation.set(-Math.PI / 2 + 0.35, 0, turn);
+      };
+      leaf([-1.55, 0.35, 1.55], 2.6, 0.85);
+      leaf([-1.5, 0.4, 1.6], -2.5, 0.75);
+      leaf([-1.3, 0.35, 1.75], -0.35, 0.7);
+      for (const [x, y, z, r, color] of [
+        [-1.55, 0.3, 1.85, 0.3, '#a81e2a'], [-1.02, 0.29, 2.1, 0.29, '#bf2a2c'], [-1.5, 0.27, 2.42, 0.27, '#8f1626'],
+        [-2.05, 0.27, 2.15, 0.27, '#c4402c'], [-1.42, 0.7, 2.08, 0.28, '#b3222b'], [1.55, 0.28, 2.05, 0.28, '#a81e2a'],
+      ]) {
+        const g = new THREE.Group();
+        g.position.set(x, y, z);
+        g.rotation.set(random() * 1.2, random() * 6, random() * 0.8 - 0.4);
+        root.add(g);
+        add(g, new THREE.SphereGeometry(r, 48, 32).scale(1, 1.08, 1), paint(color, { roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15 }));
+        add(g, new THREE.CylinderGeometry(0.05, 0.07, 0.05, 20), paint('#5b3a22', { roughness: 0.8 }), [0, r * 1.08, 0]);
+      }
+      beans(root, 14, [-0.5, 2.3, 1.9, 3.1], [[1.55, 2.05, 0.3], [-1.02, 2.1, 0.3]]);
+      return { size: [860, 720], look: [0, 0.8, 0.6], from: [0, 7.6, 13.5], fov: 20 };
+    },
+  };
+
+  // Averages many drawings with the lamp and the camera moved a little, which
+  // gives soft shadows and smooth edges.
+  window.draw = async (name) => {
+    await document.fonts.load('800 40px "Sofia Sans Extra Condensed"');
+    seed = 7;
+    const scene = new THREE.Scene();
+    const { size, look, from, fov, fade = 0.001 } = SCENES[name](scene);
+    const [w, h] = size;
+    const canvas = document.createElement('canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(w, h, false);
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+    scene.environmentIntensity = 0.55;
+    const floor = add(scene, new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.4 }));
+    floor.receiveShadow = true;
+    const lamp = new THREE.DirectionalLight('#fff3de', 2.6);
+    lamp.castShadow = true;
+    lamp.shadow.mapSize.set(1024, 1024);
+    lamp.shadow.normalBias = 0.03;
+    Object.assign(lamp.shadow.camera, { left: -6, right: 6, top: 7, bottom: -5, far: 30 });
+    scene.add(lamp);
+    const camera = new THREE.PerspectiveCamera(fov, w / h, 1, 60);
+    camera.position.set(...from);
+    camera.lookAt(...look);
+
+    const passes = 40;
+    const sum = new Float32Array(w * h * 4);
+    const pixels = new Uint8Array(w * h * 4);
+    const gl = renderer.getContext();
+    for (let i = 0; i < passes; i++) {
+      const [a, r] = [i * 2.39996, Math.sqrt((i + 0.5) / passes)];
+      lamp.position.set(-5 + Math.cos(a) * r * 2.2, 9 + Math.sin(a * 1.7) * r, 7 + Math.sin(a) * r * 2.2);
+      camera.setViewOffset(w, h, ((i * 0.7549) % 1) - 0.5, ((i * 0.5698) % 1) - 0.5, w, h);
+      renderer.render(scene, camera);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      for (let p = 0; p < sum.length; p++) sum[p] += pixels[p];
+    }
+    // WebGL's rows run upwards and its colours are already multiplied by alpha.
+    const image = new ImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const [s, t] = [((h - 1 - y) * w + x) * 4, (y * w + x) * 4];
+        const alpha = sum[s + 3] / passes;
+        for (let c = 0; c < 3; c++) image.data[t + c] = alpha ? (sum[s + c] / passes / alpha) * 255 : 0;
+        // The kettle and the shadow run out of the picture: they fade at its sides.
+        image.data[t + 3] = alpha * smooth(Math.min(x, w - 1 - x) / w, 0, fade);
+      }
+    }
+    const out = new OffscreenCanvas(w, h);
+    out.getContext('2d').putImageData(image, 0, 0);
+    renderer.dispose();
+    const bytes = new Uint8Array(await (await out.convertToBlob()).arrayBuffer());
+    return bytes.toBase64();
+  };
+</script>

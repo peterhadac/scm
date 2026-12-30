@@ -108,6 +108,9 @@ const T = {
   },
 }[lang];
 
+// Drawn by `pnpm carousel`; decoration, so without a text of their own.
+const picture = (name: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/carousel/${name}.webp`;
+
 const slides = [
   { id: 'pitch', ground: 'spruce-ground bg-spruce text-foreground', title: T.pitch, body: T.pitchBody, link: T.pitchLink, href: '/coffees/' },
   // The brand's own yellow, as on a real signpost; it ignores the theme.
@@ -139,13 +142,16 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
               <Signpost href={`${root}${s.href}`} tone={s.id === 'map' ? 'spruce' : 'yellow'}>{s.link}</Signpost>
             </div>
             {s.id === 'pitch' && (
-              <p class="m-0 flex flex-wrap gap-x-12 gap-y-4 lg:flex-col">
-                {([[coffeeCount, T.coffees], [roasterCount, T.roasters]] as const).map(([n, label]) => (
-                  <span class="block">
-                    <CountingNumber value={n} class={cn(big, 'text-7xl lg:text-9xl')} /> <span class="text-xl">{label}</span>
-                  </span>
-                ))}
-              </p>
+              <div class="flex items-center justify-between gap-4">
+                <p class="m-0 flex shrink-0 flex-col gap-4">
+                  {([[coffeeCount, T.coffees], [roasterCount, T.roasters]] as const).map(([n, label]) => (
+                    <span class="block">
+                      <CountingNumber value={n} class={cn(big, 'text-6xl sm:text-7xl lg:text-8xl')} /> <span class="block text-xl">{label}</span>
+                    </span>
+                  ))}
+                </p>
+                <img src={picture('bags')} alt="" width="734" height="847" class="w-1/2 max-w-72 min-w-0 sm:w-3/5" />
+              </div>
             )}
             {s.id === 'map' && (
               <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" class="block h-auto w-full">
@@ -154,13 +160,16 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
               </svg>
             )}
             {s.id === 'recipe' && (
-              <div>
-                <p class="m-0 text-muted-foreground">{T.recipeFor}</p>
-                <p class={cn(big, 'mt-2 mb-0 flex flex-col gap-2 text-5xl sm:text-6xl')}>
-                  <span>{recipe.temp} °C</span>
-                  <span>{recipe.microns} µm</span>
-                  <span>{COFFEE_G} g : {recipe.water} g</span>
-                </p>
+              <div class="flex items-center justify-between gap-4">
+                <div class="shrink-0">
+                  <p class="m-0 max-w-44 leading-tight text-muted-foreground">{T.recipeFor}</p>
+                  <p class={cn(big, 'mt-3 mb-0 flex flex-col gap-2 text-4xl whitespace-nowrap sm:text-5xl')}>
+                    <span>{recipe.temp} °C</span>
+                    <span>{recipe.microns} µm</span>
+                    <span>{COFFEE_G} g : {recipe.water} g</span>
+                  </p>
+                </div>
+                <img src={picture('v60')} alt="" width="575" height="843" loading="lazy" class="w-1/3 max-w-56 min-w-0 sm:w-5/12" />
               </div>
             )}
             {s.id === 'week' && (
@@ -179,7 +188,12 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
                 ))}
               </ul>
             )}
-            {s.id === 'ai' && <p class="m-0 border-l-4 border-input pl-6 font-display text-4xl leading-tight font-bold">{T.aiAsk}</p>}
+            {s.id === 'ai' && (
+              <div class="flex flex-col items-center gap-4 lg:gap-6">
+                <p class="m-0 border-l-4 border-input pl-6 font-display text-2xl leading-tight font-bold sm:text-4xl">{T.aiAsk}</p>
+                <img src={picture('cup')} alt="" width="799" height="551" loading="lazy" class="h-32 w-auto sm:h-56" />
+              </div>
+            )}
           </div>
         );
       })

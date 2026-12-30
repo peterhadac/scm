@@ -95,7 +95,12 @@ test('open filter, comparison, menu and search have no serious/critical a11y vio
   expect(await seriousViolations(page)).toEqual([]);
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(page.getByRole('dialog').getByRole('option').first()).toBeVisible();
+  await page.getByRole('button', { name: /^Language/ }).click();
+  await expect(page.getByRole('menuitemradio').first()).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('search').getByRole('combobox').fill('ken');
+  await expect(page.getByRole('search').getByRole('option').first()).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });

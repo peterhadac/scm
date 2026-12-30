@@ -88,11 +88,13 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 |---|---|---|
 | Moving between pages | Page side-by-side | automatic (cross-document view transition) |
 | Buttons | Button press and hover | automatic (`buttonVariants`) |
-| Popover (map towns too), search dialog | Menu dropdown | automatic (`data-slot`) |
+| Popover (map towns too), theme and language menus, search suggestions | Menu dropdown | automatic (`data-slot`) |
 | Main menu, mobile filters | Drawer / sheet | automatic (`data-slot`) |
 | Main menu's leading bands and links | Drawer / sheet, Texts reveal | `menu-gate`, `t-reveal` |
 | Rows, badges, menu links, other hover colour | Hover: 120 ms in, 200 ms out | `t-hover` |
-| Theme toggle, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |
+| Category under the cursor | Tabs sliding | `t-tab-plate` |
+| The line under the current category | Page side-by-side | slides between pages (`category-line`) |
+| Theme icon, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |
 | Hero, empty state | Texts reveal | `t-reveal`, `--i` for the stagger |
 | Result count, Clear button | Text swap soft | `t-soft`, re-key to replay |
 | Filter count | Notification badge | `t-pop` |

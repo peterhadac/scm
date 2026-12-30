@@ -99,7 +99,8 @@ test('custom-domain files advertise the canonical host', async ({ request }) => 
 // Both scripts work out the language from the address, so they need the base.
 test('the chosen language carries over to the next page and to a missing one', async ({ page }) => {
   await page.goto('/coffees/');
-  await page.locator('a.lang-switch').click();
+  await page.getByRole('button', { name: /^Language/ }).click();
+  await page.getByRole('menuitemradio', { name: /Slovensky/ }).click();
   await expect(page).toHaveURL(/\/sk\/coffees\/$/);
   await page.goto('/map/');
   await expect(page).toHaveURL(/\/sk\/map\/$/);

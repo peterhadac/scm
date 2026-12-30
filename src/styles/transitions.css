@@ -2,6 +2,13 @@
    Radix/shadcn (Radix keeps a closing part mounted only for an animation, so
    overlays use keyframes). Pick from that library before writing any new
    motion. Reduced motion is handled once, by tailwind.css's base layer. */
+/* The number t-count is at; registered, so that it can be animated. */
+@property --n {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
 :root {
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-pop: cubic-bezier(0.34, 1.36, 0.64, 1);
@@ -43,6 +50,71 @@
     view-transition-name: site-header;
   }
 
+  .top-bar {
+    view-transition-name: top-bar;
+  }
+
+  .category-tabs {
+    view-transition-name: category-tabs;
+  }
+
+  /* Accordion: the row folds open; closed, it is hidden from everyone. */
+  .t-accordion {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: 250ms var(--motion-ease);
+    transition-property: grid-template-rows, visibility;
+  }
+
+  .t-accordion > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .t-accordion[data-state='closed'] {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+
+  /* The same for a plain <details>, where the browser can animate it. */
+  .t-details {
+    interpolate-size: allow-keywords;
+  }
+
+  .t-details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 250ms var(--motion-ease),
+      content-visibility 250ms allow-discrete;
+  }
+
+  .t-details[open]::details-content {
+    height: auto;
+  }
+
+  /* Counting number (CountingNumber.astro), once. */
+  .t-count {
+    --n: var(--to);
+    counter-reset: n var(--n);
+    animation: t-count 1.5s var(--motion-ease);
+  }
+
+  .t-count::after {
+    content: counter(n);
+  }
+
+  /* Tabs sliding: the plate behind the category under the cursor. */
+  .t-tab-plate {
+    opacity: 0;
+    transition: 250ms var(--motion-ease);
+    transition-property: translate, width, opacity;
+  }
+
+  .t-tab-plate[data-active] {
+    opacity: 1;
+  }
+
   /* Hover colour: quick in, softer out. Focus rings are box-shadows and
      must stay instant, so box-shadow is never in these lists. */
   .t-hover {
@@ -78,12 +150,12 @@
 
   /* Menu dropdown */
   [data-slot='popover-content'][data-state='open'],
-  [data-slot='dialog-content'][data-state='open'] {
+  [data-slot='dropdown-menu-content'][data-state='open'] {
     animation: t-overlay-in 250ms var(--motion-ease) both;
   }
 
   [data-slot='popover-content'][data-state='closed'],
-  [data-slot='dialog-content'][data-state='closed'] {
+  [data-slot='dropdown-menu-content'][data-state='closed'] {
     animation: t-overlay-out 150ms var(--motion-ease) both;
   }
 
@@ -135,12 +207,10 @@
     animation: t-gate 600ms var(--motion-ease) both;
   }
 
-  [data-slot='dialog-overlay'][data-state='open'],
   [data-slot='sheet-overlay'][data-state='open'] {
     animation: t-fade-in 400ms var(--motion-ease) both;
   }
 
-  [data-slot='dialog-overlay'][data-state='closed'],
   [data-slot='sheet-overlay'][data-state='closed'] {
     animation: t-fade-out 250ms var(--motion-ease) both;
   }
@@ -399,5 +469,11 @@
 @keyframes t-route {
   from {
     clip-path: inset(0 0 100%);
+  }
+}
+
+@keyframes t-count {
+  from {
+    --n: 0;
   }
 }

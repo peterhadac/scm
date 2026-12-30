@@ -12,10 +12,13 @@ import type { Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
+  lastUpdated: string;
+  // The same page in the other language: the header's menu needs JavaScript.
+  otherLang: { lang: Lang; label: string; href: string };
   entries: HeaderEntry[];
   bug: { label: string; href: string };
 }
-const { lang, entries, bug } = Astro.props;
+const { lang, lastUpdated, otherLang, entries, bug } = Astro.props;
 
 const T = {
   en: {
@@ -61,11 +64,16 @@ const columns = [
     </div>
     <Separator className="mt-12" />
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-4 text-xs text-muted-foreground">
-      <FreshnessBadge lang={lang} />
+      <FreshnessBadge lang={lang} lastUpdated={lastUpdated} />
       <a href={bug.href} target="_blank" rel="noopener noreferrer" class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'ml-auto text-foreground')}>
         <BugIcon aria-hidden="true" />
         {bug.label}
       </a>
+      <TextLink variant="quiet" className="lang-switch py-1.5 hover:text-foreground" href={otherLang.href} hrefLang={otherLang.lang} lang={otherLang.lang}>{otherLang.label}</TextLink>
+      <TextLink variant="quiet" className="inline-flex items-center gap-1.5 py-1.5 hover:text-foreground" href="https://www.instagram.com/slovakcoffeemap">
+        <img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/instagram.svg`} alt="" width="16" height="16" />
+        Instagram
+      </TextLink>
       <TextLink variant="quiet" className="py-1.5 hover:text-foreground" href="https://ko-fi.com/slovakcoffeemap">{T.support}</TextLink>
       <TextLink variant="quiet" className="py-1.5 hover:text-foreground" href="https://github.com/peterhadac/scm">GitHub</TextLink>
     </div>

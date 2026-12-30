@@ -37,7 +37,9 @@ Rules for the Astro site. The data, workflows and test commands are in the root
   - RadioGroup: an item with children is a whole card.
   - Table: `containerClassName`, `containerId`, and no padding rule for checkbox cells.
   - NativeSelect: `containerClassName`. Slider: `thumbProps`, and a touch moves
-    it only on a sideways drag or a tap, so a swipe over it scrolls the page. CommandDialog: `commandProps`.
+    it only on a sideways drag or a tap, so a swipe over it scrolls the page.
+  - DropdownMenu: only the parts we use, the tick after the label, and `asChild` items keep it.
+  - Button: the shape, sizes and disabled state of Shugar's Button (21st.dev).
   - `map.tsx`, `comparison-table.tsx` (both adapted from 21st.dev) and `sparkline.tsx` are not
     shadcn files.
 - **Static by default:** without a `client:*` directive a component renders to plain HTML and ships
@@ -115,10 +117,26 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 - **About the data** and the knowledge base are the MDX pages. They pass `components={mdxComponents}` to `<Content />`,
   so Markdown tables render as shadcn Table.
 
+## Header
+
+Three rows on every page. The first two are `SiteHeader.tsx`, the third is `CategoryTabs.astro`.
+
+- **Top line:** how fresh the prices are and how much we list (`catalogueSummary()`), two links, and the
+  theme and language menus. Phones show only the freshness and the menus. The language menu's link keeps the class `lang-switch`,
+  which the script in `Layout.astro` listens for.
+- **Main line** (`.site-header`): logo, search, Support and Menu. Only this line is sticky. Below 51rem
+  the search has its own row and only that row stays in view, through a negative `top`.
+  `--site-header-h` is the height that stays in view.
+- **Search** (`SiteSearch.tsx`): suggestions from `suggest()` in `lib/suggest.ts`. `search.json` loads
+  the first time the field gets focus. Enter opens the marked suggestion; the button opens
+  `/coffees/?q=…`, which also works without JavaScript.
+- **Category tabs:** links to the coffee pages, and in a second nav ("Guides") to Drinks, Brew methods and
+  the Knowledge base. An origin's page marks "By origin".
+
 ## Coffee table
 
-`CoffeeTable.astro` is the build-time half: it picks the rows, finds the best value, translates
-labels and adds the links between the coffee pages (`CoffeeKinds.astro`). `CoffeeTableIsland.tsx` is
+`CoffeeTable.astro` is the build-time half: it picks the rows, finds the best value and translates
+labels. `CoffeeTableIsland.tsx` is
 the hydrated half: state, title, price ruler, column headers. It draws `CoffeeTableToolbar.tsx`
 (search, filters, chips) and `CoffeeTableRow.tsx` (one coffee, its pack options and markers). The
 rules without UI (filtering, sorting, one row per coffee, stale prices) are in `lib/coffeeTable.ts`,
@@ -164,8 +182,7 @@ have no value, and never count as "Best value".
   buttons show their own value. The empty state names its cause and offers Clear.
 - Compare takes up to 3 coffees, each at the pack its row shows, with price history from
   `price_history.csv`.
-- The header search (⌘K / Ctrl+K, every page) is separate: `SearchMenu.tsx` and `search.json` load
-  the first time it opens.
+- The header search (⌘K / Ctrl+K, every page) is separate: see "Header".
 
 **UI change verification**
 
@@ -222,7 +239,7 @@ this page or not.
 
 ## Theme
 
-- The header toggle goes auto → light → dark and is stored in `localStorage` (`scm-theme`). An
+- The header's theme menu offers auto, light and dark and stores the choice in `localStorage` (`scm-theme`). An
   inline script in `<head>` applies it before the first paint, so nothing flashes.
 - `data-theme` on `<html>` holds an explicit choice; no attribute means "auto" and follows the
   system. The token blocks and the `dark:` variant in `tailwind.css` honour both, so the dark values

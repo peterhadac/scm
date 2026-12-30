@@ -183,8 +183,8 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, ro
         <Button
           asChild
           variant="ghost"
-          size="icon-xs"
-          className="absolute top-2.5 right-2 text-muted-foreground opacity-40 hover:opacity-100 focus-visible:opacity-100 max-lg:hidden"
+          size="icon-sm"
+          className="size-6 absolute top-2.5 right-2 text-muted-foreground opacity-40 hover:opacity-100 focus-visible:opacity-100 max-lg:hidden"
         >
           <a
             href={`https://github.com/peterhadac/scm/issues/new?template=wrong-data.yml&title=${encodeURIComponent(`Wrong data: ${r.name}`)}&product-url=${encodeURIComponent(r.url)}`}

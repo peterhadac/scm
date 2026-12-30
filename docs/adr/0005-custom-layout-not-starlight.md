@@ -13,4 +13,4 @@ The full comparison is in [#101](https://github.com/peterhadac/scm/pull/101), wh
 ## Consequences
 
 - The menu, language switch, theme switch and sitemap setup are ours to maintain; Starlight used to bring them.
-- Starlight's built-in search went with it. The site's search (`SearchMenu.tsx`) is our own, added later in #324.
+- Starlight's built-in search went with it. The site's search (`SiteSearch.tsx`) is our own, added later in #324.

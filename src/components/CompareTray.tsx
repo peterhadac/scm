@@ -124,7 +124,7 @@ export function CompareTray({ lang, coffees, onRemove, onClear }: Props) {
           </div>
         </SheetContent>
       </Sheet>
-      <Button type="button" variant="ghost" size="icon-lg" aria-label={t.compareClear} onClick={onClear}>
+      <Button type="button" variant="ghost" size="icon" aria-label={t.compareClear} onClick={onClear}>
         <XIcon aria-hidden="true" />
       </Button>
     </div>

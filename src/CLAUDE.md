@@ -239,7 +239,7 @@ this page or not.
 
 ## Theme
 
-- The header toggle goes auto → light → dark and is stored in `localStorage` (`scm-theme`). An
+- The header's theme menu offers auto, light and dark and stores the choice in `localStorage` (`scm-theme`). An
   inline script in `<head>` applies it before the first paint, so nothing flashes.
 - `data-theme` on `<html>` holds an explicit choice; no attribute means "auto" and follows the
   system. The token blocks and the `dark:` variant in `tailwind.css` honour both, so the dark values

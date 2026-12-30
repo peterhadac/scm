@@ -13,10 +13,12 @@ import type { Lang } from '../lib/i18n';
 interface Props {
   lang: Lang;
   lastUpdated: string;
+  // The same page in the other language: the header's menu needs JavaScript.
+  otherLang: { lang: Lang; label: string; href: string };
   entries: HeaderEntry[];
   bug: { label: string; href: string };
 }
-const { lang, lastUpdated, entries, bug } = Astro.props;
+const { lang, lastUpdated, otherLang, entries, bug } = Astro.props;
 
 const T = {
   en: {
@@ -67,6 +69,7 @@ const columns = [
         <BugIcon aria-hidden="true" />
         {bug.label}
       </a>
+      <TextLink variant="quiet" className="lang-switch py-1.5 hover:text-foreground" href={otherLang.href} hrefLang={otherLang.lang} lang={otherLang.lang}>{otherLang.label}</TextLink>
       <TextLink variant="quiet" className="inline-flex items-center gap-1.5 py-1.5 hover:text-foreground" href="https://www.instagram.com/slovakcoffeemap">
         <img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/instagram.svg`} alt="" width="16" height="16" />
         Instagram

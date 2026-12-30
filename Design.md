@@ -25,7 +25,7 @@ The coffee-cherry map pin on a square chip, followed by "Slovak Coffee Map" on o
 | Map Paper | `#F4F7F2` | Page background |
 | Clearing | `#E4ECE1` | Table headers, secondary surfaces |
 
-**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Ribbons asking for a tip are yellow because the whole ribbon is a link. Three exceptions carry the brand, not an action: the logo, the homepage hero's ground and the site's name in the footer, where the cursor lights it. The honey trail mark is its own, darker yellow.
+**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. In the dark theme its ground, roads and place names take the site's own dark colours (`src/lib/mapPaint.ts`), never the map provider's grey. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Ribbons asking for a tip are yellow because the whole ribbon is a link. Three exceptions carry the brand, not an action: the logo, the homepage hero's ground and the site's name in the footer, where the cursor lights it. The honey trail mark is its own, darker yellow.
 
 Never set yellow text on a light background: it is unreadable. Text links and focus rings are trail blue (`--link`, `--ring`).
 

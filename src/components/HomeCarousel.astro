@@ -146,7 +146,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
                 <p class="m-0 flex shrink-0 flex-col gap-4">
                   {([[coffeeCount, T.coffees], [roasterCount, T.roasters]] as const).map(([n, label]) => (
                     <span class="block">
-                      <CountingNumber value={n} class={cn(big, 'text-6xl sm:text-7xl lg:text-8xl')} /> <span class="block text-xl">{label}</span>
+                      <CountingNumber value={n} class={cn(big, 'text-5xl sm:text-7xl lg:text-8xl')} /> <span class="block text-xl">{label}</span>
                     </span>
                   ))}
                 </p>
@@ -161,9 +161,9 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             )}
             {s.id === 'recipe' && (
               <div class="flex items-center justify-between gap-4">
-                <div class="shrink-0">
+                <div>
                   <p class="m-0 max-w-44 leading-tight text-muted-foreground">{T.recipeFor}</p>
-                  <p class={cn(big, 'mt-3 mb-0 flex flex-col gap-2 text-4xl whitespace-nowrap sm:text-5xl')}>
+                  <p class={cn(big, 'mt-3 mb-0 flex flex-col gap-2 text-4xl sm:text-5xl')}>
                     <span>{recipe.temp} °C</span>
                     <span>{recipe.microns} µm</span>
                     <span>{COFFEE_G} g : {recipe.water} g</span>
@@ -190,8 +190,8 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             )}
             {s.id === 'ai' && (
               <div class="flex flex-col items-center gap-4 lg:gap-6">
-                <p class="m-0 border-l-4 border-input pl-6 font-display text-2xl leading-tight font-bold sm:text-4xl">{T.aiAsk}</p>
-                <img src={picture('cup')} alt="" width="799" height="551" loading="lazy" class="h-32 w-auto sm:h-56" />
+                <p class="m-0 w-full border-l-4 border-input pl-6 font-display text-2xl leading-tight font-bold sm:text-4xl">{T.aiAsk}</p>
+                <img src={picture('cup')} alt="" width="799" height="551" loading="lazy" class="h-32 w-auto object-contain sm:h-56" />
               </div>
             )}
           </div>

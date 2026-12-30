@@ -10,7 +10,7 @@ test('the dark map takes the site’s colours', () => {
   expect(paint('water', 'fill', 'water')).toEqual({ 'fill-color': '--muted' });
   expect(paint('landcover_wood', 'fill', 'landcover')).toEqual({ 'fill-color': '--card' });
   expect(paint('building', 'fill', 'building')).toEqual({ 'fill-color': '--card', 'fill-outline-color': '--border' });
-  expect(paint('place_city', 'symbol', 'place')).toEqual({ 'text-color': '--input', 'text-halo-color': '--background' });
+  expect(paint('place_city', 'symbol', 'place')).toEqual({ 'text-color': '--muted-foreground', 'text-halo-color': '--background' });
 });
 
 test('a road stays an outline around the ground', () => {

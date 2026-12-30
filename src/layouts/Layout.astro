@@ -4,10 +4,12 @@
 // inline scripts below are not UI and stay as plain scripts.
 import '../styles/custom.css';
 import '../styles/tailwind.css';
-import SiteHeader, { type HeaderEntry } from '../components/SiteHeader';
+import SiteHeader, { type HeaderEntry, type HeaderLink } from '../components/SiteHeader';
+import CategoryTabs from '../components/CategoryTabs.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Seo from '../components/Seo.astro';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { catalogueSummary } from '../lib/coffees';
 import { NAV, breadcrumbs, isNavGroup } from '../lib/nav';
 import { langFromPath, localePath } from '../lib/lang';
 import type { Lang } from '../lib/i18n';
@@ -33,14 +35,12 @@ const T = {
   en: {
     skipToContent: 'Skip to content',
     switchTo: 'Slovensky',
-    coffees: 'Coffee',
-    allCoffees: 'All coffees',
     bug: 'Report a bug',
     support: 'Support',
     supportUs: 'Support us on Ko-fi',
     opensNewTab: '(opens in a new tab)',
-    search: 'Search',
     theme: 'Theme',
+    language: 'Language',
     menu: 'Menu',
     menuDescription: 'Site navigation',
     close: 'Close',
@@ -50,14 +50,12 @@ const T = {
   sk: {
     skipToContent: 'Preskočiť na obsah',
     switchTo: 'English',
-    coffees: 'Káva',
-    allCoffees: 'Všetky kávy',
     bug: 'Nahlásiť chybu',
     support: 'Podpora',
     supportUs: 'Podporte nás na Ko-fi',
     opensNewTab: '(otvorí sa v novej karte)',
-    search: 'Hľadať',
     theme: 'Téma',
+    language: 'Jazyk',
     menu: 'Menu',
     menuDescription: 'Navigácia webu',
     close: 'Zavrieť',
@@ -76,6 +74,7 @@ const entries: HeaderEntry[] = NAV.map((entry) =>
     : { kind: 'link', label: entry[lang], href: `${base}${localePath(entry.href, lang)}` },
 );
 
+const summary = catalogueSummary();
 const homeHref = `${base}${localePath('/', lang)}`;
 const path = localePath(pathWithoutBase, 'en');
 // The homepage is the root, and the 404 page isn't anywhere.
@@ -212,13 +211,17 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       coffeesHref={`${base}${localePath('/coffees/', lang)}`}
       bugHref={bugHref}
       supportHref={supportHref}
-      labels={{ coffees: T.coffees, allCoffees: T.allCoffees, bug: T.bug, support: T.support, supportUs: T.supportUs, opensNewTab: T.opensNewTab, search: T.search, switchTo: T.switchTo, theme: T.theme, menu: T.menu, menuDescription: T.menuDescription, close: T.close }}
+      summary={summary}
+      builtAt={Date.now()}
+      quickLinks={entries.filter((e) => e.kind === 'link' && /\/(this-week|map)\/$/.test(e.href)) as HeaderLink[]}
+      labels={{ bug: T.bug, support: T.support, supportUs: T.supportUs, opensNewTab: T.opensNewTab, switchTo: T.switchTo, theme: T.theme, language: T.language, menu: T.menu, menuDescription: T.menuDescription, close: T.close }}
     />
+    <CategoryTabs lang={lang} />
     {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} homeHref={homeHref} labels={{ home: T.home, breadcrumb: T.breadcrumb }} />}
     <main id="content" class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
       <slot />
     </main>
-    <SiteFooter lang={lang} entries={entries} bug={{ label: T.bug, href: bugHref }} />
+    <SiteFooter lang={lang} lastUpdated={summary.lastUpdated} entries={entries} bug={{ label: T.bug, href: bugHref }} />
 
     <script is:inline>
       window.addEventListener('load', function () {
@@ -261,14 +264,15 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     </script>
 
     <script is:inline>
-      // Publishes the sticky header's real height as --site-header-h, so
+      // Publishes how much of the sticky header stays in view (on phones its
+      // first row scrolls away, through a negative top) as --site-header-h, so
       // sticky elements further down (the coffee table's toolbar and column
       // headers) can sit just below it, and the hero can slide under it.
       (function () {
         var header = document.querySelector('.site-header');
         if (!header) return;
         var set = function () {
-          document.documentElement.style.setProperty('--site-header-h', header.offsetHeight + 'px');
+          document.documentElement.style.setProperty('--site-header-h', header.offsetHeight + (parseFloat(getComputedStyle(header).top) || 0) + 'px');
         };
         set();
         if ('ResizeObserver' in window) {

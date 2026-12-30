@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { matchWords } from '@/lib/fold';
+import { suggest } from '@/lib/suggest';
 import type { SearchEntry, SearchIndex } from '@/lib/search';
 import { catalogue, product, withFiles } from './files';
 
@@ -27,7 +28,7 @@ const index = (lang: 'en' | 'sk') =>
     () => searchIndex(lang),
   );
 
-// As SearchMenu.tsx matches them.
+// As suggest() matches them.
 const find = (entries: SearchEntry[], typed: string) =>
   entries.filter((e) => matchWords('', typed, [e.label, e.hint])).map((e) => e.label);
 
@@ -68,4 +69,12 @@ test('countries and roasters lead to their page in the same language', () => {
     ['Goriffee', '/sk/coffees/?roaster=Goriffee'],
     ['Pražiareň Žaba', '/sk/map/#nitra'],
   ]);
+});
+
+test('suggests a few of each kind, pages first, and nothing for an empty search', () => {
+  const many = (label: string) => Array.from({ length: 20 }, (_, i) => ({ label: `${label} ${i}`, hint: '', href: '#' }));
+  const entries = { pages: many('Káva page'), origins: many('Other'), roasters: many('Kava'), coffees: many('kává') };
+  expect(suggest(entries, 'kava').map((g) => [g.kind, g.entries.length])).toEqual([['pages', 3], ['roasters', 3], ['coffees', 8]]);
+  expect(suggest({ pages: entries.pages }, 'page 19').flatMap((g) => g.entries.map((e) => e.label))).toEqual(['Káva page 19']);
+  expect(suggest(entries, '  ')).toEqual([]);
 });

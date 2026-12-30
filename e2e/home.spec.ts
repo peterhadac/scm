@@ -13,7 +13,8 @@ test('every town on the homepage map leads to its entry on the roaster map', asy
 test('walking the ridge goes from the cheapest coffee to the dearest', async ({ page }) => {
   await page.goto('/');
   const slider = page.getByRole('slider');
-  await slider.scrollIntoViewIfNeeded();
+  // The thumb is hidden until the ridge hydrates, so scroll to its track.
+  await page.locator('[data-slot="slider"]').scrollIntoViewIfNeeded();
   // Hydrated once visible: until then keys do nothing.
   await expect(page.locator('astro-island[client="visible"]')).not.toHaveAttribute('ssr', '');
   const price = async () => Number((await slider.getAttribute('aria-valuetext'))!.match(/[\d.]+/)![0]);

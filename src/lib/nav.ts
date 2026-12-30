@@ -56,7 +56,7 @@ export const NAV: NavEntry[] = [
     ],
   },
   {
-    en: 'Brew Methods',
+    en: 'Brew methods',
     sk: 'Spôsoby prípravy',
     href: '/brew-methods/',
     items: [

@@ -19,7 +19,6 @@ import { packRows, priceBins, rulerEnd, pricePer100g as per100gOf, type PackData
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
 import { localizedOrigin, localizedRoastType, UI, type Lang } from '../lib/i18n';
-import CoffeeKinds from './CoffeeKinds.astro';
 import CoffeeTableIsland from './CoffeeTableIsland';
 import { TipRibbon } from './TipRibbon';
 
@@ -133,7 +132,8 @@ const summary = {
 };
 ---
 
-<CoffeeKinds lang={lang} />
+{/* Closer to the breadcrumb than other pages, so the first coffee stays on the first screen. */}
+<div class="-mt-4">
 <CoffeeTableIsland
   client:load
   title={title}
@@ -145,5 +145,6 @@ const summary = {
   roastOptions={roastOptions}
   summary={summary}
 />
+</div>
 {/* Outside the island, or its sticky toolbar would slide over the ribbon. */}
 <TipRibbon className="mt-12" text={UI[lang].tipNudge} link={UI[lang].tipNudgeLink} newTab={UI[lang].opensNewTab} />

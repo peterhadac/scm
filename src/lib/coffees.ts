@@ -149,6 +149,17 @@ export function flattenProducts(): CoffeeRow[] {
   return rows;
 }
 
+// What every page says about the catalogue: how much is in it and the day a
+// shop was last read.
+export function catalogueSummary() {
+  const rows = flattenProducts();
+  return {
+    coffees: new Set(rows.map((r) => r.url)).size,
+    roasters: new Set(rows.map((r) => r.roaster)).size,
+    lastUpdated: rows.reduce((max, r) => (r.last_seen && r.last_seen > max ? r.last_seen : max), ''),
+  };
+}
+
 export const per100g = (row: CoffeeRow) => (row.price / row.weight_g) * 100;
 
 // A capsule's or drip bag's price per 100 g isn't comparable with a bag of beans. Shops say

@@ -106,7 +106,7 @@ test('the header fits phones, tablets, and laptops', async ({ page }) => {
     for (const path of ['/stats/', '/sk/stats/']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
-      const spill = await page.locator('header > div').evaluate((bar) => bar.lastElementChild!.getBoundingClientRect().right - bar.getBoundingClientRect().right);
+      const spill = await page.locator('.site-header > div').evaluate((bar) => bar.lastElementChild!.getBoundingClientRect().right - bar.getBoundingClientRect().right);
       expect(spill, `${width}px ${path}`).toBeLessThanOrEqual(0.5);
     }
   }
@@ -140,29 +140,100 @@ test('Ko-fi support is visible in the header and mobile menu in both languages',
 
 test('the header search finds coffees, countries and guides on any page', async ({ page }) => {
   await page.goto('/sk/brew-methods/v60/');
-  await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
-  const search = page.getByRole('dialog').getByRole('combobox');
+  const search = page.getByRole('search').getByRole('combobox');
   // The shortcut starts working a moment after hydration.
   await expect(async () => {
     await page.keyboard.press('ControlOrMeta+k');
-    await expect(search).toBeVisible({ timeout: 2000 });
+    await expect(search).toBeFocused({ timeout: 2000 });
   }).toPass();
   // Without diacritics, and only once the coffees have loaded.
   await search.fill('kolumbia');
-  const options = page.getByRole('dialog').getByRole('option');
+  const options = page.getByRole('search').getByRole('option');
   await expect.poll(() => options.count()).toBeGreaterThan(1);
   await expect(options.first()).toContainText('Kolumbia');
+  await search.press('ArrowDown');
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await search.press('Escape');
+  await expect(options).toHaveCount(0);
+  await search.press('ArrowDown');
+  await search.press('ArrowUp');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/sk\/origins\/colombia\/$/);
+});
+
+test('the search button opens the coffee table with the typed text', async ({ page }) => {
+  await page.goto('/map/');
+  await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
+  await page.getByRole('search').getByRole('combobox').fill('kenya');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page).toHaveURL(/\/coffees\/\?q=kenya$/);
+  await expect(page.locator('#filter-search')).toHaveValue('kenya');
 });
 
 test('the header search still offers pages when the coffees fail to load', async ({ page }) => {
   await page.route('**/search.json', (route) => route.abort());
   await page.goto('/');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('couldn’t be loaded');
-  await page.getByRole('option', { name: 'Roaster map' }).click();
+  await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
+  const search = page.getByRole('search');
+  await search.getByRole('combobox').fill('map');
+  await expect(search.getByRole('status')).toContainText('couldn’t be loaded');
+  await search.getByRole('option', { name: 'Roaster map' }).click();
   await expect(page).toHaveURL(/\/map\/$/);
+});
+
+test('the theme menu sets, keeps and clears the theme', async ({ page }) => {
+  await page.goto('/map/');
+  const html = page.locator('html');
+  const choose = async (from: string, to: string) => {
+    await page.getByRole('button', { name: `Theme: ${from}` }).click();
+    await page.getByRole('menuitemradio', { name: to }).click();
+  };
+  await choose('Auto', 'Dark');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await choose('Dark', 'Auto');
+  await expect(html).not.toHaveAttribute('data-theme');
+});
+
+test('the category tabs are on every page and mark the current one', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('scm-lang'));
+  for (const [path, nav, current] of [
+    ['/', 'Coffee types', null],
+    ['/coffees/filter/', 'Coffee types', 'Filter'],
+    ['/sk/origins/kenya/', 'Druhy kávy', 'Podľa pôvodu'],
+  ] as const) {
+    await page.goto(path);
+    const tabs = page.getByRole('navigation', { name: nav });
+    await expect(tabs.getByRole('link')).toHaveCount(8);
+    await expect(tabs.locator('[aria-current]')).toHaveText(current ? [current] : []);
+  }
+  await page.goto('/brew-methods/v60/');
+  const guides = page.getByRole('navigation', { name: 'Guides' });
+  await expect(guides.getByRole('link')).toHaveText(['Drinks', 'Brew methods', 'Knowledge base'], { useInnerText: true });
+  await expect(guides.locator('[aria-current]')).toHaveText(['Brew methods']);
+});
+
+test('the top bar says how fresh the prices are, by the visitor\'s clock', async ({ page }) => {
+  await page.goto('/map/');
+  const bar = page.locator('.top-bar');
+  await expect(bar).toContainText(/Prices checked .+ · \d+ coffees from \d+ roasters/);
+  await expect(bar.getByRole('link', { name: 'Roaster map' })).toHaveAttribute('aria-current', 'page');
+  await page.clock.setFixedTime(Date.now() + 40 * 86_400_000);
+  await page.reload();
+  await expect(bar).toContainText(/Prices checked \d+ days ago/);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(bar.getByText(/^Prices checked/)).toBeInViewport({ ratio: 1 });
+  await expect(bar.getByRole('link')).toHaveCount(0);
+});
+
+test('on a phone only the search row of the header stays in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/coffees/');
+  await page.evaluate(() => scrollTo(0, 1500));
+  await expect(page.getByRole('search')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).not.toBeInViewport();
+  expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-h')))).toBeLessThanOrEqual(64);
 });
 
 test('the brew timer follows the recipe, pauses and finishes', async ({ page }) => {
@@ -202,7 +273,7 @@ test('the brew timer follows the recipe, pauses and finishes', async ({ page }) 
 for (const [path, name, trail, hrefs] of [
   ['/origins/colombia/', 'Breadcrumb', ['Home', 'Roasted coffee', 'By origin', 'Colombia'], ['/', '/coffees/', '/origins/']],
   ['/sk/coffees/filter/', 'Omrvinková navigácia', ['Úvod', 'Pražená káva', 'Kávy na filter'], ['/sk/', '/sk/coffees/']],
-  ['/brew-methods/v60/', 'Breadcrumb', ['Home', 'Brew Methods', 'V60'], ['/', '/brew-methods/']],
+  ['/brew-methods/v60/', 'Breadcrumb', ['Home', 'Brew methods', 'V60'], ['/', '/brew-methods/']],
   ['/coffees/', 'Breadcrumb', ['Home', 'Roasted coffee'], ['/']],
   ['/stats/', 'Breadcrumb', ['Home', 'What’s in the catalogue'], ['/']],
 ] as [string, string, string[], string[]][]) {
@@ -332,7 +403,7 @@ test.describe('with touch', () => {
     test(`a swipe over the slider scrolls, a drag and a tap move it: ${path}`, async ({ page }) => {
       await page.goto(path);
       const slider = page.getByRole('slider');
-      await slider.scrollIntoViewIfNeeded();
+      await page.locator('[data-slot="slider"]').scrollIntoViewIfNeeded();
       await expect(page.locator('astro-island', { has: slider })).not.toHaveAttribute('ssr', '');
       await page.evaluate(() => {
         const box = document.querySelector('[role=slider]')!.getBoundingClientRect();

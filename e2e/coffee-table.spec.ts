@@ -494,7 +494,8 @@ test('a link can filter the table, and the filters go into the address', async (
   const roasters = await page.locator('#coffee-table tbody tr').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-roaster')));
   expect(new Set(roasters)).toEqual(new Set(['Goriffee']));
   // The other language keeps the filter.
-  await page.locator('header .lang-switch').first().click();
+  await page.getByRole('button', { name: /^Language/ }).click();
+  await page.locator('a.lang-switch').click();
   await expect(page).toHaveURL(/\/sk\/coffees\/\?roaster=Goriffee$/);
   await expect(page.locator('#result-count')).not.toHaveText('');
   await page.getByRole('button', { name: 'Zrušiť' }).first().click();

@@ -7,25 +7,22 @@
 // against the visitor's clock: a site whose scraper stops also stops being
 // rebuilt, so a build-time verdict would read "fresh" forever.
 import { TextLink } from './TextLink';
-import { flattenProducts } from '../lib/coffees';
 import { formatDate, type Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
+  // The newest day any shop was read, from catalogueSummary().
+  lastUpdated: string;
 }
-const { lang } = Astro.props;
+const { lang, lastUpdated } = Astro.props;
 
-const lastUpdated = flattenProducts().reduce(
-  (max, c) => (c.last_seen && c.last_seen > max ? c.last_seen : max),
-  '',
-);
 const STALE_AFTER_DAYS = 8;
 const ageDays = lastUpdated ? (Date.now() - Date.parse(`${lastUpdated}T00:00:00Z`)) / 86_400_000 : Infinity;
 const stale = ageDays > STALE_AFTER_DAYS;
 
 const label = lang === 'sk' ? 'Dáta aktualizované' : 'Data updated';
 const staleNote =
-  lang === 'sk' ? '(staršie ako týždeň — aktualizácia mešká)' : '(over a week old — update is overdue)';
+  lang === 'sk' ? '(staršie ako týždeň, aktualizácia mešká)' : '(over a week old, update overdue)';
 ---
 
 {
@@ -39,7 +36,7 @@ const staleNote =
       {label} <time datetime={lastUpdated}>{formatDate(lastUpdated, lang)}</time>{' '}
       <span data-stale-note hidden={!stale}>{staleNote}</span>
       {' · '}
-      <TextLink variant="muted" href="https://github.com/peterhadac/scm/issues/new?template=wrong-data.yml">{lang === 'sk' ? 'Nahlásiť nesprávne údaje' : 'Report wrong data'}</TextLink>
+      <TextLink variant="muted" className="inline-block py-1" href="https://github.com/peterhadac/scm/issues/new?template=wrong-data.yml">{lang === 'sk' ? 'Nahlásiť nesprávne údaje' : 'Report wrong data'}</TextLink>
     </p>
   )
 }

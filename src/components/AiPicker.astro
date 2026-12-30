@@ -74,17 +74,17 @@ const T = {
 
 <Layout title={T.title} description={T.description}>
   <section class="full-bleed -mt-8 bg-spruce text-white dark:bg-muted">
-    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-20">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
       <h1 class="m-0 text-3xl leading-tight">{T.title}</h1>
       <p class="mt-2 mb-0 max-w-[52ch] text-lg text-white/85">{T.lead}</p>
-      <p class="mt-10 mb-0">
+      <p class="mt-8 mb-0">
         <code
           id="skill-command"
           class="block wrap-break-word font-display text-[clamp(2.75rem,7.6vw,7.4rem)] leading-[0.95] font-extrabold lg:whitespace-nowrap"
           >{COMMAND}</code
         >
       </p>
-      <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
         <Button id="copy-command" type="button" size="lg" className="h-12 min-w-0 max-w-full text-base whitespace-normal" data-copied={T.copied}>{T.copy}</Button>
         <p class="m-0 text-white/85">
           {T.works}{' '}
@@ -94,7 +94,7 @@ const T = {
     </div>
   </section>
 
-  <section class="mt-16 lg:mt-24" aria-labelledby="ask">
+  <section class="mt-12" aria-labelledby="ask">
     <h2 id="ask" class="m-0 text-2xl">{T.ask}</h2>
     <ul class="m-0 mt-6 list-none p-0">
       {

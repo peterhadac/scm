@@ -1,0 +1,264 @@
+---
+// The homepage's opening: what the site is, then its best parts, one slide
+// each. Adapted from Wensity's Carousel on 21st.dev
+// (https://21st.dev/@wensity/components/carousel). The track is a plain
+// scroller that snaps, so swiping works by itself and without a script; the
+// script adds the buttons, the dots and the slow change of slides.
+import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
+import { cn } from 'cn';
+import { buttonVariants } from './ui/button';
+import CountingNumber from './CountingNumber.astro';
+import Signpost from './Signpost.astro';
+import { flattenProducts } from '../lib/coffees';
+import { buildDigest, changesByCoffee } from '../lib/digest';
+import { COFFEE_G, filterRecipe } from '../lib/filterRecipe';
+import { formatEur, UI, type Lang } from '../lib/i18n';
+import { buildMapData } from '../lib/mapData';
+import { projectSlovakia } from '../lib/slovakia';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const coffees = flattenProducts();
+const coffeeCount = new Set(coffees.map((c) => c.url)).size;
+const roasterCount = new Set(coffees.map((c) => c.roaster)).size;
+
+// Slovakia with a dot per town, bigger where more coffees are sold.
+const W = 1000;
+const H = 500;
+const { outline, project } = projectSlovakia(W, H, 16);
+const towns = buildMapData({ all: true })
+  .markers.map((m) => {
+    const [x, y] = project(m.lng, m.lat);
+    return { x, y, r: 6 + Math.sqrt(m.roasters.reduce((n, r) => n + (r.coffeeCount ?? 0), 0)) * 2 };
+  })
+  // Biggest first, so a small dot is never buried under a large one.
+  .sort((a, b) => b.r - a.r);
+
+const recipe = filterRecipe({ taste: 'sweet', roast: 'light', process: 'washed' });
+// The biggest price drops, or rises in a week without any. No changes, no slide.
+const digest = buildDigest();
+const cheaper = digest.drops.length > 0;
+const moves = changesByCoffee(cheaper ? digest.drops : digest.rises)
+  .slice(0, 3)
+  .map(([c]) => c);
+
+const T = {
+  en: {
+    label: 'What you can do here',
+    slide: (n: number, all: number) => `${n} of ${all}`,
+    goTo: (n: number) => `Go to slide ${n}`,
+    previous: 'Previous slide',
+    next: 'Next slide',
+    pause: 'Stop changing slides',
+    play: 'Change slides automatically',
+    pitch: ['Slovak coffee,', 'priced per 100 g'],
+    pitchBody: 'We collect Slovak roasters’ coffees and prices every day. Compare them here, then buy straight from the roaster.',
+    pitchLink: 'Compare coffees',
+    coffees: 'coffees',
+    roasters: 'roasters',
+    map: 'Who roasts near you?',
+    mapBody: 'Every roaster we know of in Slovakia, by town. The bigger the dot, the more coffees we track there.',
+    mapLink: 'Open the map',
+    recipe: 'A V60 recipe for your coffee',
+    recipeBody: 'Choose a taste and tell us your beans. You get the temperature, the grind and every pour, with a timer.',
+    recipeLink: 'Find a recipe',
+    recipeFor: 'For example, a light washed coffee',
+    week: cheaper ? 'What got cheaper this week' : 'What got dearer this week',
+    weekBody: 'Every price change and every new coffee of the last seven days, on one page.',
+    weekLink: 'See this week',
+    was: 'was',
+    ai: 'Let your AI pick a coffee',
+    aiBody: 'One command teaches your AI assistant to read our data. It then recommends coffees that are in stock now.',
+    aiLink: 'Set it up',
+    aiAsk: '“Something fruity for my V60. What’s the best value right now?”',
+  },
+  sk: {
+    label: 'Čo tu nájdete',
+    slide: (n: number, all: number) => `${n} z ${all}`,
+    goTo: (n: number) => `Prejsť na snímku ${n}`,
+    previous: 'Predchádzajúca snímka',
+    next: 'Nasledujúca snímka',
+    pause: 'Zastaviť striedanie snímok',
+    play: 'Striedať snímky automaticky',
+    pitch: ['Slovenská káva', 'v cenách za 100 g'],
+    pitchBody: 'Každý deň načítame kávy a ceny slovenských pražiarní. Porovnajte ich a kúpte priamo u pražiarne.',
+    pitchLink: 'Porovnať kávy',
+    coffees: t.coffeeCount(coffeeCount).replace(/^\d+ /, ''),
+    roasters: t.roasterCount(roasterCount).replace(/^\d+ /, ''),
+    map: 'Kto praží vo vašom okolí?',
+    mapBody: 'Všetky slovenské pražiarne, o ktorých vieme, podľa miest. Čím väčší bod, tým viac káv tam sledujeme.',
+    mapLink: 'Otvoriť mapu',
+    recipe: 'Recept na V60 pre vašu kávu',
+    recipeBody: 'Vyberte si chuť a kávu, ktorú máte doma. Dostanete teplotu, mletie, každé zaliatie aj časovač.',
+    recipeLink: 'Nájsť recept',
+    recipeFor: 'Napríklad svetlo pražená premytá káva',
+    week: cheaper ? 'Čo tento týždeň zlacnelo' : 'Čo tento týždeň zdraželo',
+    weekBody: 'Všetky zmeny cien a nové kávy za posledných sedem dní na jednej stránke.',
+    weekLink: 'Pozrieť tento týždeň',
+    was: 'predtým',
+    ai: 'Nechajte vybrať AI',
+    aiBody: 'Jedným príkazom naučíte svojho AI asistenta čítať naše dáta. Potom vám odporučí kávy, ktoré sú práve v ponuke.',
+    aiLink: 'Nastaviť',
+    aiAsk: '„Niečo ovocné do V60. Čo je teraz najvýhodnejšie?“',
+  },
+}[lang];
+
+const slides = [
+  { id: 'pitch', ground: 'spruce-ground bg-spruce text-foreground', title: T.pitch, body: T.pitchBody, link: T.pitchLink, href: '/coffees/' },
+  // The brand's own yellow, as on a real signpost; it ignores the theme.
+  { id: 'map', ground: 'bg-signpost text-spruce', title: [T.map], body: T.mapBody, link: T.mapLink, href: '/map/' },
+  { id: 'recipe', ground: 'bg-muted text-foreground', title: [T.recipe], body: T.recipeBody, link: T.recipeLink, href: '/filter-recipe/' },
+  ...(moves.length ? [{ id: 'week', ground: 'border bg-card text-foreground', title: [T.week], body: T.weekBody, link: T.weekLink, href: '/this-week/' }] : []),
+  { id: 'ai', ground: 'spruce-ground bg-spruce text-foreground', title: [T.ai], body: T.aiBody, link: T.aiLink, href: '/ai-coffee/' },
+];
+const big = 'font-display font-extrabold leading-none tabular-nums';
+---
+
+<section data-carousel aria-roledescription="carousel" aria-label={T.label} class="-mt-4">
+  <div data-track class="relative flex snap-x snap-mandatory gap-4 overflow-x-auto rounded-lg [scrollbar-width:none]">
+    {
+      slides.map((s, i) => {
+        const Heading = i === 0 ? 'h1' : 'h2';
+        return (
+          <div
+            role="group"
+            aria-roledescription="slide"
+            aria-label={T.slide(i + 1, slides.length)}
+            class={cn('grid w-full shrink-0 snap-center items-center max-lg:grid-rows-[auto_1fr] lg:content-center gap-8 rounded-lg p-6 sm:p-10 lg:min-h-[26rem] lg:grid-cols-2 lg:gap-12 lg:px-16', s.ground)}
+          >
+            <div>
+              <Heading class="m-0 text-5xl leading-[0.9] sm:text-6xl">
+                {s.title.map((line) => <span class="block">{line} </span>)}
+              </Heading>
+              <p class="mt-4 mb-6 max-w-[46ch] text-lg leading-snug">{s.body}</p>
+              <Signpost href={`${root}${s.href}`} tone={s.id === 'map' ? 'spruce' : 'yellow'}>{s.link}</Signpost>
+            </div>
+            {s.id === 'pitch' && (
+              <p class="m-0 flex flex-wrap gap-x-12 gap-y-4 lg:flex-col">
+                {([[coffeeCount, T.coffees], [roasterCount, T.roasters]] as const).map(([n, label]) => (
+                  <span class="block">
+                    <CountingNumber value={n} class={cn(big, 'text-7xl lg:text-9xl')} /> <span class="text-xl">{label}</span>
+                  </span>
+                ))}
+              </p>
+            )}
+            {s.id === 'map' && (
+              <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" class="block h-auto w-full">
+                <path d={outline} class="fill-spruce" />
+                {towns.map((town) => <circle cx={town.x} cy={town.y} r={town.r} class="fill-signpost stroke-spruce stroke-2" />)}
+              </svg>
+            )}
+            {s.id === 'recipe' && (
+              <div>
+                <p class="m-0 text-muted-foreground">{T.recipeFor}</p>
+                <p class={cn(big, 'mt-2 mb-0 flex flex-col gap-2 text-5xl sm:text-6xl')}>
+                  <span>{recipe.temp} °C</span>
+                  <span>{recipe.microns} µm</span>
+                  <span>{COFFEE_G} g : {recipe.water} g</span>
+                </p>
+              </div>
+            )}
+            {s.id === 'week' && (
+              <ul class="m-0 list-none divide-y p-0">
+                {moves.map(({ row, prevPrice }) => (
+                  <li class="flex items-center justify-between gap-4 py-3 max-sm:last:hidden">
+                    <span class="min-w-0">
+                      <span class="block truncate font-medium">{row.name}</span>
+                      <span class="block truncate text-sm text-muted-foreground">{row.roaster} · {row.weight_g} g</span>
+                    </span>
+                    <span class="shrink-0 text-right">
+                      <span class={cn(big, 'block text-3xl')}>{formatEur(row.price, lang)}</span>
+                      <span class="text-sm text-muted-foreground">{T.was} {formatEur(prevPrice, lang)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s.id === 'ai' && <p class="m-0 border-l-4 border-input pl-6 font-display text-4xl leading-tight font-bold">{T.aiAsk}</p>}
+          </div>
+        );
+      })
+    }
+  </div>
+  {/* Shown by the script: without it they would do nothing. */}
+  <div data-controls class="invisible mt-3 flex items-center justify-between">
+    <button type="button" data-step="-1" aria-label={T.previous} class={cn(buttonVariants({ variant: 'outline', size: 'icon' }))}>
+      <ChevronLeftIcon aria-hidden="true" />
+    </button>
+    <div class="flex items-center">
+      {
+        slides.map((_, i) => (
+          <button type="button" data-dot aria-label={T.goTo(i + 1)} aria-current={i === 0 ? 'true' : undefined} class="group flex size-6 cursor-pointer items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+            <span class="t-hover size-2 rounded-full bg-input group-hover:bg-foreground group-aria-[current]:w-5 group-aria-[current]:bg-foreground" />
+          </button>
+        ))
+      }
+      <button type="button" data-toggle data-pause={T.pause} data-play={T.play} aria-label={T.pause} class={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'group ml-2')}>
+        <PauseIcon aria-hidden="true" className="group-data-[stopped]:hidden" />
+        <PlayIcon aria-hidden="true" className="hidden group-data-[stopped]:block" />
+      </button>
+    </div>
+    <button type="button" data-step="1" aria-label={T.next} class={cn(buttonVariants({ variant: 'outline', size: 'icon' }))}>
+      <ChevronRightIcon aria-hidden="true" />
+    </button>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-carousel]');
+    var track = root.querySelector('[data-track]');
+    var slides = [].slice.call(track.children);
+    var dots = [].slice.call(root.querySelectorAll('[data-dot]'));
+    var toggle = root.querySelector('[data-toggle]');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var current = 0;
+    var playing;
+
+    function go(n) {
+      // Around the ends.
+      var slide = slides[(n + slides.length) % slides.length];
+      track.scrollTo({ left: slide.offsetLeft, behavior: calm.matches ? 'auto' : 'smooth' });
+    }
+    function play(on) {
+      playing = on;
+      toggle.toggleAttribute('data-stopped', !on);
+      toggle.setAttribute('aria-label', on ? toggle.dataset.pause : toggle.dataset.play);
+    }
+    function mark() {
+      current = Math.round(track.scrollLeft / track.clientWidth);
+      slides.forEach(function (slide, i) {
+        // The keyboard and screen readers get only the slide in view.
+        slide.inert = i !== current;
+        if (i === current) dots[i].setAttribute('aria-current', 'true');
+        else dots[i].removeAttribute('aria-current');
+      });
+    }
+
+    track.addEventListener('scroll', mark, { passive: true });
+    // Whoever takes over keeps control.
+    track.addEventListener('pointerdown', function () { play(false); });
+    root.querySelectorAll('[data-step]').forEach(function (button) {
+      button.addEventListener('click', function () { play(false); go(current + Number(button.dataset.step)); });
+    });
+    dots.forEach(function (dot, i) {
+      dot.addEventListener('click', function () { play(false); go(i); });
+    });
+    toggle.addEventListener('click', function () { play(!playing); });
+    setInterval(function () {
+      if (!playing || document.hidden || root.matches(':hover') || root.contains(document.activeElement)) return;
+      // Out of sight nothing moves.
+      if (root.getBoundingClientRect().bottom < 200) return;
+      go(current + 1);
+    }, 7000);
+
+    play(!calm.matches);
+    mark();
+    root.querySelector('[data-controls]').classList.remove('invisible');
+  })();
+</script>

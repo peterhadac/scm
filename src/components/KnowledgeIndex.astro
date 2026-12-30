@@ -2,6 +2,7 @@
 // The knowledge base's front page: every guide in the order coffee travels,
 // from the plant to the cup.
 import { getEntry } from 'astro:content';
+import { CoffeeIcon, DropletIcon, FlameIcon, MoonIcon, PackageIcon, ScaleIcon, SproutIcon, SunIcon, TagIcon, type LucideIcon } from 'lucide-react';
 import Layout from '../layouts/Layout.astro';
 import PageList from './PageList.astro';
 import { GUIDES } from '../lib/nav';
@@ -26,12 +27,24 @@ const T = {
   },
 }[lang];
 
+const ICONS: Record<string, LucideIcon> = {
+  plant: SproutIcon,
+  processing: SunIcon,
+  roasting: FlameIcon,
+  choosing: TagIcon,
+  freshness: PackageIcon,
+  brewing: ScaleIcon,
+  water: DropletIcon,
+  espresso: CoffeeIcon,
+  caffeine: MoonIcon,
+};
+
 const guides = await Promise.all(
   GUIDES.map(async (guide) => {
     const id = `${lang === 'sk' ? 'sk/' : ''}knowledge/${guide.slug}`;
     const entry = await getEntry('docs', id);
     if (!entry) throw new Error(`Missing content entry: src/content/docs/${id}.mdx`);
-    return { href: `${root}${guide.href}`, title: guide[lang], description: entry.data.description };
+    return { href: `${root}${guide.href}`, title: guide[lang], icon: ICONS[guide.slug], description: entry.data.description };
   }),
 );
 ---

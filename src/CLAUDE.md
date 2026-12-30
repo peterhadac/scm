@@ -19,7 +19,8 @@ Rules for the Astro site. The data, workflows and test commands are in the root
    languages) and the data files (`coffees.json`, `digest.xml`, `api/stats.json`, `llms.txt`).
 5. **`data-origin`, `data-process`, `data-roast` and filter values stay the English keys** from
    `data/products.yaml`. Only the visible text is translated, so switching language never changes
-   which rows match a filter. Coffee and roaster names are never translated.
+   which rows match a filter. Coffee and roaster names are never translated;
+   `tidyName()` only calms their capitals, for everything we publish.
 6. **Coffee wording, English or Slovak:** use the term in [`GLOSSARY.md`](../GLOSSARY.md) before
    writing or translating site text; add a missing term there first.
 
@@ -34,17 +35,20 @@ Rules for the Astro site. The data, workflows and test commands are in the root
   - Every focus ring is `ring-ring`, not `ring-ring/50`: at half strength it has 2.2:1 contrast.
   - CardTitle and SheetTitle: the display face.
   - Checkbox: a plain button without Radix. The table has 600+ of them, and Radix slowed it down.
+    Disabled it is dashed, not faded.
+  - Sheet: `closeLabel`, the close button's translated name.
   - RadioGroup: an item with children is a whole card.
   - Table: `containerClassName`, `containerId`, and no padding rule for checkbox cells.
-  - NativeSelect: `containerClassName`. Slider: `thumbProps`, and a touch moves
+  - NativeSelect: `containerClassName`. Slider: `thumbProps` (one per handle), and a touch moves
     it only on a sideways drag or a tap, so a swipe over it scrolls the page.
   - DropdownMenu: only the parts we use, the tick after the label, and `asChild` items keep it.
   - Button: the shape, sizes and disabled state of Shugar's Button (21st.dev).
-  - `map.tsx`, `comparison-table.tsx` (both adapted from 21st.dev) and `sparkline.tsx` are not
+  - Accordion: closed answers stay in the HTML, hidden by `t-accordion`.
+  - `map.tsx`, `comparison-table.tsx`, `status-badge.tsx` (all adapted from 21st.dev) and `sparkline.tsx` are not
     shadcn files.
 - **Static by default:** without a `client:*` directive a component renders to plain HTML and ships
   no JS. Six islands hydrate: `SiteHeader` (every page), `CoffeeTableIsland`, `FilterRecipe`,
-  `RoasterMapIsland`, and, only once visible, `RidgeWalk` and `BrewTimer`.
+  `RoasterMapIsland`, and, only once visible, `HomeFaq` and `BrewTimer`.
 - **`asChild` doesn't work in `.astro` files:** Astro wraps slotted children, so Radix `Slot` never
   reaches the `<a>` and the link silently loses its classes. Style the link with
   `class={cn(buttonVariants({...}), ...)}` instead. In `.tsx` files `asChild` is fine.
@@ -57,8 +61,8 @@ Rules for the Astro site. The data, workflows and test commands are in the root
 ## Pages
 
 Routes are thin: the layout lives in a component that takes `lang`. Every page renders through
-`layouts/Layout.astro`, which draws the header menu, breadcrumbs and footer from `NAV` in
-`lib/nav.ts`. Pass `crumb` to Layout when the title is too long for the breadcrumb.
+`layouts/Layout.astro`, which draws the header, category tabs, breadcrumbs and footer; the
+menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to Layout when the title is too long for the breadcrumb.
 
 **Search engines and link previews** (`Seo.astro`, drawn by Layout in every `<head>`)
 - To describe a page with schema.org, pass Layout `jsonLd`, a list of plain objects without
@@ -74,7 +78,7 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 
 | Route | Component | Data |
 |---|---|---|
-| `index` | `HomePage.astro` | `coffeesByPrice()` in `lib/coffees.ts` |
+| `index` | `HomePage.astro` | `lib/featuredRoasters.ts`, `lib/digest.ts`, `coffeesByPrice()` in `lib/coffees.ts` |
 | `coffees/*`, `origins/[slug]` | `CoffeeTable.astro` | `selectCoffees()` in `lib/coffees.ts` |
 | `origins/index` | `OriginsChoropleth.astro`, `OriginList.astro` | `lib/origins.ts`, `lib/originsMap.ts` |
 | `drinks/index`, `drinks/[slug]` | `DrinkIndex.astro`, `DrinkPage.astro` | `lib/drinks.ts` |
@@ -89,8 +93,12 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
 
 - **Data is read at build time**, straight from `data/products.yaml` and `roasters.yaml`. There is
   no generated JSON in between, and a new scrape shows only after a rebuild.
-- **Home:** each town dot links to `/map/#<town>`. The ridge has one step per coffee, bags of beans
-  only. The ridge and the price signs skip probable scrape errors through `coffeesByPrice()`.
+- **Home:** `HomeCarousel.astro` (a scroller that snaps, plus a small script; five slides, and the week's
+  only when a price moved), `RoasterWall.astro`, the price signs, `HomeFaq.tsx`.
+  `PriceSigns.astro` is plain plates until you scroll near; then `lib/signpostScene.ts` (three.js) draws the
+  hiking post, and the same links lie over its plates as clear panes.
+  `lib/featuredRoasters.ts` lists the roasters the owner chose; their logos are in `public/logos/`, and
+  whether one is tracked comes from `roasters.yaml`. The answers repeat our guides: change both. The price signs skip probable scrape errors through `coffeesByPrice()`.
 - **Drink and brew drawings:** both pages share `RecipeBuild.astro`, a three.js drawing that stays put
   and is poured by scrolling. Its script turns the scroll into one number (0 to 1) per step;
   `lib/recipeScene.ts` derives every position from those and renders only when they change. three.js
@@ -106,11 +114,15 @@ Routes are thin: the layout lives in a component that takes `lang`. Every page r
   both roasts counts once. When no shop was read in the last 7 days, the page says so and shows the
   last week that was checked.
 - **Tip ribbon:** `TipRibbon.tsx` asks for a tip on Ko-fi, below the table and on This week.
-- **Map:** every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
+- **Stats:** counts each coffee once, by URL, except by roast, where one sold in both counts in both.
+  Fields of `/api/stats.json` keep their meaning: outside readers use them. Add new ones instead.
+- **Map:** the towns in the list start folded (`<details>`), but for the one in the address. Every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
   one numbered dot per town. Tiles come from [OpenFreeMap](https://openfreemap.org/), which needs no
   key. `lib/spread.ts` keeps dots from covering each other. Its `gather()`
   groups near towns while the whole country is phone-sized (`GROUP_BELOW_ZOOM`); pressing a group
   zooms to its towns.
+- **Section front pages** (`PageList.astro`): drinks and brew methods show their own 3D drawing, from
+  `pnpm drawings`; run it after changing `recipeScene.ts`. Guides have an icon in `KnowledgeIndex.astro`.
 - **Knowledge base:** a new guide is one menu item in `lib/nav.ts` (its place there is its place in the
   reading order) and one MDX file per language. Link to live coffees with a filtered address, such as
   `/coffees/?process=washed`.
@@ -170,16 +182,18 @@ stay visible with a "Price unclear" badge. They have an empty `data-per100g`, so
 have no value, and never count as "Best value".
 
 **Search, filters, sorting**
-- Search ignores diacritics. Each filter (roaster, origin, process, roast) takes several choices.
+- Search ignores diacritics and matches every word in the name, the roaster or the country. Each filter (roaster, origin, process, roast) takes several choices.
 - The roast filter is hidden on the roast-type pages. The decaf page keeps it, since decafs come in
   every roast.
-- **The address holds the filters** (`?roaster=Goriffee&origin=Kenya&q=…&max=6`), on every page with the
+- **The address holds the filters** (`?roaster=Goriffee&origin=Kenya&q=…&min=3&max=6`), on every page with the
   table: `viewFromSearch()` and `searchFromView()`. Values are the filter keys, and one that no coffee
   has is ignored. A roaster's name links to its coffees this way (`roasterCoffeesHref()`).
 - The default sort is price per 100 g, cheapest first. Rows with no value stay at the bottom in
   both directions.
 - Applied filters show as removable chips. On desktop only the price limit does, because the filter
-  buttons show their own value. The empty state names its cause and offers Clear.
+  buttons show their own value. The price ruler has two handles, the least and the most to pay. The empty state names its cause and offers Clear.
+- On desktop "Columns" hides columns until the page is left, and each row's "…" menu copies its link,
+  filters by its roaster or origin, and reports wrong data. The menu is a plain button until first pressed.
 - Compare takes up to 3 coffees, each at the pack its row shows, with price history from
   `price_history.csv`.
 - The header search (⌘K / Ctrl+K, every page) is separate: see "Header".
@@ -203,7 +217,7 @@ when the visual change is intentional.
 - The full seven columns need about 1024px, so the switch to the compact layout is at `lg`, not `md`.
 - Below `lg`: roaster, roast type and process fold into the line under the name, and one cell stacks
   €/100 g, price and weight. That cell's header sorts by €/100 g. Filters open in a bottom sheet, and
-  the report flag is hidden.
+  the row menu is hidden.
 - Form controls use 16px text below `lg`, or iOS zooms in on focus.
 - On short screens (the `short:` variant, up to 500px high, e.g. phones in landscape) nothing is
   sticky: the header, toolbar and column headers would cover half the screen.
@@ -220,8 +234,6 @@ when the visual change is intentional.
 **Accessibility**
 - The table has a hidden caption that names the sort, and coffee links announce that they open in a
   new tab.
-- The report flag is out of the tab order, because one per row would add hundreds of stops. Keyboard
-  users have "Report wrong data" in the footer.
 
 **Test hooks:** the e2e suite relies on `.ct-decaf-tag` and on `#result-count`, which must stay empty
 in the server HTML: its text is the sign that the table has hydrated. It counts every match, on

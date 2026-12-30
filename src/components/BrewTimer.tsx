@@ -170,7 +170,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
                 style={{ left: `${(at / total) * 100}%` }}
               >
                 <span className="h-9 w-1 bg-foreground" />
-                <span className={cn('mt-1 text-sm tabular-nums', at !== 0 && at !== total && '@max-[12rem]:hidden')}>{clock(at)}</span>
+                <span className={cn('mt-1 text-sm whitespace-nowrap tabular-nums', at !== 0 && at !== total && '@max-[12rem]:hidden')}>{clock(at)}</span>
               </span>
             ))}
           </div>

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// The recipes that pour themselves. Run after all other tests (see
+// The 3D drawings: the recipes that pour themselves and the signpost. Run after all other tests (see
 // playwright.config.ts).
 // The 3D scene sizes its canvas with the first frame. Generous, because
 // without a graphics card (CI) the browser draws 3D in software.
@@ -31,6 +31,21 @@ for (const width of [390, 1280]) {
     }
   });
 }
+
+test('the homepage signpost is drawn in 3D, with real links on its plates', async ({ page }) => {
+  await page.goto('/');
+  const signs = page.getByRole('region', { name: 'Which way?' });
+  await expect(signs.getByRole('link')).toHaveCount(4);
+  await page.locator('[data-signs]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(page.locator('[data-signs][data-drawn]')).toBeVisible(IN_3D);
+  const boxes = () => signs.getByRole('link').evaluateAll((as) => as.map((a) => a.getBoundingClientRect()).map(({ width, height, top }) => ({ width, height, top })));
+  await expect.poll(async () => (await boxes()).every((b) => b.width > 200 && b.height > 40), IN_3D).toBe(true);
+  // One above the other, in the order they are read.
+  const tops = (await boxes()).map((b) => b.top);
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  await signs.getByRole('link', { name: /Espresso/ }).click();
+  await expect(page).toHaveURL(/\/coffees\/espresso\/$/);
+});
 
 test('every recipe has a drawing', async ({ page }) => {
   test.slow();

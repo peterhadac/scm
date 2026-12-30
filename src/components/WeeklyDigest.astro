@@ -31,7 +31,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const T = {
   en: {
     noData:
-      'The change feed starts with the next daily update. Check back then — or subscribe to the RSS feed below so you don’t have to.',
+      'The change feed starts with the next daily update. Check back then, or subscribe to the RSS feed below.',
     baseline:
       'A large part of the catalogue was added this week, so new coffees aren’t listed one by one. Individual arrivals return once a normal week has passed.',
     period: (from: string, to: string) => `Changes from ${from} to ${to}`,
@@ -53,7 +53,7 @@ const T = {
   },
   sk: {
     noData:
-      'Prehľad zmien sa začne najbližšou dennou aktualizáciou. Vráťte sa potom — alebo si nižšie pridajte RSS feed a nemusíte.',
+      'Prehľad zmien sa začne najbližšou dennou aktualizáciou. Vráťte sa potom alebo si nižšie pridajte RSS feed.',
     baseline:
       'Tento týždeň pribudla veľká časť katalógu, preto nové kávy nevypisujeme jednotlivo. Jednotlivé novinky sa vrátia po bežnom týždni.',
     period: (from: string, to: string) => `Zmeny od ${from} do ${to}`,
@@ -131,7 +131,8 @@ const sides = [
                     size="lg"
                     class={cn('h-auto min-h-18 py-2', biggest && 'md:min-h-28', !right && 'flex-row-reverse text-right')}
                   >
-                    <span class="min-w-0">
+                    {/* Takes what the price leaves, so the price never wraps below. */}
+                    <span class="min-w-0 flex-1">
                       <span class:list={['block wrap-break-word font-display leading-none font-extrabold', biggest ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl']}>
                         {main.row.name}
                       </span>

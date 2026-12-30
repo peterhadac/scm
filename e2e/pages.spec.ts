@@ -78,13 +78,6 @@ test('on a phone the origins map shows every country without scrolling', async (
   }
 });
 
-test('on a phone the homepage map is one link to the roaster map', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await page.locator('main svg path').first().click({ force: true });
-  await expect(page).toHaveURL(/\/map\/$/);
-});
-
 test('this week counts each coffee once, and its headline matches the signpost', async ({ page }) => {
   for (const path of ['/this-week/', '/sk/this-week/']) {
     await page.goto(path);
@@ -399,14 +392,14 @@ test('phones never contact Ko-fi, and a blocked Ko-fi breaks nothing', async ({ 
 test.describe('with touch', () => {
   test.use({ viewport: { width: 375, height: 760 }, hasTouch: true, isMobile: true });
 
-  for (const path of ['/coffees/', '/']) {
+  for (const path of ['/coffees/']) {
     test(`a swipe over the slider scrolls, a drag and a tap move it: ${path}`, async ({ page }) => {
       await page.goto(path);
-      const slider = page.getByRole('slider');
+      const slider = page.getByRole('slider').last();
       await page.locator('[data-slot="slider"]').scrollIntoViewIfNeeded();
       await expect(page.locator('astro-island', { has: slider })).not.toHaveAttribute('ssr', '');
       await page.evaluate(() => {
-        const box = document.querySelector('[role=slider]')!.getBoundingClientRect();
+        const box = document.querySelector('[data-slot=slider]')!.getBoundingClientRect();
         scrollBy(0, box.top - 350);
       });
       const cdp = await page.context().newCDPSession(page);
@@ -414,7 +407,7 @@ test.describe('with touch', () => {
       const top = () => page.evaluate(() => scrollY);
       const swipe = async (dx: number, dy: number, moves = 10) => {
         const box = (await slider.boundingBox())!;
-        const at = (part: number) => [{ x: 180 + dx * part, y: box.y + box.height / 2 + dy * part }];
+        const at = (part: number) => [{ x: 280 + dx * part, y: box.y + box.height / 2 + dy * part }];
         // Single touches: Chromium's ready-made scroll gesture scrolls nothing on Linux.
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
         for (let i = 1; i <= moves; i++) {

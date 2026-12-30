@@ -2,7 +2,7 @@
 // country outlines from world-atlas (110m resolution), projected with
 // d3-geo in the frontmatter — the browser receives plain colored SVG
 // paths, no client-side map library.
-import { geoArea, geoEquirectangular, geoMercator, geoPath } from 'd3-geo';
+import { geoArea, geoContains, geoEquirectangular, geoMercator, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry, Position } from 'geojson';
 import type { Topology } from 'topojson-specification';
@@ -49,6 +49,8 @@ export interface CountryShape {
   slug: string | null;
   bucket: string;
   center: [number, number];
+  // Whether the count, drawn at the centre, stays on the country's own land.
+  fitsCount: boolean;
   // Left and right edge, to tell which strips of the map it falls in.
   span: [number, number];
 }
@@ -116,6 +118,9 @@ export function buildChoropleth(width = 1440, height = 360): ChoroplethData {
     const d = path(f);
     if (!d) continue;
     const entry = byCountry.get(f.properties.name);
+    const center = path.centroid(f);
+    // About half the size of the digits, set at 26px.
+    const half = [String(entry?.count ?? 0).length * 5, 9];
     shapes.push({
       d,
       name: f.properties.name,
@@ -123,7 +128,10 @@ export function buildChoropleth(width = 1440, height = 360): ChoroplethData {
       originKey: entry?.origin.origin ?? null,
       slug: entry ? originSlug(entry.origin.origin) : null,
       bucket: bucketFor(entry?.count ?? 0),
-      center: path.centroid(f),
+      center,
+      fitsCount: [[-1, -1], [1, -1], [-1, 1], [1, 1]].every(([x, y]) =>
+        geoContains(f, projection.invert!([center[0] + x * half[0], center[1] + y * half[1]])!),
+      ),
       span: [path.bounds(f)[0][0], path.bounds(f)[1][0]],
     });
   }

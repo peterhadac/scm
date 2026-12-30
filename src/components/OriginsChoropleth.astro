@@ -71,7 +71,7 @@ const displayName = (originKey: string | null, atlasName: string) =>
                 <path class={`oc-shape ${s.bucket}`} d={s.d}>
                   <title>{`${displayName(s.originKey, s.name)}: ${t.coffeeCount(s.count)}`}</title>
                 </path>
-                {s.count >= 10 && (
+                {s.fitsCount && s.count >= 10 && (
                   <text x={s.center[0]} y={s.center[1]} class="oc-count" text-anchor="middle" dominant-baseline="central">
                     {s.count}
                   </text>

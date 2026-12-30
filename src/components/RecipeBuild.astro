@@ -3,7 +3,7 @@
 // pass beside it (on phones, below it) and each one pours its ingredient.
 // After motionsites.ai's "Cherry Float", chosen by the owner.
 // The drawing is three.js (src/lib/recipeScene.ts), loaded after the page.
-// Slots: `intro` before the first step, default after the last.
+// Slots: `intro` above the drawing on phones and beside it from md, default after the last step.
 interface Props {
   kind: 'drinks' | 'brew';
   slug: string;
@@ -13,10 +13,12 @@ interface Props {
 const { kind, slug, steps } = Astro.props;
 ---
 
-<div data-build data-kind={kind} data-slug={slug} class="md:grid md:grid-cols-2 md:gap-x-12">
+<div data-build data-kind={kind} data-slug={slug} class="md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-12">
+  <div class="pb-6"><slot name="intro" /></div>
+  {/* From md: short enough to fit below the page header, and in the middle of the window once it sticks. */}
   <div
     data-stage
-    class="sticky top-[var(--site-header-h,4rem)] z-10 h-[46svh] overflow-hidden bg-background md:order-last md:h-[calc(100svh-var(--site-header-h,4rem))] md:self-start short:top-0 md:short:h-svh"
+    class="sticky top-[var(--site-header-h,4rem)] z-10 h-[46svh] overflow-hidden bg-background md:top-[calc(7.5rem+var(--site-header-h,4rem)/2)] md:col-start-2 md:row-span-2 md:row-start-1 md:h-[calc(100svh-15rem)] md:self-start short:top-0 md:short:top-0 md:short:h-svh"
   >
     <canvas aria-hidden="true" class="block size-full"></canvas>
     <svg aria-hidden="true" viewBox="0 0 600 740" class="pointer-events-none absolute inset-0 size-full">
@@ -31,9 +33,6 @@ const { kind, slug, steps } = Astro.props;
     </svg>
   </div>
   <div>
-    {Astro.slots.has('intro') && (
-      <div class="flex flex-col justify-center py-6 md:min-h-[calc(85svh-var(--site-header-h,4rem))]"><slot name="intro" /></div>
-    )}
     <ol class="m-0 list-none p-0">
       {
         steps.map((s, i) => (

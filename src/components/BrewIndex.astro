@@ -1,5 +1,6 @@
 ---
 // The brew methods' front page: the V60 recipe finder, then every method.
+import { SlidersHorizontalIcon } from 'lucide-react';
 import Layout from '../layouts/Layout.astro';
 import PageList from './PageList.astro';
 import { RECIPES } from '../lib/recipes';
@@ -31,10 +32,11 @@ const T = {
 }[lang];
 
 const pages = [
-  { href: `${root}/filter-recipe/`, title: T.finder, description: T.finderNote },
+  { href: `${root}/filter-recipe/`, title: T.finder, description: T.finderNote, icon: SlidersHorizontalIcon },
   ...Object.entries(RECIPES).map(([method, r]) => ({
     href: `${root}/brew-methods/${method}/`,
     title: r.title[lang],
+    drawing: `brew-${method}`,
     description: `${T.ratio} ${r.ratio}, ${T.grind}: ${r.grindLabel[lang]}`,
   })),
 ];

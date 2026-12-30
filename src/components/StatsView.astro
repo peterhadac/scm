@@ -4,7 +4,7 @@
 // catalogue as one band, cut in proportion.
 import { TextLink } from './TextLink';
 import { buildStats } from '../lib/stats';
-import { flattenProducts, ROAST_NOT_STATED } from '../lib/coffees';
+import { ROAST_NOT_STATED } from '../lib/coffees';
 import { formatDate, formatEur, localizedOrigin, localizedProcess, localizedRoastType, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -16,43 +16,43 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const T = {
   en: {
-    intro: (coffees: number, roasters: number) =>
-      `We follow ${roasters} roasters and found ${coffees} coffees in their shops. Each band below is the whole catalogue, cut a different way.`,
+    intro: (coffees: number, inStock: number, roasters: number) =>
+      `${coffees} coffees from ${inStock} roasters. We track prices at ${roasters} roasters, and the rest have nothing to list today. Each band below is cut in proportion.`,
     published: 'Listed or held back',
     listed: 'Listed',
     held: 'Held back',
     heldNote: 'Held back: the shop’s page doesn’t state the price, weight or origin.',
-    twice: (n: number) => `Coffees sold both as filter and as espresso count once for each roast (${n} extra).`,
+    twice: (n: number, all: number) => `${n} coffees are sold both as filter and as espresso and count in each, so this band adds up to ${all}.`,
     price: (min: string, max: string) => `A pack costs from ${min} to ${max}.`,
     byRoast: 'By roast',
     byProcess: 'By process',
     byOrigin: 'By origin',
     unstated: 'Not stated',
-    also: 'Too thin to label:',
+    also: 'Smaller parts:',
     generated: 'Generated',
     json: 'Raw data as JSON',
   },
   sk: {
-    intro: (coffees: number, roasters: number) =>
-      `Sledujeme ${roasters} pražiarní a v ich e-shopoch sme našli ${coffees} káv. Každý pás nižšie je celý katalóg, zakaždým rozdelený inak.`,
+    intro: (coffees: number, inStock: number, roasters: number) =>
+      `${coffees} káv z ${inStock} pražiarní. Ceny sledujeme v ${roasters} pražiarňach, zvyšné dnes nemajú čo zobraziť. Každý pás nižšie je rozdelený v pomere.`,
     published: 'Zobrazené a zadržané',
     listed: 'Zobrazené',
     held: 'Zadržané',
     heldNote: 'Zadržané: stránka e-shopu neuvádza cenu, hmotnosť alebo pôvod.',
-    twice: (n: number) => `Kávy predávané ako filter aj ako espresso rátame za každé praženie zvlášť (navyše ${n}).`,
+    twice: (n: number, all: number) => `Kávy predávané na filter aj na espresso (${n}) rátame v oboch, preto má tento pás spolu ${all}.`,
     price: (min: string, max: string) => `Balenie stojí od ${min} do ${max}.`,
     byRoast: 'Podľa praženia',
     byProcess: 'Podľa spracovania',
     byOrigin: 'Podľa pôvodu',
     unstated: 'Neuvedené',
-    also: 'Príliš tenké na popis:',
+    also: 'Menšie časti:',
     generated: 'Vygenerované',
     json: 'Surové dáta ako JSON',
   },
 }[lang];
 
 // Entries are per roast, so a coffee sold in two roasts is two of them.
-const twice = stats.totalOk - new Set(flattenProducts().map((r) => r.url)).size;
+const twice = stats.totalOk - stats.totalCoffees;
 const eur = (n: number) => formatEur(n, lang);
 const sortDesc = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]);
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
@@ -83,14 +83,15 @@ const TRAIL: Record<string, Pick<Part, 'color' | 'dark'>> = {
 const bands: { title: string; parts: Part[]; note?: string }[] = [
   {
     title: T.published,
-    note: `${T.heldNote} ${twice > 0 ? `${T.twice(twice)} ` : ''}${T.price(eur(stats.priceRange.min), eur(stats.priceRange.max))}`,
+    note: `${T.heldNote} ${T.price(eur(stats.priceRange.min), eur(stats.priceRange.max))}`,
     parts: [
-      { label: T.listed, count: stats.totalOk, color: 'var(--color-spruce)', dark: true },
-      { label: T.held, count: stats.totalIncomplete, color: 'var(--color-band-muted)', dark: false },
+      { label: T.listed, count: stats.totalCoffees, color: 'var(--color-spruce)', dark: true },
+      { label: T.held, count: stats.totalCoffeesIncomplete, color: 'var(--color-band-muted)', dark: false },
     ],
   },
   {
     title: T.byRoast,
+    note: twice > 0 ? T.twice(twice, stats.totalOk) : undefined,
     parts: [
       ...shaded(stats.roastTypeCounts, (k) => localizedRoastType(k, lang) ?? k),
       {
@@ -104,22 +105,22 @@ const bands: { title: string; parts: Part[]; note?: string }[] = [
   {
     title: T.byProcess,
     parts: [
-      ...sortDesc(stats.processCounts).map(([k, count]) => ({
+      ...sortDesc(stats.coffeesByProcess).map(([k, count]) => ({
         label: localizedProcess(k, lang) ?? k,
         count,
         ...(TRAIL[k] ?? { color: 'var(--color-trail-green)', dark: true }),
       })),
-      { label: T.unstated, count: stats.totalOk - sum(stats.processCounts), color: 'var(--color-band-muted)', dark: false },
+      { label: T.unstated, count: stats.totalCoffees - sum(stats.coffeesByProcess), color: 'var(--color-band-muted)', dark: false },
     ].filter((p) => p.count > 0),
   },
-  { title: T.byOrigin, parts: shaded(stats.originCounts, (k) => localizedOrigin(k, lang) ?? k) },
+  { title: T.byOrigin, parts: shaded(stats.coffeesByOrigin, (k) => localizedOrigin(k, lang) ?? k) },
 ];
 // Below this share of the band a label no longer fits inside its part.
 const LABEL_FROM = 0.055;
 const isWide = (p: Part, parts: Part[]) => p.count / parts.reduce((n, q) => n + q.count, 0) >= LABEL_FROM;
 ---
 
-<p class="text-lg">{T.intro(stats.totalOk + stats.totalIncomplete - twice, stats.totalRoasters)}</p>
+<p class="text-lg">{T.intro(stats.totalCoffees, stats.totalRoastersInStock, stats.totalRoasters)}</p>
 
 {
   bands.map((band) => (

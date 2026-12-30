@@ -134,17 +134,17 @@ const summary = {
 
 {/* Closer to the breadcrumb than other pages, so the first coffee stays on the first screen. */}
 <div class="-mt-4">
-<CoffeeTableIsland
-  client:load
-  title={title}
-  outline={outline}
-  ruler={ruler}
-  lang={lang}
-  packedRows={packRows(rows)}
-  roastLocked={Boolean(roastType)}
-  roastOptions={roastOptions}
-  summary={summary}
-/>
+  <CoffeeTableIsland
+    client:load
+    title={title}
+    outline={outline}
+    ruler={ruler}
+    lang={lang}
+    packedRows={packRows(rows)}
+    roastLocked={Boolean(roastType)}
+    roastOptions={roastOptions}
+    summary={summary}
+  />
 </div>
 {/* Outside the island, or its sticky toolbar would slide over the ribbon. */}
 <TipRibbon className="mt-12" text={UI[lang].tipNudge} link={UI[lang].tipNudgeLink} newTab={UI[lang].opensNewTab} />

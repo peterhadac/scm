@@ -25,7 +25,7 @@ The coffee-cherry map pin on a square chip, followed by "Slovak Coffee Map" on o
 | Map Paper | `#F4F7F2` | Page background |
 | Clearing | `#E4ECE1` | Table headers, secondary surfaces |
 
-**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the ridge and the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. In the dark theme its ground, roads and place names take the site's own dark colours (`src/lib/mapPaint.ts`), never the map provider's grey. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Ribbons asking for a tip are yellow because the whole ribbon is a link. Three exceptions carry the brand, not an action: the logo, the homepage hero's ground and the site's name in the footer, where the cursor lights it. The honey trail mark is its own, darker yellow.
+**Yellow means "press or drag me".** Signpost plates, primary buttons, town dots, countries on the origins map, and the handles of the price ruler. On the roaster map a town with a roaster we track is yellow and any other is white; both open the same way. In the dark theme its ground, roads and place names take the site's own dark colours (`src/lib/mapPaint.ts`), never the map provider's grey. Never use yellow to mark data (best value, a middle price, a share of a chart): use Spruce or a muted tint. Ribbons asking for a tip are yellow because the whole ribbon is a link. Three exceptions carry the brand, not an action: the logo, the ground of the homepage's map slide and the site's name in the footer, where the cursor lights it. The honey trail mark is its own, darker yellow.
 
 Never set yellow text on a light background: it is unreadable. Text links and focus rings are trail blue (`--link`, `--ring`).
 
@@ -48,8 +48,9 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 
 | Page | Shape |
 |---|---|
-| Coffee tables, single origins | One short band with a price ruler from €0 to where all but the dearest 1% end (the last bar holds those), drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose handle filters the table by the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
-| Origins | The coffee belt, cropped just past the tropics; on phones it folds into three strips |
+| Homepage | A carousel: first what the site is and how much it covers, then the map of Slovakia, the recipe finder, this week and the AI picker. Below it the roasters with their logos, a hiking signpost in 3D with the lowest price each way, then questions with short answers |
+| Coffee tables, single origins | One short band with a price ruler from €0 to where all but the dearest 1% end (the last bar holds those), drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose two handles filter the table by the least and the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
+| Origins | The coffee belt, with a number only where it fits on the country, cropped just past the tropics; on phones it folds into three strips |
 | Drinks | One glass stays in view and fills as you scroll: each step pours its ingredient, and the finished drink points to the beans |
 | Brew methods | Coffee and water drawn to true scale; the method as a brewer that works through its steps as you scroll; a timer that counts up along the recipe's own steps while the poured water rises through it |
 | Filter recipe finder | A trail of three forks (taste, roast, process); the way taken is thick, the ways still open are thin, and each number in the recipe names the choices that moved it |
@@ -75,8 +76,8 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
 
 - Corners are nearly square (2-12 px). No pills.
 - The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere, through `Signpost.astro`. Plates are yellow; where one post points two ways, the lesser way is Clearing (`tone="muted"`), as for dearer coffees on This week.
-- The ridge (`RidgeWalk.tsx`) is the catalogue's own height profile: one step per coffee, sorted by price per 100 g. Never smooth it or draw a decorative one.
-- On wide screens the homepage hero is laid out on the map: the headline sits in central Slovakia, over the few town dots there. A Spruce edge keeps it and the town names readable on yellow.
+- Buttons (`ui/button.tsx`) follow Shugar's Button on 21st.dev, chosen by the owner: flat, 6 px corners, 32, 40 or 48 px high, solid grey when disabled. The colours are ours: yellow for the main action, a white or dark card with a border for the rest.
+- Roasters' logos stand on white in both themes. Only on the homepage. The status badge beside them is used nowhere else.
 - Price history is drawn only where coffees are compared (`Sparkline`), never in the main table: it was removed there as noise.
 - Prefer rules between rows to boxes around them. The coffee table is the exception.
 
@@ -94,8 +95,9 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Rows, badges, menu links, other hover colour | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Category under the cursor | Tabs sliding | `t-tab-plate` |
 | The line under the current category | Page side-by-side | slides between pages (`category-line`) |
+| Questions on the homepage, towns below the map | Accordion | `t-accordion`, `t-details` |
 | Theme icon, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |
-| Hero, empty state | Texts reveal | `t-reveal`, `--i` for the stagger |
+| Empty state | Texts reveal | `t-reveal`, `--i` for the stagger |
 | Result count, Clear button | Text swap soft | `t-soft`, re-key to replay |
 | Filter count | Notification badge | `t-pop` |
 | Filter chips | Chip add and remove | `t-chip-wrap` + `t-chip` |
@@ -109,13 +111,15 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Recipe finder: water down the trail | Animated beam (21st.dev, chosen by the owner) | `t-beam`, `t-beam-stop`; one pass per choice, never looping |
 | Recipe finder: pours | Card resize | `t-resize` |
 
-Three exceptions, chosen by the owner. The first, from 21st.dev, is the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
+Seven exceptions, chosen by the owner. The first, from 21st.dev, is the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
 
 The second, after [motionsites.ai's Cherry Float](https://motionsites.ai/design/cherry-float-build), is the recipe that makes itself (`RecipeBuild.astro`, three.js drawings in `src/lib/recipeScene.ts`) on drink and brew pages. Glass is drawn as its edges in the text colour, so it shows on both themes. Every brew method stands on a barista's scale that shows the brew time and the recipe's own grams as they are poured. It shows no weight once a plunger goes in, and is off for a rinse and while the jar is in the fridge. The drawing and its camera move only with the scroll and run backwards when you scroll back; nothing plays on its own. Under `prefers-reduced-motion` no tool or camera moves and each step is simply done or not done. Without JavaScript or WebGL the drawing is left out and the written steps remain.
 
 The third is the tip ribbon (`TipRibbon.tsx`, `t-ribbon`): two crossed yellow bands whose text drifts in opposite directions. It pauses under the cursor and on keyboard focus. Use it only for the request for a tip, once per page.
 
-Never animated: focus rings, table rows while filtering, content on first load (the hero excepted), the ridge and price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
+The fourth is the homepage carousel (`HomeCarousel.astro`, after Wensity's on 21st.dev). It moves on every 7 seconds, and stops under the cursor, with the keyboard in it, out of sight, and for good once someone uses it or presses pause. The fifth is the pair of numbers on its first slide, which count up once (`t-count`). The sixth is the row of roasters (`RoasterWall.astro`, after UI Layouts' Autoscroll Slider), which drifts at 40 px a second, waits under the cursor, a finger or the keyboard, and has a pause button. The seventh is the signpost (`PriceSigns.astro`, `src/lib/signpostScene.ts`): the post turns a little with the scroll and the pointer, and the plate under the pointer or the keyboard comes forward. It never moves on its own and stands still under `prefers-reduced-motion`.
+
+Never animated: focus rings, table rows while filtering, content on first load (the two numbers excepted), the price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
 
 ## Spacing Grid
 

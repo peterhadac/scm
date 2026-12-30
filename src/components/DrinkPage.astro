@@ -46,10 +46,11 @@ const T = {
 
 <Layout title={drink.title} description={drink.description[lang]}>
   <RecipeBuild kind="drinks" slug={slug} steps={steps}>
-    <Fragment slot="intro">
-      <h1 class="m-0 text-[clamp(3.25rem,8vw,6.5rem)] leading-[0.9]">{drink.title}</h1>
+    {/* The first step starts at the fold, so the glass is still empty. */}
+    <div slot="intro" class="md:min-h-[calc(54svh-14rem)]">
+      <h1 class="m-0">{drink.title}</h1>
       <p class="mt-4 mb-0 text-lg text-muted-foreground">{drink.description[lang]}</p>
-    </Fragment>
+    </div>
     <Signpost href={`${root}/coffees/${drink.beans}/`} size="lg">
       <span class="font-display text-3xl leading-none font-extrabold sm:text-4xl">{T.beans[drink.beans]}</span>
       {

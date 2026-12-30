@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ClockAlertIcon, SearchXIcon, XIcon } from 'lucide-react';
+import { ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ClockAlertIcon, SearchXIcon, SquareCheckIcon, XIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ import {
   visibleCoffees,
   type FilterKey,
   type SortKey,
+  type UrlView,
 } from '@/lib/coffeeTable';
 import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
 
@@ -74,6 +75,21 @@ function useMediaQuery(query: string, initial: boolean) {
 const ALL = Number.MAX_SAFE_INTEGER;
 const PAGE_SIZES = [15, 30, 60, 100, ALL];
 
+// On desktop; with a column hidden the others share its room.
+const COLUMN_WIDTHS: Record<SortKey, string> = {
+  name: 'lg:w-[25%]',
+  roaster: 'lg:w-[13%]',
+  origin: 'lg:w-[12%]',
+  process: 'lg:w-[13%]',
+  weight: 'lg:w-[10%]',
+  price: 'lg:w-[9%]',
+  per100g: 'lg:w-[14%]',
+};
+const NONE_HIDDEN: SortKey[] = [];
+
+type PriceLimits = Pick<UrlView, 'floor' | 'limit'>;
+const NO_LIMITS: PriceLimits = { floor: null, limit: null };
+
 const topOf = (el: Element) => el.getBoundingClientRect().top;
 
 export default function CoffeeTableIsland({ lang, title, outline, ruler, packedRows, roastLocked, roastOptions, summary }: Props) {
@@ -112,11 +128,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   // Last value of each filter: a removed chip keeps its label while it leaves.
   const [lastFilters, setLastFilters] = React.useState(filters);
   const deferredQuery = React.useDeferredValue(query);
-  // The most to pay per 100 g, set on the price ruler; null = no limit.
-  const [limit, setLimit] = React.useState<number | null>(null);
-  const deferredLimit = React.useDeferredValue(limit);
-  // Like lastFilters: the removed chip keeps its price while it leaves.
-  const [lastLimit, setLastLimit] = React.useState(0);
+  // The least and the most to pay per 100 g, set on the price ruler; null = no limit.
+  const [prices, setPrices] = React.useState<PriceLimits>(NO_LIMITS);
+  const deferredPrices = React.useDeferredValue(prices);
+  const priced = prices.floor !== null || prices.limit !== null;
+  // Like lastFilters: the removed chip keeps its prices while it leaves.
+  const [lastPrices, setLastPrices] = React.useState<PriceLimits>({ floor: null, limit: 0 });
+  const [hiddenColumns, setHiddenColumns] = React.useState(NONE_HIDDEN);
   // Matches Tailwind's lg breakpoint, where the table gains its Roaster,
   // Process, Weight and Per 100 g columns. Content-driven: all seven
   // columns only fit from ~1024px; below that the wrapper would clip the
@@ -131,7 +149,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
       setQuery(view.query);
       setFilters(roastLocked ? { ...view.filters, roast: [] } : view.filters);
       setLastFilters(view.filters);
-      changeLimit(view.limit);
+      changePrices(view.floor, view.limit);
     }
     setNow(Date.now());
     setReady(true);
@@ -143,11 +161,11 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     if (!ready) return;
     const timer = setTimeout(() => {
       const { pathname, search, hash } = window.location;
-      const next = searchFromView({ query, filters, limit }, search);
+      const next = searchFromView({ query, filters, ...prices }, search);
       if (next !== search) window.history.replaceState(window.history.state, '', pathname + next + hash);
     }, 300);
     return () => clearTimeout(timer);
-  }, [ready, query, filters, limit]);
+  }, [ready, query, filters, prices]);
 
   // Publishes the toolbar's real height as --ct-toolbar-h, so the sticky
   // column headers can tuck exactly under it (its height varies as it wraps).
@@ -176,8 +194,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const allCoffees = React.useMemo(() => (comparing ? groupByCoffee(rows) : []), [rows, comparing]);
 
   const visible = React.useMemo(
-    () => visibleCoffees(rows, { query: deferredQuery, filters, limit: deferredLimit, sort }, lang),
-    [rows, deferredQuery, deferredLimit, filters, sort, lang],
+    () => visibleCoffees(rows, { query: deferredQuery, filters, ...deferredPrices, sort }, lang),
+    [rows, deferredQuery, deferredPrices, filters, sort, lang],
   );
 
   // The page starts at this coffee; a new list (sort, filter) starts over.
@@ -220,21 +238,22 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   }, [sort]);
 
   const activeFilterCount = Object.values(filters).filter((f) => f.length > 0).length;
-  const anyActive = activeFilterCount > 0 || limit !== null || query.trim() !== '';
+  const anyActive = activeFilterCount > 0 || priced || query.trim() !== '';
 
-  function setFilter(key: FilterKey, value: string[]) {
+  // Stable, because every row gets it.
+  const setFilter = React.useCallback((key: FilterKey, value: string[]) => {
     setFilters((f) => ({ ...f, [key]: value }));
     if (value.length) setLastFilters((f) => ({ ...f, [key]: value }));
-  }
+  }, []);
 
-  function changeLimit(value: number | null) {
-    setLimit(value);
-    if (value !== null) setLastLimit(value);
+  function changePrices(floor: number | null, limit: number | null) {
+    setPrices({ floor, limit });
+    if (floor !== null || limit !== null) setLastPrices({ floor, limit });
   }
 
   function clearAll() {
     setQuery('');
-    setLimit(null);
+    setPrices(NO_LIMITS);
     setFilters(NO_FILTERS);
     searchRef.current?.focus();
   }
@@ -263,6 +282,10 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     { key: 'per100g', label: t.per100g, numeric: true, className: 'max-lg:hidden' },
   ];
 
+  // Phones fold these columns away themselves.
+  const hidden = isDesktop ? hiddenColumns : NONE_HIDDEN;
+  const shownColumns = columns.filter((c) => !hidden.includes(c.key));
+
   const noData = rows.length === 0;
 
   const dataAgeDays = summary.lastUpdated ? daysSince(summary.lastUpdated, now) : 0;
@@ -271,12 +294,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const trimmedQuery = query.trim();
   // On desktop the filter buttons show their own value, so only the price
   // limit, set further up, needs a chip.
+  const shownPrices = priced ? prices : lastPrices;
   const chips = [
     {
       key: 'limit',
-      open: limit !== null,
-      label: t.upTo(eur(limit ?? lastLimit)),
-      remove: () => setLimit(null),
+      open: priced,
+      label: t.priceRange(shownPrices.floor === null ? null : eur(shownPrices.floor), shownPrices.limit === null ? null : eur(shownPrices.limit)),
+      remove: () => setPrices(NO_LIMITS),
     },
     ...(isDesktop ? [] : filterFields).map((f) => {
       const value = filters[f.key].length ? filters[f.key] : lastFilters[f.key];
@@ -290,7 +314,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   ];
   const emptyTitle = noData
     ? t.emptyNoData
-    : trimmedQuery && (activeFilterCount > 0 || limit !== null)
+    : trimmedQuery && (activeFilterCount > 0 || priced)
       ? t.emptySearchAndFilters
       : trimmedQuery
         ? t.emptySearch(trimmedQuery)
@@ -309,12 +333,12 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
             </svg>
           )}
         </div>
-        <PriceRuler lang={lang} {...rulerData} limit={limit} onLimitChange={changeLimit} />
+        <PriceRuler lang={lang} {...rulerData} {...prices} onChange={changePrices} />
       </div>
 
       {/* Each "·" belongs to the item after it, so a wrapped line never
           ends on a dangling separator. */}
-      <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+      <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs lg:text-[0.8125rem]/4 text-muted-foreground">
         <strong className="font-medium text-foreground">{t.coffeeCount(summary.coffees)}</strong>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true">·</span>
@@ -360,6 +384,11 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         clearAll={clearAll}
         isDesktop={isDesktop}
         ready={ready}
+        columns={columns.filter((c) => c.key !== 'name')}
+        hidden={hiddenColumns}
+        toggleColumn={(key) =>
+          setHiddenColumns((h) => (h.includes(key as SortKey) ? h.filter((k) => k !== key) : [...h, key as SortKey]))
+        }
         shown={visible.length}
       />
 
@@ -388,20 +417,21 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
           tabIndex={-1}
           aria-rowcount={visible.length + 1}
           containerId="table-wrap"
-          containerClassName="border bg-card lg:overflow-x-clip"
+          containerClassName="rounded-lg border bg-card lg:overflow-x-clip"
           className="scroll-mt-[var(--ct-toolbar-h,3.5rem)] outline-none lg:min-w-[320px] lg:table-fixed short:scroll-mt-0"
         >
           <TableCaption className="sr-only">{t.tableCaption(sortColumnLabel, sort.dir === 'asc')}</TableCaption>
           {/* Fixed proportions on desktop, so columns don't jump as
               filtering changes which rows (and widths) are present. */}
           <colgroup>
-            {['lg:w-[26%]', 'lg:w-[13%]', 'lg:w-[12%]', 'lg:w-[13%]', 'lg:w-[10%]', 'lg:w-[9%]', 'lg:w-[17%]'].map((w, i) => (
-              <col key={i} className={w} />
+            {shownColumns.map((c) => (
+              <col key={c.key} className={COLUMN_WIDTHS[c.key]} />
             ))}
+            <col className="max-lg:hidden lg:w-[4%]" />
           </colgroup>
-          <TableHeader className="bg-muted lg:sticky lg:top-[calc(var(--site-header-h,5rem)+var(--ct-toolbar-h,3.5rem))] lg:z-[1] short:static [&_tr]:border-b-0">
+          <TableHeader className="bg-card lg:sticky lg:top-[calc(var(--site-header-h,5rem)+var(--ct-toolbar-h,3.5rem))] lg:z-[1] short:static [&_tr]:border-b-0">
             <TableRow aria-rowindex={1} className="hover:bg-transparent">
-              {columns.map((col) => {
+              {shownColumns.map((col) => {
                 const useMobile = !isDesktop && col.mobileKey;
                 const key = useMobile ? col.mobileKey! : col.key;
                 const label = useMobile ? col.mobileLabel! : col.label;
@@ -410,35 +440,47 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
                   <TableHead
                     key={col.key}
                     aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                    className={cn('h-11 px-3 whitespace-normal lg:px-4 shadow-[inset_0_-1px_0_var(--border)]', col.numeric && 'text-right', col.className)}
+                    className={cn('h-11 px-3 whitespace-normal lg:px-4 shadow-[inset_0_-1px_0_var(--border)]', col.key === 'name' && 'max-sm:pr-1', col.numeric && 'text-right', col.className)}
                   >
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      data-sort={key}
-                      onClick={() => toggleSort(key)}
-                      className={cn(
-                        'h-auto min-h-11 shrink gap-1 rounded-sm p-0 text-left whitespace-normal hover:bg-transparent hover:text-foreground dark:hover:bg-transparent',
-                        col.numeric && 'flex-row-reverse',
-                        active ? 'font-bold text-foreground' : 'text-muted-foreground',
+                    <div className={cn('flex items-center gap-2 lg:gap-3', col.numeric && 'justify-end')}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        data-sort={key}
+                        onClick={() => toggleSort(key)}
+                        className={cn(
+                          'h-auto min-h-11 shrink gap-1 rounded-sm p-0 text-left whitespace-normal hover:bg-transparent hover:text-foreground dark:hover:bg-transparent',
+                          col.numeric ? 'flex-row-reverse' : 'max-lg:shrink-0',
+                          active ? 'font-bold text-foreground' : 'text-foreground',
+                        )}
+                      >
+                        {label}
+                        <span aria-hidden="true" className="t-swap">
+                          <ArrowUpDownIcon data-active={!active || undefined} className="size-3.5 data-[active]:opacity-40" />
+                          <ArrowUpIcon
+                            data-active={active || undefined}
+                            className={cn('size-3.5', active && sort.dir === 'desc' && 'rotate-180')}
+                          />
+                        </span>
+                      </Button>
+                      {/* Hidden from screen readers: every checkbox has its own name. */}
+                      {col.key === 'name' && (
+                        <span aria-hidden="true" className="flex items-center gap-1 text-[0.8125rem]/4 font-normal text-muted-foreground">
+                          <SquareCheckIcon className="size-3.5 shrink-0 max-sm:hidden" />
+                          {t.compareCue}
+                        </span>
                       )}
-                    >
-                      {label}
-                      <span aria-hidden="true" className="t-swap">
-                        <ArrowUpDownIcon data-active={!active || undefined} className="size-3.5 data-[active]:opacity-40" />
-                        <ArrowUpIcon
-                          data-active={active || undefined}
-                          className={cn('size-3.5', active && sort.dir === 'desc' && 'rotate-180')}
-                        />
-                      </span>
-                    </Button>
+                    </div>
                   </TableHead>
                 );
               })}
+              <TableHead className="shadow-[inset_0_-1px_0_var(--border)] max-lg:hidden">
+                <span className="sr-only">{t.actions}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           {/* Tabbing back, a control stops below the sticky toolbar and column headers. */}
-          <TableBody ref={bodyRef} className="[&_:is(a,button)]:scroll-mt-[calc(var(--ct-toolbar-h,3.5rem)+3rem)]">
+          <TableBody ref={bodyRef} className="[&_[data-slot=badge]]:text-[0.8125rem] [&_:is(a,button)]:scroll-mt-[calc(var(--ct-toolbar-h,3.5rem)+3rem)]">
             {visible.slice(start, end).map((r, i) => (
               <CoffeeTableRow
                 key={r.id}
@@ -450,6 +492,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
                 ticked={compared.includes(r.id)}
                 tickDisabled={compared.length >= COMPARE_MAX && !compared.includes(r.id)}
                 onToggle={toggleCompared}
+                hidden={hidden}
+                onFilter={setFilter}
               />
             ))}
           </TableBody>
@@ -515,7 +559,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
       )}
 
       {dataStale && rows.some((r) => isRowStale(r, summary.lastUpdated, now)) && (
-        <p className="m-0 text-xs text-muted-foreground">
+        <p className="m-0 text-[0.8125rem] text-muted-foreground">
           <ClockAlertIcon aria-hidden="true" className="mr-1 inline size-3.5 align-text-bottom" />
           {t.staleAlertLegend}
         </p>

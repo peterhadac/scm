@@ -1,7 +1,13 @@
 import * as React from 'react';
-import { SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
+import { Columns3Icon, ListFilterIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -35,6 +41,10 @@ interface Props {
   isDesktop: boolean;
   // False in the server HTML, where the result count stays empty.
   ready: boolean;
+  // The columns a visitor can hide, on desktop.
+  columns: { key: string; label: string }[];
+  hidden: string[];
+  toggleColumn: (key: string) => void;
   // How many coffees the table shows.
   shown: number;
 }
@@ -56,6 +66,9 @@ export function CoffeeTableToolbar({
   clearAll,
   isDesktop,
   ready,
+  columns,
+  hidden,
+  toggleColumn,
   shown,
 }: Props) {
   const t = UI[lang];
@@ -97,7 +110,7 @@ export function CoffeeTableToolbar({
       ref={toolbarRef}
       className="sticky top-[var(--site-header-h,5rem)] z-10 border-b bg-background py-2 short:static"
     >
-      <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-2 xl:gap-4">
         {/* One row, to keep the sticky toolbar short: the placeholder names
             the field, the label is for screen readers. */}
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
@@ -105,10 +118,10 @@ export function CoffeeTableToolbar({
             htmlFor="filter-search"
             className="sr-only"
           >
-            {t.search}
+            {t.filterList}
           </Label>
-          <div className="relative w-full sm:w-64 lg:w-56">
-            <SearchIcon
+          <div className="relative w-full sm:w-64 lg:w-44 xl:w-56">
+            <ListFilterIcon
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             />
@@ -118,7 +131,7 @@ export function CoffeeTableToolbar({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t.searchPlaceholder}
+              placeholder={t.filterList}
               autoComplete="off"
               aria-describedby="result-count"
               className="h-10 bg-card pl-9 text-base lg:text-sm [&::-webkit-search-cancel-button]:appearance-none"
@@ -150,7 +163,7 @@ export function CoffeeTableToolbar({
           // explicit way back to the results.
           <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
             <SheetTrigger asChild>{filtersTrigger}</SheetTrigger>
-            <SheetContent side="bottom" className="max-h-[85svh] gap-0 overflow-y-auto rounded-t-2xl">
+            <SheetContent side="bottom" closeLabel={t.close} className="max-h-[85svh] gap-0 overflow-y-auto rounded-t-2xl">
               <SheetHeader>
                 <SheetTitle>{t.filters}</SheetTitle>
                 <SheetDescription className="sr-only">{t.filtersDescription}</SheetDescription>
@@ -165,7 +178,7 @@ export function CoffeeTableToolbar({
           </Sheet>
         )}
 
-        <div className="ml-auto flex items-center justify-end gap-4 max-sm:w-full">
+        <div className="ml-auto flex items-center justify-end gap-4 max-sm:w-full lg:gap-2 xl:gap-4">
           {anyActive && (
             <Button id="clear-filters" type="button" variant="ghost" className="t-soft h-10 max-sm:mr-auto" onClick={clearAll}>
               <XIcon aria-hidden="true" />
@@ -175,7 +188,7 @@ export function CoffeeTableToolbar({
           <span
             id="result-count"
             aria-live="polite"
-            className="min-w-24 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+            className="min-w-24 text-right text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums"
           >
             {ready && (
               <span key={shown} className="t-soft inline-block">
@@ -183,6 +196,30 @@ export function CoffeeTableToolbar({
               </span>
             )}
           </span>
+          {isDesktop && (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" className="h-10 bg-card max-lg:hidden">
+                  <Columns3Icon aria-hidden="true" />
+                  {/* Narrow desktops need the room for the filters. */}
+                  <span className="max-xl:sr-only">{t.columns}</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {columns.map((c) => (
+                  <DropdownMenuCheckboxItem
+                    key={c.key}
+                    checked={!hidden.includes(c.key)}
+                    onCheckedChange={() => toggleColumn(c.key)}
+                    // Stays open, for hiding more than one.
+                    onSelect={(e) => e.preventDefault()}
+                  >
+                    {c.label}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
       {/* Applied filters stay visible and individually removable, so

@@ -43,26 +43,34 @@ for (const [path, width] of [['/map/', 1280], ['/sk/map/', 390]] as const) {
   });
 }
 
-test('a town opens its roasters, scraped or not', async ({ page }) => {
-  await page.goto('/map/');
+test('a town opens its roasters, tracked or not', async ({ page }) => {
+  await page.goto('/map/#banska-bystrica');
   const banskaBystrica = page.locator('#banska-bystrica li').filter({ hasText: 'BARZZUZ' });
-  await expect(banskaBystrica).toContainText('Scraping not allowed');
+  await expect(banskaBystrica).toContainText('doesn’t allow price tracking');
 
   await page.getByRole('button', { name: /^Bratislava: \d+ roasters$/ }).press('Enter');
   const popup = page.getByRole('dialog', { name: 'Bratislava' });
   await expect(popup.getByRole('listitem').filter({ hasText: 'Goriffee' })).toContainText('coffee');
-  await expect(popup.getByRole('listitem').filter({ hasText: 'Power Coffee' })).toContainText('Scraping status not recorded');
+  await expect(popup.getByRole('listitem').filter({ hasText: 'Power Coffee' })).toContainText('No price tracking');
   await expect(popup.getByRole('link', { name: 'Power Coffee' })).toHaveAttribute('href', /powercoffee/);
   await page.keyboard.press('Escape');
   await expect(popup).toBeHidden();
 });
 
-test('the map gives scraping status in Slovak too', async ({ page }) => {
-  await page.goto('/sk/map/');
+test('the map says why prices aren’t tracked in Slovak too', async ({ page }) => {
+  await page.goto('/sk/map/#banska-bystrica');
   const banskaBystrica = page.locator('#banska-bystrica li').filter({ hasText: 'BARZZUZ' });
-  await expect(banskaBystrica).toContainText('Automatické načítanie nie je povolené');
+  await expect(banskaBystrica).toContainText('Obchod nepovoľuje sledovanie cien');
 
   await page.locator('#roaster-map [data-town="Bratislava"]').press('Enter');
   const popup = page.getByRole('dialog', { name: 'Bratislava' });
-  await expect(popup.getByRole('listitem').filter({ hasText: 'Power Coffee' })).toContainText('Stav scrapovania nie je zaznamenaný');
+  await expect(popup.getByRole('listitem').filter({ hasText: 'Power Coffee' })).toContainText('Bez sledovania cien');
+});
+
+test('the towns are folded, but for the one a link names', async ({ page }) => {
+  await page.goto('/map/#nitra');
+  await expect(page.locator('main li[id] > details[open]')).toHaveCount(1);
+  await expect(page.locator('#nitra')).toBeInViewport();
+  await page.evaluate(() => (location.hash = '#kosice'));
+  await expect(page.locator('#kosice > details')).toHaveAttribute('open', '');
 });

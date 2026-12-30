@@ -131,8 +131,8 @@ const sides = [
                     size="lg"
                     class={cn('h-auto min-h-18 py-2', biggest && 'md:min-h-28', !right && 'flex-row-reverse text-right')}
                   >
-                    {/* Takes what the price leaves, so the price never wraps below. */}
-                    <span class="min-w-0 flex-1">
+                    {/* Takes what the price leaves. The price goes below only when large text leaves the name under 5rem. */}
+                    <span class="min-w-0 flex-[1_1_5rem]">
                       <span class:list={['block wrap-break-word font-display leading-none font-extrabold', biggest ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl']}>
                         {main.row.name}
                       </span>
@@ -141,7 +141,7 @@ const sides = [
                       </span>
                       <span class="sr-only"> {ui.opensNewTab}</span>
                     </span>
-                    <span class:list={['shrink-0 tabular-nums', right ? 'text-right' : 'text-left']}>
+                    <span class:list={['shrink-0 tabular-nums', right ? 'ml-auto text-right' : 'mr-auto text-left']}>
                       <span class:list={['block font-display leading-none font-extrabold', biggest ? 'text-4xl md:text-6xl' : 'text-3xl']}>
                         {percent(main)}
                       </span>

@@ -357,7 +357,7 @@ test('enlarged text keeps the header on phone and tablet screens', async ({ page
 
 test('all pages reflow at 320px with 200% text', async ({ page }) => {
   test.slow();
-  const routes = builtPageRoutes();
+  const routes = [...builtPageRoutes(), '/404.html'];
   expect(routes.length).toBeGreaterThan(60);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.addInitScript(() => localStorage.removeItem('scm-lang'));
@@ -397,6 +397,9 @@ test('all pages reflow at 320px with 200% text', async ({ page }) => {
     const cut = await page.locator(':is(.signpost, .signpost-left):not([data-drawn] *)').evaluateAll((plates) =>
       plates.filter((p) => p.scrollHeight > p.clientHeight + 10 || p.scrollWidth > p.clientWidth + 1).map((p) => p.textContent!.trim().replace(/\s+/g, ' ')));
     expect(cut, path).toEqual([]);
+    // On This week the price goes below a name it would squeeze to a letter a line.
+    const names = await page.locator('li > :is(.signpost, .signpost-left):not([data-plate]) > :first-child').evaluateAll((all) => all.map((name) => name.getBoundingClientRect().width));
+    expect(Math.min(Infinity, ...names), path).toBeGreaterThanOrEqual(150);
   }
 });
 

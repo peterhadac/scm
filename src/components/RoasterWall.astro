@@ -94,6 +94,8 @@ const T = {
     });
     var again = track.children[track.children.length / 2];
     var on;
+    var seen = false;
+    var running = false;
     var touched = 0;
     var last = 0;
     // Kept here because some browsers round scrollLeft to whole pixels.
@@ -103,10 +105,17 @@ const T = {
       on = value;
       toggle.toggleAttribute('data-stopped', !on);
       toggle.setAttribute('aria-label', on ? toggle.dataset.pause : toggle.dataset.play);
-      if (on) requestAnimationFrame(step);
+      run();
+    }
+    // Off screen it rests.
+    function run() {
+      if (!on || !seen || running) return;
+      running = true;
+      requestAnimationFrame(step);
     }
     function step(now) {
-      if (!on) return;
+      running = false;
+      if (!on || !seen) return;
       // 40 px a second; a long gap (another tab) doesn't make it jump.
       var moved = Math.min(now - last, 50) * 0.04;
       last = now;
@@ -115,9 +124,13 @@ const T = {
       var loop = again.offsetLeft - first.offsetLeft;
       if (x >= loop) x -= loop;
       if (!held || x !== track.scrollLeft) track.scrollLeft = x;
-      requestAnimationFrame(step);
+      run();
     }
 
+    new IntersectionObserver(function (entries) {
+      seen = entries[entries.length - 1].isIntersecting;
+      run();
+    }).observe(track);
     // A swipe goes on for a while after the finger has left.
     ['touchstart', 'touchmove', 'touchend'].forEach(function (type) {
       track.addEventListener(type, function () { touched = performance.now(); }, { passive: true });

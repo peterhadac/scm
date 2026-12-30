@@ -229,6 +229,7 @@ test('a filtered table survives the trip through its address', () => {
 
 test('an address with unknown or broken values filters by nothing', () => {
   expect(viewFromSearch('?roaster=Closed&process=&max=abc', [pack('a')])).toEqual({ query: '', filters: NO_FILTERS, floor: null, limit: null });
+  expect(viewFromSearch('?min=8&max=5', [pack('a')])).toMatchObject({ floor: 5, limit: 8 });
   expect(viewFromSearch('?max=-1&min=x', [pack('a')])).toMatchObject({ floor: null, limit: null });
 });
 

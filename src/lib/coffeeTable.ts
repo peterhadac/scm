@@ -150,6 +150,9 @@ export function viewFromSearch(search: string, rows: TableRowData[]): UrlView {
     const value = Number(params.get(name));
     return value > 0 && Number.isFinite(value) ? value : null;
   };
+  // Given the wrong way round, the two still mean the same range.
+  const [floor, limit] = [price('min'), price('max')];
+  const swap = floor !== null && limit !== null && floor > limit;
   return {
     query: params.get('q') ?? '',
     filters: Object.fromEntries(
@@ -158,8 +161,8 @@ export function viewFromSearch(search: string, rows: TableRowData[]): UrlView {
         return [key, [...new Set(params.getAll(key))].filter((v) => v && values.has(v))];
       }),
     ) as Filters,
-    floor: price('min'),
-    limit: price('max'),
+    floor: swap ? limit : floor,
+    limit: swap ? floor : limit,
   };
 }
 

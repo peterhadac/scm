@@ -243,6 +243,9 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
     track.addEventListener('scroll', mark, { passive: true });
     // Whoever takes over keeps control.
     track.addEventListener('pointerdown', function () { play(false); });
+    track.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) play(false);
+    }, { passive: true });
     root.querySelectorAll('[data-step]').forEach(function (button) {
       button.addEventListener('click', function () { play(false); go(current + Number(button.dataset.step)); });
     });
@@ -251,7 +254,9 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
     });
     toggle.addEventListener('click', function () { play(!playing); });
     setInterval(function () {
-      if (!playing || document.hidden || root.matches(':hover') || root.contains(document.activeElement)) return;
+      if (!playing || document.hidden || root.matches(':hover')) return;
+      // The play button keeps the focus after a press; anything else here pauses.
+      if (root.contains(document.activeElement) && document.activeElement !== toggle) return;
       // Out of sight nothing moves.
       if (root.getBoundingClientRect().bottom < 200) return;
       go(current + 1);

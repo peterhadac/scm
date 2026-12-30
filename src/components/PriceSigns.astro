@@ -145,7 +145,7 @@ const T = {
         delete stage.dataset.drawn;
       }
     },
-    { rootMargin: '600px' },
+    { rootMargin: '200px' },
   );
   near.observe(stage);
 
@@ -157,6 +157,7 @@ const T = {
 
     function draw() {
       queued = false;
+      if (stage.dataset.drawn === undefined) return;
       const box = stage.getBoundingClientRect();
       if (box.bottom < 0 || box.top > innerHeight) return;
       // Passing it on the page turns the post a little, and so does the pointer.
@@ -175,6 +176,16 @@ const T = {
     }
 
     stage.dataset.drawn = '';
+    // The browser may take the graphics card away: the plain plates step in.
+    const canvas = stage.querySelector('canvas')!;
+    canvas.addEventListener('webglcontextlost', () => {
+      delete stage.dataset.drawn;
+      for (const link of links) link.parentElement!.removeAttribute('style');
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      stage.dataset.drawn = '';
+      queue();
+    });
     addEventListener('scroll', queue, { passive: true });
     new ResizeObserver(queue).observe(stage);
     still.addEventListener('change', queue);

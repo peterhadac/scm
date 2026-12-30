@@ -30,6 +30,11 @@ test('the carousel changes slides by itself until told to stop', async ({ page }
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await page.clock.runFor(20_000);
   await expect(carousel.locator('[role="group"]:not([inert]) :is(h1, h2)')).toHaveText(['Who roasts near you?']);
+  // Pressed again it goes on, although the button keeps the focus.
+  await carousel.getByRole('button', { name: 'Change slides automatically' }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(8000);
+  await expect(carousel.locator('[role="group"]:not([inert]) :is(h1, h2)')).toHaveText(['A V60 recipe for your coffee']);
 });
 
 test('the roasteries say whether we track them, and lead to their coffees or their shop', async ({ page }) => {

@@ -72,10 +72,10 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
   alongside them. Components from 21st.dev may be added the same way when they are built on shadcn, adapted to this
   project's tokens, motion and strings. shadcn sets the component set and structure; `Design.md` still sets
   every visual value. React (`@astrojs/react`) is the runtime for those components;
-  pages stay static, and only the site header, the coffee table and the homepage questions hydrate in the
+  pages stay static, and only the parts listed in `src/CLAUDE.md` ("Static by default") hydrate in the
   browser. Custom-drawn exceptions, which have no shadcn equivalent: the MapLibre roaster
-  map, the origins choropleth, the homepage carousel and its map of
-  Slovakia, the signpost plates, the tip ribbon, the recipe grind scale, the recipe finder's trail, and the logo and wordmark.
+  map, the origins choropleth, the homepage carousel, its map of
+  Slovakia and the drifting row of roasters, the signpost plates, the tip ribbon, the recipe grind scale, the recipe finder's trail, and the logo and wordmark.
 
 ## Brand Commitments
 

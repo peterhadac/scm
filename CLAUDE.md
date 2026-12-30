@@ -102,7 +102,7 @@ pnpm check
 | `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
 | `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
 | `instagram.yml` | Mondays (prices) and the month's first Tuesday (origins), a PR that changes the posts, or by hand | Draws the Instagram posts, kept for 90 days as artifacts, and schedules the Slovak ones in BulkPublish for 17:00 UTC. A PR only draws; by hand you choose |
-| `autorebase.yml` | A PR is merged into `main` | Rebases all open PRs targeting `main` |
+| `autorebase.yml` | Push to `main` | Rebases all open PRs targeting `main` |
 
 - **`main` takes only PRs** whose `site-build`, `scraper-tests` and `e2e` pass and that are up to date
   with `main` (ruleset "Protect main" in the repo settings). `autorebase.yml` updates open PRs after
@@ -111,7 +111,7 @@ pnpm check
   ruleset has to change too, or no PR can merge.
 - **PR checks after an automated rebase:** `GITHUB_TOKEN` updates do not start PR checks automatically;
   GitHub may hold those runs for approval. Set the optional `AUTOREBASE_TOKEN` Actions secret to a
-  token with pull-request write permission if rebases should trigger checks without approval.
+  token with contents and pull-request write permission if rebases should trigger checks without approval.
 - **The daily scrape is the one exception.** It pushes with a deploy key (`SCRAPE_DEPLOY_KEY`) that the
   ruleset lets through. Never use that key for anything else.
 - **The scrape's own push starts no workflow:** its commit says `[skip ci]`. So `pages.yml` and

@@ -1,10 +1,13 @@
 name: Autorebase open PRs
 
+# Not pull_request_target: GitHub blocks it by default on public repositories.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
 
 permissions:
+  # Without it GitHub refuses to rebase a PR's branch.
+  contents: write
   pull-requests: write
 
 concurrency:
@@ -13,7 +16,6 @@ concurrency:
 
 jobs:
   autorebase:
-    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,28 +25,12 @@ jobs:
           GH_TOKEN: ${{ secrets.AUTOREBASE_TOKEN || github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          owner="${GH_REPO%%/*}"
-          repo="${GH_REPO#*/}"
-          stale_prs=$(gh api graphql --paginate \
-            -f query="query(\$owner: String!, \$repo: String!, \$endCursor: String) {
-              repository(owner: \$owner, name: \$repo) {
-                pullRequests(first: 100, states: OPEN, baseRefName: \"main\", after: \$endCursor) {
-                  nodes { number mergeStateStatus }
-                  pageInfo { hasNextPage endCursor }
-                }
-              }
-            }" \
-            -F owner="$owner" \
-            -F repo="$repo" \
-            --jq '.data.repository.pullRequests.nodes[] | select(.mergeStateStatus == "BEHIND") | .number')
-
-          if [ -z "$stale_prs" ]; then
-            echo "No open PRs targeting main need rebasing."
-            exit 0
-          fi
+          # Every open PR: right after a push GitHub may not know yet which are behind.
+          # An up-to-date one is left as it is.
+          prs=$(gh pr list --base main --limit 1000 --json number --jq '.[].number')
 
           failed=0
-          for number in $stale_prs; do
+          for number in $prs; do
             echo "Rebasing PR #$number"
             if ! gh pr update-branch "$number" --rebase; then
               echo "::error::Could not rebase PR #$number. Resolve conflicts or update it manually."

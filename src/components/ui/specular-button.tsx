@@ -1,6 +1,6 @@
 // Specular Button from React Bits (https://reactbits.dev/components/specular-button), as a link.
 // Ours: `href` instead of a button, the house focus ring and press (`t-press`), sizes from
-// `className`, and no moving light under `prefers-reduced-motion`.
+// `className`, no spinning, WebGL only once the page is idle, and no moving light under `prefers-reduced-motion`.
 // Copyright (c) 2026 David Haz. MIT + Commons Clause: free to use as part of a website, but not to
 // sell or redistribute on its own. Provided "as is", without warranty of any kind.
 // Full licence: https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md
@@ -11,7 +11,6 @@ const BUTTON =
   't-press relative isolate m-0 inline-flex shrink-0 cursor-pointer items-center justify-center font-medium leading-none whitespace-nowrap [color:var(--sb-text-color)] [border-radius:var(--sb-radius)] [background:color-mix(in_srgb,var(--sb-tint)_calc(var(--sb-tint-opacity)*100%),transparent)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring';
 
 const PAD = 24;
-const TAU = Math.PI * 2;
 
 export interface SpecularButtonProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> {
   children?: ReactNode;
@@ -27,10 +26,8 @@ export interface SpecularButtonProps extends Omit<AnchorHTMLAttributes<HTMLAncho
   shineFade?: number;
   thickness?: number;
   glow?: number;
-  speed?: number;
   followMouse?: boolean;
   proximity?: number;
-  autoAnimate?: boolean;
 }
 
 type Settings = {
@@ -43,10 +40,8 @@ type Settings = {
   shineFade: number;
   thickness: number;
   glow: number;
-  speed: number;
   followMouse: boolean;
   proximity: number;
-  autoAnimate: boolean;
 };
 
 const VERTEX = `#version 300 es
@@ -222,10 +217,8 @@ const SpecularButton = ({
   shineFade = 34,
   thickness = 1.2,
   glow = 1,
-  speed = 0.35,
   followMouse = true,
   proximity = 250,
-  autoAnimate = false,
   className,
   style,
   ...rest
@@ -243,15 +236,26 @@ const SpecularButton = ({
     shineFade: Math.max(0, shineFade),
     thickness: Math.max(0, thickness),
     glow: Math.max(0, glow),
-    speed,
     followMouse,
-    proximity: Math.max(1, proximity),
-    autoAnimate
+    proximity: Math.max(1, proximity)
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
   useEffect(() => {
+    // Starting WebGL can block for a moment, and this link is on every page.
+    const idle = 'requestIdleCallback' in window;
+    let stop: (() => void) | undefined;
+    const start = () => (stop = draws());
+    const id = idle ? requestIdleCallback(start) : setTimeout(start, 200);
+    return () => {
+      if (idle) cancelIdleCallback(id as number);
+      else clearTimeout(id);
+      stop?.();
+    };
+  }, []);
+
+  function draws(): (() => void) | undefined {
     const button = buttonRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -261,9 +265,9 @@ const SpecularButton = ({
       depth: false,
       stencil: false
     });
-    if (!button || !canvas || !gl) return undefined;
+    if (!button || !canvas || !gl) return;
     const program = link(gl);
-    if (!program) return undefined;
+    if (!program) return;
     const uniforms: Record<string, WebGLUniformLocation | null> = {};
     for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
     const buffer = gl.createBuffer();
@@ -284,6 +288,7 @@ const SpecularButton = ({
     let raf = 0;
     let last = 0;
     let visible = true;
+    let wasNear = false;
 
     const toRgb = (value: string): number[] => {
       const cached = colors.get(value);
@@ -363,26 +368,21 @@ const SpecularButton = ({
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       const target = aim(s);
-      const spinning = s.autoAnimate && !reduce;
       const steering = !!target && target.near > 0;
       if (!state.ready) {
         state.spot = restSpot(s);
-        state.level = s.autoAnimate ? 1 : s.idleIntensity;
+        state.level = s.idleIntensity;
         state.ready = true;
       }
-      let diff = 0;
-      if (spinning && !steering) state.spot = wrap(state.spot + (s.speed / TAU) * dt);
-      else {
-        diff = (steering ? target.spot : restSpot(s)) - state.spot;
-        diff -= Math.round(diff);
-        state.spot = wrap(state.spot + diff * (1 - Math.exp(-dt * 8)));
-      }
-      const level = s.autoAnimate ? 1 : s.idleIntensity + (1 - s.idleIntensity) * (target ? target.near : 0);
+      let diff = (steering ? target.spot : restSpot(s)) - state.spot;
+      diff -= Math.round(diff);
+      state.spot = wrap(state.spot + diff * (1 - Math.exp(-dt * 8)));
+      const level = s.idleIntensity + (1 - s.idleIntensity) * (target ? target.near : 0);
       state.level += (level - state.level) * (1 - Math.exp(-dt * 7));
       state.press *= Math.exp(-dt * 5);
       draw(s);
       const settling = Math.abs(diff) > 0.0002 || Math.abs(level - state.level) > 0.001 || state.press > 0.002;
-      if (settling || (spinning && !steering)) raf = requestAnimationFrame(frame);
+      if (settling) raf = requestAnimationFrame(frame);
       else last = 0;
     };
 
@@ -405,7 +405,10 @@ const SpecularButton = ({
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.known = true;
-      wake();
+      // Far away the light rests, so there is nothing to draw.
+      const near = (aim(settingsRef.current)?.near ?? 0) > 0;
+      if (near || wasNear) wake();
+      wasNear = near;
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -460,7 +463,7 @@ const SpecularButton = ({
       gl.deleteProgram(program);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }
 
   useEffect(() => {
     wakeRef.current?.();

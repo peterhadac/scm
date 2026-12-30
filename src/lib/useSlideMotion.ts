@@ -3,7 +3,8 @@ import { useEffect, useState, type RefObject } from 'react';
 // Whether the moving background around `ref` stands still. It moves for `ms`
 // each time its slide of the homepage carousel comes into view, and never while
 // the carousel's own pause button is pressed (`data-still`) or under
-// `prefers-reduced-motion`.
+// `prefers-reduced-motion`. Keep `ms` under 5 seconds: anything longer needs a
+// pause button that works at the first press (WCAG 2.2.2).
 export function useSlideMotion(ref: RefObject<HTMLElement | null>, ms: number): boolean {
   const [running, setRunning] = useState(false);
   const [still, setStill] = useState(false);

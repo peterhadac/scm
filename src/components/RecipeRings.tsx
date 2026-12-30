@@ -6,7 +6,7 @@ import MagicRings from './ui/magic-rings';
 // as long as one pour. They fade out before they reach the text.
 export default function RecipeRings() {
   const ref = useRef<HTMLDivElement>(null);
-  const paused = useSlideMotion(ref, 5000);
+  const paused = useSlideMotion(ref, 4800);
 
   return (
     <div ref={ref} className="size-full mask-radial-[closest-side] mask-radial-from-60% mask-radial-to-100% dark:opacity-80">

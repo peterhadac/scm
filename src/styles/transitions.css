@@ -112,7 +112,7 @@
   }
 
   /* The same for a price in cents, from the old one to the new, once its slide
-     in the carousel has been shown. Without a script no slide is inert. */
+     in the carousel has been shown. Without a script no slide has data-motion. */
   .t-price {
     --n: var(--to);
     /* Becomes a whole number by rounding, so half less rounds it down. */
@@ -128,22 +128,22 @@
     content: counter(euros) ',' counter(cents, decimal-leading-zero) '\a0€';
   }
 
-  [inert]:not([data-shown]) .t-price {
+  [data-motion='wait'] .t-price {
     --n: var(--from);
   }
 
-  [data-shown] .t-price {
-    animation: t-price 1.5s 600ms var(--motion-ease) backwards;
+  [data-motion='go'] .t-price {
+    animation: t-price 1.5s 300ms var(--motion-ease) backwards;
   }
 
   /* A line typed letter by letter, once its slide has been shown. The letters
      keep their room from the start, so nothing moves. */
-  [inert]:not([data-shown]) .t-type > span {
+  [data-motion='wait'] .t-type > span {
     opacity: 0;
   }
 
-  [data-shown] .t-type > span {
-    animation: t-type 1ms calc(600ms + var(--i) * 40ms) backwards;
+  [data-motion='go'] .t-type > span {
+    animation: t-type 1ms calc(300ms + var(--i) * 40ms) backwards;
   }
 
   /* Tabs sliding: the plate behind the category under the cursor. */

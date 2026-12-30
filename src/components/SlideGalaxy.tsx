@@ -5,7 +5,7 @@ import Galaxy from './ui/galaxy';
 // Stars behind the carousel's two Spruce slides, the first and the AI one.
 export default function SlideGalaxy() {
   const ref = useRef<HTMLDivElement>(null);
-  const paused = useSlideMotion(ref, 5000);
+  const paused = useSlideMotion(ref, 4800);
 
   return (
     <div ref={ref} className="size-full">

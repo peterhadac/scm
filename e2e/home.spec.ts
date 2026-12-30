@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 test('the carousel turns with its arrows and dots, and stops turning by itself', async ({ page }) => {
   await page.goto('/');
@@ -41,59 +41,64 @@ test('the carousel changes slides by itself until told to stop', async ({ page }
   await expect(carousel.locator('[role="group"]:not([inert]) :is(h1, h2)')).toHaveText(['A V60 recipe for your coffee']);
 });
 
+// The slide in view, once it has stopped and its background can draw.
+async function arrive(page: Page, button: string) {
+  const carousel = page.getByRole('region', { name: 'What you can do here' });
+  await carousel.getByRole('button', { name: button }).click();
+  const slide = carousel.locator('[role="group"][data-motion="go"]:not([inert])');
+  await expect(slide.locator('astro-island:not([ssr]) canvas')).toBeVisible();
+  await page.mouse.move(0, 0);
+  const picture = async () => (await slide.locator('canvas').screenshot()).toString('base64');
+  const moves = async () => {
+    const before = await picture();
+    await page.waitForTimeout(300);
+    return (await picture()) !== before;
+  };
+  return { carousel, moves };
+}
+
 // The AI slide is the last, one step back from the first; the week's isn't there every week.
-for (const [name, button, rests] of [['radar', 'Go to slide 2', 7500], ['rings', 'Go to slide 3', 5000], ['stars', 'Previous slide', 5000]] as const) {
+for (const [name, button] of [['radar', 'Go to slide 2'], ['rings', 'Go to slide 3'], ['stars', 'Previous slide']]) {
   test(`the ${name} on a slide move when it comes, then rest`, async ({ page }) => {
     await page.goto('/');
-    const carousel = page.getByRole('region', { name: 'What you can do here' });
-    await carousel.getByRole('button', { name: button }).click();
-    const drawing = carousel.locator('[role="group"]:not([inert]) astro-island canvas');
-    await expect(drawing).toBeVisible();
-    await page.mouse.move(0, 0);
-    const picture = async () => (await drawing.screenshot()).toString('base64');
-    const before = await picture();
-    await expect.poll(picture).not.toBe(before);
-    await page.waitForTimeout(rests + 1500);
-    const still = await picture();
-    await page.waitForTimeout(400);
-    expect(await picture()).toBe(still);
+    await page.getByRole('button', { name: 'Go to slide 2' }).waitFor();
+    const { moves } = await arrive(page, button);
+    expect(await moves()).toBe(true);
+    await expect.poll(moves, { timeout: 15_000 }).toBe(false);
   });
 }
 
 test('the pause button stops the radar', async ({ page }) => {
   await page.goto('/');
-  const carousel = page.getByRole('region', { name: 'What you can do here' });
-  await carousel.getByRole('button', { name: 'Stop changing slides' }).click();
-  await carousel.getByRole('button', { name: 'Go to slide 2' }).click();
-  const drawing = carousel.locator('[role="group"]:not([inert]) astro-island canvas');
-  await expect(drawing).toBeVisible();
-  await page.mouse.move(0, 0);
-  const picture = async () => (await drawing.screenshot()).toString('base64');
-  // Its rings are still drawn, for about 2 seconds; the sweep never starts.
-  await page.waitForTimeout(3500);
-  const still = await picture();
-  await page.waitForTimeout(400);
-  expect(await picture()).toBe(still);
+  await page.getByRole('button', { name: 'Stop changing slides' }).click();
+  const { moves } = await arrive(page, 'Go to slide 2');
+  expect(await moves()).toBe(false);
 });
 
-test('the question to the AI is typed once, and is whole for screen readers', async ({ page }) => {
+test('the question to the AI is typed once, and only when its slide is reached', async ({ page }) => {
   await page.goto('/');
   const carousel = page.getByRole('region', { name: 'What you can do here' });
   const letter = carousel.locator('.t-type > span').last();
+  await expect(carousel.locator('[data-motion="go"]')).toHaveCount(1);
   await expect(letter).toHaveCSS('opacity', '0');
-  await carousel.getByRole('button', { name: 'Previous slide' }).click();
   await expect(carousel.locator('.sr-only', { hasText: '“Something fruity for my V60. What’s the best value right now?”' })).toBeAttached();
-  await expect(letter).toHaveCSS('opacity', '1');
   await carousel.getByRole('button', { name: 'Previous slide' }).click();
-  await expect(letter).toHaveCSS('opacity', '1');
+  await expect(letter).toHaveCSS('opacity', '1', { timeout: 15_000 });
+  // The slides that only passed by still wait for their turn.
+  await expect(carousel.locator('[data-motion="go"]')).toHaveCount(2);
+  await carousel.getByRole('button', { name: 'Previous slide' }).click();
+  await expect(carousel.locator('[data-motion="go"]')).toHaveCount(3);
+  await carousel.getByRole('button', { name: 'Next slide' }).click();
+  await expect(carousel.locator('[role="group"]').last()).not.toHaveAttribute('inert');
+  expect(await letter.evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
-test('the roasteries say whether we track them, and lead to their coffees or their shop', async ({ page }) => {
+test('the roasteries are ones we track, and lead to their coffees', async ({ page }) => {
   await page.goto('/');
   const list = page.getByRole('region', { name: 'Roasters' });
   // The copies that close the loop are only for the eye.
-  await expect(list.getByRole('listitem')).toHaveCount(15);
-  await expect(list.locator('li')).toHaveCount(30);
+  await expect(list.getByRole('listitem')).toHaveCount(12);
+  await expect(list.locator('li')).toHaveCount(24);
   // It drifts by itself, until told to stop.
   const track = list.locator('[data-drift]');
   const left = () => track.evaluate((el) => el.scrollLeft);
@@ -105,8 +110,7 @@ test('the roasteries say whether we track them, and lead to their coffees or the
   const stopped = await left();
   await page.waitForTimeout(400);
   expect(await left()).toBe(stopped);
-  await expect(list.getByRole('link', { name: /Surfin Bird Not tracked yet/ })).toHaveAttribute('href', 'https://surfinbird.coffee/');
-  await list.getByRole('link', { name: /Goriffee Prices tracked/ }).click();
+  await list.getByRole('link', { name: 'Goriffee' }).click();
   await expect(page).toHaveURL(/\/coffees\/\?roaster=Goriffee$/);
 });
 

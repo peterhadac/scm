@@ -5,7 +5,7 @@ import LightRays from './ui/light-rays';
 // Light from above on the carousel's prices of the week.
 export default function WeekRays() {
   const ref = useRef<HTMLDivElement>(null);
-  const paused = useSlideMotion(ref, 5000);
+  const paused = useSlideMotion(ref, 4800);
 
   return (
     // The dark theme's grey text allows no more than this.

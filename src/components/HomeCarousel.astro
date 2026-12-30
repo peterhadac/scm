@@ -140,14 +140,14 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             role="group"
             aria-roledescription="slide"
             aria-label={T.slide(i + 1, slides.length)}
-            class={cn('relative isolate grid w-full overflow-hidden shrink-0 snap-center items-center max-lg:grid-rows-[auto_1fr] lg:content-center gap-8 rounded-lg p-6 sm:p-10 lg:min-h-[26rem] lg:grid-cols-2 lg:gap-12 lg:px-16', s.ground)}
+            class={cn('relative isolate grid w-full overflow-hidden shrink-0 max-lg:grid-cols-[minmax(0,1fr)] snap-center items-center max-lg:grid-rows-[auto_1fr] lg:content-center gap-8 rounded-lg p-6 sm:p-10 lg:min-h-[26rem] lg:grid-cols-2 lg:gap-12 lg:px-16', s.ground)}
           >
             {(s.id === 'pitch' || s.id === 'week' || s.id === 'ai') && (
               <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
                 {s.id === 'week' ? <WeekRays client:visible /> : <SlideGalaxy client:visible />}
               </div>
             )}
-            <div>
+            <div class="min-w-0">
               <Heading class="m-0 text-5xl leading-[0.9] sm:text-6xl">
                 {s.title.map((line) => <span class="block">{line} </span>)}
               </Heading>
@@ -196,14 +196,14 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
               </div>
             )}
             {s.id === 'week' && (
-              <ul class="m-0 list-none divide-y p-0">
+              <ul class="m-0 min-w-0 list-none divide-y p-0">
                 {moves.map(({ row, prevPrice }) => (
-                  <li class="flex items-center justify-between gap-4 py-3 max-sm:last:hidden">
-                    <span class="min-w-0">
+                  <li class="flex flex-wrap items-center gap-x-4 py-3 max-sm:last:hidden">
+                    <span class="min-w-0 flex-1 basis-24">
                       <span class="block truncate font-medium">{row.name}</span>
                       <span class="block truncate text-sm text-muted-foreground">{row.roaster} · {row.weight_g} g</span>
                     </span>
-                    <span class="shrink-0 text-right">
+                    <span class="ml-auto shrink-0 text-right">
                       <span class={cn(big, 'block text-3xl')}>
                         <span class="sr-only">{formatEur(row.price, lang)}</span>
                         <span aria-hidden="true" class="t-price" style={`--from: ${Math.round(prevPrice * 100)}; --to: ${Math.round(row.price * 100)}`} />
@@ -262,6 +262,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     var current = 0;
     var playing;
+    var settled;
 
     function go(n) {
       // Around the ends.
@@ -278,11 +279,16 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
       slides.forEach(function (slide, i) {
         // The keyboard and screen readers get only the slide in view.
         slide.inert = i !== current;
-        // Its one-time motion (t-price, t-type) starts now.
-        if (i === current) slide.setAttribute('data-shown', '');
         if (i === current) dots[i].setAttribute('aria-current', 'true');
         else dots[i].removeAttribute('aria-current');
       });
+      // The one-time motion of a slide (t-price, t-type) starts once it has
+      // stopped here, not when it only passes by.
+      clearTimeout(settled);
+      settled = setTimeout(function () {
+        // A slow frame can look like a stop.
+        if (Math.abs(track.scrollLeft - slides[current].offsetLeft) < 2) slides[current].dataset.motion = 'go';
+      }, 150);
     }
 
     track.addEventListener('scroll', mark, { passive: true });
@@ -311,6 +317,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
       go(current + 1);
     }, 7000);
 
+    slides.forEach(function (slide) { slide.dataset.motion = 'wait'; });
     play(!calm.matches);
     mark();
     root.querySelector('[data-controls]').classList.remove('invisible');

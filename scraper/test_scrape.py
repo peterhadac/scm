@@ -3,6 +3,7 @@
 import asyncio
 import math
 import re
+import sys
 
 import pytest
 import yaml
@@ -971,3 +972,15 @@ def test_every_roaster_can_use_its_whole_time_within_the_workflow_limit():
     batches = math.ceil(len(storage.load_roasters()) / scrape.CROSS_ROASTER_CONCURRENCY)
     other_steps = 15 * 60
     assert batches * scrape.ROASTER_TIMEOUT_SECONDS + other_steps <= WORKFLOW["timeout-minutes"] * 60
+
+
+def test_the_real_data_changes_only_when_asked_to(monkeypatch, capsys):
+    monkeypatch.setattr(scrape, "run", None)  # reaching it would be a TypeError, not the exit below
+    monkeypatch.setattr(sys, "argv", ["scrape.py", "--only", "x"])
+    with pytest.raises(SystemExit):
+        scrape.main()
+    assert "--data-dir" in capsys.readouterr().err
+
+
+def test_the_workflow_asks_to_change_the_real_data():
+    assert any("scrape.py --write" in step.get("run", "") for step in WORKFLOW["steps"])

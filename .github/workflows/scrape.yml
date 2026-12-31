@@ -45,7 +45,7 @@ jobs:
       - run: uv sync --directory scraper --locked
       - run: uv run --directory scraper crawl4ai-setup
       - name: Scrape
-        run: uv run --directory scraper python scrape.py --flagged-report "$RUNNER_TEMP/flagged.md"
+        run: uv run --directory scraper python scrape.py --write --flagged-report "$RUNNER_TEMP/flagged.md"
       # Issue #341: adds this run's counts per roaster to quality_history.csv,
       # and the totals to the run summary. Before the health step, which looks
       # for drops in that history.

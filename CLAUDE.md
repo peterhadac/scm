@@ -69,7 +69,7 @@ uv run --directory scraper crawl4ai-setup   # installs browsers, for roasters wi
 uv run --directory scraper pytest           # no network needed
 pnpm lint:yaml                # YAML syntax and style checks
 pnpm lint:py                  # mistakes in the scraper's code
-# Scrape one roaster into a copy of the data. Without --data-dir it changes the real data/.
+# Scrape one roaster into a copy of the data. Without --data-dir it stops; --write is for the daily workflow.
 uv run --directory scraper python scrape.py --only NAME --data-dir /tmp/trial --flagged-report /tmp/trial/flagged.md
 
 # Site

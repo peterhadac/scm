@@ -2,7 +2,7 @@
    Radix/shadcn (Radix keeps a closing part mounted only for an animation, so
    overlays use keyframes). Pick from that library before writing any new
    motion. Reduced motion is handled once, by tailwind.css's base layer. */
-/* The number t-count is at; registered, so that it can be animated. */
+/* The cents t-price is at; registered, so that they can be animated. */
 @property --n {
   syntax: '<integer>';
   inherits: false;
@@ -100,18 +100,7 @@
     height: auto;
   }
 
-  /* Counting number (CountingNumber.astro), once. */
-  .t-count {
-    --n: var(--to);
-    counter-reset: n var(--n);
-    animation: t-count 1.5s var(--motion-ease);
-  }
-
-  .t-count::after {
-    content: counter(n);
-  }
-
-  /* The same for a price in cents, from the old one to the new, once its slide
+  /* A price in cents counts once, from the old one to the new, once its slide
      in the carousel has been shown. Without a script no slide has data-motion. */
   .t-price {
     --n: var(--to);
@@ -134,16 +123,6 @@
 
   [data-motion='go'] .t-price {
     animation: t-price 1.5s 300ms var(--motion-ease) backwards;
-  }
-
-  /* A line typed letter by letter, once its slide has been shown. The letters
-     keep their room from the start, so nothing moves. */
-  [data-motion='wait'] .t-type > span {
-    opacity: 0;
-  }
-
-  [data-motion='go'] .t-type > span {
-    animation: t-type 1ms calc(300ms + var(--i) * 40ms) backwards;
   }
 
   /* Tabs sliding: the plate behind the category under the cursor. */
@@ -514,20 +493,8 @@
   }
 }
 
-@keyframes t-count {
-  from {
-    --n: 0;
-  }
-}
-
 @keyframes t-price {
   from {
     --n: var(--from);
-  }
-}
-
-@keyframes t-type {
-  from {
-    opacity: 0;
   }
 }

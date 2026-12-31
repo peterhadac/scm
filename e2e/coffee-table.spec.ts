@@ -293,7 +293,7 @@ for (const [name, width, height, limit] of [
 
 test('homepage and table agree on how many coffees there are', async ({ page }) => {
   await page.goto('/');
-  const count = (await page.locator('main .t-count').first().locator('..').innerText()).match(/\d+/)![0];
+  const count = (await page.locator('[data-carousel] [role="group"]').first().innerText()).match(/(\d+)\s+coffees/)![1];
   await gotoTable(page, '/coffees/');
   await expect(page.locator('main')).toContainText(`${count} coffees`);
   // The ruler leaves out capsules and drip bags, but never counts one twice.

@@ -705,6 +705,34 @@ async def test_run_times_out_a_stuck_roaster_and_keeps_its_entries(monkeypatch, 
 
 
 @pytest.mark.asyncio
+async def test_run_tries_again_only_roasters_that_failed_before_their_time_was_up(monkeypatch, tmp_path):
+    monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
+    monkeypatch.setattr(scrape, "ROASTER_TIMEOUT_SECONDS", 0.05)
+    roasters = [
+        {"name": n, "slug": n, "url": f"https://{n}.sk/", "scrape_url": f"https://{n}.sk/", "metadata": {"city": "Bratislava"}}
+        for n in ("stuck", "refused")
+    ]
+    roasters_path = tmp_path / "roasters.yaml"
+    write_roasters_yaml(roasters_path, roasters)
+    status_path = tmp_path / "scrape_status.yaml"
+    tries = []
+
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=discovery.MAX_PAGES):
+        tries.append(roaster["slug"])
+        if roaster["slug"] == "stuck":
+            await asyncio.Event().wait()
+        return existing_entries, "failed"
+
+    monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
+
+    await scrape.run(roasters_path=roasters_path, products_path=tmp_path / "products.yaml", status_path=status_path, history_path=tmp_path / "price_history.csv")
+
+    assert sorted(tries) == ["refused", "refused", "stuck"]
+    statuses = storage.load_scrape_status(status_path)
+    assert (statuses["stuck"]["status"], statuses["refused"]["status"]) == ("failed", "failed")
+
+
+@pytest.mark.asyncio
 async def test_run_respects_cross_roaster_concurrency_limit(monkeypatch, tmp_path):
     # More roasters than CROSS_ROASTER_CONCURRENCY — peak concurrent
     # in-flight processing must never exceed the semaphore's limit.

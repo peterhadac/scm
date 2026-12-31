@@ -19,6 +19,7 @@ from discovery import (
     collapse_prestashop_variants,
     discover_product_urls,
     discover_roast_type_hints,
+    stored_slashes,
     visible_html_text_length,
 )
 from normalize import is_coffee
@@ -174,6 +175,7 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
         return existing_entries, "needs_js"
     if discovered:
         discovered = collapse_prestashop_variants(discovered, existing_entries)
+        discovered = stored_slashes(discovered, existing_entries)
     roast_type_hints = await discover_roast_type_hints(crawler, roaster, max_pages, throttle)
 
     kept = []
@@ -237,6 +239,14 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
     return kept, status
 
 
+def http_crawler(roaster=None):
+    """A crawler without a browser, asking for the roaster's `language` if it has one."""
+    headers = {"User-Agent": USER_AGENT}
+    if roaster and "language" in roaster:
+        headers["Accept-Language"] = roaster["language"]
+    return AsyncWebCrawler(crawler_strategy=AsyncHTTPCrawlerStrategy(browser_config=HTTPCrawlerConfig(headers=headers)))
+
+
 async def run(
     only=None,
     roasters_path=ROASTERS_PATH,
@@ -273,10 +283,6 @@ async def run(
     # roasters to look at (issue #38).
     durations = {}
 
-    http_strategy = AsyncHTTPCrawlerStrategy(
-        browser_config=HTTPCrawlerConfig(headers={"User-Agent": USER_AGENT})
-    )
-
     # One Playwright crawler per roaster that needs browser-based crawling
     # (issue #27 safety: concurrent arun() on the same Playwright crawler
     # causes navigation state cross-contamination between roasters).
@@ -284,14 +290,14 @@ async def run(
     crawler_http: AsyncWebCrawler | None = None
 
     async with AsyncExitStack() as stack:
-        crawler_http = await stack.enter_async_context(
-            AsyncWebCrawler(crawler_strategy=http_strategy)
-        )
+        crawler_http = await stack.enter_async_context(http_crawler())
         for roaster in roasters:
             if roaster.get("scraper") == "playwright":
                 crawlers_by_slug[roaster["slug"]] = await stack.enter_async_context(
                     AsyncWebCrawler(config=BrowserConfig(headless=True, user_agent=USER_AGENT))
                 )
+            elif "language" in roaster:
+                crawlers_by_slug[roaster["slug"]] = await stack.enter_async_context(http_crawler(roaster))
 
         # Cross-roaster concurrency (issue #27): different roasters are
         # different domains, so running several at once doesn't add

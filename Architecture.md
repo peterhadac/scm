@@ -24,6 +24,8 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 
 - A timeout or refused connection is retried once after 10 s. HTTP errors are not retried, except 429 (see "Politeness and limits").
 - **PrestaShop variant URLs:** links carry the default variant's id, which moves with stock. `collapse_prestashop_variants()` maps them back to the stored URL.
+- **A slash at the end:** a link that differs from a stored coffee's URL only in its last `/` is that coffee (`stored_slashes()`), so it keeps its stored URL and price history.
+- **Language:** crawl4ai asks for English pages. A shop that then answers with translated names gets `language: sk` in `roasters.yaml`.
 
 Each roaster's run ends with one status. Coffees are dropped only when every listing page was read, because only then is a missing coffee known to be gone:
 

@@ -90,6 +90,7 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
         ("woocommerce_roast_and_size_in_one", "quickborn-roastery", "Burundi",
          [("Burundi", "washed", roast, [(250, 17.0), (1000, 61.0)]) for roast in ("filter", "espresso")]),
         ("selectors_black", "black", "blend • juicy pussy", [("Blend", None, "filter", [(200, 13.5)])]),
+        ("selectors_idylika", "idylika", "Mozaika 100%", [("Blend", None, "espresso", [(200, 7.9)])]),
         ("selectors_karma", "karma-coffee", "FUNKY FILTER",
          [("Colombia", "natural", "filter", [(250, 14.0)]), ("Colombia", "natural", "espresso", [(250, 14.0)])]),
     ],
@@ -100,6 +101,13 @@ def test_reads_every_fact_from_a_real_page(fixture, slug, name, expected):
     assert facts(reading) == expected
     for entry in reading.entries:
         storage.validate_entry(entry)
+
+
+def test_idylika_sale_price_is_a_gap_not_the_old_price():
+    html = (FIXTURES / "selectors_idylika.html").read_text()
+    on_sale = html.replace("7,90&nbsp;&euro;", "<del>7,90 €</del> 6,90 €", 1)
+    assert on_sale != html
+    assert read(on_sale, selectors=SELECTORS["idylika"]).entries == []
 
 
 @pytest.mark.parametrize(

@@ -141,6 +141,22 @@ async def test_process_roaster_mass_delist_guard_preserves_entries_and_reports_s
 
 
 @pytest.mark.asyncio
+async def test_process_roaster_knows_its_coffees_when_links_lose_their_slash():
+    # Idylika, 2026-12-29: every link lost its "/", which read as 36 of 36 coffees gone.
+    roaster = dict(ROASTER, roast_type_urls={"filter": "https://x.sk/filter"})
+    links = [f"https://x.sk/c-{i}" for i in range(4)]
+    pages = {"https://x.sk/": listing_result(links), "https://x.sk/filter": listing_result(links)}
+    pages |= {f"{link}/": coffee_page(facts="Krajina: Rwanda") for link in links}
+    existing = [_ok_prior_entry(f"{link}/") for link in links]
+    existing += [{"url": link, "status": "not_a_product", "last_seen": "2026-07-01"} for link in links]
+
+    entries, status = await scrape.process_roaster(FakeCrawler(pages), roaster, existing, "2026-07-04")
+    assert status == "ok"
+    assert sorted(e["url"] for e in entries) == [f"{link}/" for link in links]
+    assert {(e["last_seen"], e["roast_type"]) for e in entries} == {("2026-07-04", "filter")}
+
+
+@pytest.mark.asyncio
 async def test_process_roaster_mass_delist_guard_ignores_not_a_product_drops():
     # Tightening the discovery filter (issue #37) legitimately drops
     # hundreds of not_a_product entries at once — that must NOT trip the
@@ -455,6 +471,25 @@ def three_roasters():
 
 def write_roasters_yaml(path, roasters):
     path.write_text(yaml.safe_dump({"roasters": roasters}))
+
+
+@pytest.mark.asyncio
+async def test_run_asks_only_a_roaster_with_a_language_for_it(monkeypatch, tmp_path):
+    roasters = three_roasters()
+    roasters[1]["language"] = "sk"
+    roasters_path = tmp_path / "roasters.yaml"
+    write_roasters_yaml(roasters_path, roasters)
+    headers = {}
+
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=discovery.MAX_PAGES):
+        headers[roaster["slug"]] = crawler.crawler_strategy.browser_config.headers
+        return [], "ok"
+
+    monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
+    await scrape.run(roasters_path=roasters_path, products_path=tmp_path / "products.yaml", status_path=tmp_path / "scrape_status.yaml", history_path=tmp_path / "price_history.csv")
+
+    plain = {"User-Agent": discovery.USER_AGENT}
+    assert headers == {"roaster-one": plain, "roaster-two": plain | {"Accept-Language": "sk"}, "roaster-three": plain}
 
 
 @pytest.mark.asyncio

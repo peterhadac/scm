@@ -16,7 +16,6 @@ const T = {
     origins: 'Origins',
     roasters: 'Roasters',
     coffees: 'Coffees',
-    loading: 'Loading coffees…',
     failed: 'Coffees couldn’t be loaded. Pages still work.',
     empty: 'Nothing matches. Try fewer words.',
     newTab: '(opens in a new tab)',
@@ -29,7 +28,6 @@ const T = {
     origins: 'Pôvod',
     roasters: 'Pražiarne',
     coffees: 'Kávy',
-    loading: 'Načítavame kávy…',
     failed: 'Kávy sa nepodarilo načítať. Stránky fungujú ďalej.',
     empty: 'Nič sme nenašli. Skúste menej slov.',
     newTab: '(otvorí sa v novej karte)',
@@ -101,7 +99,7 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
   const groups = React.useMemo(() => suggest({ pages, ...index }, query), [pages, index, query]);
   const options = groups.flatMap((g) => g.entries);
   const expanded = open && query.trim() !== '';
-  const message = failed ? t.failed : !index ? t.loading : options.length === 0 ? t.empty : '';
+  const message = failed ? t.failed : !index ? UI[lang].loadingCoffees : options.length === 0 ? t.empty : '';
 
   React.useEffect(() => {
     if (expanded) document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: 'nearest' });

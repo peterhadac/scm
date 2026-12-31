@@ -755,10 +755,14 @@ test.describe('a link with filters on a phone', () => {
     await expect(page.locator('footer')).toBeAttached();
     await expect(page.locator('#table-wrap')).toBeHidden();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const loading = page.locator('#table-loading');
+    await expect(loading).toHaveText('Loading coffees…');
+    await expect(loading.getByRole('status')).toBeVisible();
     await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
     load();
 
     await expect(page.locator('#table-wrap')).toBeVisible();
+    await expect(loading).toBeHidden();
     for (const text of await visibleRows(page).allInnerTexts()) expect(text).toMatch(/kenya/i);
     // Longer than a chip takes to open.
     await page.waitForTimeout(500);
@@ -767,7 +771,8 @@ test.describe('a link with filters on a phone', () => {
 
   test('shows the table after a while if its script fails to load', async ({ page }) => {
     await page.clock.install();
-    await page.route('**/_astro/CoffeeTableIsland*.js', (route) => route.abort());
+    // Astro tries again, at an address with ?astro-retry.
+    await page.route('**/_astro/CoffeeTableIsland*', (route) => route.abort());
     await page.goto(address);
     await expect(page.locator('#table-wrap')).toBeHidden();
     await page.clock.fastForward(10_000);

@@ -251,8 +251,8 @@ when the visual change is intentional.
 - The server draws the desktop version and `isDesktop` changes it after loading. Hide with CSS too whatever
   phones don't show, and draw what they do show in the server HTML, or the page jumps.
 - The server draws the table without the filters in the address. On such an address an inline script in
-  `CoffeeTable.astro` sets `data-filtering` on `<html>`, which hides everything below the toolbar until the
-  island has applied them (10 seconds at most), so the rows don't jump. Hide there whatever you add below the table.
+  `CoffeeTable.astro` sets `data-filtering` on `<html>`, which shows "Loading coffees…" instead of
+  everything below the toolbar until the island has applied them (10 seconds at most), so the rows don't jump. Hide there whatever you add below the table.
 - Form controls use 16px text below `lg`, or iOS zooms in on focus.
 - On short screens (the `short:` variant, up to 500px high, e.g. phones in landscape) nothing is
   sticky: the header, toolbar and column headers would cover half the screen.

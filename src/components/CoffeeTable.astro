@@ -135,7 +135,7 @@ const summary = {
 <script is:inline define:vars={{ VIEW_PARAMS }}>
   (function () {
     var params = new URLSearchParams(window.location.search);
-    if (!VIEW_PARAMS.some(function (name) { return params.get(name); })) return;
+    if (!VIEW_PARAMS.some(function (name) { return params.getAll(name).some(Boolean); })) return;
     var root = document.documentElement;
     root.dataset.filtering = '';
     // If the island never loads, the unfiltered table is better than none.
@@ -143,12 +143,18 @@ const summary = {
   })();
 </script>
 <style is:global>
-  [data-filtering] :is(#table-wrap, #table-wrap ~ *, #empty-state, [data-place='ribbon'], [data-place='footer']) {
-    visibility: hidden;
-  }
-  /* A chip opens at its full height at once, not under the table as it appears. */
-  [data-filtering] .t-chip-wrap {
-    transition: none;
+  /* Paper can't wait: it gets the table as it is. */
+  @media screen {
+    [data-filtering] :is(#table-wrap, #table-wrap ~ *, #empty-state, [data-place='ribbon'], [data-place='footer']) {
+      visibility: hidden;
+    }
+    [data-filtering] #table-loading {
+      display: flex;
+    }
+    /* A chip opens at its full height at once, not under the table as it appears. */
+    [data-filtering] .t-chip-wrap {
+      transition: none;
+    }
   }
 </style>
 {/* Closer to the breadcrumb than other pages, so the first coffee stays on the first screen. */}

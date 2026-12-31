@@ -24,7 +24,7 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 `discover_product_urls()` fetches the listing page(s), follows pagination and keeps links that could be a product: same domain, no plumbing segment in the path (`looks_like_product_link()`), and link text that isn't equipment, vouchers, chocolate or tea (`is_coffee()`). It is a first pass; whatever slips through is judged on its own page.
 
 - A timeout or refused connection is retried once after 10 s. HTTP errors are not retried, except 429 (see "Politeness and limits").
-- **PrestaShop variant URLs:** links carry the default variant's id, which moves with stock. `collapse_prestashop_variants()` maps them back to the stored URL.
+- **PrestaShop variant URLs:** links carry the default variant's id, which moves with stock. `collapse_prestashop_variants()` maps them back to the stored URL, unless no link of the shop has such an id any more: then the shop was rebuilt and the stored URL is dead.
 - **A slash at the end:** a link that differs from a stored coffee's URL only in its last `/` is that coffee (`stored_slashes()`), so it keeps its stored URL and price history.
 - **Language:** crawl4ai asks for English pages. A shop that then answers with translated names gets `language: sk` in `roasters.yaml`.
 

@@ -608,6 +608,15 @@ def test_collapse_prestashop_variants_keeps_stored_url():
     assert discovery.collapse_prestashop_variants({new}, [_ok_prior_entry(old)]) == {old}
 
 
+def test_collapse_prestashop_variants_drops_stored_ids_when_the_shop_has_none_left():
+    old, new = "https://x.sk/kava/424-383-janosik.html", "https://x.sk/kava/424-janosik.html"
+    stored = [_ok_prior_entry(old)]
+    assert discovery.collapse_prestashop_variants({new}, stored) == {new}
+    # Another coffee still has one, so the stored URL may only be out of the listing.
+    other = "https://x.sk/kava/5-20-kena.html"
+    assert discovery.collapse_prestashop_variants({new, other}, stored) == {old, other}
+
+
 def test_collapse_prestashop_variants_prefers_good_entry_over_not_a_product():
     good = "https://x.sk/kava/5-20-kena.html"
     junk = "https://x.sk/kava/5-10-kena.html"

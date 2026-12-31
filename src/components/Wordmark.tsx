@@ -15,6 +15,8 @@ export function Wordmark({ href }: { href: string }) {
 
   function play() {
     if (!video.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Too narrow for the name, or high contrast: don't download what nobody sees.
+    if (video.current.offsetWidth < 2) return;
     // React leaves "muted" out of the server HTML, and only muted video may start itself.
     video.current.muted = true;
     // A browser that refuses (e.g. to save power) leaves the plain text.
@@ -53,7 +55,7 @@ export function Wordmark({ href }: { href: string }) {
           disablePictureInPicture
           aria-hidden="true"
           tabIndex={-1}
-          className="pointer-events-none absolute inset-0 size-full object-cover [clip-path:url(#wordmark-letters)] dark:hue-rotate-180 dark:invert"
+          className="pointer-events-none absolute inset-0 size-full object-cover [clip-path:url(#wordmark-letters)] dark:hue-rotate-180 dark:invert forced-colors:hidden"
         />
       </span>
     </a>

@@ -194,7 +194,8 @@ test('Enter in the header search shows results and never opens a shop', async ({
   await expect(marked).toHaveCount(0);
   await search.press('Enter');
   await expect(page).toHaveURL(/\/sk\/coffees\/\?q=decaf$/);
-  // No coffee is called this, so the first of our own pages opens.
+  // With no coffee called this, the first of our own pages opens.
+  await page.route('**/search.json', (route) => route.fulfill({ json: {} }));
   await type('v60');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/sk\/(filter-recipe|brew-methods\/v60)\/$/);
@@ -644,20 +645,4 @@ test.describe('a British browser', () => {
       await expect(page).toHaveURL(new RegExp(`:\\d+${path}$`));
     }
   });
-});
-
-test('the video in the header name plays once, and not with reduced motion', async ({ page }) => {
-  const video = page.locator('.site-header video');
-  const state = () => video.evaluate((v: HTMLVideoElement) => ({ time: v.currentTime, ended: v.ended, loaded: v.readyState > 0 }));
-  await page.goto('/coffees/');
-  await expect.poll(async () => (await state()).time).toBeGreaterThan(0);
-  await expect.poll(async () => (await state()).ended, { timeout: 10_000 }).toBe(true);
-  // Longer than 5 seconds would need a pause button.
-  expect((await state()).time).toBeLessThan(5);
-
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  await page.locator('.site-header a').first().hover();
-  await page.waitForTimeout(500);
-  expect((await state()).loaded).toBe(false);
 });

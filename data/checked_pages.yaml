@@ -1,7 +1,8 @@
 # Pages somebody has read and that really don't state the fact the scraper misses. The "Flagged
 # coffees" issue leaves them out, as long as nothing else is missing. Edited by hand: add a page only
 # after reading it (docs/improving-extraction-rules.md, step 2), and remove it when the shop changes it.
-# Fact names are the `missing_fields` in products.yaml.
+# Fact names are the `missing_fields` in products.yaml. One more, `one_origin`, is for a coffee called
+# a blend: its page names one country for the whole coffee, so the origin was read right.
 
 # atelier: sold light and dark, no brewing method
 https://atelierkava.sk/produkt/brazilia-cerrado-fine/: [roast_type]
@@ -151,3 +152,13 @@ https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-6
 https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-8-x-250-g/: [is_coffee]
 https://simplecoffee.sk/produkt/degustacny-balicek-kavy-podla-vlastneho-vyberu-8-x-80-g/: [is_coffee]
 https://simplecoffee.sk/produkt/specialna-edicia-podla-vlastneho-vyberu-5-x-200-g/: [is_coffee]
+
+# called a blend, but the whole coffee is from one country
+https://bluemondays.sk/products/kenya-swara-aa-blend: [one_origin]  # a mix of varieties
+https://starabatovka.sk/obchod/cerstva-kava/zrnkova-kava/standardna-zmes/: [one_origin]
+https://www.coffeeveronia.sk/brazilia-blend-100--arabika-zrnkova-kava-500g/: [one_origin]
+https://www.dibosco.sk/kava-di-bosco-zmes-murialdo-30-70/: [one_origin]
+https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/jednoducho-kava-espresso-blend/: [one_origin]
+https://www.popradske.sk/kava/sob-single-origin-blend-espresso-modern-roast-1-kg-549/: [one_origin]
+https://www.popradske.sk/kava/sob-single-origin-blend-espresso-modern-roast-250-g-550/: [one_origin]
+https://www.readyafter.sk/winterfresh-blend/: [one_origin]  # names only regions, all in Vietnam

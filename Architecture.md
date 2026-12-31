@@ -74,7 +74,7 @@ Each roaster's run ends with one status. Coffees are dropped only when every lis
 
 A page that couldn't be fetched, or came back almost empty, changes nothing. Its coffee stays published however long that lasts, and `last_seen` shows its age.
 
-Every page is read on every run, so a better rule takes effect on the next one. `build_flagged_report()` lists every page that wasn't read in full, the new ones first, with the coffees shown as "Roast not stated" apart from those off the site. How to fix them: [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
+Every page is read on every run, so a better rule takes effect on the next one. `build_flagged_report()` lists every page that wasn't read in full, the new ones first, with the coffees shown as "Roast not stated" apart from those off the site. It starts with the published coffees called a blend but read with one origin, where a rule may have read only part of the composition. How to fix them: [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
 
 ## Histories and health
 

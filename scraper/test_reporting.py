@@ -199,3 +199,38 @@ def test_escalate_repeated_failures_respects_custom_threshold(capsys):
     }
     reporting.escalate_repeated_failures(records, threshold=1)
     assert "::error::Roaster 'Roaster' has been non-ok for 1 consecutive runs" in capsys.readouterr().out
+
+
+def test_list_entries_shows_the_facts_of_coffees_then_what_was_flagged():
+    coffee = {
+        "status": "ok", "name": "Huila", "url": "https://x.sk/huila", "origin": "Colombia", "process": "washed",
+        "roast_type": "filter", "stock_status": "in-stock",
+        "packaging": [{"weight_g": 250, "price": 9.5}, {"weight_g": 1000, "price": 34, "variant": "ground"}],
+    }
+    blend = {
+        "status": "ok", "name": "House", "url": "https://x.sk/house", "origin": "Blend", "blend": True,
+        "blend_origins": ["Brazil", "India"], "process": None, "roast_type": None, "missing_fields": ["roast_type"],
+        "stock_status": None, "packaging": [{"weight_g": 250, "price": 8.0}],
+    }
+    entries = [
+        {"status": "not_a_product", "url": "https://x.sk/mug"},
+        coffee,
+        blend,
+        dict(blend, name="Secret", url="https://x.sk/secret", blend_origins=None, roast_type="espresso", missing_fields=None),
+        dict(coffee, name="Old", url="https://x.sk/old", flagged=["price"]),
+        {"status": "incomplete", "name": "Kenya", "url": "https://x.sk/kenya", "missing_fields": ["weight_g", "price"]},
+        {"status": "unclear", "name": None, "url": "https://x.sk/odd", "missing_fields": ["is_coffee"]},
+    ]
+
+    assert reporting.list_entries(entries) == [
+        "Huila | Colombia | washed | filter | 9.50 €/250 g, 34.00 €/1000 g (ground) | in-stock | https://x.sk/huila",
+        "House | Blend (Brazil, India) | - | - | 8.00 €/250 g | - | https://x.sk/house",
+        "Secret | Blend (-) | - | espresso | 8.00 €/250 g | - | https://x.sk/secret",
+        "Old | Colombia | washed | filter | 9.50 €/250 g, 34.00 €/1000 g (ground) | in-stock | https://x.sk/old",
+        "Flagged: 4",
+        "House | missing: roast type | https://x.sk/house",
+        "Old | missing: price | https://x.sk/old",
+        "Kenya | missing: weight, price | https://x.sk/kenya",
+        "- | missing: whether it is coffee | https://x.sk/odd",
+        "Not a product: 1",
+    ]

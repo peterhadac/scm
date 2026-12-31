@@ -190,6 +190,21 @@ def test_name_is_the_heading_that_starts_the_title():
     assert read(html).name == "GO! Blend"
 
 
+@pytest.mark.parametrize("source", ["heading", "product data", "og:title"])
+@pytest.mark.parametrize("written, name", [
+    ("India &amp;quot;Bababudangiri&amp;quot;", 'India "Bababudangiri"'),
+    ("Kaffa &amp; Co", "Kaffa & Co"),
+])
+def test_a_name_the_shop_encoded_twice_is_decoded(source, written, name):
+    html = {
+        "heading": f"<h1>{written}</h1>",
+        "product data": "",
+        "og:title": f'<meta property="og:title" content="{written} | Shop">',
+    }[source]
+    product = {"name": written} if source == "product data" else None
+    assert rules.find_name(BeautifulSoup(html, "html.parser"), product) == name
+
+
 def test_origin_can_come_from_the_page_title():
     html = page("<p>ROAST</p><p>Praženie: filter</p><p>Balenie: 200 g</p>", name="EDILBERTO").replace("<title>", "<title>PERU ")
     assert facts(read(html))[0][0] == "Peru"

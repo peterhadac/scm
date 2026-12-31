@@ -16,7 +16,9 @@ const buttonVariants = cva(
         outline:
           "border border-input bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "bg-secondary text-secondary-foreground hover:bg-border disabled:bg-transparent",
+        // The strongest after yellow: dark on light, light on dark.
+        solid: "bg-foreground text-background hover:bg-foreground/85",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-link underline-offset-4 hover:underline",

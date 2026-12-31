@@ -76,7 +76,7 @@ export function CoffeeTableToolbar({
   const [filtersOpen, setFiltersOpen] = React.useState(false);
 
   const filtersTrigger = (
-    <Button id="filters-toggle" type="button" variant="outline" className="h-10 bg-card">
+    <Button id="filters-toggle" type="button" variant="secondary" className="h-10">
       <SlidersHorizontalIcon aria-hidden="true" />
       {t.filters}
       {activeFilterCount > 0 && <Badge variant="secondary" className="t-pop h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
@@ -201,7 +201,7 @@ export function CoffeeTableToolbar({
           {isDesktop && (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" className="h-10 bg-card max-lg:hidden">
+                <Button type="button" variant="secondary" className="h-10 max-lg:hidden">
                   <Columns3Icon aria-hidden="true" />
                   {/* Narrow desktops need the room for the filters. */}
                   <span className="max-xl:sr-only">{t.columns}</span>

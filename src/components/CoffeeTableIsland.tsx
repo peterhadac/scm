@@ -403,7 +403,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
           </EmptyHeader>
           {!noData && (
             <EmptyContent>
-              <Button type="button" variant="outline" onClick={clearAll}>
+              <Button type="button" variant="secondary" onClick={clearAll}>
                 <XIcon aria-hidden="true" />
                 {t.clear}
               </Button>
@@ -533,7 +533,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
             <div className="flex gap-2">
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 id="previous-page"
                 className="size-11"
                 aria-label={t.previousPage}
@@ -544,7 +544,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 id="next-page"
                 className="size-11"
                 aria-label={t.nextPage}

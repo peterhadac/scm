@@ -690,3 +690,15 @@ def test_a_webnode_price_in_another_currency_is_not_read():
 def test_a_shop_menu_of_brewing_gear_states_no_roast(label, expected):
     soup = BeautifulSoup(f"<ul><li>{label}</li><li>Aeropress</li></ul>", "lxml")
     assert normalize.extract_stated_roast_type(soup) == expected
+
+
+@pytest.mark.parametrize(
+    "composition, origin, blend_origins",
+    [
+        ("<p>Zloženie: 50% Brazília Doce</p><p>50% Guatemala La Delicia</p>", "Blend", ["Brazil", "Guatemala"]),
+        ("<p>Zloženie: 100% Brazília</p><p>20% zľava na Guatemala</p>", "Brazil", None),
+    ],
+)
+def test_a_composition_goes_on_below_its_label(composition, origin, blend_origins):
+    entry = read(page(composition, name="Harmony Espresso 250g")).entries[0]
+    assert (entry["origin"], entry.get("blend_origins")) == (origin, blend_origins)

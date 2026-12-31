@@ -395,9 +395,8 @@ def extract_woocommerce_variations(form):
             )
             # One attribute for everything ("prazena-na-espresso-250g"), under a name that doesn't say size.
             joined = None
-            if weight_slug is None:
-                joined = next((v for v in attributes.values() if isinstance(v, str) and parse_weight(v.replace("-", " "))), None)
-                weight_slug = joined
+            if weight_slug is None and len(attributes) == 1:
+                weight_slug = joined = next(iter(attributes.values()))
             weight_text = (weight_slug or "").replace("-", " ")
             # "gramaz" options can be bare numbers ("250"), which are grams.
             if weight_text.isdigit() and any("gramaz" in k.lower() for k in attributes):

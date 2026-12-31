@@ -298,12 +298,14 @@ def labelled_values(lines, labels):
         match = pattern.match(_fold(line))
         if not match:
             continue
-        if match["value"]:
-            values.append(line[re.search(r"[:–-]", line).end() :].strip())
-            continue
         following = [v.lstrip(" :–-") for v in lines[i + 1 : i + 8] if v.strip(" :–-")]
         # "40 % Indonesia" / "60 % Colombia": a composition runs over several lines.
         shares = list(takewhile(lambda v: re.match(r"\d+ ?%", v), following))
+        if match["value"]:
+            value = line[re.search(r"[:–-]", line).end() :].strip()
+            # The first share can stand beside the label.
+            values.append(", ".join([value, *shares]) if re.match(r"\d\d? ?%", value) else value)
+            continue
         values += [", ".join(shares)] if shares else following[:1]
     return values
 

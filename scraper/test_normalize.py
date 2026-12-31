@@ -179,6 +179,12 @@ def test_extract_woocommerce_variations_reads_a_size_under_any_attribute_name():
     assert tiers == [{"weight_g": 220, "price": 11.9, "variant": "zrnkova"}]
 
 
+def test_extract_woocommerce_variations_takes_no_size_from_one_of_several_unnamed_attributes():
+    variations = [{"attributes": {"attribute_darcek": "100g-vzorka", "attribute_mletie": "zrno"}, "display_price": 15}]
+    html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
+    assert normalize.extract_woocommerce_variations(_soup(html).form) == []
+
+
 def test_ground_green_coffee_is_not_roasted_coffee():
     assert not normalize.is_coffee("GREENPRESSO – zelená mletá káva, 100% arabika")
 

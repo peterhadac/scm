@@ -9,7 +9,7 @@
 # version. When omitted, the attempt status is not recorded.
 # Most were tried on 2026-12-27: their shop shows no roast type (which no longer
 # hides a coffee, so try those again first), no price or no origin our rules can
-# read, sells mostly other brands, refuses crawlers or asks them for a pace too
+# read, doesn't say it is coffee (Noblesso), sells mostly other brands, refuses crawlers or asks them for a pace too
 # slow for a daily run (BARZZUZ, Caffé ORO), or doesn't exist.
 # All links were checked on 2026-12-31, except that Facebook and Instagram pages can't be checked by a script.
 # Compiled 2026-12-26 from blogokave.sk/praziarne-kavy, kavickari.sk/zoznam-praziarni,

@@ -125,11 +125,44 @@ test('a coffee without a stated roast is listed, but never as filter or espresso
   expect([null, 'espresso', 'nespresso', 'drip-bag'].map((roast_type) => isBag(row({ roast_type } as Partial<CoffeeRow>)))).toEqual([true, true, false, false]);
 });
 
-for (const name of ['Set praženej kávy', 'Office blend 15 x 1kg | Set praženej kávy', 'Spoznaj 5 káv na zalievanú']) {
+for (const name of [
+  'Set praženej kávy',
+  'Office blend 15 x 1kg | Set praženej kávy',
+  'Spoznaj 5 káv na zalievanú',
+  'Degustačný balík Travel zrnková káva 4x250g',
+  'Degustačný balík Exotic zrnková káva 4x250g',
+  'Degustačný balík Blends zrnková káva 4x250g',
+  'Degustačný balík Bestseller zrnková káva 4x250g',
+  'Mix blendy 4x1kg',
+  'Coffee Veronia MIX blendy zrnková káva 4x1kg',
+  'Ochutnávkový mix (4x200g)',
+  'Ochutnávkový mix čerstvo praženej kávy (4x200g)',
+  'Mix čerstvo praženej kávy 3x1kg',
+  'Mix espresso káv 5+1',
+  'Bezkofeínové Duo',
+  'Káva Zlaté Zrnko – Bezkofeínové DUO 400g (Fit káva + Decaf Kolumbia)',
+  'Káva Zlaté Zrnko – Spoznaj najpredávanejšie 1000g (Emília, Brazília, Rómeo, India, Otello)',
+  'Bundle Filter',
+]) {
   test(`isSet knows ${name}`, () => expect(isSet(row({ name }))).toBe(true));
 }
 
-for (const name of ['Kenya AA', 'Sunset Blend', 'Colombia Setenta']) {
+for (const name of [
+  'Kenya AA',
+  'Sunset Blend',
+  'Colombia Setenta',
+  'Čoko mix',
+  'Čoko mix zrnková káva 2x1kg',
+  'Strawberry Mix-Shake',
+  'Espresso zmes Duo',
+  'Duetto',
+  'City Blend 5+1',
+  'Coffee Veronia Brazília zrnková káva 4x1kg',
+  'Výhodné balenie Habesh Offiska 5x1kg',
+  'Espresso: zmes výberových káv Hana',
+  'Exclusive Blend 50% Arabica + 50% Robusta',
+  'Káva Zlaté Zrnko – Emília (Zmes 100% arabika) “Jemná” – Najpredávanejšia',
+]) {
   test(`isSet leaves ${name} alone`, () => expect(isSet(row({ name }))).toBe(false));
 }
 

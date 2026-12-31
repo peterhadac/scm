@@ -4,18 +4,15 @@
 // (https://21st.dev/@wensity/components/carousel). The track is a plain
 // scroller that snaps, so swiping works by itself and without a script; the
 // script adds the buttons, the dots and the slow change of slides.
-// Each slide moves for a few seconds, then rests: the numbers count up among stars
-// (SlideGalaxy.tsx), a radar looks for roasters (MapRadar.tsx), the pour makes rings
-// (RecipeRings.tsx), the prices change (t-price) under rays of light (WeekRays.tsx), and a question
-// is typed (t-type) among the same stars.
+// The first and the last slide stand still. The others move for a few seconds, then
+// rest: a radar looks for roasters (MapRadar.tsx), the pour makes rings (RecipeRings.tsx),
+// and the prices change (t-price) under rays of light (WeekRays.tsx).
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { buttonVariants } from './ui/button';
-import CountingNumber from './CountingNumber.astro';
 import MapRadar from './MapRadar';
 import RecipeRings from './RecipeRings';
 import Signpost from './Signpost.astro';
-import SlideGalaxy from './SlideGalaxy';
 import WeekRays from './WeekRays';
 import { flattenProducts } from '../lib/coffees';
 import { buildDigest, changesByCoffee } from '../lib/digest';
@@ -142,9 +139,9 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             aria-label={T.slide(i + 1, slides.length)}
             class={cn('relative isolate grid w-full shrink-0 overflow-hidden snap-center grid-cols-[minmax(0,1fr)] items-center max-lg:grid-rows-[auto_1fr] lg:content-center gap-8 rounded-lg p-[24px] sm:p-10 lg:min-h-[26rem] lg:grid-cols-2 lg:gap-12 lg:px-16', s.ground)}
           >
-            {(s.id === 'pitch' || s.id === 'week' || s.id === 'ai') && (
+            {s.id === 'week' && (
               <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-                {s.id === 'week' ? <WeekRays client:visible /> : <SlideGalaxy client:visible />}
+                <WeekRays client:visible />
               </div>
             )}
             <div>
@@ -159,7 +156,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
                 <p class="m-0 flex shrink-0 flex-col gap-4">
                   {([[coffeeCount, T.coffees], [roasterCount, T.roasters]] as const).map(([n, label]) => (
                     <span class="block">
-                      <CountingNumber value={n} class={cn(big, 'text-5xl sm:text-7xl lg:text-8xl')} /> <span class="block text-xl">{label}</span>
+                      <span class={cn(big, 'text-5xl sm:text-7xl lg:text-8xl')}>{n}</span> <span class="block text-xl">{label}</span>
                     </span>
                   ))}
                 </p>
@@ -217,10 +214,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             )}
             {s.id === 'ai' && (
               <div class="flex flex-col items-center gap-4 lg:gap-6">
-                <p class="m-0 w-full border-l-4 border-input pl-6 font-display text-2xl leading-tight font-bold sm:text-4xl">
-                  <span class="sr-only">{T.aiAsk}</span>
-                  <span aria-hidden="true" class="t-type">{[...T.aiAsk].map((letter, n) => <span style={`--i: ${n}`}>{letter}</span>)}</span>
-                </p>
+                <p class="m-0 w-full border-l-4 border-input pl-6 font-display text-2xl leading-tight font-bold sm:text-4xl">{T.aiAsk}</p>
                 <img src={picture('cup')} alt="" width="799" height="551" loading="lazy" class="h-32 w-auto object-contain sm:h-56" />
               </div>
             )}
@@ -283,7 +277,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
         if (i === current) dots[i].setAttribute('aria-current', 'true');
         else dots[i].removeAttribute('aria-current');
       });
-      // The one-time motion of a slide (t-price, t-type) starts once it has
+      // The one-time motion of a slide (t-price) starts once it has
       // stopped here, not when it only passes by.
       clearTimeout(settled);
       settled = setTimeout(function () {

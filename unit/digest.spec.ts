@@ -95,6 +95,27 @@ test('a coffee now shown without its roast is no news, but its next price change
   expect(summary(later.drops)).toEqual([['shown', 12, 9, '2026-03-06']]);
 });
 
+// The 500 g bag's old price was misread. The filter roast was corrected, and the espresso roast read only later.
+test('a roast first read after the other was corrected has not changed its price', () => {
+  const d = withFiles(
+    {
+      ...catalogue([
+        ...['a', 'b', 'c'].map((url) => product({ url })),
+        ...['filter', 'espresso'].map((roast_type) => product({ url: 'split', roast_type, packaging: [{ weight_g: 500, price: 21.9 }] })),
+      ]),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type,correction',
+        ...['a', 'b', 'c'].map((url) => `2026-02-01,goriffee,${url},250,10,K,,,`),
+        '2026-02-01,goriffee,split,500,11.5,K,,,',
+        '2026-03-03,goriffee,split,500,21.9,K,,filter,1',
+        '2026-03-05,goriffee,split,500,21.9,K,,espresso,',
+      ].join('\n'),
+    },
+    () => buildDigest(NOW),
+  );
+  expect([d.newCoffees, d.drops, d.rises]).toEqual([[], [], []]);
+});
+
 test('without any history there is nothing to report', () => {
   const d = withFiles(catalogue([product()]), () => buildDigest(NOW));
   expect(d).toMatchObject({ hasHistory: false, isBaseline: false, newCoffees: [], drops: [], rises: [] });

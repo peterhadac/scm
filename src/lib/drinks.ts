@@ -95,7 +95,7 @@ export const DRINKS: Record<string, Drink> = {
   },
   'french-press': {
     title: 'French Press',
-    description: { en: 'A full-bodied cup: the metal filter lets oils and fine grounds through.', sk: 'Plná chuť: kovové sitko prepustí oleje aj jemné čiastočky kávy.' },
+    description: { en: 'A full-bodied cup: the metal filter lets oils and fine grounds through.', sk: 'Plné telo: kovové sitko prepustí oleje aj jemné čiastočky kávy.' },
     beans: 'filter',
     guide: 'french-press',
     layers: [

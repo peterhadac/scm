@@ -107,7 +107,8 @@ function fit(c: CanvasRenderingContext2D, text: string, width: number) {
 }
 
 export async function createSignpostScene(canvas: HTMLCanvasElement, plates: Plate[], place: [name: string, note: string]) {
-  const words = [...plates.flatMap((p) => [p.name, p.coffee, p.price]), ...place].join('');
+  // Without spaces: the Cyrillic and Greek font files hold a space too, so one would load them all.
+  const words = [...plates.flatMap((p) => [p.name, p.coffee, p.price]), ...place].join('').replace(/\s/g, '');
   await Promise.all([document.fonts.load(`800 40px ${DISPLAY}`, words), document.fonts.load(`500 40px ${TEXT}`, words)]);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });

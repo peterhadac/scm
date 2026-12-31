@@ -136,7 +136,7 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   list of guides and, for four of them, on the homepage (`HomeGuides.astro`). Astro makes the smaller WebP sizes. Take only
   free Unsplash photos, never Unsplash+, and give the author and the photo's page.
 - **Knowledge base:** a new guide is one menu item in `lib/nav.ts` (its place there is its place in the
-  reading order) one photo in `lib/photos.ts` and one MDX file per language, with the day its text last changed in `updated`. Link to live coffees with a filtered address, such as
+  reading order), one photo in `lib/photos.ts` and one MDX file per language, with the day its text last changed in `updated`. Link to live coffees with a filtered address, such as
   `/coffees/?process=washed`.
 - **About the data** and the knowledge base are the MDX pages. They pass `components={mdxComponents}` to `<Content />`,
   so Markdown tables render as shadcn Table.

@@ -66,7 +66,7 @@ export const PHOTOS: Record<string, Photo> = {
   },
   espresso: {
     image: espresso,
-    alt: { en: 'Espresso flowing from the bottom of an open portafilter', sk: 'Espresso vyteká zo spodku otvorenej páky' },
+    alt: { en: 'Espresso flowing from a bottomless portafilter', sk: 'Espresso vyteká z páky bez dna' },
     author: 'Scott K',
     source: 'https://unsplash.com/photos/YkS-mhaOjLI',
   },

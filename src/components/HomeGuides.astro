@@ -15,7 +15,7 @@ const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/
 
 const T = {
   en: { heading: 'From the plant to the cup', note: 'What happens to coffee before you drink it, and why it tastes the way it does.', all: 'All guides' },
-  sk: { heading: 'Od kávovníka po šálku', note: 'Čo sa s kávou deje, kým ju vypijete, a prečo chutí práve tak.', all: 'Všetky návody' },
+  sk: { heading: 'Od kávovníka po šálku', note: 'Čo sa s kávou deje, kým ju vypijete, a prečo chutí tak, ako chutí.', all: 'Všetky návody' },
 }[lang];
 const steps = GUIDES.filter(({ slug }) => ['plant', 'processing', 'roasting', 'brewing'].includes(slug));
 ---

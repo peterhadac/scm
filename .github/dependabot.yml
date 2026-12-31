@@ -4,7 +4,8 @@ updates:
   # steps), others float on tags (setup-uv, pnpm/action-setup); Dependabot
   # keeps both current and preserves the pin style it finds.
   - package-ecosystem: github-actions
-    directory: /
+    # Dependabot finds only .github/workflows by itself.
+    directories: ["/", "/.github/actions/setup-site"]
     schedule:
       interval: weekly
       day: monday

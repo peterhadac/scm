@@ -1,0 +1,14 @@
+name: Set up the site
+description: Installs pnpm, the Node version in .node-version and the site's packages. Check out the repo first.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6.1.1
+      with:
+        run_install: false
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash

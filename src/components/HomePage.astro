@@ -2,6 +2,7 @@
 // The homepage, both languages (src/pages/index.astro, src/pages/sk/index.astro).
 import Layout from '../layouts/Layout.astro';
 import HomeCarousel from './HomeCarousel.astro';
+import HomeGuides from './HomeGuides.astro';
 import HomeFaq, { type Question } from './HomeFaq';
 import PriceSigns from './PriceSigns.astro';
 import RoasterWall from './RoasterWall.astro';
@@ -129,6 +130,7 @@ const questions = QUESTIONS[lang].map(({ to, link, ...rest }) => ({ ...rest, lin
   <HomeCarousel lang={lang} />
   <RoasterWall lang={lang} />
   <PriceSigns lang={lang} />
+  <HomeGuides lang={lang} />
   <section class="mt-12" aria-labelledby="faq-heading">
     <h2 id="faq-heading" class="mt-0 mb-6">{T.faq}</h2>
     <HomeFaq client:visible questions={questions} />

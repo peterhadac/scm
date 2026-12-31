@@ -17,6 +17,15 @@ function builtPageRoutes() {
   return routes.sort();
 }
 
+test('every page in a section\'s list has a picture', async ({ page }) => {
+  for (const path of ['/drinks/', '/brew-methods/', '/knowledge/']) {
+    await page.goto(path);
+    const rows = page.locator('main ol > li');
+    expect(await rows.count(), path).toBeGreaterThan(0);
+    await expect(rows.filter({ hasNot: page.locator('img, svg') }), path).toHaveCount(0);
+  }
+});
+
 // Every page the header links to exists in both languages and fits a phone.
 test('all pages in the menu load and fit a phone screen', async ({ page }) => {
   // Some 18 of them draw in 3D, which CI does in software.

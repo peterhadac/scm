@@ -1,0 +1,41 @@
+---
+// The homepage's way into the knowledge base: four photos from the plant to
+// the cup, each a link to its guide.
+import { Image } from 'astro:assets';
+import { TextLink } from './TextLink';
+import { GUIDES } from '../lib/nav';
+import { PHOTOS } from '../lib/photos';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
+
+const T = {
+  en: { heading: 'From the plant to the cup', note: 'What happens to coffee before you drink it, and why it tastes the way it does.', all: 'All guides' },
+  sk: { heading: 'Od kávovníka po šálku', note: 'Čo sa s kávou deje, kým ju vypijete, a prečo chutí tak, ako chutí.', all: 'Všetky návody' },
+}[lang];
+const steps = GUIDES.filter(({ slug }) => ['plant', 'processing', 'roasting', 'brewing'].includes(slug));
+---
+
+<section class="mt-12" aria-labelledby="guides-heading">
+  <h2 id="guides-heading" class="m-0">{T.heading}</h2>
+  <p class="mt-2 mb-6 text-muted-foreground">{T.note}</p>
+  <ol class="m-0 grid list-none grid-cols-2 gap-4 p-0 lg:grid-cols-4">
+    {
+      steps.map((guide) => (
+        <li>
+          <a href={`${root}${guide.href}`} class="group block rounded-lg no-underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+            {/* The link's text says where it goes; the photo adds nothing to it. */}
+            {/* sizes: a 3:2 photo cropped to 4:5 has to be 1.9 times as wide as its box. */}
+            <Image src={PHOTOS[guide.slug].image} alt="" widths={[480, 640, 960]} sizes="(min-width: 64rem) 32rem, 94vw" class="aspect-[4/5] w-full rounded-lg object-cover" />
+            <span class="mt-2 block font-display text-2xl leading-none font-extrabold group-hover:underline sm:text-3xl">{guide[lang]}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="mt-4 mb-0"><TextLink href={`${root}/knowledge/`} className="font-medium">{T.all}</TextLink></p>
+</section>

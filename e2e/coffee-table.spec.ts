@@ -506,6 +506,71 @@ for (const [root, label] of [['', 'Roast not stated'], ['/sk', 'Praženie neuved
   });
 }
 
+const shownWeights = (page: Page) =>
+  visibleRows(page).evaluateAll((trs) => trs.map((tr) => Number((tr as HTMLElement).dataset.weight)));
+
+test('a pack size leaves only packs of that size, in the table, the ruler and the address', async ({ page }) => {
+  await gotoTable(page, '/coffees/');
+  const total = await matching(page);
+  const heading = page.locator('main p', { hasText: 'Taller bars' });
+  const anySize = await heading.innerText();
+  expect(Math.max(...(await shownWeights(page)))).toBeGreaterThan(250);
+  await choose(page, 'size', '250');
+  await expect(page.locator('#filter-size')).toHaveText('up to 250 g');
+  await expect(page).toHaveURL(/\/coffees\/\?size=250$/);
+  await expect(heading).not.toHaveText(anySize);
+  expect(await matching(page)).toBeLessThan(total);
+  await showAll(page);
+  const weights = await shownWeights(page);
+  expect(Math.min(...weights)).toBeGreaterThan(0);
+  expect(Math.max(...weights)).toBeLessThanOrEqual(250);
+  const prices = (await shownPrices(page)).filter(Boolean);
+  expect(prices).toEqual([...prices].sort((a, b) => a - b));
+
+  await page.locator('#clear-filters').click();
+  await expect(heading).toHaveText(anySize);
+  await expect.poll(() => matching(page)).toBe(total);
+});
+
+test('a link can choose a pack size, together with other filters', async ({ page }) => {
+  await gotoTable(page, '/sk/coffees/?size=250');
+  await expect(page.locator('#filter-size')).toHaveText('do 250 g');
+  const small = await matching(page);
+  expect(Math.max(...(await shownWeights(page)))).toBeLessThanOrEqual(250);
+
+  await gotoTable(page, '/coffees/?size=250&size=500&origin=Colombia&max=9');
+  await expect(page.locator('#filter-size')).toHaveText('up to 250 g +1');
+  expect(await matching(page)).toBeLessThan(small);
+  await showAll(page);
+  const rows = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => ({ ...(tr as HTMLElement).dataset })));
+  expect(rows.length).toBeGreaterThan(0);
+  expect(rows.filter((r) => r.origin !== 'Colombia' || Number(r.weight) > 500 || !(Number(r.per100g) <= 9))).toEqual([]);
+});
+
+test('a ticked coffee keeps its pack of the chosen size when a search hides its row', async ({ page }) => {
+  await gotoTable(page, '/coffees/');
+  // A coffee whose cheapest pack is bigger than 250 g, but that has a small one too.
+  await choose(page, 'size', '250');
+  await showAll(page);
+  const small = await visibleRows(page).evaluateAll((trs) => trs.map((tr) => tr.querySelector('a')!.href));
+  await page.locator('#clear-filters').click();
+  await showAll(page);
+  const i = await visibleRows(page).evaluateAll(
+    (trs, urls) => trs.findIndex((tr) => Number((tr as HTMLElement).dataset.weight) >= 1000 && urls.includes(tr.querySelector('a')!.href)),
+    small,
+  );
+  await visibleRows(page).nth(i).getByRole('checkbox').click();
+  await choose(page, 'size', '250');
+  await page.locator('#filter-search').fill('zzzz-no-such-coffee');
+  await expect(page.locator('#empty-state')).toBeVisible();
+  await page.locator('#filter-search').fill('kenya');
+  await visibleRows(page).getByRole('checkbox', { checked: false }).first().click();
+  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  const weights = (await page.getByRole('dialog').innerText()).match(/· (\d+) g/g)!.map((w) => parseInt(w.slice(2), 10));
+  expect(weights).toHaveLength(2);
+  expect(Math.max(...weights)).toBeLessThanOrEqual(250);
+});
+
 test('a coffee sold in both roasts stays ticked for comparison when a filter changes its pack', async ({ page }) => {
   await gotoTable(page, '/coffees/');
   await showAll(page);

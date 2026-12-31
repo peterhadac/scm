@@ -8,7 +8,9 @@ import {
   packRows,
   priceBins,
   rulerEnd,
+  rulerPrices,
   searchFromView,
+  sizeOptions,
   uniqueOptions,
   unpackRows,
   viewFromSearch,
@@ -135,6 +137,51 @@ test('the roast filter picks among the packs of a coffee sold in both roasts', (
   expect(coffee.options).toHaveLength(1);
 });
 
+test('each pack falls in one size, and a page offers only the sizes it has', () => {
+  const weights = [250, 251, 500, 501, 1000, 1001, null];
+  const rows = unpackRows(packRows(weights.map((weight) => sent('a', { weight }))), 'en');
+  expect(rows.map((r) => r.size)).toEqual(['250', '500', '500', '1000', '1000', 'over-1000', '']);
+  expect(sizeOptions(rows, 'en').map((o) => o.value)).toEqual(['250', '500', '1000', 'over-1000']);
+  expect(sizeOptions([rows[5], rows[6], rows[0]], 'sk')).toEqual([
+    { value: '250', label: 'do 250 g' },
+    { value: 'over-1000', label: 'nad 1 kg' },
+  ]);
+});
+
+test('with a size chosen a coffee is shown at its pack of that size', () => {
+  const rows = unpackRows(
+    packRows([
+      sent('both', { weight: 250, price: 10 }),
+      sent('both', { weight: 1000, price: 30 }),
+      sent('big', { weight: 1000, price: 20 }),
+      sent('middle', { weight: 500, price: 25 }),
+    ]),
+    'en',
+  );
+  const sized = (...size: string[]) => show(rows, { filters: { ...NO_FILTERS, size } });
+  const [coffee, ...rest] = sized('250');
+  expect(rest).toEqual([]);
+  expect(coffee).toMatchObject({ url: 'both', weight: 250, price: 10, per100g: 4 });
+  expect(coffee.options).toHaveLength(1);
+  // Two sizes add up.
+  expect(sized('250', '500').map((c) => [c.url, c.weight])).toEqual([['both', 250], ['middle', 500]]);
+  expect(sized('250', '1000').find((c) => c.url === 'both')).toMatchObject({ weight: 1000, options: [{}, {}] });
+});
+
+test('the ruler of chosen packs has one clear price per coffee, capsules only on their own page', () => {
+  const rows = [
+    pack('dear', { per100g: 8 }),
+    pack('both', { per100g: 5 }),
+    pack('both', { per100g: 4, roast: 'espresso' }),
+    pack('unclear', { per100g: 1, priceUnclear: true }),
+    pack('no weight', { weight: null, per100g: null }),
+    pack('capsule', { per100g: 20, roast: 'nespresso' }),
+    pack('drip', { per100g: 15, roast: 'drip-bag' }),
+  ];
+  expect(rulerPrices(rows, false)).toEqual([4, 8]);
+  expect(rulerPrices(rows, true)).toEqual([4, 8, 15, 20]);
+});
+
 test('the price limit judges the cheapest pack, keeps its options, and leaves out unclear prices', () => {
   const rows = [
     pack('kenya', { weight: 1000, per100g: 3 }),
@@ -214,8 +261,8 @@ test('a price is stale after three weeks, or when it missed the last update of a
 });
 
 test('a filtered table survives the trip through its address', () => {
-  const rows = [pack('a', { roaster: 'Pražiareň Rýdze' }), pack('b', { origin: 'Peru' })];
-  const view = { query: 'geša & co', filters: { ...NO_FILTERS, roaster: ['Pražiareň Rýdze'], origin: ['Kenya', 'Peru'] }, floor: 2, limit: 6.5 };
+  const rows = [pack('a', { roaster: 'Pražiareň Rýdze' }), pack('b', { origin: 'Peru', weight: 2000 })];
+  const view = { query: 'geša & co', filters: { ...NO_FILTERS, size: ['250', 'over-1000'], roaster: ['Pražiareň Rýdze'], origin: ['Kenya', 'Peru'] }, floor: 2, limit: 6.5 };
   expect(viewFromSearch(searchFromView(view), rows)).toEqual(view);
   expect(searchFromView({ query: ' ', filters: NO_FILTERS, floor: null, limit: null })).toBe('');
   // Someone else's parameters stay, old filters don't.

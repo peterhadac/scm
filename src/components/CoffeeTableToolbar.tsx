@@ -121,7 +121,7 @@ export function CoffeeTableToolbar({
           >
             {t.filterList}
           </Label>
-          <div className="relative w-full sm:w-64 lg:w-44 xl:w-56">
+          <div className="relative w-full sm:w-64 lg:w-44 xl:w-48">
             <ListFilterIcon
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -155,7 +155,9 @@ export function CoffeeTableToolbar({
                 options={f.opts}
                 value={filters[f.key]}
                 onChange={(value) => setFilter(f.key, value)}
-                className="max-w-40 min-w-0 flex-1"
+                // As wide as its text asks for. The pack size never gives way: cut to
+                // "up to …" it would say nothing.
+                className={cn('max-w-40 min-w-0 flex-auto px-2', f.key === 'size' && 'shrink-0')}
               />
             ))}
           </div>
@@ -190,7 +192,7 @@ export function CoffeeTableToolbar({
             id="result-count"
             aria-live="polite"
             // Unfiltered, the line below the title already shows this number.
-            className={cn('min-w-24 text-right text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums', !anyActive && 'sr-only')}
+            className={cn('min-w-24 lg:min-w-20 text-right text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums', !anyActive && 'sr-only')}
           >
             {ready && (
               <span key={shown} className="t-soft inline-block">

@@ -24,7 +24,11 @@ import {
   groupByCoffee,
   isDataStale,
   isRowStale,
+  priceBins,
+  rulerEnd,
+  rulerPrices,
   searchFromView,
+  sizeOptions,
   uniqueOptions,
   unpackRows,
   viewFromSearch,
@@ -96,10 +100,6 @@ const topOf = (el: Element) => el.getBoundingClientRect().top;
 export default function CoffeeTableIsland({ lang, title, outline, ruler, packedRows, roastLocked, roastOptions, summary }: Props) {
   const t = UI[lang];
   const rows = React.useMemo(() => unpackRows(packedRows, lang), [packedRows, lang]);
-  const rulerData = React.useMemo(
-    () => ({ prices: JSON.parse(ruler.prices) as number[], others: JSON.parse(ruler.others) as number[], max: ruler.max }),
-    [ruler],
-  );
   const eur = (n: number) => formatEur(n, lang);
   // Interactive only after hydration: #result-count stays empty in the
   // server HTML, so its text doubles as a "ready" signal (the e2e suite
@@ -111,6 +111,17 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const [now, setNow] = React.useState(summary.builtAt);
   const [query, setQuery] = React.useState('');
   const [filters, setFilters] = React.useState(NO_FILTERS);
+  // This page's packs of the chosen sizes; none while no size is chosen.
+  const sizedPacks = React.useMemo(() => rows.filter((r) => filters.size.includes(r.size)), [rows, filters.size]);
+  const rulerData = React.useMemo(() => {
+    if (sizedPacks.length === 0) {
+      return { prices: JSON.parse(ruler.prices) as number[], others: JSON.parse(ruler.others) as number[], max: ruler.max };
+    }
+    const prices = rulerPrices(sizedPacks, roastLocked);
+    const max = Math.max(ruler.max, rulerEnd(prices));
+    // No bars of the whole catalogue: those are for packs of any size.
+    return { prices, others: priceBins([], max), max };
+  }, [ruler, sizedPacks, roastLocked]);
   // Coffees ticked for comparison, in the order they were ticked.
   const [compared, setCompared] = React.useState<string[]>([]);
   const toggleCompared = React.useCallback(
@@ -196,6 +207,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
 
   const options = React.useMemo(
     () => ({
+      size: sizeOptions(rows, lang),
       roaster: uniqueOptions(rows, 'roaster', lang),
       origin: uniqueOptions(rows, 'origin', lang),
       process: uniqueOptions(rows, 'process', lang),
@@ -203,9 +215,10 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     [rows, lang],
   );
 
-  // A ticked coffee stays in the comparison when the filters hide its row.
+  // A ticked coffee stays in the comparison when the filters hide its row, at its
+  // pack of the chosen size if it has one.
   const comparing = compared.length > 0;
-  const allCoffees = React.useMemo(() => (comparing ? groupByCoffee(rows) : []), [rows, comparing]);
+  const allCoffees = React.useMemo(() => (comparing ? [...groupByCoffee(sizedPacks), ...groupByCoffee(rows)] : []), [rows, sizedPacks, comparing]);
 
   const visible = React.useMemo(
     () => visibleCoffees(rows, { query: deferredQuery, filters, ...deferredPrices, sort }, lang),
@@ -278,6 +291,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   }
 
   const filterFields: { key: FilterKey; label: string; opts: { value: string; label: string }[] }[] = [
+    { key: 'size', label: t.pack, opts: options.size },
     { key: 'roaster', label: t.roaster, opts: options.roaster },
     { key: 'origin', label: t.origin, opts: options.origin },
     { key: 'process', label: t.process, opts: options.process },

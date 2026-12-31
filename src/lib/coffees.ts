@@ -2,6 +2,7 @@
 // roasters.yaml and flattens ok-status products into one row per packaging
 // tier. Lives outside the component so another view (per-roaster page, map)
 // can reuse it, and so it's unit-testable without rendering.
+import { isBagRoast } from './coffeeTable';
 import { tidyName } from './tidyName';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -163,9 +164,8 @@ export function catalogueSummary() {
 
 export const per100g = (row: CoffeeRow) => (row.price / row.weight_g) * 100;
 
-// A capsule's or drip bag's price per 100 g isn't comparable with a bag of beans. Shops say
-// when they sell those, so a coffee whose roast type isn't stated counts as a bag.
-export const isBag = (row: CoffeeRow) => row.roast_type !== 'nespresso' && row.roast_type !== 'drip-bag';
+// Shops say when they sell capsules or drip bags, so a coffee whose roast type isn't stated counts as a bag.
+export const isBag = (row: CoffeeRow) => isBagRoast(row.roast_type);
 
 // Several coffees sold together: "SET Výberových káv", "Spoznaj 5 káv na zalievanú". Several packs of one
 // coffee ("Brazília 4x1kg", "City Blend 5+1") aren't a set, and "Mix" or "Duo" alone can name a blend.

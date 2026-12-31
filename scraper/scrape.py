@@ -421,7 +421,7 @@ async def run(
             # These two keep the stored entries: nothing was read.
             if info["status"] not in ("failed", "needs_js"):
                 print(f"\n{info['name']} ({info['status']}):")
-                print("\n".join(f"  {line}" for line in list_entries(products[slug])))
+                print("\n".join(f"  {line}" for line in list_entries(products[slug], today)))
 
 
 def main():

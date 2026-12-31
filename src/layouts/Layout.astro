@@ -124,6 +124,8 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       })();
     </script>
 
+    {/* The same address as in the script below, or the browser fetches it twice. */}
+    {goatcounterCode && <link rel="preload" as="script" href="https://gc.zgo.at/count.js" />}
     {goatcounterCode && (
       <script
         is:inline
@@ -144,7 +146,8 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
           goatcounter.get_data = (event) => cleanHit(getData(event), location.origin);
           // As its own page view does, a page opened in the background counts once it is seen.
           const countPage = () => {
-            if (document.visibilityState !== 'visible') return;
+            // WebKit runs a page on after location.replace(), and would count it besides the page it leads to.
+            if (window.scmLeaving || document.visibilityState !== 'visible') return;
             document.removeEventListener('visibilitychange', countPage);
             goatcounter.count!();
           };
@@ -194,15 +197,18 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
         try { stored = localStorage.getItem(KEY); } catch (e) {}
 
         if (stored === 'sk' && !isSk) {
+          window.scmLeaving = true;
           window.location.replace(skPrefix + path.slice(BASE.length) + rest);
           return;
         }
         if (stored === 'en' && isSk) {
+          window.scmLeaving = true;
           window.location.replace(BASE + (path.slice(skPrefix.length) || '/') + rest);
           return;
         }
         var browserLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
         if (stored === null && path === BASE + '/' && /^(sk|cs)\b/i.test(browserLang)) {
+          window.scmLeaving = true;
           window.location.replace(skPrefix + '/' + rest);
           return;
         }

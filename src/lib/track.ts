@@ -1,6 +1,8 @@
 declare global {
   interface Window {
     goatcounter?: { count?: (event?: { path: string; event: true }) => void; get_data?: (event?: object) => Hit };
+    // Set by Layout.astro on a page that is being replaced by the one in the chosen language.
+    scmLeaving?: boolean;
   }
 }
 

@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import shutil
+import sys
 import time
 from contextlib import AsyncExitStack
 from datetime import date, timedelta
@@ -31,6 +32,7 @@ from reporting import (
     escalate_repeated_failures,
     flagged_gaps,
     list_entries,
+    write_entries_summary,
     write_github_step_summary,
 )
 from rules import COFFEE, UNCLEAR, PageReading, read_page
@@ -426,11 +428,16 @@ async def run(
         flagged_path.write_text(build_flagged_report(products, all_roasters, known_flagged, checked), encoding="utf-8")
 
     if show_entries:
+        lines = []
         for slug, info in sorted(statuses_by_slug.items(), key=lambda item: item[1]["name"].lower()):
             # These two keep the stored entries: nothing was read.
             if info["status"] not in ("failed", "needs_js"):
-                print(f"\n{info['name']} ({info['status']}):")
-                print("\n".join(f"  {line}" for line in list_entries(products[slug], today)))
+                lines += ["", f"{info['name']} ({info['status']}):"]
+                lines += [f"  {line}" for line in list_entries(products[slug], today)]
+        print("\n".join(lines))
+        write_entries_summary(lines[1:])
+
+    return statuses
 
 
 def main():
@@ -450,7 +457,12 @@ def main():
             if not paths[key].exists():
                 shutil.copy(path, paths[key])
     show_entries = bool(args.only and args.data_dir)
-    asyncio.run(run(only=args.only, flagged_path=args.flagged_report, show_entries=show_entries, **paths))
+    statuses = asyncio.run(run(only=args.only, flagged_path=args.flagged_report, show_entries=show_entries, **paths))
+    # Only a trial of chosen roasters: the daily run must go on to save the data of the others.
+    if show_entries and not statuses:
+        sys.exit("No roaster in roasters.yaml has that in its name.")
+    if show_entries and set(statuses.values()) != {"ok"}:
+        sys.exit("Not every roaster is ok: see scrape_status above.")
 
 
 if __name__ == "__main__":

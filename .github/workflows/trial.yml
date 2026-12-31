@@ -1,0 +1,34 @@
+name: Try a roaster
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Part of the roaster's name in roasters.yaml
+        required: true
+        type: string
+
+# Read only and no secret: a trial must not be able to change data/.
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: scraper/uv.lock
+      - run: uv sync --directory scraper --locked
+      # For roasters with `scraper: playwright`.
+      - run: uv run --directory scraper crawl4ai-setup
+      # Fails when a roaster isn't ok, and writes what it read to the run summary.
+      - env:
+          PYTHONUNBUFFERED: '1'
+          ONLY: ${{ inputs.only }}
+        run: uv run --directory scraper python scrape.py --only="${ONLY:?}" --data-dir "$RUNNER_TEMP/trial"

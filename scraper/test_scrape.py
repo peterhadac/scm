@@ -1,6 +1,7 @@
 """Tests for scrape.py: processing one roaster, and the run over all of them. No network."""
 
 import asyncio
+import contextlib
 import math
 import re
 import sys
@@ -1045,12 +1046,15 @@ def test_the_real_data_changes_only_when_asked_to(monkeypatch, capsys):
     assert "--data-dir" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("only, status, shown", [
-    (["--only", "Quickborn"], "ok", True),
-    (["--only", "Quickborn"], "failed", False),  # nothing was read, so the entries are the stored ones
-    ([], "ok", False),
+@pytest.mark.parametrize("only, status, shown, fails", [
+    (["--only", "Quickborn"], "ok", True, False),
+    (["--only", "Quickborn"], "partial", True, True),
+    (["--only", "Quickborn"], "failed", False, True),  # nothing was read, so the entries are the stored ones
+    (["--only", "No such roaster"], "ok", False, True),
+    ([], "ok", False, False),
+    ([], "failed", False, False),
 ])
-def test_only_a_trial_of_chosen_roasters_prints_what_it_read(monkeypatch, tmp_path, capsys, only, status, shown):
+def test_only_a_trial_of_chosen_roasters_shows_what_it_read_and_fails(monkeypatch, tmp_path, capsys, only, status, shown, fails):
     async def fake_process_roaster(crawler, roaster, existing_entries, today):
         return [{"url": "https://x.sk/mug/", "status": "not_a_product", "last_seen": today}], status
 
@@ -1058,9 +1062,14 @@ def test_only_a_trial_of_chosen_roasters_prints_what_it_read(monkeypatch, tmp_pa
     monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
     for path in (storage.PRODUCTS_PATH, storage.STATUS_PATH, storage.HISTORY_PATH):
         (tmp_path / path.name).touch()  # so that the real data isn't copied
+    summary_path = tmp_path / "step_summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_path))
+    monkeypatch.setattr(scrape, "SECOND_TRY_DELAY_SECONDS", 0)
     monkeypatch.setattr(sys, "argv", ["scrape.py", "--data-dir", str(tmp_path), *only])
-    scrape.main()
+    with pytest.raises(SystemExit) if fails else contextlib.nullcontext():
+        scrape.main()
     assert ("Not a product: 1" in capsys.readouterr().out) == shown
+    assert ("Not a product: 1\n```\n" in summary_path.read_text()) == shown
 
 
 def test_the_workflow_asks_to_change_the_real_data():

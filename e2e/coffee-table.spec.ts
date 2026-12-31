@@ -14,10 +14,12 @@ const matching = async (page: Page) => parseInt(await page.locator('#result-coun
 
 // The table shows 15 coffees a page; this puts them all on one.
 async function showAll(page: Page) {
-  const total = await matching(page);
   const size = page.locator('#page-size');
-  if (await size.count()) await size.selectOption({ index: 4 });
-  await expect(visibleRows(page)).toHaveCount(total, { timeout: 15_000 });
+  // The number is read again on each try: filters from the address can still be applying.
+  await expect(async () => {
+    if (await size.count()) await size.selectOption({ index: 4 }, { timeout: 2_000 });
+    await expect(visibleRows(page)).toHaveCount(await matching(page), { timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 // Phones keep the filters in a sheet; on desktop they are in the toolbar.
@@ -377,6 +379,9 @@ test('phones choose the pack size above the table, in step with the Filters shee
 test('phones keep the text field and the price ruler in the Filters sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoTable(page, '/coffees/?q=kenya');
+  // The text from the address applies a moment after the table is ready.
+  const all = parseInt(await page.locator('main strong').first().innerText(), 10);
+  await expect.poll(() => matching(page)).toBeLessThan(all);
   const found = await matching(page);
   const chips = page.getByRole('list', { name: 'Active filters' }).getByRole('button');
   await expect(chips).toHaveText(['“kenya”']);

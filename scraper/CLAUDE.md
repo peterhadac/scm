@@ -57,7 +57,8 @@ scrape stop when `uv.lock` doesn't match it.
 The command is in the root [`CLAUDE.md`](../CLAUDE.md#commands).
 
 - `--data-dir` copies the stored data there on first use and writes only to the copy. Without it, the
-  run changes the real `data/`. Delete the folder to start again from the real data.
+  run stops: only the daily workflow changes the real `data/`, with `--write`. Delete the folder to
+  start again from the real data.
 - Use absolute paths: `--directory scraper` makes relative ones start in `scraper/`.
 - `compare_versions.py --pages DIR` compares your rules with `origin/main` on saved shop pages, without
   network. Put its first line and its news list in the PR of every rule change.

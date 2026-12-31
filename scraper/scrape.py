@@ -408,7 +408,10 @@ def main():
     parser.add_argument("--only", help="limit the run to roasters whose name contains this substring")
     parser.add_argument("--data-dir", type=Path, help="read and write a copy of data/ here instead, for a trial run")
     parser.add_argument("--flagged-report", type=Path, help="write the list of flagged pages here (empty when there are none)")
+    parser.add_argument("--write", action="store_true", help="change the real data/, as only the daily workflow should")
     args = parser.parse_args()
+    if not args.data_dir and not args.write:
+        parser.error("name a folder for a trial copy with --data-dir, or change the real data/ with --write")
     paths = {}
     if args.data_dir:
         args.data_dir.mkdir(parents=True, exist_ok=True)

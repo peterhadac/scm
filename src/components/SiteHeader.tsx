@@ -159,7 +159,7 @@ function LanguageMenu({ label, lang, otherLangHref }: { label: string; lang: Lan
   );
 }
 
-const QUICK_LINKS: Record<Lang, string> = { en: 'Quick links', sk: 'Rýchle odkazy' };
+export const QUICK_LINKS: Record<Lang, string> = { en: 'Quick links', sk: 'Rýchle odkazy' };
 
 // "Prices checked today · 1770 coffees from 98 roasters". The age counts from
 // the visitor's clock: a site whose data stops is no longer rebuilt either.

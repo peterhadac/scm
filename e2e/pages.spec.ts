@@ -198,7 +198,9 @@ test('the header search still offers pages when the coffees fail to load', async
 });
 
 test('the theme menu sets, keeps and clears the theme', async ({ page }) => {
+  const hydrated = () => expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
   await page.goto('/map/');
+  await hydrated();
   const html = page.locator('html');
   const choose = async (from: string, to: string) => {
     await page.getByRole('button', { name: `Theme: ${from}` }).click();
@@ -207,26 +209,60 @@ test('the theme menu sets, keeps and clears the theme', async ({ page }) => {
   await choose('Auto', 'Dark');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await page.reload();
+  await hydrated();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await choose('Dark', 'Auto');
   await expect(html).not.toHaveAttribute('data-theme');
 });
 
 test('the category tabs are on every page and mark the current one', async ({ page }) => {
-  for (const [path, nav, current] of [
-    ['/', 'Coffee types', null],
-    ['/coffees/filter/', 'Coffee types', 'Filter'],
-    ['/sk/origins/kenya/', 'Druhy kávy', 'Podľa pôvodu'],
+  const en = ['All', 'Filter', 'Espresso', 'By origin'];
+  const sk = ['Všetky', 'Filter', 'Espresso', 'Podľa pôvodu'];
+  for (const [path, nav, always, current] of [
+    ['/', 'Coffee types', en, null],
+    ['/coffees/filter/', 'Coffee types', en, 'Filter'],
+    ['/coffees/drip-bags/', 'Coffee types', en, 'Drip bags'],
+    ['/sk/origins/kenya/', 'Druhy kávy', sk, 'Podľa pôvodu'],
   ] as const) {
     await page.goto(path);
     const tabs = page.getByRole('navigation', { name: nav });
-    await expect(tabs.getByRole('link')).toHaveCount(8);
+    for (const name of always) await expect(tabs.getByRole('link', { name, exact: true })).toBeVisible();
     await expect(tabs.locator('[aria-current]')).toHaveText(current ? [current] : []);
   }
   await page.goto('/brew-methods/v60/');
   const guides = page.getByRole('navigation', { name: 'Guides' });
   await expect(guides.getByRole('link')).toHaveText(['Drinks', 'Brew methods', 'Knowledge base'], { useInnerText: true });
   await expect(guides.locator('[aria-current]')).toHaveText(['Brew methods']);
+});
+
+test('a category tab leads to at least 10 coffees', async ({ page }) => {
+  await page.goto('/');
+  const links = page.getByRole('navigation', { name: 'Coffee types' }).getByRole('link');
+  const paths = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
+  for (const path of paths.filter((p) => p.startsWith('/coffees/'))) {
+    await page.goto(path);
+    const count = page.locator('#result-count');
+    await expect(count).not.toHaveText('');
+    expect(parseInt((await count.innerText()).replace(/\D*(\d+).*/s, '$1')), path).toBeGreaterThanOrEqual(10);
+  }
+});
+
+test('This week and the map are in the tabs on a phone, in the top bar on a wide screen', async ({ page }) => {
+  await page.goto('/map/');
+  const tabs = page.locator('.category-tabs').getByRole('navigation', { name: 'Quick links' });
+  const bar = page.locator('.top-bar').getByRole('navigation', { name: 'Quick links' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(tabs.getByRole('link')).toHaveText(['This week', 'Map'], { useInnerText: true });
+  await expect(tabs.locator('[aria-current="page"]')).toHaveText('Map');
+  await expect(bar).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(tabs).toBeHidden();
+  await expect(bar.getByRole('link')).toHaveText(['This week', 'Roaster map']);
+  // Either side of the width where they change places: never both, never neither.
+  for (const width of [800, 815, 816, 830]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.getByRole('navigation', { name: 'Quick links' })).toHaveCount(1);
+  }
 });
 
 test('the top bar says how fresh the prices are, by the visitor\'s clock', async ({ page }) => {

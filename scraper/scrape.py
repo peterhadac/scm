@@ -30,6 +30,7 @@ from reporting import (
     emit_warning_annotations,
     escalate_repeated_failures,
     flagged_gaps,
+    list_entries,
     write_github_step_summary,
 )
 from rules import COFFEE, UNCLEAR, PageReading, read_page
@@ -254,6 +255,7 @@ async def run(
     status_path=STATUS_PATH,
     history_path=HISTORY_PATH,
     flagged_path=None,
+    show_entries=False,
 ):
     all_roasters = load_roasters(roasters_path)
     roasters = all_roasters
@@ -414,6 +416,13 @@ async def run(
             checked = {}
         flagged_path.write_text(build_flagged_report(products, all_roasters, known_flagged, checked), encoding="utf-8")
 
+    if show_entries:
+        for slug, info in sorted(statuses_by_slug.items(), key=lambda item: item[1]["name"].lower()):
+            # These two keep the stored entries: nothing was read.
+            if info["status"] not in ("failed", "needs_js"):
+                print(f"\n{info['name']} ({info['status']}):")
+                print("\n".join(f"  {line}" for line in list_entries(products[slug], today)))
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -431,7 +440,8 @@ def main():
             paths[key] = args.data_dir / path.name
             if not paths[key].exists():
                 shutil.copy(path, paths[key])
-    asyncio.run(run(only=args.only, flagged_path=args.flagged_report, **paths))
+    show_entries = bool(args.only and args.data_dir)
+    asyncio.run(run(only=args.only, flagged_path=args.flagged_report, show_entries=show_entries, **paths))
 
 
 if __name__ == "__main__":

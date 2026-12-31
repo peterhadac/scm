@@ -1,5 +1,7 @@
 """Tests for reporting.py: health records, annotations, the step summary, escalation."""
 
+import pytest
+
 import reporting
 
 
@@ -199,3 +201,74 @@ def test_escalate_repeated_failures_respects_custom_threshold(capsys):
     }
     reporting.escalate_repeated_failures(records, threshold=1)
     assert "::error::Roaster 'Roaster' has been non-ok for 1 consecutive runs" in capsys.readouterr().out
+
+
+def test_list_entries_shows_the_facts_of_coffees_then_what_was_flagged():
+    coffee = {
+        "status": "ok", "last_seen": "2026-12-31", "name": "Huila", "url": "https://x.sk/huila", "origin": "Colombia", "process": "washed",
+        "roast_type": "filter", "stock_status": "in-stock",
+        "packaging": [{"weight_g": 250, "price": 9.5}, {"weight_g": 1000, "price": 34, "variant": "ground"}],
+    }
+    blend = {
+        "status": "ok", "last_seen": "2026-12-31", "name": "House", "url": "https://x.sk/house", "origin": "Blend", "blend": True,
+        "blend_origins": ["Brazil", "India"], "process": None, "roast_type": None, "missing_fields": ["roast_type"],
+        "stock_status": None, "packaging": [{"weight_g": 250, "price": 8.0}],
+    }
+    entries = [
+        {"status": "not_a_product", "last_seen": "2026-12-31", "url": "https://x.sk/mug"},
+        coffee,
+        blend,
+        dict(blend, name="Secret", url="https://x.sk/secret", blend_origins=None, roast_type="espresso", missing_fields=None),
+        dict(coffee, name="Old", url="https://x.sk/old", flagged=["price"]),
+        {"status": "incomplete", "last_seen": "2026-12-31", "name": "Kenya", "url": "https://x.sk/kenya", "missing_fields": ["weight_g", "price"]},
+        {"status": "unclear", "last_seen": "2026-12-31", "name": None, "url": "https://x.sk/odd", "missing_fields": ["is_coffee"]},
+    ]
+
+    assert reporting.list_entries(entries, "2026-12-31") == [
+        "Huila | Colombia | washed | filter | 9.50 €/250 g, 34.00 €/1000 g (ground) | in-stock | https://x.sk/huila",
+        "House | Blend (Brazil, India) | - | - | 8.00 €/250 g | - | https://x.sk/house",
+        "Secret | Blend (-) | - | espresso | 8.00 €/250 g | - | https://x.sk/secret",
+        "Old | Colombia | washed | filter | 9.50 €/250 g, 34.00 €/1000 g (ground) | in-stock | https://x.sk/old",
+        "Flagged: 4",
+        "House | missing: roast type | https://x.sk/house",
+        "Old | missing: price | https://x.sk/old",
+        "Kenya | missing: weight, price | https://x.sk/kenya",
+        "- | missing: whether it is coffee | https://x.sk/odd",
+        "Not a product: 1",
+    ]
+
+
+def test_list_entries_marks_what_was_kept_from_an_earlier_run():
+    new = {
+        "status": "ok", "last_seen": "2026-12-31", "name": "New", "url": "https://x.sk/new", "origin": "Kenya",
+        "process": "washed", "roast_type": None, "missing_fields": ["roast_type"], "stock_status": "in-stock",
+        "packaging": [{"weight_g": 250, "price": 9.5}],
+    }
+    old = dict(new, name="Old", url="https://x.sk/old", last_seen="2026-12-01")
+
+    assert reporting.list_entries([new, old], "2026-12-31") == [
+        "New | Kenya | washed | - | 9.50 €/250 g | in-stock | https://x.sk/new",
+        "Old | Kenya | washed | - | 9.50 €/250 g | in-stock | https://x.sk/old | not read this time, last read 2026-12-01",
+        "Flagged: 2",
+        "New | missing: roast type | https://x.sk/new",
+        "Old | missing: roast type | https://x.sk/old | not read this time, last read 2026-12-01",
+        "Not a product: 0",
+    ]
+
+
+@pytest.mark.parametrize("name, shown", [
+    ("Huila\n::error::broken\r\n```", "Huila ::error::broken '''"),
+    ("\n::error::broken", "error::broken"),
+])
+def test_list_entries_keeps_a_shops_name_from_starting_a_line_of_its_own(name, shown):
+    entry = {
+        "status": "ok", "last_seen": "2026-12-31", "name": name, "url": "https://x.sk/a", "origin": "Kenya",
+        "roast_type": None, "missing_fields": ["roast_type"], "packaging": [{"weight_g": 250, "price": 9.5}],
+    }
+
+    assert reporting.list_entries([entry], "2026-12-31") == [
+        f"{shown} | Kenya | - | - | 9.50 €/250 g | - | https://x.sk/a",
+        "Flagged: 1",
+        f"{shown} | missing: roast type | https://x.sk/a",
+        "Not a product: 0",
+    ]

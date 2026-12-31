@@ -110,8 +110,9 @@ both `roasters.yaml` and `other-roasters.yaml`.
    options are explained in [`scraper/CLAUDE.md`](./scraper/CLAUDE.md#roaster-options-roastersyaml).
 2. If the town isn't in `CITY_COORDS` (`src/lib/mapData.ts`), add its coordinates there, or the
    roaster gets no dot on the map.
-3. Scrape it into a copy of the data (see "Commands") and compare its entries in
-   `/tmp/trial/products.yaml` with the shop. This also checks the new entry against the schema.
+3. Scrape it into a copy of the data (see "Commands") and compare the list it prints with the shop:
+   `ok` only says that the shop could be read, not that the facts are right. This also checks the new
+   entry against the schema.
 4. No coffees found? Add `scraper: playwright` and try again. Facts missing? Follow
    [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
 5. Commit without the scraped data. The next daily run adds the coffees.

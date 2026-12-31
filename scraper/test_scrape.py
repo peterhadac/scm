@@ -1045,5 +1045,23 @@ def test_the_real_data_changes_only_when_asked_to(monkeypatch, capsys):
     assert "--data-dir" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("only, status, shown", [
+    (["--only", "Quickborn"], "ok", True),
+    (["--only", "Quickborn"], "failed", False),  # nothing was read, so the entries are the stored ones
+    ([], "ok", False),
+])
+def test_only_a_trial_of_chosen_roasters_prints_what_it_read(monkeypatch, tmp_path, capsys, only, status, shown):
+    async def fake_process_roaster(crawler, roaster, existing_entries, today):
+        return [{"url": "https://x.sk/mug/", "status": "not_a_product", "last_seen": today}], status
+
+    monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
+    monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
+    for path in (storage.PRODUCTS_PATH, storage.STATUS_PATH, storage.HISTORY_PATH):
+        (tmp_path / path.name).touch()  # so that the real data isn't copied
+    monkeypatch.setattr(sys, "argv", ["scrape.py", "--data-dir", str(tmp_path), *only])
+    scrape.main()
+    assert ("Not a product: 1" in capsys.readouterr().out) == shown
+
+
 def test_the_workflow_asks_to_change_the_real_data():
     assert any("scrape.py --write" in step.get("run", "") for step in WORKFLOW["steps"])

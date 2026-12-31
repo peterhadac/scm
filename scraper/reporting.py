@@ -123,6 +123,38 @@ def build_flagged_report(products, roasters, known_urls=frozenset(), checked=Non
     return body + "\n"
 
 
+def list_entries(entries, today):
+    """Lines showing what one roaster's entries say, to compare with its shop: coffees, then flagged pages."""
+    coffees, flagged, not_products = [], [], 0
+    for e in entries:
+        if e["status"] == "not_a_product":
+            not_products += 1
+        # One line, no code fence, and no "::error::" at its start, which GitHub Actions would obey.
+        name = " ".join((e.get("name") or "").replace("`", "'").split()).lstrip(": ") or "-"
+        # A roaster stays `ok` while some of its pages can't be fetched, so each kept entry says so itself.
+        old = f" | not read this time, last read {e['last_seen']}" if e["last_seen"] < today else ""
+        if e["status"] == "ok":
+            origin = e.get("origin") or "-"
+            if origin == "Blend":
+                origin += f" ({', '.join(e.get('blend_origins') or ['-'])})"
+            sizes = ", ".join(
+                f"{p['price']:.2f} €/{p['weight_g']} g" + (f" ({p['variant']})" if p.get("variant") else "")
+                for p in e["packaging"]
+            )
+            facts = (name, origin, e.get("process"), e.get("roast_type"), sizes, e.get("stock_status"), e["url"])
+            coffees.append(" | ".join(fact or "-" for fact in facts) + old)
+        # A published coffee can be flagged too: its roast isn't stated, or its facts are from an earlier run.
+        if gaps := flagged_gaps(e):
+            missing = ", ".join(GAP_LABELS.get(g, g) for g in gaps)
+            flagged.append(f"{name} | missing: {missing} | {e['url']}{old}")
+    return [
+        *coffees,
+        f"Flagged: {len(flagged)}",
+        *flagged,
+        f"Not a product: {not_products}",
+    ]
+
+
 def build_scrape_status_records(statuses_by_slug, today, previous=None, products_by_slug=None):
     """Merge this run's per-roaster statuses into the persisted health record.
 

@@ -1289,6 +1289,27 @@ def test_words_that_only_look_like_a_country():
     assert normalize._countries_in("supremo | australian coffee company, know-how z australie") == []
     assert normalize._countries_in("australia skybury plantation") == ["Australia"]
     assert normalize._countries_in("arabika z brazilie a indie") == ["Brazil", "India"]
+    assert normalize._countries_in("vietor z indickeho oceanu, indicky ocean, syndicka kava, timorsky hybrid") == []
+
+
+@pytest.mark.parametrize(
+    "text, country",
+    [
+        *((f"{form} robusta", "India") for form in ("indicka", "indickej", "indicku", "indickou", "indicke", "indickych")),
+        ("brazilskej arabiky", "Brazil"),
+        ("kolumbijskej arabiky", "Colombia"),
+        ("etiopskej arabiky", "Ethiopia"),
+        ("s ovocnou ethiopiou", "Ethiopia"),
+        ("kenskej arabiky", "Kenya"),
+        ("mexickej arabiky", "Mexico"),
+        ("kostarickej arabiky", "Costa Rica"),
+        ("panamskej arabiky", "Panama"),
+        ("indonezskej arabiky", "Indonesia"),
+        ("tanzanskej arabiky", "Tanzania"),
+    ],
+)
+def test_a_country_is_known_by_its_adjective(text, country):
+    assert normalize._countries_in(text) == [country]
 
 
 @pytest.mark.parametrize(

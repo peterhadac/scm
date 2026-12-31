@@ -151,8 +151,10 @@ Three rows on every page. The first two are `SiteHeader.tsx`, the third is `Cate
 - **Search** (`SiteSearch.tsx`): suggestions from `suggest()` in `lib/suggest.ts`. `search.json` loads
   the first time the field gets focus. Enter opens the marked suggestion; the button opens
   `/coffees/?q=…`, which also works without JavaScript.
-- **Category tabs:** links to the coffee pages, and in a second nav ("Guides") to Drinks, Brew methods and
-  the Knowledge base. An origin's page marks "By origin".
+- **Category tabs:** links to the coffee pages, and in a nav of their own ("Guides") to Drinks, Brew methods
+  and the Knowledge base. An origin's page marks "By origin". A category with fewer than 10 coffees has a tab
+  only on its own page. This week and Map follow By origin only while the top bar is too narrow (48rem) to
+  show them.
 
 ## Coffee table
 

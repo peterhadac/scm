@@ -4,8 +4,10 @@
 // Tabs on 21st.dev (https://21st.dev/@yadwinder/components/vercel-tabs), with
 // links for tabs: a plate slides to the tab under the cursor, and the line
 // under the current one slides over when the next page opens.
+import { flattenProducts, selectCoffees, type CoffeeSelection } from '../lib/coffees';
 import type { Lang } from '../lib/i18n';
 import { NAV, isNavGroup } from '../lib/nav';
+import { QUICK_LINKS } from './SiteHeader';
 
 interface Props {
   lang: Lang;
@@ -14,14 +16,15 @@ const { lang } = Astro.props;
 const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
 const T = { en: { kinds: 'Coffee types', guides: 'Guides' }, sk: { kinds: 'Druhy kávy', guides: 'Návody' } }[lang];
 
-const kinds = [
+// `selection` is what the page lists, as in pages/coffees/. All and By origin have none.
+const kinds: { en: string; sk: string; href: string; selection?: CoffeeSelection }[] = [
   { en: 'All', sk: 'Všetky', href: '/coffees/' },
-  { en: 'Filter', sk: 'Filter', href: '/coffees/filter/' },
-  { en: 'Espresso', sk: 'Espresso', href: '/coffees/espresso/' },
-  { en: 'Blends', sk: 'Zmesi', href: '/coffees/blends/' },
-  { en: 'Decaf', sk: 'Bez kofeínu', href: '/coffees/decaf/' },
-  { en: 'Capsules', sk: 'Kapsuly', href: '/coffees/nespresso/' },
-  { en: 'Drip bags', sk: 'Drip bagy', href: '/coffees/drip-bags/' },
+  { en: 'Filter', sk: 'Filter', href: '/coffees/filter/', selection: { roastType: 'filter', blend: false } },
+  { en: 'Espresso', sk: 'Espresso', href: '/coffees/espresso/', selection: { roastType: 'espresso', blend: false } },
+  { en: 'Blends', sk: 'Zmesi', href: '/coffees/blends/', selection: { blend: true } },
+  { en: 'Decaf', sk: 'Bez kofeínu', href: '/coffees/decaf/', selection: { decaf: true } },
+  { en: 'Capsules', sk: 'Kapsuly', href: '/coffees/nespresso/', selection: { roastType: 'nespresso' } },
+  { en: 'Drip bags', sk: 'Drip bagy', href: '/coffees/drip-bags/', selection: { roastType: 'drip-bag' } },
   { en: 'By origin', sk: 'Podľa pôvodu', href: '/origins/' },
 ];
 const here = Astro.url.pathname.replace(/\/?$/, '/');
@@ -32,8 +35,25 @@ const inside = (href: string) =>
 const current = (href: string, section: boolean) =>
   here === `${root}${href}` ? 'page' : section && inside(href) ? 'true' : undefined;
 
+// A tab that leads to almost nothing is left out, but for the page you are on.
+const MIN_COFFEES = 10;
+const rows = flattenProducts();
+const shown = kinds.filter(
+  ({ href, selection }) =>
+    !selection || current(href, false) || new Set(selectCoffees(rows, selection).map((c) => c.url)).size >= MIN_COFFEES,
+);
+
 const navs = [
-  { label: T.kinds, class: '-ml-3', links: kinds.map((k) => ({ ...k, section: k.href === '/origins/' })) },
+  { label: T.kinds, class: '-ml-3', links: shown.map((k) => ({ ...k, section: k.href === '/origins/' })) },
+  {
+    // Only while the top bar (SiteHeader.tsx), which is as wide, hides the same two links.
+    label: QUICK_LINKS[lang],
+    class: '@min-[48rem]:hidden',
+    links: [
+      { en: 'This week', sk: 'Tento týždeň', href: '/this-week/', section: false },
+      { en: 'Map', sk: 'Mapa', href: '/map/', section: false },
+    ],
+  },
   {
     label: T.guides,
     class: 'ml-auto -mr-3 before:my-2 before:mx-3 before:border-l before:border-border',
@@ -43,7 +63,7 @@ const navs = [
 ---
 
 {/* One row; on phones it scrolls sideways and starts at the current page. */}
-<div data-tabs class="category-tabs overflow-x-auto border-b bg-card px-4 [scrollbar-width:none] sm:px-6">
+<div data-tabs class="category-tabs @container overflow-x-auto border-b bg-card px-4 [scrollbar-width:none] sm:px-6">
   {/* The outer labels, not their plates, line up with the logo and the menu. */}
   <div class="relative mx-auto flex max-w-[69rem] min-w-max">
     <span data-plate aria-hidden="true" class="t-tab-plate absolute inset-y-1 left-0 rounded-md bg-accent"></span>

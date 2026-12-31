@@ -97,6 +97,18 @@ test('the question to the AI is typed once, and only when its slide is reached',
   expect(await letter.evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
+for (const path of ['/', '/sk/']) {
+  test(`every slide fits a phone with 200% text: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(path);
+    // The backgrounds are wider than their slide on purpose, and cut off.
+    await page.addStyleTag({ content: 'html { font-size: 200%; } [data-track] div[aria-hidden] { display: none; }' });
+    const slides = page.locator('[data-track] > [role="group"]');
+    const overflow = await slides.evaluateAll((all) => all.map((slide) => slide.scrollWidth - slide.clientWidth));
+    expect(overflow).toEqual(overflow.map(() => 0));
+  });
+}
+
 test('the roasteries are ones we track, and lead to their coffees', async ({ page }) => {
   await page.goto('/');
   const list = page.getByRole('region', { name: 'Roasters' });

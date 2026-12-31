@@ -78,3 +78,9 @@ test('suggests a few of each kind, pages first, and nothing for an empty search'
   expect(suggest({ pages: entries.pages }, 'page 19').flatMap((g) => g.entries.map((e) => e.label))).toEqual(['Káva page 19']);
   expect(suggest(entries, '  ')).toEqual([]);
 });
+
+test('suggests one coffee per roaster before a second one from any of them', () => {
+  const coffees = Array.from({ length: 20 }, (_, i) => ({ label: `Kenya ${i}`, hint: i < 12 ? 'A' : i < 16 ? 'B' : 'C', href: '#' }));
+  const [group] = suggest({ coffees }, 'kenya');
+  expect(group.entries.map((e) => e.label)).toEqual([0, 12, 16, 1, 2, 3, 4, 5].map((i) => `Kenya ${i}`));
+});

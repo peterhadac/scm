@@ -3,7 +3,7 @@ import { ArrowUpRightIcon, SearchIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { Lang } from '@/lib/i18n';
+import { UI, type Lang } from '@/lib/i18n';
 import type { SearchEntry, SearchIndex } from '@/lib/search';
 import { suggest } from '@/lib/suggest';
 
@@ -70,7 +70,8 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
   const input = React.useRef<HTMLInputElement>(null);
   const [query, setQuery] = React.useState('');
   const [open, setOpen] = React.useState(false);
-  const [active, setActive] = React.useState(0);
+  // The marked suggestion; -1 = none, until the visitor marks one.
+  const [active, setActive] = React.useState(-1);
   const [index, setIndex] = React.useState<SearchIndex | null>(null);
   const [failed, setFailed] = React.useState(false);
   const loading = React.useRef(false);
@@ -106,8 +107,13 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
     if (expanded) document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: 'nearest' });
   }, [expanded, active, id]);
 
-  function pick(entry: SearchEntry) {
+  function close() {
     setOpen(false);
+    setActive(-1);
+  }
+
+  function pick(entry: SearchEntry) {
+    close();
     // While the field has the focus, a jump within the page ignores the sticky
     // header (tailwind.css), so the place would land under it.
     input.current?.blur();
@@ -119,14 +125,20 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!expanded) setOpen(true);
-      else if (options.length) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length);
+      else if (!options.length) return;
+      else if (e.key === 'ArrowDown') setActive(active + 1 < options.length ? active + 1 : 0);
+      else setActive(active > 0 ? active - 1 : options.length - 1);
     } else if (e.key === 'Escape' && expanded) {
       e.preventDefault();
-      setOpen(false);
-    } else if (e.key === 'Enter' && expanded && options[active]) {
-      // Without a suggestion the form submits, as the button does.
+      close();
+    } else if (e.key === 'Enter' && expanded) {
+      // With nothing marked, the form submits as the button does, unless only
+      // our own pages match: coffees alone link to other sites.
+      const coffees = (!index && !failed) || groups.some((g) => g.kind === 'coffees');
+      const entry = options[active] ?? (coffees ? undefined : options[0]);
+      if (!entry) return;
       e.preventDefault();
-      pick(options[active]);
+      pick(entry);
     }
   }
 
@@ -151,14 +163,14 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
         onChange={(e) => {
           load();
           setQuery(e.target.value);
-          setActive(0);
+          setActive(-1);
           setOpen(true);
         }}
         onFocus={() => {
           load();
           setOpen(true);
         }}
-        onBlur={() => setOpen(false)}
+        onBlur={close}
         onKeyDown={onKeyDown}
         // 16px text at every width, or iOS zooms in on focus.
         className="h-full rounded-lg rounded-r-none border-r-0 bg-background px-4 text-base md:text-base focus-visible:z-1"
@@ -173,6 +185,7 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
           data-state="open"
           // Keeps the focus in the field while a suggestion is pressed.
           onMouseDown={(e) => e.preventDefault()}
+          onMouseLeave={() => setActive(-1)}
           className="absolute inset-x-0 top-full z-50 mt-1 origin-top overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md"
         >
           {options.length > 0 && (
@@ -189,7 +202,7 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
                         key={i}
                         id={`${id}-${i}`}
                         role="option"
-                        aria-selected={i === active}
+                        aria-selected={i === active || undefined}
                         onMouseMove={() => setActive(i)}
                         onClick={() => pick(entry)}
                         className="flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-3 py-1 aria-selected:bg-accent aria-selected:text-accent-foreground"
@@ -217,7 +230,7 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
         </div>
       )}
       <span role="status" className="sr-only">
-        {expanded && message}
+        {expanded && (message || UI[lang].suggestionCount(options.length))}
       </span>
     </form>
   );

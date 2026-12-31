@@ -86,6 +86,7 @@ export const UI = {
     optionCount: (n: number) => `${n} option${n !== 1 ? 's' : ''}`,
     roasterCount: (n: number) => `${n} roaster${n !== 1 ? 's' : ''}`,
     packSizeCount: (n: number) => `${n} pack size${n !== 1 ? 's' : ''}`,
+    suggestionCount: (n: number) => `${n} suggestion${n !== 1 ? 's' : ''}`,
     roasterScrapeStatus: (status: ScrapeStatus) =>
       ({
         'not-allowed': 'The shop doesn’t allow price tracking',
@@ -182,6 +183,7 @@ export const UI = {
     optionCount: (n: number) => `${n} ${skCount(n, 'variant', 'varianty', 'variantov')}`,
     roasterCount: (n: number) => `${n} ${skCount(n, 'pražiareň', 'pražiarne', 'pražiarní')}`,
     packSizeCount: (n: number) => `${n} ${skCount(n, 'veľkosť', 'veľkosti', 'veľkostí')} balenia`,
+    suggestionCount: (n: number) => `${n} ${skCount(n, 'návrh', 'návrhy', 'návrhov')}`,
     roasterScrapeStatus: (status: ScrapeStatus) =>
       ({
         'not-allowed': 'Obchod nepovoľuje sledovanie cien',
@@ -248,6 +250,18 @@ export const PROCESS_LABELS: Record<string, Record<Lang, string>> = {
   anaerobic: { en: 'Anaerobic', sk: 'Anaeróbne' },
   'carbonic-maceration': { en: 'Carbonic maceration', sk: 'Karbonická macerácia' },
   other: { en: 'Other', sk: 'Iné' },
+};
+
+// What people type in the table's search for a process or a decaf, in either
+// language; matched without diacritics, on both language versions.
+export const SEARCH_WORDS: Record<string, string> = {
+  washed: 'washed mokré premytá premyté umytá',
+  natural: 'natural naturálna naturálne suché',
+  honey: 'honey',
+  anaerobic: 'anaerobic anaeróbna anaeróbne',
+  'carbonic-maceration': 'carbonic maceration karbonická macerácia',
+  'wet-hulled': 'wet-hulled',
+  decaf: 'decaf bez kofeínu bezkofeínová bezkofeínové',
 };
 
 export const ROAST_TYPE_LABELS: Record<string, Record<Lang, string>> = {

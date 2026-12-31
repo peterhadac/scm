@@ -170,6 +170,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     setReady(true);
   }, [rows, roastLocked]);
 
+  // Shows what CoffeeTable.astro hid, once the rows match the filters from the address:
+  // the text and the prices reach them a moment later.
+  const settled = ready && deferredQuery === query && deferredPrices === prices;
+  React.useEffect(() => {
+    if (settled) delete document.documentElement.dataset.filtering;
+  }, [settled]);
+
   // The address follows the filters, so a filtered table can be shared. Not on
   // every step of a drag: Safari throws after 100 changes in 30 seconds.
   React.useEffect(() => {

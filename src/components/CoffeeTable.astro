@@ -15,7 +15,7 @@ import {
   type CoffeeRow,
   type RoastType,
 } from '../lib/coffees';
-import { packRows, priceBins, rulerEnd, pricePer100g as per100gOf, type PackData } from '../lib/coffeeTable';
+import { packRows, priceBins, rulerEnd, pricePer100g as per100gOf, VIEW_PARAMS, type PackData } from '../lib/coffeeTable';
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
 import { localizedOrigin, localizedRoastType, UI, type Lang } from '../lib/i18n';
@@ -130,6 +130,27 @@ const summary = {
 };
 ---
 
+{/* The server draws the table without the filters in the address. Until the island has applied
+    them, what they would move stays hidden, or the page jumps. */}
+<script is:inline define:vars={{ VIEW_PARAMS }}>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    if (!VIEW_PARAMS.some(function (name) { return params.get(name); })) return;
+    var root = document.documentElement;
+    root.dataset.filtering = '';
+    // If the island never loads, the unfiltered table is better than none.
+    setTimeout(function () { delete root.dataset.filtering; }, 10000);
+  })();
+</script>
+<style is:global>
+  [data-filtering] :is(#table-wrap, #table-wrap ~ *, #empty-state, [data-place='ribbon'], [data-place='footer']) {
+    visibility: hidden;
+  }
+  /* A chip opens at its full height at once, not under the table as it appears. */
+  [data-filtering] .t-chip-wrap {
+    transition: none;
+  }
+</style>
 {/* Closer to the breadcrumb than other pages, so the first coffee stays on the first screen. */}
 <div class="-mt-4">
   <CoffeeTableIsland

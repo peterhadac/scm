@@ -54,6 +54,8 @@ test('table renders rows from products.yaml', async ({ page }) => {
   await gotoTable(page, '/coffees/');
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect(await visibleRows(page).count()).toBeGreaterThan(0);
+  // Sorted by price per 100 g, so the first row is the cheapest.
+  await expect(visibleRows(page).first()).toContainText('Lowest price');
 });
 
 test('the table shows 15 coffees a page, or as many as chosen', async ({ page }) => {
@@ -728,6 +730,57 @@ test('a link can filter the table, and the filters go into the address', async (
   await expect(page.locator('#result-count')).not.toHaveText('');
   await page.getByRole('button', { name: 'Vymazať' }).first().click();
   await expect(page).toHaveURL(/\/sk\/coffees\/$/);
+});
+
+test.describe('a link with filters on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const address = '/coffees/?size=250&q=kenya';
+
+  test('does not move the rows while it loads', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { shift: number };
+      w.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[]) w.shift += entry.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    // The table's script waits until the page is drawn, as on a slow phone.
+    let load = () => {};
+    const drawn = new Promise<void>((resolve) => (load = resolve));
+    await page.route('**/_astro/CoffeeTableIsland*.js', async (route) => {
+      await drawn;
+      await route.continue();
+    });
+    await page.goto(address, { waitUntil: 'commit' });
+    await expect(page.locator('footer')).toBeAttached();
+    await expect(page.locator('#table-wrap')).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+    load();
+
+    await expect(page.locator('#table-wrap')).toBeVisible();
+    for (const text of await visibleRows(page).allInnerTexts()) expect(text).toMatch(/kenya/i);
+    // Longer than a chip takes to open.
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.1);
+  });
+
+  test('shows the table after a while if its script fails to load', async ({ page }) => {
+    await page.clock.install();
+    await page.route('**/_astro/CoffeeTableIsland*.js', (route) => route.abort());
+    await page.goto(address);
+    await expect(page.locator('#table-wrap')).toBeHidden();
+    await page.clock.fastForward(10_000);
+    await expect(page.locator('#table-wrap')).toBeVisible();
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+    test('shows the table', async ({ page }) => {
+      await page.goto(address);
+      await expect(visibleRows(page).first()).toBeVisible();
+    });
+  });
 });
 
 test('a link can filter by a roaster whose coffees are not in the server HTML', async ({ page, request }) => {

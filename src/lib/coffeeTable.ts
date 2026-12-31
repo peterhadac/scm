@@ -162,6 +162,7 @@ export interface UrlView {
   limit: number | null;
 }
 const FILTER_KEYS = Object.keys(NO_FILTERS) as FilterKey[];
+export const VIEW_PARAMS = ['q', 'min', 'max', ...FILTER_KEYS];
 
 // A value no coffee on this page has is dropped: an old link shows too much
 // rather than an empty table.
@@ -190,7 +191,7 @@ export function viewFromSearch(search: string, rows: TableRowData[]): UrlView {
 // `search` with this view in it. Other parameters stay as they are.
 export function searchFromView({ query, filters, floor, limit }: UrlView, search = ''): string {
   const params = new URLSearchParams(search);
-  for (const key of ['q', 'min', 'max', ...FILTER_KEYS]) params.delete(key);
+  for (const key of VIEW_PARAMS) params.delete(key);
   if (query.trim()) params.set('q', query.trim());
   for (const key of FILTER_KEYS) for (const value of filters[key]) params.append(key, value);
   if (floor !== null) params.set('min', String(floor));

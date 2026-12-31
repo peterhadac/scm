@@ -5,18 +5,13 @@ on:
     branches: [main]
   # scrape.yml's data commits say [skip ci], so on:push ignores them. This
   # trigger deploys the new data instead.
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] only after our own scrape, and it runs the code on main
     workflows: ["Scrape coffee data"]
     types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-  # For the alert-on-failure job below (issue #61) — opens/comments on a
-  # "Site deploy failing" issue when build or deploy fails.
-  issues: write
 
 concurrency:
   group: pages
@@ -29,6 +24,8 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-site
       - run: pnpm build
         env:
@@ -51,6 +48,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:   # both for deploy-pages
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -68,6 +68,8 @@ jobs:
     if: failure() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      issues: write
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}

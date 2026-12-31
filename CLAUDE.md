@@ -69,6 +69,7 @@ uv run --directory scraper crawl4ai-setup   # installs browsers, for roasters wi
 uv run --directory scraper pytest           # no network needed
 pnpm lint:yaml                # YAML syntax and style checks
 pnpm lint:py                  # mistakes in the scraper's code
+pnpm lint:workflows           # mistakes and security problems in .github/
 # Scrape one roaster into a copy of the data. Without --data-dir it stops; --write is for the daily workflow.
 uv run --directory scraper python scrape.py --only NAME --data-dir /tmp/trial --flagged-report /tmp/trial/flagged.md
 
@@ -85,8 +86,8 @@ pnpm instagram:weekly          # filter and espresso prices, with the change in 
 pnpm instagram:monthly         # origins and their prices, with the change in a month
 
 # The scraper tests also run before each push, if `pnpm install` has set the hook and uv is installed.
-# Before a PR: type check, unit tests, YAML lint, Ruff, schema/scraper tests and build, all in
-# parallel. Not e2e.
+# Before a PR: type check, unit tests, YAML and workflow lint, Ruff, schema/scraper tests and build,
+# all in parallel. Not e2e.
 pnpm check
 ```
 

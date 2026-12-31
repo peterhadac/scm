@@ -35,6 +35,9 @@ Paths are from the repo root.
 - **Alerts are issues:** "Daily scrape failing" (closed by the next good run; a run GitHub never
   started isn't reported), "Site deploy failing", "Instagram posts failing" and "E2E tests failing after scrape", next to the
   scraper's own ("Health and quality checks" in `scraper/CLAUDE.md`).
+- **Pin every action to a commit,** with its exact version in a comment, and give every checkout
+  `persist-credentials: false` unless the job pushes. `pnpm lint:workflows` checks both. In a workflow
+  with several jobs, give permissions above `contents: read` only to the job that needs them.
 
 ## Secrets and variables
 

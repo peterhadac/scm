@@ -10,6 +10,7 @@
     "typecheck": "astro check",
     "lint:yaml": "uv run --project scraper yamllint -c .yamllint .github data roasters.yaml roasters.schema.yaml other-roasters.yaml other-roasters.schema.yaml",
     "lint:py": "uv run --directory scraper ruff check",
+    "lint:workflows": "uv run --project scraper actionlint && uv run --project scraper zizmor --offline --min-severity medium .github",
     "share-images": "playwright test -c scripts/share-images.config.ts share-images.ts",
     "drawings": "playwright test -c scripts/share-images.config.ts drawings.ts",
     "carousel": "playwright test -c scripts/share-images.config.ts carousel.ts",
@@ -18,7 +19,7 @@
     "test": "uv run --directory scraper pytest",
     "test:unit": "playwright test -c playwright.unit.config.ts",
     "test:e2e": "playwright test",
-    "check": "pnpm run \"/^(typecheck|test:unit|lint:yaml|lint:py|test|build)$/\""
+    "check": "astro sync && pnpm run \"/^(typecheck|test:unit|lint:yaml|lint:py|lint:workflows|test|build)$/\""
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",

@@ -156,7 +156,7 @@ def build_report(results_by_name):
 
 
 def http_crawler():
-    config = HTTPCrawlerConfig(headers={"User-Agent": discovery.USER_AGENT})
+    config = HTTPCrawlerConfig(headers=discovery.HTTP_HEADERS)
     return AsyncWebCrawler(crawler_strategy=AsyncHTTPCrawlerStrategy(browser_config=config))
 
 

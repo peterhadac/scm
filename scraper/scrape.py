@@ -11,6 +11,7 @@ from crawl4ai.async_configs import HTTPCrawlerConfig
 from crawl4ai.async_crawler_strategy import AsyncHTTPCrawlerStrategy
 
 from discovery import (
+    HTTP_HEADERS,
     MAX_PAGES,
     MIN_TEXT_LENGTH,
     USER_AGENT,
@@ -19,6 +20,7 @@ from discovery import (
     collapse_prestashop_variants,
     discover_product_urls,
     discover_roast_type_hints,
+    stored_slashes,
     visible_html_text_length,
 )
 from normalize import is_coffee
@@ -174,7 +176,10 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
         return existing_entries, "needs_js"
     if discovered:
         discovered = collapse_prestashop_variants(discovered, existing_entries)
+        discovered = set(stored_slashes(discovered, existing_entries).values())
     roast_type_hints = await discover_roast_type_hints(crawler, roaster, max_pages, throttle)
+    stored_urls = stored_slashes(roast_type_hints, existing_entries)
+    roast_type_hints = {stored_urls[url]: hint for url, hint in roast_type_hints.items()}
 
     kept = []
     unread = 0
@@ -274,7 +279,7 @@ async def run(
     durations = {}
 
     http_strategy = AsyncHTTPCrawlerStrategy(
-        browser_config=HTTPCrawlerConfig(headers={"User-Agent": USER_AGENT})
+        browser_config=HTTPCrawlerConfig(headers=HTTP_HEADERS)
     )
 
     # One Playwright crawler per roaster that needs browser-based crawling

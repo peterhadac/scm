@@ -18,6 +18,8 @@ from normalize import HTML_PARSER, is_coffee, strip_diacritics
 # Says who we are, so a shop can recognise, allow or block us. "Mozilla/5.0
 # (compatible; ...)" is the usual form for crawlers.
 USER_AGENT = "Mozilla/5.0 (compatible; SlovakCoffeeMap/1.0; +https://slovakcoffeemap.info/)"
+# crawl4ai asks for English by default, and a shop with an English version (Idylika) then answers with translated names.
+HTTP_HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "sk,cs;q=0.8,en;q=0.5"}
 
 # Safety cap so a mis-detected "next" link (e.g. one that loops) can't spin
 # forever. Discovery pages are cheap (raw HTML only), so this is
@@ -527,6 +529,17 @@ def collapse_prestashop_variants(discovered, existing_entries):
         # keep whichever are still linked rather than picking a loser here.
         collapsed |= (good & urls) or set(sorted(good or stored or urls)[:1])
     return collapsed
+
+
+def stored_slashes(urls, existing_entries):
+    """{url: the stored coffee's URL, when they differ only in the slash at the end}.
+
+    A shop that starts or stops ending its links with "/" would otherwise look like
+    it dropped every coffee and added as many new ones.
+    """
+    good = {e["url"] for e in existing_entries if e.get("status") in ("ok", "incomplete")}
+    by_path = {url.rstrip("/"): url for url in good}
+    return {url: url if url in good else by_path.get(url.rstrip("/"), url) for url in urls}
 
 
 class ListedUnder(NamedTuple):

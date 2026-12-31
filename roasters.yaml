@@ -463,8 +463,9 @@ roasters:
     filter: https://idylika.megusta.sk/eshop/kategoria/118/vhodna-na-filter/
   scrape_url: https://idylika.megusta.sk/eshop/kategoria/116/kava/
   selectors:
-    price: .sb-price-frame .sb-price
-    weight: .sb-price-frame .select-variant-wrapper h3
+    # not matched on a sale price, whose markup we haven't seen
+    price: h1 ~ p:has(> .sr-only):not(:has(del, s, .line-through))
+    weight: h1 ~ p.font-semibold
   slug: idylika
   url: https://idylika.megusta.sk/
 - metadata:

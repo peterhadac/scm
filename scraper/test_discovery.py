@@ -625,6 +625,22 @@ def test_collapse_prestashop_variants_dedupes_new_products_only_by_id_and_slug()
     assert collapsed == urls - {"https://x.sk/kava/482-decaf.html"}
 
 
+def test_stored_slashes_keeps_the_stored_url_of_a_known_coffee():
+    old, new = "https://x.sk/p/7/kena/", "https://x.sk/p/7/kena"
+    entries = [_ok_prior_entry(old), {"url": new, "status": "not_a_product"}]
+    assert discovery.stored_slashes({new, "https://x.sk/p/8/peru"}, entries) == {
+        new: old,
+        "https://x.sk/p/8/peru": "https://x.sk/p/8/peru",
+    }
+    both = [_ok_prior_entry(old), _ok_prior_entry(new)]
+    assert discovery.stored_slashes({old, new}, both) == {old: old, new: new}
+
+
+def test_the_scraper_asks_for_slovak_pages():
+    assert discovery.HTTP_HEADERS["Accept-Language"].startswith("sk")
+    assert discovery.HTTP_HEADERS["User-Agent"] == discovery.USER_AGENT
+
+
 def test_the_scraper_says_who_it_is():
     assert "SlovakCoffeeMap" in discovery.USER_AGENT
     assert "https://slovakcoffeemap.info/" in discovery.USER_AGENT

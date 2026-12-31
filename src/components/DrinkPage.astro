@@ -5,7 +5,7 @@ import RecipeBuild from './RecipeBuild.astro';
 import Signpost from './Signpost.astro';
 import { TextLink } from './TextLink';
 import { DRINKS } from '../lib/drinks';
-import { coffeesByPrice, per100g } from '../lib/coffees';
+import { coffeesByPrice, isSet, per100g } from '../lib/coffees';
 import { formatEur, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -24,7 +24,7 @@ const steps = drink.layers.flatMap((layer) =>
   })),
 );
 
-const cheapest = coffeesByPrice().find((r) => r.roast_type === drink.beans);
+const cheapest = coffeesByPrice().find((r) => r.roast_type === drink.beans && !isSet(r));
 
 const T = {
   en: {

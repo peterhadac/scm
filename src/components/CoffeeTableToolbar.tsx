@@ -111,7 +111,7 @@ export function CoffeeTableToolbar({
       ref={toolbarRef}
       className="sticky top-[var(--site-header-h,5rem)] z-10 border-b bg-background py-2 short:static"
     >
-      <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-2 xl:gap-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-2">
         {/* One row, to keep the sticky toolbar short: the placeholder names
             the field, the label is for screen readers. */}
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
@@ -121,7 +121,7 @@ export function CoffeeTableToolbar({
           >
             {t.filterList}
           </Label>
-          <div className="relative w-full sm:w-64 lg:w-44 xl:w-56">
+          <div className="relative w-full sm:w-64 lg:w-44 xl:w-48">
             <ListFilterIcon
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -155,7 +155,9 @@ export function CoffeeTableToolbar({
                 options={f.opts}
                 value={filters[f.key]}
                 onChange={(value) => setFilter(f.key, value)}
-                className="max-w-40 min-w-0 flex-1"
+                // As wide as its text asks for. The pack size never gives way: cut to
+                // "up to …" it would say nothing.
+                className={cn('max-w-40 min-w-0 flex-auto px-2', f.key === 'size' && 'shrink-0')}
               />
             ))}
           </div>
@@ -179,18 +181,19 @@ export function CoffeeTableToolbar({
           </Sheet>
         )}
 
-        <div className="ml-auto flex items-center justify-end gap-4 max-sm:w-full lg:gap-2 xl:gap-4">
+        <div className="ml-auto flex items-center justify-end gap-4 max-sm:w-full lg:gap-2">
           {anyActive && (
             <Button id="clear-filters" type="button" variant="ghost" className="t-soft h-10 max-sm:mr-auto" onClick={clearAll}>
               <XIcon aria-hidden="true" />
-              {t.clear}
+              {/* Narrow desktops need the room for the filters. */}
+              <span className="lg:max-xl:sr-only">{t.clear}</span>
             </Button>
           )}
           <span
             id="result-count"
             aria-live="polite"
             // Unfiltered, the line below the title already shows this number.
-            className={cn('min-w-24 text-right text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums', !anyActive && 'sr-only')}
+            className={cn('min-w-24 lg:min-w-20 text-right text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums', !anyActive && 'sr-only')}
           >
             {ready && (
               <span key={shown} className="t-soft inline-block">

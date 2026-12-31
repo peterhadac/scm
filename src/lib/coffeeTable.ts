@@ -2,7 +2,7 @@
 // the filters, their order, and when a price is too old to trust. Used by
 // CoffeeTableIsland.tsx in the browser; tested in unit/coffeeTable.spec.ts.
 import { fold } from './fold';
-import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, SEARCH_WORDS, type Lang } from './i18n';
+import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, PACK_SIZE_LABELS, SEARCH_WORDS, type Lang } from './i18n';
 
 // One pack of one coffee, as the page sends it.
 export interface PackData {
@@ -40,11 +40,16 @@ export interface TableRowData extends PackData {
   stockLabel: string | null;
   roastLabel: string;
   per100g: number | null;
+  // Which choice of the Pack filter it is, a key of PACK_SIZE_LABELS; '' without a weight.
+  size: string;
   // Everything the search looks in, folded once: it runs over every pack on each key press.
   searchText: string;
 }
 
 export const pricePer100g = (price: number, weight: number | null) => (weight ? (price / weight) * 100 : null);
+
+const packSize = (weight: number | null) =>
+  !weight ? '' : weight <= 250 ? '250' : weight <= 500 ? '500' : weight <= 1000 ? '1000' : 'over-1000';
 
 // The packs as sent to the browser, one list per field: value, how many packs
 // in a row have it, next value, and so on. A coffee's packs follow each other
@@ -86,6 +91,7 @@ export function unpackRows(packed: string, lang: Lang): TableRowData[] {
       stockLabel: localizedStockStatus(r.stock, lang),
       roastLabel,
       per100g: pricePer100g(r.price, r.weight),
+      size: packSize(r.weight),
       searchText: fold(
         [
           r.name, r.roaster, originLabel, r.origin, processLabel, r.process, SEARCH_WORDS[r.process],
@@ -142,10 +148,10 @@ export function priceBins(prices: number[], max: number): number[] {
 }
 
 export type SortKey = 'name' | 'roaster' | 'origin' | 'process' | 'weight' | 'price' | 'per100g';
-export type FilterKey = 'roaster' | 'origin' | 'process' | 'roast';
+export type FilterKey = 'size' | 'roaster' | 'origin' | 'process' | 'roast';
 export type Filters = Record<FilterKey, string[]>;
 
-export const NO_FILTERS: Filters = { roaster: [], origin: [], process: [], roast: [] };
+export const NO_FILTERS: Filters = { size: [], roaster: [], origin: [], process: [], roast: [] };
 
 // What the address can hold: ?roaster=Goriffee&origin=Kenya&origin=Peru&q=geisha&min=3&max=6
 export interface UrlView {
@@ -233,6 +239,25 @@ export function groupByCoffee(packs: TableRowData[]): CoffeeGroup[] {
   }));
 }
 
+// A capsule's or drip bag's price per 100 g isn't comparable with a bag of beans.
+export const isBagRoast = (roast: string | null) => roast !== 'nespresso' && roast !== 'drip-bag';
+
+// The price ruler's prices for some of the page's packs, as CoffeeTable.astro
+// makes them for all: one per coffee, cheapest first, no unclear ones, and
+// capsules and drip bags only on their own pages (`roastLocked`).
+export function rulerPrices(packs: TableRowData[], roastLocked: boolean): number[] {
+  return groupByCoffee(packs.filter((p) => roastLocked || isBagRoast(p.roast)))
+    .map(trustedPer100g)
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b);
+}
+
+// The pack sizes this page has, smallest first.
+export function sizeOptions(rows: TableRowData[], lang: Lang) {
+  const sizes = new Set(rows.map((r) => r.size));
+  return Object.entries(PACK_SIZE_LABELS).filter(([value]) => sizes.has(value)).map(([value, label]) => ({ value, label: label[lang] }));
+}
+
 export function uniqueOptions(rows: TableRowData[], key: 'roaster' | 'origin' | 'process', lang: Lang) {
   const seen = new Map<string, string>();
   for (const r of rows) {
@@ -256,6 +281,7 @@ export function visibleCoffees(
   const matched = rows.filter(
     (r) =>
       words.every((word) => r.searchText.includes(word)) &&
+      allows(filters.size, r.size) &&
       allows(filters.roaster, r.roaster) &&
       allows(filters.origin, r.origin) &&
       allows(filters.process, r.process) &&

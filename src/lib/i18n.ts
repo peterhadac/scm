@@ -44,6 +44,7 @@ export const UI = {
     roaster: 'Roaster',
     origin: 'Origin',
     process: 'Process',
+    pack: 'Pack',
     roast: 'Roast',
     decaf: 'Decaf',
     decafTitle: 'Decaffeinated',
@@ -104,7 +105,7 @@ export const UI = {
     emptySearchAndFilters: 'No coffees match your search and filters.',
     emptyHint: 'Try a shorter search or fewer filters.',
     activeFilters: 'Active filters',
-    filtersDescription: 'Narrow the table by roaster, origin, process and roast.',
+    filtersDescription: 'Narrow the table by pack, roaster, origin, process and roast.',
     showResults: (n: number) => `Show ${n} coffee${n !== 1 ? 's' : ''}`,
     removeFilter: (label: string) => `Remove filter: ${label}`,
     opensNewTab: '(opens in a new tab)',
@@ -142,6 +143,7 @@ export const UI = {
     roaster: 'Pražiareň',
     origin: 'Pôvod',
     process: 'Spracovanie',
+    pack: 'Balenie',
     roast: 'Praženie',
     decaf: 'Bez kofeínu',
     decafTitle: 'Bezkofeínová káva',
@@ -201,7 +203,7 @@ export const UI = {
     emptySearchAndFilters: 'Hľadaniu a filtrom nezodpovedá žiadna káva.',
     emptyHint: 'Skúste kratšie hľadanie alebo menej filtrov.',
     activeFilters: 'Aktívne filtre',
-    filtersDescription: 'Zúžte tabuľku podľa pražiarne, pôvodu, spracovania a praženia.',
+    filtersDescription: 'Zúžte tabuľku podľa balenia, pražiarne, pôvodu, spracovania a praženia.',
     showResults: (n: number) => `Zobraziť výsledky (${n})`,
     removeFilter: (label: string) => `Odstrániť filter: ${label}`,
     opensNewTab: '(otvorí sa v novej karte)',
@@ -273,6 +275,14 @@ export const ROAST_TYPE_LABELS: Record<string, Record<Lang, string>> = {
   'drip-bag': { en: 'Drip bag', sk: 'Drip bag' },
   // ROAST_NOT_STATED in coffees.ts: the shop doesn't say, and we never guess.
   'not-stated': { en: 'Roast not stated', sk: 'Praženie neuvedené' },
+};
+
+// The Pack filter's choices, smallest first; packSize() in coffeeTable.ts has their edges.
+export const PACK_SIZE_LABELS: Record<string, Record<Lang, string>> = {
+  '250': { en: 'up to 250 g', sk: 'do 250 g' },
+  '500': { en: '251–500 g', sk: '251 – 500 g' },
+  '1000': { en: '501 g–1 kg', sk: '501 g – 1 kg' },
+  'over-1000': { en: 'over 1 kg', sk: 'nad 1 kg' },
 };
 
 // Proper-cased Slovak display names for data/coffee_origins.yaml's canonical

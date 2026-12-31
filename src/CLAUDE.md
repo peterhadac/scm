@@ -176,7 +176,8 @@ tested by `pnpm test:unit`.
 
 **Rows**
 - One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and
-  the price limit all use that pack. "N options" opens every pack that matches the filters.
+  the price limit all use that pack. "N options" opens every pack that matches the filters. With a pack size
+  chosen, the row, its options and the comparison use only packs of that size.
 - `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering.
 - The table shows one page of 15 coffees, in the server HTML too. Below it, visitors choose 15, 30, 60,
   100 or all (`PAGE_SIZES`) and turn pages. A new search, filter or sort starts at the first page; they
@@ -197,6 +198,7 @@ tested by `pnpm test:unit`.
   `lib/coffees.ts`); a pre-order has a "Pre-order" badge under its name.
 - "Decaf" shows whether or not the process is known.
 - "Lowest price" marks the lowest €/100 g, sets included, only on pages with 3 or more coffees.
+  It means the lowest of any pack size, also when a size is chosen.
 - Prices go through `formatEur(amount, lang)`: "€3.00" in English, "3,00 €" in Slovak.
 
 **Probable scrape errors** (one product with the same price for several weights, `priceSuspects()`)
@@ -206,7 +208,10 @@ have no value, and never count as "Lowest price".
 **Search, filters, sorting**
 - Search ignores diacritics and matches every word in the name, the roaster, the country, the process,
   the roast or decaf. The words people type for a process or decaf, in both languages, are `SEARCH_WORDS` in
-  `lib/i18n.ts`. `unpackRows()` builds each pack's search text once. Each filter (roaster, origin, process, roast) takes several choices.
+  `lib/i18n.ts`. `unpackRows()` builds each pack's search text once. Each filter (pack, roaster, origin, process, roast) takes several choices.
+- The Pack filter (`?size=250`, labels in `PACK_SIZE_LABELS`) offers only sizes the page has. None is chosen for
+  the visitor: one coffee in five has no small pack and would silently disappear. With a size chosen, the price
+  ruler is made in the browser (`rulerPrices()`), without the grey bars of the whole catalogue.
 - The roast filter is hidden on the roast-type pages. The decaf page keeps it, since decafs come in
   every roast.
 - **The address holds the filters** (`?roaster=Goriffee&origin=Kenya&q=…&min=3&max=6`), on every page with the

@@ -18,8 +18,8 @@ importers:
         specifier: ^3.7.8
         version: 3.7.8
       '@fontsource-variable/sofia-sans':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource-variable/sofia-sans-extra-condensed':
         specifier: ^5.3.1
         version: 5.3.1
@@ -587,8 +587,8 @@ packages:
   '@fontsource-variable/sofia-sans-extra-condensed@5.3.1':
     resolution: {integrity: sha512-+JhyCYCVBTiDXlJFJtPqPlYyGkPWoSfdhKoJn0gHbVdDLvnBlIbbZ8ub2VscyFbbIjjpPmw6iS2oSsBQQTfKxQ==}
 
-  '@fontsource-variable/sofia-sans@5.3.1':
-    resolution: {integrity: sha512-qjgEQNQ1HWPF43WRbzQ76zElXdy1wOmQTOE/yVR1Ako+O+NFp0cVZcEW6yUqsrSkrmkYHgniJI/ijTKZw9uQsQ==}
+  '@fontsource-variable/sofia-sans@6.0.0':
+    resolution: {integrity: sha512-7kKGeGHo5G6UldDBR0lgQ1DQKLRevh4ZfyMJetU85D+COhSg/ioyD6cNLg32lnohe5VHugK1Ib9+OQRsAskJGw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3757,7 +3757,7 @@ snapshots:
 
   '@fontsource-variable/sofia-sans-extra-condensed@5.3.1': {}
 
-  '@fontsource-variable/sofia-sans@5.3.1': {}
+  '@fontsource-variable/sofia-sans@6.0.0': {}
 
   '@img/colour@1.1.0':
     optional: true

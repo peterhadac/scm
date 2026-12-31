@@ -1,7 +1,7 @@
 // Draws the small pictures on the Drinks and Brew methods pages into
 // public/drawings/: each recipe's own 3D drawing, finished, for both themes.
-// Run `pnpm build` and `pnpm preview --port 4477`, then
-// `E2E_PORT=4477 pnpm drawings` after changing src/lib/recipeScene.ts, and commit them.
+// Run `pnpm build` and `pnpm preview --host 127.0.0.1 --port <a free port>`, then
+// `E2E_PORT=<that port> pnpm drawings` after changing src/lib/recipeScene.ts, and commit them.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';

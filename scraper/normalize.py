@@ -827,10 +827,10 @@ def _deduplicate_packaging(packaging: list[dict]) -> list[dict]:
 
 
 # A variant that is a roast choice ("Praženie: Moderné espresso", "Nespresso original", "Tmavé espresso",
-# "Svetlé (na filter)", "na esspreso moka", "filterroast", "Pražená na filter"), matched diacritic-free.
+# "Svetlé (na filter)", "na esspreso moka", "filterroast", "Pražená na filter", "Old School Espresso"), matched diacritic-free.
 ROAST_VARIANT_RE = re.compile(
-    r"^(?:prazenie[^:]*:)?\s*(?:(?:stredne )?(?:tmave|svetle)\s+)?\(?(?:prazena )?(?:na )?(?:moderne|tradicne)?\s*"
-    r"(?P<roast>espresso|esspreso|filter|nespresso)(?:\s*roast)?\b(?:\s+(?:tmave|svetle|original|moka)\b)?\)?"
+    r"^(?:prazenie[^:]*:)?\s*(?:(?:stredne )?(?:tmave|svetle)\s+)?\(?(?:prazena )?(?:na )?(?:moderne|tradicne|old school)?\s*"
+    r"(?P<roast>espresso|esspreso|filter|nespresso|automat)(?:\s*roast)?\b(?:\s+(?:tmave|svetle|original|moka)\b)?\)?"
 )
 
 
@@ -839,6 +839,9 @@ def split_roast_variant(variant):
     match = ROAST_VARIANT_RE.match(strip_diacritics((variant or "").lower()))
     if not match:
         return None
+    if match["roast"] == "automat":
+        # Espresso for automatic machines; its label stays, because it can have its own price beside the espresso.
+        return "espresso", variant
     return match["roast"].replace("esspreso", "espresso"), variant[match.end() :].strip(" -–,/|")
 
 
@@ -879,7 +882,9 @@ def extract_shopify_variations(soup):
         # "Filter / 200g": one option per axis, in any order.
         parts = [p.strip() for p in str(variant.get("public_title") or "").split(" / ")]
         weight_g = next((w for p in parts if (w := parse_weight(p))), None)
-        label = ", ".join(p for p in parts if p and parse_weight(p) is None) or None
+        # "Filter 250g" is one option for both. Other words beside a weight ("200g bottle") only name the pack.
+        others = [p if parse_weight(p) is None else _without_weight(p) for p in parts]
+        label = ", ".join(o for p, o in zip(parts, others, strict=True) if o and (o == p or split_roast_variant(o))) or None
         price = variant.get("price")
         if not is_valid_tier(weight_g, price) or (weight_g, label) in seen:
             continue

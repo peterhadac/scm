@@ -83,7 +83,7 @@ def play(version, data, pages_dir, out):
             for r in roasters
         ]
         results = [job.result() for job in jobs]
-    kept = {r["slug"]: result["kept"] for r, result in zip(roasters, results)}
+    kept = {r["slug"]: result["kept"] for r, result in zip(roasters, results, strict=True)}
     last_known = storage.load_last_known_prices(data / "price_history.csv")
     rows = storage.build_price_history_rows(kept, today, last_known, not_news)
     out.write_text(json.dumps({
@@ -154,7 +154,8 @@ def main():
         cwd=ROOT, check=True, capture_output=True,
     ).stdout
     with tempfile.TemporaryDirectory() as tmp:
-        tarfile.open(fileobj=io.BytesIO(archive)).extractall(Path(tmp, "base"), filter="data")
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(Path(tmp, "base"), filter="data")
         sides = {"old": Path(tmp, "base"), "new": ROOT}
         runs = [
             subprocess.Popen([sys.executable, __file__, "--pages", pages, "--play", version, Path(tmp, side)])

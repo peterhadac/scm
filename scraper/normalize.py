@@ -11,7 +11,6 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import yaml
-from bs4 import BeautifulSoup
 
 COUNTRIES_PATH = Path(__file__).resolve().parent.parent / "data" / "coffee_origins.yaml"
 
@@ -525,7 +524,7 @@ def extract_upgates_variations(soup):
 
     tiers = []
     seen_tiers = set()
-    for label, price in zip(labels, prices):
+    for label, price in zip(labels, prices, strict=True):
         weight_g = parse_weight(label)
         variant = _without_weight(label)
         if not is_valid_tier(weight_g, price) or (weight_g, variant) in seen_tiers:

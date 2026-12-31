@@ -31,6 +31,7 @@ jobs:
       # logic and never launches a browser or hits the network.
       - run: uv run --directory scraper pytest
       - run: uv run --project scraper yamllint -c .yamllint .github data roasters.yaml roasters.schema.yaml other-roasters.yaml
+      - run: uv run --directory scraper ruff check
 
   site-build:
     runs-on: ubuntu-latest

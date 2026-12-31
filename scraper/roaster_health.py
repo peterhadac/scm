@@ -126,7 +126,7 @@ def apply(actions):
     """Run every action, even after one fails. Returns the number of failures."""
     failures = 0
     for action in actions:
-        if subprocess.run(["gh", *gh_args(action)]).returncode:
+        if subprocess.run(["gh", *gh_args(action)], check=False).returncode:
             failures += 1
             print(f"::error::Could not {action.kind} the issue '{action.title}'")
     return failures

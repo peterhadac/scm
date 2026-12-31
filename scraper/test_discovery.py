@@ -1,5 +1,7 @@
 """Tests for discovery.py: which links are products, pagination, retries, politeness. No network."""
 
+from pathlib import Path
+
 import pytest
 
 import discovery
@@ -710,3 +712,9 @@ async def test_other_http_errors_are_not_asked_again(slept):
     await discovery._fetch_product_pages(crawler, ["a"], discovery.Throttle())
     assert crawler.calls == ["a"]
     assert slept == []
+
+
+def test_every_fetch_goes_through_the_throttle():
+    """crawl4ai's arun_many() skips it, and returns pages in another order."""
+    files = [f for f in Path(__file__).parent.glob("*.py") if f != Path(__file__)]
+    assert [f.name for f in files if ".arun_many(" in f.read_text()] == []

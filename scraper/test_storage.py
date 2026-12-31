@@ -146,7 +146,7 @@ def test_validate_entry_rejects_bad_roast_type():
         "last_seen": "2026-07-04",
         "packaging": [{"weight_g": 250, "price": 12.5}],
     }
-    with pytest.raises(Exception):
+    with pytest.raises(jsonschema.ValidationError):
         storage.validate_entry(entry)
 
 

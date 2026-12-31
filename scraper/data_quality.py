@@ -78,7 +78,8 @@ def find_drop(rows, entries, run_date):
     now = count(entries, run_date)
     today = date.fromisoformat(run_date)
     ends = [date.fromisoformat(row["date"]) for row in rows[1:]] + [today]
-    held = [(row["read"], end - timedelta(days=1)) for row, end in zip(rows, ends)]
+    # strict=False: a roaster without history has no rows but one end.
+    held = [(row["read"], end - timedelta(days=1)) for row, end in zip(rows, ends, strict=False)]
     recent = [(read, day) for read, day in held if (today - day).days <= DROP_WINDOW_DAYS]
     high, day = max(recent, default=(0, today))
     if now["read"] < high * DROP_FRACTION and high - now["read"] >= DROP_MIN_COFFEES:

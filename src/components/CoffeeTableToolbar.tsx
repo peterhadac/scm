@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import * as React from 'react';
 import { Columns3Icon, ListFilterIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -188,7 +189,8 @@ export function CoffeeTableToolbar({
           <span
             id="result-count"
             aria-live="polite"
-            className="min-w-24 text-right text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums"
+            // Unfiltered, the line below the title already shows this number.
+            className={cn('min-w-24 text-right text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums', !anyActive && 'sr-only')}
           >
             {ready && (
               <span key={shown} className="t-soft inline-block">

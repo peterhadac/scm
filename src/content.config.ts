@@ -12,6 +12,8 @@ export const collections = {
     schema: z.object({
       title: z.string(),
       description: z.string(),
+      // The day a guide's text last changed, shown under its title.
+      updated: z.iso.date().optional(),
     }),
   }),
 };

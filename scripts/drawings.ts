@@ -27,7 +27,7 @@ for (const theme of ['light', 'dark'] as const) {
       const shot = await canvas.screenshot({ omitBackground: true });
       fs.mkdirSync('public/drawings', { recursive: true });
       const name = `${section === 'drinks' ? 'drink' : 'brew'}-${slug}-${theme}.webp`;
-      await sharp(shot).trim({ threshold: 30 }).resize({ width: 160, height: 160, fit: 'inside' }).webp({ quality: 85 }).toFile(`public/drawings/${name}`);
+      await sharp(shot).trim({ threshold: 2 }).resize({ width: 160, height: 160, fit: 'inside' }).webp({ quality: 85 }).toFile(`public/drawings/${name}`);
     });
   }
 }

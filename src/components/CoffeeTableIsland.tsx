@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CoffeeTableRow } from './CoffeeTableRow';
-import { CoffeeTableToolbar } from './CoffeeTableToolbar';
+import { CoffeeTableToolbar, markedSize } from './CoffeeTableToolbar';
 import { CompareTray, COMPARE_MAX } from './CompareTray';
 import { PriceRuler } from './PriceRuler';
 import {
@@ -110,6 +110,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   // freeze at "fresh". Starts at build time so server and client HTML match.
   const [now, setNow] = React.useState(summary.builtAt);
   const [query, setQuery] = React.useState('');
+  // Like lastFilters below: the removed chip keeps its text while it leaves.
+  const [lastQuery, setLastQuery] = React.useState('');
   const [filters, setFilters] = React.useState(NO_FILTERS);
   // This page's packs of the chosen sizes; none while no size is chosen.
   const sizedPacks = React.useMemo(() => rows.filter((r) => filters.size.includes(r.size)), [rows, filters.size]);
@@ -131,6 +133,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   );
   const [sort, setSort] = React.useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'per100g', dir: 'asc' });
   const searchRef = React.useRef<HTMLInputElement>(null);
+  const filtersRef = React.useRef<HTMLButtonElement>(null);
   const toolbarRef = React.useRef<HTMLDivElement>(null);
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const tableRef = React.useRef<HTMLTableElement>(null);
@@ -158,7 +161,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     // Without one, setting even empty filters would redraw every row.
     if (window.location.search) {
       const view = viewFromSearch(window.location.search, rows);
-      setQuery(view.query);
+      changeQuery(view.query);
       setFilters(roastLocked ? { ...view.filters, roast: [] } : view.filters);
       setLastFilters(view.filters);
       changePrices(view.floor, view.limit);
@@ -273,6 +276,11 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     if (value.length) setLastFilters((f) => ({ ...f, [key]: value }));
   }, []);
 
+  function changeQuery(text: string) {
+    setQuery(text);
+    if (text.trim()) setLastQuery(text.trim());
+  }
+
   function changePrices(floor: number | null, limit: number | null) {
     setPrices({ floor, limit });
     if (floor !== null || limit !== null) setLastPrices({ floor, limit });
@@ -282,7 +290,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     setQuery('');
     setPrices(NO_LIMITS);
     setFilters(NO_FILTERS);
-    searchRef.current?.focus();
+    // Phones have the text field in the closed sheet.
+    (isDesktop ? searchRef : filtersRef).current?.focus();
   }
 
   function toggleSort(key: SortKey) {
@@ -320,8 +329,9 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const dataStale = isDataStale(summary.lastUpdated, now);
 
   const trimmedQuery = query.trim();
-  // On desktop the filter buttons show their own value, so only the price
-  // limit, set further up, needs a chip.
+  // On desktop the text field and the filter buttons show their own value, so
+  // only the price limit, set further up, needs a chip. On phones the pack sizes
+  // above the table do too.
   const shownPrices = priced ? prices : lastPrices;
   const chips = [
     {
@@ -330,11 +340,14 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
       label: t.priceRange(shownPrices.floor === null ? null : eur(shownPrices.floor), shownPrices.limit === null ? null : eur(shownPrices.limit)),
       remove: () => setPrices(NO_LIMITS),
     },
+    ...(isDesktop
+      ? []
+      : [{ key: 'query', open: trimmedQuery !== '', label: t.quoted(trimmedQuery || lastQuery), remove: () => setQuery('') }]),
     ...(isDesktop ? [] : filterFields).map((f) => {
       const value = filters[f.key].length ? filters[f.key] : lastFilters[f.key];
       return {
         key: f.key,
-        open: filters[f.key].length > 0,
+        open: filters[f.key].length > 0 && !(f.key === 'size' && markedSize(filters.size)),
         label: `${f.label}: ${f.opts.filter((o) => value.includes(o.value)).map((o) => o.label).join(', ')}`,
         remove: () => setFilter(f.key, []),
       };
@@ -349,6 +362,9 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         : t.emptyFiltered;
   const sortColumnLabel = columns.find((c) => c.key === sort.key)?.label ?? '';
 
+  // Drawn once, for its ids: on desktop beside the title, on phones in the Filters sheet.
+  const priceRuler = <PriceRuler lang={lang} {...rulerData} {...prices} onChange={changePrices} />;
+
   return (
     <div ref={wrapRef} className="flex flex-col gap-3">
       {/* One short band: the table below is what people came for. */}
@@ -361,7 +377,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
             </svg>
           )}
         </div>
-        <PriceRuler lang={lang} {...rulerData} {...prices} onChange={changePrices} />
+        {/* The server draws the desktop version, so the CSS hides it on phones. */}
+        {isDesktop && <div className="max-lg:hidden">{priceRuler}</div>}
       </div>
 
       {/* Each "·" belongs to the item after it, so a wrapped line never
@@ -401,8 +418,10 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         lang={lang}
         toolbarRef={toolbarRef}
         searchRef={searchRef}
+        filtersRef={filtersRef}
+        priceRuler={priceRuler}
         query={query}
-        setQuery={setQuery}
+        setQuery={changeQuery}
         filterFields={filterFields}
         filters={filters}
         setFilter={setFilter}

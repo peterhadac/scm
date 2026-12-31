@@ -219,8 +219,8 @@ have no value, and never count as "Lowest price".
   has is ignored. A roaster's name links to its coffees this way (`roasterCoffeesHref()`).
 - The default sort is price per 100 g, cheapest first. Rows with no value stay at the bottom in
   both directions.
-- Applied filters show as removable chips. On desktop only the price limit does, because the filter
-  buttons show their own value. The price ruler has two handles, the least and the most to pay. The empty state names its cause and offers Clear.
+- Applied filters and the searched text show as removable chips. On desktop only the price limit does, because
+  the text field and the filter buttons show their own value; on phones a pack size marked above the table has none. The price ruler has two handles, the least and the most to pay. The empty state names its cause and offers Clear.
 - On desktop "Columns" hides columns until the page is left, and each row's "…" menu copies its link,
   filters by its roaster or origin, and reports wrong data. The menu is a plain button until first pressed.
 - Compare takes up to 3 coffees, each at the pack its row shows, with price history from
@@ -246,8 +246,13 @@ when the visual change is intentional.
 **Layout**
 - The full seven columns need about 1024px, so the switch to the compact layout is at `lg`, not `md`.
 - Below `lg`: roaster, roast type and process fold into the line under the name, and one cell stacks
-  €/100 g, price and weight. That cell's header sorts by €/100 g. Filters open in a bottom sheet, and
-  the row menu is hidden.
+  €/100 g, price and weight. That cell's header sorts by €/100 g. Below 520px the Origin column is hidden and
+  the line under the name has the country too. The row menu is hidden, and so is the breadcrumb on `/coffees/…`.
+- Below `lg` the sticky bar has the usual pack sizes (`RadioGroup`, the same `size` filter) and the Filters
+  button. Its bottom sheet holds everything: the text field first, the price ruler last. Both have ids, so they
+  are drawn once: in the sheet, or on desktop in their own place.
+- The server draws the desktop version and `isDesktop` changes it after loading. Hide with CSS too whatever
+  phones don't show, and draw what they do show in the server HTML, or the page jumps.
 - Form controls use 16px text below `lg`, or iOS zooms in on focus.
 - On short screens (the `short:` variant, up to 500px high, e.g. phones in landscape) nothing is
   sticky: the header, toolbar and column headers would cover half the screen.

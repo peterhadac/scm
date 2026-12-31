@@ -4,6 +4,11 @@ name: Autorebase open PRs
 on:
   push:
     branches: [main]
+  # scrape.yml's data commits say [skip ci], so on:push ignores them. Without this
+  # trigger, PRs waiting to merge stay behind main until the next ordinary push.
+  workflow_run:
+    workflows: ["Scrape coffee data"]
+    types: [completed]
 
 permissions:
   # Without it GitHub refuses to rebase a PR's branch.
@@ -11,11 +16,13 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: autorebase-main
+  # event_name: a failed scrape's skipped run must not replace a push's waiting run.
+  group: autorebase-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   autorebase:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

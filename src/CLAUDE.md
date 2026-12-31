@@ -44,8 +44,7 @@ Rules for the Astro site. The data, workflows and test commands are in the root
   - DropdownMenu: only the parts we use, the tick after the label, and `asChild` items keep it.
   - Button: the shape, sizes and disabled state of Shugar's Button (21st.dev).
   - Accordion: closed answers stay in the HTML, hidden by `t-accordion`.
-  - `radar.tsx`, `magic-rings.tsx` and `light-rays.tsx` (unedited) and `specular-button.tsx`
-    (adapted, a link) are from React Bits; keep their licence notes.
+  - `radar.tsx`, `magic-rings.tsx` and `light-rays.tsx` (unedited) are from React Bits; keep their licence notes.
   - `map.tsx`, `comparison-table.tsx` (both adapted from 21st.dev) and `sparkline.tsx` are not
     shadcn files.
 - **Static by default:** without a `client:*` directive a component renders to plain HTML and ships

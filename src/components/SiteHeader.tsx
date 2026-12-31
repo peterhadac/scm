@@ -194,7 +194,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
   );
 
   const langSwitch = (
-    <Button asChild variant="outline" size="sm">
+    <Button asChild variant="secondary" size="sm">
       <a className="lang-switch" href={otherLangHref} hrefLang={otherLang}>
         {labels.switchTo}
       </a>
@@ -237,7 +237,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
               href={supportHref}
               aria-label={`${labels.support} (Ko-fi) ${labels.opensNewTab}`}
               title={labels.supportUs}
-              className="gap-1.5 @max-[48rem]:px-1.5 @max-[17.5rem]:hidden"
+              className="gap-1.5 @max-[48rem]:has-[>svg]:px-1.5 @max-[17.5rem]:hidden"
             >
               <HeartIcon aria-hidden="true" />
               <span className="hidden @min-[48rem]:inline">{labels.support}</span>
@@ -245,7 +245,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
             </SupportLink>
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
-                <Button type="button" variant="outline" size="sm" className="h-10 @max-[37rem]:w-10" aria-label={labels.menu}>
+                <Button type="button" variant="secondary" size="sm" className="h-10 @max-[37rem]:w-10" aria-label={labels.menu}>
                   <MenuIcon aria-hidden="true" />
                   <span className="@max-[37rem]:hidden">{labels.menu}</span>
                 </Button>
@@ -259,7 +259,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                     <SheetDescription className="sr-only">{labels.menuDescription}</SheetDescription>
                     {langSwitch}
                     <SheetClose asChild>
-                      <Button type="button" variant="outline" size="sm" className="max-md:h-10">
+                      <Button type="button" variant="secondary" size="sm" className="max-md:h-10">
                         {labels.close}
                         <XIcon aria-hidden="true" />
                       </Button>
@@ -305,17 +305,19 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                       </div>
                     ))}
                   </nav>
-                  <Button asChild variant="outline" className="mt-8">
-                    <a href={bugHref} target="_blank" rel="noopener noreferrer">
-                      <BugIcon aria-hidden="true" />
-                      {labels.bug}
-                    </a>
-                  </Button>
-                  <SupportLink href={supportHref} className="mt-4">
-                    <HeartIcon aria-hidden="true" />
-                    {labels.supportUs}
-                    <span className="sr-only"> {labels.opensNewTab}</span>
-                  </SupportLink>
+                  <div className="mt-8 flex flex-wrap gap-2">
+                    <Button asChild variant="secondary">
+                      <a href={bugHref} target="_blank" rel="noopener noreferrer">
+                        <BugIcon aria-hidden="true" />
+                        {labels.bug}
+                      </a>
+                    </Button>
+                    <SupportLink href={supportHref}>
+                      <HeartIcon aria-hidden="true" />
+                      {labels.supportUs}
+                      <span className="sr-only"> {labels.opensNewTab}</span>
+                    </SupportLink>
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>

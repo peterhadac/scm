@@ -225,7 +225,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
   </div>
   {/* Shown by the script: without it they would do nothing. */}
   <div data-controls class="invisible mt-3 flex items-center justify-between">
-    <button type="button" data-step="-1" aria-label={T.previous} class={cn(buttonVariants({ variant: 'outline', size: 'icon' }))}>
+    <button type="button" data-step="-1" aria-label={T.previous} class={cn(buttonVariants({ variant: 'secondary', size: 'icon' }))}>
       <ChevronLeftIcon aria-hidden="true" />
     </button>
     <div class="flex items-center">
@@ -241,7 +241,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
         <PlayIcon aria-hidden="true" className="hidden group-data-[stopped]:block" />
       </button>
     </div>
-    <button type="button" data-step="1" aria-label={T.next} class={cn(buttonVariants({ variant: 'outline', size: 'icon' }))}>
+    <button type="button" data-step="1" aria-label={T.next} class={cn(buttonVariants({ variant: 'secondary', size: 'icon' }))}>
       <ChevronRightIcon aria-hidden="true" />
     </button>
   </div>

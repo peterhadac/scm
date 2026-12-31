@@ -117,7 +117,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
               <Button
                 key={cups}
                 type="button"
-                variant={i === picked ? 'default' : 'outline'}
+                variant={i === picked ? 'default' : 'secondary'}
                 aria-pressed={i === picked}
                 disabled={started}
                 className="size-12 text-lg tabular-nums"
@@ -149,7 +149,7 @@ export default function BrewTimer({ lang, times, method, servings }: {
               </Button>
             )}
             {elapsed > 0 && (
-              <Button type="button" variant="outline" className="h-auto min-h-12 max-w-full px-6 text-base whitespace-normal" onClick={reset}>
+              <Button type="button" variant="secondary" className="h-auto min-h-12 max-w-full px-6 text-base whitespace-normal" onClick={reset}>
                 <RotateCcwIcon aria-hidden="true" />
                 {t.reset}
               </Button>

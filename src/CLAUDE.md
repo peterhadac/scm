@@ -6,6 +6,9 @@ Rules for the Astro site. The data, workflows and test commands are in the root
 
 ## Binding rules
 
+`unit/conventions.spec.ts` checks what a search can find. A new rule like that goes there, named so that
+the failure says what to do instead.
+
 1. **Every UI element comes from shadcn/ui.** React is here only to run it. The custom-drawn
    exceptions are listed in `PRODUCT.md` ("Capabilities and Constraints").
 2. **Every transition comes from [transitions.dev](https://transitions.dev/library.html)**, adapted

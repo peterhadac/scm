@@ -106,7 +106,7 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   **The roaster row ("Roasters" / "Pražiarne") never shows a roaster we don't scrape, and shows only
   original logos:** the file from the roaster's own site, never recoloured, inverted, redrawn or replaced
   by the name, always on white. The one exception is Grand Roastery's white logo, shown in black (`invert`). No original logo, no place in the row. `lib/featuredRoasters.ts` lists the ones the owner
-  chose, their logos are in `public/logos/`, and one missing from `roasters.yaml` is left out. The answers repeat our guides: change both. The price signs skip probable scrape errors through `coffeesByPrice()`.
+  chose, their logos are in `public/logos/`, and one missing from `roasters.yaml` is left out. The answers repeat our guides: change both. The price signs skip probable scrape errors through `coffeesByPrice()`, and sets through `isSet()`.
 - **Drink and brew drawings:** both pages share `RecipeBuild.astro`, a three.js drawing that stays put
   and is poured by scrolling. Its script turns the scroll into one number (0 to 1) per step;
   `lib/recipeScene.ts` derives every position from those and renders only when they change. three.js
@@ -156,7 +156,7 @@ Three rows on every page. The first two are `SiteHeader.tsx`, the third is `Cate
 
 ## Coffee table
 
-`CoffeeTable.astro` is the build-time half: it picks the rows, finds the best value and translates
+`CoffeeTable.astro` is the build-time half: it picks the rows, finds the lowest price and translates
 labels. `CoffeeTableIsland.tsx` is
 the hydrated half: state, title, price ruler, column headers. It draws `CoffeeTableToolbar.tsx`
 (search, filters, chips) and `CoffeeTableRow.tsx` (one coffee, its pack options and markers). The
@@ -183,12 +183,12 @@ tested by `pnpm test:unit`.
 - Coffees the shop marks as sold out are left out of the whole site (`isListed()` in
   `lib/coffees.ts`); a pre-order has a "Pre-order" badge under its name.
 - "Decaf" shows whether or not the process is known.
-- "Best value" marks the lowest €/100 g, only on pages with 3 or more coffees.
+- "Lowest price" marks the lowest €/100 g, sets included, only on pages with 3 or more coffees.
 - Prices go through `formatEur(amount, lang)`: "€3.00" in English, "3,00 €" in Slovak.
 
 **Probable scrape errors** (one product with the same price for several weights, `priceSuspects()`)
 stay visible with a "Price unclear" badge. They have an empty `data-per100g`, sort with the rows that
-have no value, and never count as "Best value".
+have no value, and never count as "Lowest price".
 
 **Search, filters, sorting**
 - Search ignores diacritics and matches every word in the name, the roaster or the country. Each filter (roaster, origin, process, roast) takes several choices.

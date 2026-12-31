@@ -4,7 +4,7 @@
 // so it never reads as an editorial pick. The plates below are what search
 // engines, screen readers and browsers without WebGL get; the script draws the
 // post in 3D (lib/signpostScene.ts) and lays the same links over its plates.
-import { coffeesByPrice, flattenProducts, per100g, type CoffeeRow } from '../lib/coffees';
+import { coffeesByPrice, flattenProducts, isSet, per100g, type CoffeeRow } from '../lib/coffees';
 import Signpost from './Signpost.astro';
 import SignpostPole from './SignpostPole.astro';
 import { formatDate, formatEur, type Lang } from '../lib/i18n';
@@ -16,7 +16,7 @@ const { lang } = Astro.props;
 const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
 
 // Only coffees whose shop states the roast: a sign tells people which way to go.
-const coffees = coffeesByPrice().filter((r) => r.roast_type);
+const coffees = coffeesByPrice().filter((r) => r.roast_type && !isSet(r));
 const updated = flattenProducts().reduce((max, r) => (r.last_seen > max ? r.last_seen : max), '');
 
 // Same split as the category pages each plate links to.
@@ -31,13 +31,13 @@ const plates = [
 const T = {
   en: {
     heading: 'Which way?',
-    note: `Each sign shows the lowest price per 100 g in that direction. Prices last checked ${formatDate(updated, 'en').replaceAll(' ', '\u00a0')}.`,
+    note: `Each sign shows the lowest price per 100 g in that direction. We left out sets of several coffees. Prices last checked ${formatDate(updated, 'en').replaceAll(' ', '\u00a0')}.`,
     from: 'from',
     checked: `Prices checked ${formatDate(updated, 'en')}`,
   },
   sk: {
     heading: 'Ktorým smerom?',
-    note: `Každá tabuľa ukazuje najnižšiu cenu za 100 g v danom smere. Ceny naposledy overené ${formatDate(updated, 'sk').replaceAll(' ', '\u00a0')}.`,
+    note: `Každá tabuľa ukazuje najnižšiu cenu za 100 g v danom smere. Sady viacerých káv sme vynechali. Ceny naposledy overené ${formatDate(updated, 'sk').replaceAll(' ', '\u00a0')}.`,
     from: 'od',
     checked: `Ceny overené ${formatDate(updated, 'sk')}`,
   },

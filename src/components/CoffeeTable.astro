@@ -1,6 +1,6 @@
 ---
 // The coffee table (the product). Build-time half: selects this page's rows,
-// computes the summary and the "Best value" rows, localizes labels, and hands
+// computes the summary and the "Lowest price" rows, localizes labels, and hands
 // plain data to the hydrated shadcn island (CoffeeTableIsland.tsx), which
 // owns search, filters, sorting and rendering.
 import {
@@ -47,10 +47,10 @@ const coffees = selectCoffees(flattenProducts(), { roastType, origin, blend, dec
 
 const lastUpdated = coffees.reduce((max, c) => (c.last_seen && c.last_seen > max ? c.last_seen : max), '');
 
-// Such tiers still show, but never count as "best value".
+// Such tiers still show, but never count as "Lowest price".
 const isSuspect = priceSuspects(flattenProducts());
 
-// Lowest €/100g gets the "Best value" label. Suppressed below 3 coffees: best
+// Lowest €/100g gets the "Lowest price" label. Suppressed below 3 coffees: best
 // out of one or two isn't a comparison.
 const MIN_COFFEES_FOR_BEST_VALUE = 3;
 const coffeeCount = new Set(coffees.map((c) => c.url)).size;

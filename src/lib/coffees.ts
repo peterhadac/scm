@@ -167,6 +167,15 @@ export const per100g = (row: CoffeeRow) => (row.price / row.weight_g) * 100;
 // when they sell those, so a coffee whose roast type isn't stated counts as a bag.
 export const isBag = (row: CoffeeRow) => row.roast_type !== 'nespresso' && row.roast_type !== 'drip-bag';
 
+// Several coffees sold together: "SET Výberových káv", "Spoznaj 5 káv na zalievanú".
+export const isSet = (c: CoffeeRow) => /(^|\s)(set|sada|balíče?k|krabička|(tasting|four|six) pack)(\s|$)|\d+ káv[ay]?(\s|$)|^\d+ ?x.* kávy(\s|$)/i.test(c.name);
+
+// The first item of each kind: of coffees sorted by price, the cheapest of each roaster.
+export const firstPer = <T>(items: T[], key: (item: T) => string) => {
+  const seen = new Set<string>();
+  return items.filter((item) => !seen.has(key(item)) && seen.add(key(item)));
+};
+
 // Which coffees a page shows; every field left out means "any".
 export interface CoffeeSelection {
   roastType?: RoastType;

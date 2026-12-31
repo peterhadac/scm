@@ -2,7 +2,7 @@
 // catalogue knows, prices and counts. We have no ratings, so no post claims a "best".
 import fs from 'node:fs';
 import { load } from 'js-yaml';
-import { coffeesByPrice, flattenProducts, isBag, per100g, type CoffeeRow } from './coffees';
+import { coffeesByPrice, firstPer, flattenProducts, isBag, isSet, per100g, type CoffeeRow } from './coffees';
 import { daysSince } from './coffeeTable';
 import { formatDate, formatEur, localizedOrigin, type Lang } from './i18n';
 import { loadPriceHistory, seriesFor } from './priceHistory';
@@ -51,11 +51,6 @@ const median = (sorted: number[]) => {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
 
-const firstPer = <T>(items: T[], key: (item: T) => string) => {
-  const seen = new Set<string>();
-  return items.filter((item) => !seen.has(key(item)) && seen.add(key(item)));
-};
-
 // Before this day the shops were read by an AI that missed most coffees, and then not at all for
 // months: a difference across it is ours, not the market's.
 const COMPARABLE_FROM = '2026-12-29';
@@ -88,9 +83,6 @@ const trend = (change: number, format: (n: number) => string) => {
   const size = format(Math.abs(change));
   return size === format(0) ? '=' : `${change > 0 ? '▲' : '▼'} ${size}`;
 };
-
-// Several coffees sold together: "SET Výberových káv", "Spoznaj 5 káv na zalievanú".
-const isSet = (c: CoffeeRow) => /(^|\s)(set|sada|balíče?k|krabička|(tasting|four|six) pack)(\s|$)|\d+ káv[ay]?(\s|$)|^\d+ ?x.* kávy(\s|$)/i.test(c.name);
 
 // Shops sell some blends for filter too that are made for espresso or milk: "CAPPUCCINO BLEND", or
 // "65/35" for arabica and robusta ("17/18" is a bean size). The data doesn't hold the robusta, so only

@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import {
   coffeesByPrice,
+  firstPer,
   flattenProducts,
   isBag,
+  isSet,
   per100g,
   priceSuspects,
   safeUrl,
@@ -121,6 +123,18 @@ test('a coffee without a stated roast is listed, but never as filter or espresso
     expect(selectCoffees(all, { roastType })).not.toContain(listed);
   }
   expect([null, 'espresso', 'nespresso', 'drip-bag'].map((roast_type) => isBag(row({ roast_type } as Partial<CoffeeRow>)))).toEqual([true, true, false, false]);
+});
+
+for (const name of ['Set praženej kávy', 'Office blend 15 x 1kg | Set praženej kávy', 'Spoznaj 5 káv na zalievanú']) {
+  test(`isSet knows ${name}`, () => expect(isSet(row({ name }))).toBe(true));
+}
+
+for (const name of ['Kenya AA', 'Sunset Blend', 'Colombia Setenta']) {
+  test(`isSet leaves ${name} alone`, () => expect(isSet(row({ name }))).toBe(false));
+}
+
+test('firstPer keeps the first item of each kind, in order', () => {
+  expect(firstPer(['a1', 'a2', 'b1', 'a3', 'c1'], (s) => s[0])).toEqual(['a1', 'b1', 'c1']);
 });
 
 test('priceSuspects flags one price for several weights of the same coffee', () => {

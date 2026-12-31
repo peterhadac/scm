@@ -21,8 +21,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource-variable/sofia-sans-extra-condensed':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -578,8 +578,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/sofia-sans-extra-condensed@5.3.1':
-    resolution: {integrity: sha512-+JhyCYCVBTiDXlJFJtPqPlYyGkPWoSfdhKoJn0gHbVdDLvnBlIbbZ8ub2VscyFbbIjjpPmw6iS2oSsBQQTfKxQ==}
+  '@fontsource-variable/sofia-sans-extra-condensed@6.0.0':
+    resolution: {integrity: sha512-y7pVt2T6WY1rlInl36y84j6AJqLE3q5SBMgb4PfnHIqnYDcvt7HNd7Z0qTFOV9CZSkIbejv10cBqhgcZC0B+DQ==}
 
   '@fontsource-variable/sofia-sans@6.0.0':
     resolution: {integrity: sha512-7kKGeGHo5G6UldDBR0lgQ1DQKLRevh4ZfyMJetU85D+COhSg/ioyD6cNLg32lnohe5VHugK1Ib9+OQRsAskJGw==}
@@ -3746,7 +3746,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/sofia-sans-extra-condensed@5.3.1': {}
+  '@fontsource-variable/sofia-sans-extra-condensed@6.0.0': {}
 
   '@fontsource-variable/sofia-sans@6.0.0': {}
 

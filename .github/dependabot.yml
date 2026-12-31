@@ -13,7 +13,7 @@ updates:
       actions:
         patterns: ["*"]
 
-  # Site: astro / starlight / theme (pnpm-lock.yaml at repo root).
+  # Site (pnpm-lock.yaml at the repo root).
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -23,7 +23,7 @@ updates:
       npm-minor-patch:
         update-types: [minor, patch]
 
-  # Scraper: crawl4ai / openai / bs4 etc. (uv-managed pyproject + uv.lock).
+  # Scraper (uv-managed pyproject + uv.lock).
   # Must be the uv ecosystem: pip bumps pyproject.toml but leaves uv.lock
   # behind, which then fails CI's `uv sync --locked` (seen on #290).
   - package-ecosystem: uv

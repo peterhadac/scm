@@ -35,7 +35,7 @@ NEXT_LINK_TEXTS = ("next", "ďalšia", "dalsia", "ďalej", "další", "nasleduj�
 
 # Politeness delay (issue #27) between consecutive fetches to the same
 # roaster's domain — these are mostly small shops on shared hosting, and a
-# weekly burst of back-to-back requests (listing pagination, roast-type
+# daily burst of back-to-back requests (listing pagination, roast-type
 # hint pages, every product page, one after another) is impolite and risks
 # IP-blocking. Cheap insurance now that cross-roaster concurrency (see
 # CROSS_ROASTER_CONCURRENCY) means the total wall-clock cost of throttling

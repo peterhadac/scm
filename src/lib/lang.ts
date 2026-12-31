@@ -1,5 +1,5 @@
-// Lang detection for pages rendered outside Starlight (issue #121). Every
-// page has a 1:1 /sk/ mirror at the same path suffix, so the URL prefix
+// Reads a page's language from its address and rewrites paths between the
+// languages. Every page has a 1:1 /sk/ mirror at the same path suffix, so the URL prefix
 // alone is enough — no routing integration needed.
 import type { Lang } from './i18n';
 

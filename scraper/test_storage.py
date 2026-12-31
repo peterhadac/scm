@@ -342,7 +342,7 @@ def test_price_history_unmigrated_header_silently_drops_variant_not_crashes(tmp_
 def test_append_price_history_no_rows_is_a_no_op(tmp_path):
     path = tmp_path / "price_history.csv"
     storage.append_price_history([], path)
-    assert not path.exists()  # a no-change week must not create/touch the file
+    assert not path.exists()  # a run without changes must not create/touch the file
 
 
 def test_load_last_known_prices_skips_malformed_rows(tmp_path):

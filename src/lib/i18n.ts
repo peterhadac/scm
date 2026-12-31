@@ -1,8 +1,6 @@
 // EN/SK translation tables for the coffee table UI chrome and the
-// controlled-vocabulary data fields (origin/process/roast_type). Starlight's
-// own chrome (search, nav, pagination, 404...) ships a complete `sk`
-// translation already (see node_modules/@astrojs/starlight/translations/sk.json)
-// and needs nothing here. Scraped proper nouns (coffee `name`, `roaster`) are
+// controlled-vocabulary data fields (origin/process/roast_type), and the
+// formatting of prices and dates in each language. Scraped proper nouns (coffee `name`, `roaster`) are
 // never translated — they link out to the roaster's own untranslated page.
 import type { ScrapeStatus } from './mapData';
 

@@ -91,13 +91,13 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
 
 ## Evidence on Hand
 
-- Live dataset: 31 tracked roasters, ~200 in-stock (`ok`) products as of 2026-12-24
-  (`data/products.yaml`, `roasters.yaml`).
+- Live dataset: the coffees in `data/products.yaml` and the roasters in `roasters.yaml`. Today's
+  numbers are in `/api/stats.json`.
 - Price time series: `data/price_history.csv`.
 - Per-roaster scrape health: `data/scrape_status.yaml`.
 - Public outputs: `coffees.json`, `digest.xml`, `api/stats.json`, and the agent skill.
 - Brand assets: `public/logo-mark.svg`, `public/favicon.svg`, `logo-mark-512/1024.png`,
-  `src/components/LogoIcon.astro`.
+  `src/components/LogoIcon.tsx`.
 - Absent; do not fabricate: user testimonials, roaster endorsements or partnerships,
   press coverage, traffic figures, and tasting notes or reviews written by the site.
 

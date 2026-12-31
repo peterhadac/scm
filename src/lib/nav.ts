@@ -1,8 +1,7 @@
 import type { Lang } from './i18n';
 
-// Nav data mirroring the Starlight sidebar in astro.config.mjs (issue #121).
-// Kept here so both the old Starlight sidebar and the new Layout.astro nav
-// can eventually read from one source; for now only Layout.astro uses it.
+// The site's pages in menu order, in both languages. The header menu, category
+// tabs, breadcrumbs, footer, knowledge base and llms.txt all read them from here.
 export interface NavLink {
   en: string;
   sk: string;

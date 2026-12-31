@@ -47,8 +47,9 @@ transitions come from the recipes in `src/styles/transitions.css`.
   performance and SEO warn below 0.90. Do not claim a budget that is not configured there.
 - After source edits, let the Claude hook run `pnpm typecheck`. For table presentation or behavior,
   run `pnpm build && pnpm test:e2e`.
-- Before completing any UI change, use the Playwright MCP with `pnpm dev` at
-  `http://localhost:4321/scm/coffees/`. Visually inspect screenshots at 375 px and 1440 px and
+- Before completing any UI change, run `pnpm dev` and use the Playwright MCP to open `/coffees/` at
+  the address it prints. Don't assume port 4321: another checkout may hold it, and Astro then takes
+  the next one. Visually inspect screenshots at 375 px and 1440 px and
   exercise filter and sort interactions.
 - Keep `e2e/coffee-table-visual.spec.ts` snapshots for the desktop default, active filter, empty
   search, and mobile viewport states. Refresh baselines only for intentional visual changes.

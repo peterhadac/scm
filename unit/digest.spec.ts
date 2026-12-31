@@ -116,6 +116,24 @@ test('a roast first read after the other was corrected has not changed its price
   expect([d.newCoffees, d.drops, d.rises]).toEqual([[], [], []]);
 });
 
+test('a corrected coffee that is later sold in one roast still reports its price changes', () => {
+  const d = withFiles(
+    {
+      ...catalogue([...['a', 'b', 'c'].map((url) => product({ url })), product({ url: 'joined', roast_type: 'filter', packaging: [{ weight_g: 500, price: 25 }] })]),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type,correction',
+        ...['a', 'b', 'c'].map((url) => `2026-02-01,goriffee,${url},250,10,K,,,`),
+        '2026-01-01,goriffee,joined,500,11.5,K,,,',
+        '2026-02-01,goriffee,joined,500,21.9,K,,filter,1',
+        '2026-02-10,goriffee,joined,500,21.9,K,,,',
+        '2026-03-05,goriffee,joined,500,25,K,,,',
+      ].join('\n'),
+    },
+    () => buildDigest(NOW),
+  );
+  expect(summary(d.rises)).toEqual([['joined', 21.9, 25, '2026-03-05']]);
+});
+
 test('without any history there is nothing to report', () => {
   const d = withFiles(catalogue([product()]), () => buildDigest(NOW));
   expect(d).toMatchObject({ hasHistory: false, isBaseline: false, newCoffees: [], drops: [], rises: [] });

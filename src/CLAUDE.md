@@ -102,7 +102,7 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   only when a price moved; the pictures in `public/carousel/` are drawn by `pnpm carousel` from the three.js
   scenes in `scripts/carousel.html`), `RoasterWall.astro`, the price signs, `HomeGuides.astro`, `HomeFaq.tsx`.
   `PriceSigns.astro` is plain plates until you scroll near; then `lib/signpostScene.ts` (three.js) draws the
-  hiking post, and the same links lie over its plates as clear panes.
+  hiking post before Kriváň and Veľký Choč (outlines traced from photos, `PEAKS`), and the same links lie over its plates as clear panes.
   **The roaster row ("Roasters" / "Pražiarne") never shows a roaster we don't scrape, and shows only
   original logos:** the file from the roaster's own site, never recoloured, inverted, redrawn or replaced
   by the name, always on white. The one exception is Grand Roastery's white logo, shown in black (`invert`). No original logo, no place in the row. `lib/featuredRoasters.ts` lists the ones the owner

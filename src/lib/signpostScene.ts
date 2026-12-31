@@ -1,7 +1,7 @@
 // The homepage's crossroads in 3D: a Slovak hiking post with one plate per
 // kind of coffee. PriceSigns.astro turns it with the scroll and the pointer,
 // and lays its links over the plates, whose places on screen `render` returns.
-// Units: the post is 6 high and stands on y = 0, at x = z = 0.
+// Units: the post is 6 high (more on a narrow screen) and stands on y = 0, at x = z = 0.
 import * as THREE from 'three';
 
 export interface Plate {
@@ -25,6 +25,42 @@ const THICK = 0.07;
 const TIP = 0.42;
 const HEIGHT = 6.7;
 const FOV = 26;
+
+// The two mountains every Slovak knows by outline, traced from photos: [x, y]
+// from the summit. Kriváň from the south, Veľký Choč from Dolný Kubín.
+// `wide` and `tall` are the summit and the size, where it shows at the post's own depth:
+// beside the plates, or below them.
+type Outline = [x: number, y: number][];
+const PEAKS: { z: number; mix: number; wide: number[]; tall: number[]; outline: Outline; light: { white: number; outline: Outline }[] }[] = [
+  {
+    // Kriváň: the bent tip, snow down to the dwarf pines, its right face in the sun.
+    z: -9,
+    mix: 0.52,
+    wide: [-4.3, 5.7, 1.5],
+    tall: [-1.3, 3.1, 0.95],
+    outline: [[-9, -5], [-4.2, -1.5], [-3.2, -1.05], [-2.4, -0.85], [-2.1, -0.73], [-1.8, -0.79], [-1.45, -0.79], [-1.35, -0.88], [-1.22, -0.77], [-0.9, -0.75], [-0.8, -0.64], [-0.55, -0.59], [-0.35, -0.37], [-0.2, -0.29], [-0.08, -0.06], [0, 0], [0.22, -0.12], [0.6, -0.29], [1.05, -0.39], [1.6, -0.61], [1.95, -0.85], [2.02, -0.75], [2.3, -0.76], [2.75, -0.88], [4.2, -1.7], [9, -5]],
+    light: [
+      { white: 0.3, outline: [[-2.4, -0.85], [-2.1, -0.73], [-1.8, -0.79], [-1.45, -0.79], [-1.35, -0.88], [-1.22, -0.77], [-0.9, -0.75], [-0.8, -0.64], [-0.55, -0.59], [-0.35, -0.37], [-0.2, -0.29], [-0.08, -0.06], [0, 0], [0.12, -0.35], [0.32, -0.62], [0.3, -0.95], [0.05, -1.15], [-0.12, -0.92], [-0.3, -1.3], [-0.5, -1.05], [-0.72, -1.42], [-0.95, -1.12], [-1.2, -1.4], [-1.45, -1.12], [-1.75, -1.35], [-2.05, -1.05]] },
+      { white: 0.72, outline: [[0, 0], [0.22, -0.12], [0.6, -0.29], [1.05, -0.39], [1.6, -0.61], [1.95, -0.85], [2.02, -0.75], [2.3, -0.76], [2.75, -0.88], [2.4, -1.12], [2.1, -1.05], [1.85, -1.3], [1.5, -1.08], [1.25, -1.36], [1, -1.1], [0.75, -1.34], [0.55, -1.05], [0.3, -0.95], [0.32, -0.62], [0.12, -0.35]] },
+      // The gullies above the pines on the shaded side.
+      { white: 0.72, outline: [[-0.08, -0.06], [-0.2, -0.29], [-0.35, -0.37], [-0.55, -0.72], [-0.3, -0.6], [-0.18, -0.75], [-0.1, -0.4]] },
+      { white: 0.72, outline: [[-0.8, -0.64], [-0.9, -0.75], [-1.22, -0.77], [-1.4, -1.02], [-1.1, -0.92], [-0.95, -1.05], [-0.82, -0.85]] },
+    ],
+  },
+  {
+    // Veľký Choč: steep and rocky on the left, a long wooded back on the right.
+    z: -8,
+    mix: 0.68,
+    wide: [4.75, 4.7, 1.2],
+    tall: [1.35, 2.4, 0.75],
+    outline: [[-9, -5], [-4, -1.9], [-2.5, -1.15], [-1.9, -1.05], [-1.35, -0.8], [-0.95, -0.45], [-0.5, -0.15], [-0.42, -0.08], [-0.33, -0.13], [-0.05, 0], [0.25, -0.03], [0.7, -0.15], [1.25, -0.33], [1.85, -0.48], [2.48, -0.67], [4, -1.2], [9, -5]],
+    light: [
+      { white: 0.5, outline: [[-0.95, -0.45], [-0.5, -0.15], [-0.42, -0.08], [-0.33, -0.13], [-0.05, 0], [0.25, -0.03], [0.1, -0.14], [0.16, -0.28], [-0.06, -0.2], [-0.12, -0.42], [-0.3, -0.28], [-0.42, -0.52], [-0.55, -0.36], [-0.75, -0.58]] },
+    ],
+  },
+];
+// How much higher the plates hang when the peaks go below them.
+const LIFT = 1.7;
 
 // Always the same "random" numbers, so the drawing is the same on every visit.
 function seeded(seed: number) {
@@ -86,7 +122,7 @@ export async function createSignpostScene(canvas: HTMLCanvasElement, plates: Pla
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.0006;
-  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 7, bottom: -4 });
+  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 9, bottom: -4 });
   scene.add(sky, sun);
 
   const post = new THREE.Group();
@@ -103,9 +139,11 @@ export async function createSignpostScene(canvas: HTMLCanvasElement, plates: Pla
   // The post: a galvanised tube with a cap.
   const steel = new THREE.MeshStandardMaterial({ color: '#a9b3ae', roughness: 0.45, metalness: 0.35 });
   const bolt = new THREE.MeshStandardMaterial({ color: '#7d8883', roughness: 0.4, metalness: 0.5 });
-  add(post, new THREE.CylinderGeometry(0.11, 0.11, 6.1, 32), steel, 0, 2.95);
-  add(post, new THREE.SphereGeometry(0.135, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), bolt, 0, 6);
-  add(post, new THREE.CylinderGeometry(0.135, 0.135, 0.07, 32), bolt, 0, 5.98);
+  const top = new THREE.Group();
+  post.add(top);
+  add(top, new THREE.CylinderGeometry(0.11, 0.11, 6.1 + LIFT, 32), steel, 0, 2.95 - LIFT / 2);
+  add(top, new THREE.SphereGeometry(0.135, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), bolt, 0, 6);
+  add(top, new THREE.CylinderGeometry(0.135, 0.135, 0.07, 32), bolt, 0, 5.98);
 
   // The ground: a low mound with stones, spruces to both sides.
   const random = seeded(7);
@@ -143,21 +181,23 @@ export async function createSignpostScene(canvas: HTMLCanvasElement, plates: Pla
   }
 
   // Mountains behind, flat like cut paper, fading into the page.
-  const hills = [
-    { z: -9, at: [0.5, 1.5, 1.1, 2.5, 1.9, 3.5, 2.7, 4.1, 3.0, 3.6, 2.1, 2.7, 1.5, 1.9, 0.8], mix: 0.22 },
-    { z: -6, at: [1.0, 0.6, 1.5, 1.0, 1.9, 1.3, 0.8, 1.1, 0.7, 1.6, 1.2, 2.2, 1.4, 1.7, 0.9], mix: 0.4 },
-  ].map(({ z, at, mix }) => {
-    const width = 24;
-    const shape = new THREE.Shape([
-      new THREE.Vector2(-width / 2, -4),
-      ...at.map((y, i) => new THREE.Vector2((i / (at.length - 1) - 0.5) * width, y)),
-      new THREE.Vector2(width / 2, -4),
-    ]);
+  const papers: { material: THREE.MeshBasicMaterial; mix: number; white: number }[] = [];
+  function cut(parent: THREE.Object3D, outline: Outline, mix: number, white: number, z: number) {
     const material = new THREE.MeshBasicMaterial();
-    const mesh = add(land, new THREE.ShapeGeometry(shape), material, 0, 0, z);
+    const mesh = add(parent, new THREE.ShapeGeometry(new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)))), material, 0, 0, z);
     mesh.castShadow = mesh.receiveShadow = false;
-    return { material, mix };
+    papers.push({ material, mix, white });
+  }
+  const peaks = PEAKS.map((peak) => {
+    const group = new THREE.Group();
+    land.add(group);
+    cut(group, peak.outline, peak.mix, 0, 0);
+    peak.light.forEach(({ outline, white }, i) => cut(group, outline, peak.mix, white, 0.03 * (i + 1)));
+    return { ...peak, group };
   });
+  // The foothills they stand on.
+  const foothills = [0.2, 0.5, 0.1, 0.4, 0, 0.3, -0.1, 0.2, -0.1, 0.3, 0, 0.5, 0.2, 0.6, 0.3];
+  cut(land, [[-12, -4], ...foothills.map((y, i): [number, number] => [(i / (foothills.length - 1) - 0.5) * 24, y]), [12, -4]], 0.85, 0, -6);
 
   // The plates, longer and off-centre where there is room.
   const signs: { group: THREE.Group; corners: THREE.Vector3[]; out: number }[] = [];
@@ -170,7 +210,7 @@ export async function createSignpostScene(canvas: HTMLCanvasElement, plates: Pla
         o.geometry.dispose();
         for (const m of [o.material].flat()) if (m.map) (m.map.dispose(), m.dispose());
       });
-      post.remove(group);
+      top.remove(group);
     }
     signs.length = 0;
     const L = narrow ? 4.15 : 5;
@@ -215,7 +255,7 @@ export async function createSignpostScene(canvas: HTMLCanvasElement, plates: Pla
       // Nobody hangs them quite straight.
       group.rotation.y = [0.1, -0.12, 0.06, -0.08][i % 4];
       group.rotation.z = [0.006, -0.008, -0.005, 0.007][i % 4];
-      post.add(group);
+      top.add(group);
       const z = 0.13 + THICK;
       signs.push({ group, out: 0, corners: [from, to].flatMap((x) => [-H / 2, H / 2].map((y) => new THREE.Vector3(x, y, z))) });
     });
@@ -233,6 +273,7 @@ export async function createSignpostScene(canvas: HTMLCanvasElement, plates: Pla
 
   const paper = new THREE.Color();
   const haze = new THREE.Color('#6d9181');
+  const snow = new THREE.Color('#ffffff');
   // Draws one frame. `turn` is the post's in radians; `lit` the plate under the
   // pointer or the keyboard. Says where the plates are, and whether one still moves.
   return function render(turn: number, lit: number, still: boolean): { boxes: Box[]; moving: boolean } {
@@ -248,15 +289,28 @@ export async function createSignpostScene(canvas: HTMLCanvasElement, plates: Pla
       hang();
     }
     paper.set(getComputedStyle(canvas).getPropertyValue('--background'));
-    for (const { material, mix } of hills) material.color.lerpColors(paper, haze, mix);
+    // On a light page full white would melt into the sky.
+    const bright = paper.g > 0.5 ? 0.5 : 1;
+    for (const { material, mix, white } of papers) material.color.lerpColors(paper, haze, mix).lerp(snow, white * bright);
 
     // Everything fits, also on a narrow phone.
     const aspect = width / height;
-    const tall = Math.max(HEIGHT, (narrow ? 4.75 : 7.6) / aspect);
+    // Too narrow for the peaks beside the plates: they go below.
+    const lift = aspect < 1.5 ? LIFT : 0;
+    const tall = Math.max(HEIGHT + lift, (narrow ? 4.75 : 7.6) / aspect);
+    const eye = 2.9 + lift / 2;
+    const away = tall / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     camera.aspect = aspect;
-    camera.position.set(0, 2.9, tall / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
-    camera.lookAt(0, 2.98, 0);
+    camera.position.set(0, eye, away);
+    camera.lookAt(0, eye + 0.08, 0);
     camera.updateProjectionMatrix();
+    top.position.y = lift;
+    for (const { group, z, wide, tall: below } of peaks) {
+      const [x, y, size] = lift ? below : wide;
+      const far = (away - z) / away;
+      group.position.set(x * far, eye + (y - eye) * far, z);
+      group.scale.set(size * far, size * far, 1);
+    }
     post.rotation.y = turn;
     // The land turns less, which gives the picture its depth.
     land.rotation.y = turn * 0.25;

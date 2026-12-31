@@ -48,10 +48,10 @@ const T = {
   <h2 id="signs-heading" class="m-0">{T.heading}</h2>
   <p class="mt-2 mb-6 max-w-[60ch] text-pretty text-muted-foreground">{T.note}</p>
   {/* As tall before the drawing as with it, so nothing jumps. */}
-  <div data-signs data-place={JSON.stringify(['Slovak Coffee Map', T.checked])} class="signs relative -mx-4 min-h-[34rem] max-w-4xl sm:mx-auto sm:min-h-[36rem]">
+  <div data-signs data-place={JSON.stringify(['Slovak Coffee Map', T.checked])} class="signs relative -mx-4 min-h-[43rem] sm:mx-0 lg:min-h-[36rem]">
     <canvas aria-hidden="true" class="absolute inset-0 hidden size-full"></canvas>
     {/* Plates alternate sides of the pole, as on a real crossroads. */}
-    <SignpostPole class="px-4 pt-6 pb-16 sm:px-0">
+    <SignpostPole class="mx-auto max-w-4xl px-4 pt-6 pb-16 sm:px-0">
       <ul class="m-0 flex list-none flex-col gap-3 p-0">
         {
           plates.map((p, i) => (
@@ -91,7 +91,7 @@ const T = {
   }
   @media (min-width: 40rem) {
     .signs[data-drawn] canvas {
-      --fade: 14%;
+      --fade: 8%;
     }
   }
   .signs[data-drawn] > div {

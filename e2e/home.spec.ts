@@ -41,42 +41,56 @@ test('the carousel changes slides by itself until told to stop', async ({ page }
   await expect(carousel.locator('[role="group"]:not([inert]) :is(h1, h2)')).toHaveText(['A V60 recipe for your coffee']);
 });
 
-// The slide in view, once it has stopped and its background can draw.
-async function arrive(page: Page, button: string) {
-  const carousel = page.getByRole('region', { name: 'What you can do here' });
-  // Typed letters over the picture would pass for motion of the background.
-  await page.addStyleTag({ content: '.t-type { visibility: hidden; }' });
-  await carousel.getByRole('button', { name: button }).click();
-  // By its place: just after the click the first slide is still the one in view.
-  const slides = carousel.locator('[role="group"]');
-  const slide = button === 'Previous slide' ? slides.last() : slides.nth(Number(button.slice(-1)) - 1);
-  await expect(slide).toHaveAttribute('data-motion', 'go');
-  await expect(slide.locator('astro-island:not([ssr]) canvas')).toBeVisible();
-  await page.mouse.move(0, 0);
-  const picture = async () => (await slide.locator('canvas').screenshot()).toString('base64');
-  const moves = async () => {
-    const before = await picture();
-    await page.waitForTimeout(300);
-    return (await picture()) !== before;
+// How many different pictures the background of a slide has drawn so far. The page
+// counts them itself: on a slow machine a motion is over before a test can look twice.
+async function watchDrawings(page: Page) {
+  await page.addInitScript(() => {
+    const draw = WebGL2RenderingContext.prototype.drawArrays;
+    WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+      draw.apply(this, args);
+      if (this.getParameter(this.FRAMEBUFFER_BINDING)) return;
+      const { width, height } = this.canvas;
+      const pixels = new Uint8Array(width * height * 4);
+      this.readPixels(0, 0, width, height, this.RGBA, this.UNSIGNED_BYTE, pixels);
+      let hash = 0;
+      for (let i = 0; i < pixels.length; i += 7) hash = (hash * 31 + pixels[i]) | 0;
+      const canvas = this.canvas as HTMLCanvasElement & { drawn?: Set<number> };
+      (canvas.drawn ??= new Set()).add(hash);
+    };
+  });
+  await page.goto('/');
+  const slides = page.locator('[data-carousel] [role="group"]');
+  return async (button: string) => {
+    await page.getByRole('button', { name: button }).click();
+    const slide = button === 'Previous slide' ? slides.last() : slides.nth(Number(button.slice(-1)) - 1);
+    await expect(slide).toHaveAttribute('data-motion', 'go', { timeout: 15_000 });
+    await page.mouse.move(0, 0);
+    const canvas = slide.locator('astro-island:not([ssr]) canvas');
+    return () => canvas.evaluate((el: HTMLCanvasElement & { drawn?: Set<number> }) => el.drawn?.size ?? 0);
   };
-  return { carousel, moves };
 }
 
 // The AI slide is the last, one step back from the first; the week's isn't there every week.
 for (const [name, button] of [['radar', 'Go to slide 2'], ['rings', 'Go to slide 3'], ['stars', 'Previous slide']]) {
   test(`the ${name} on a slide move when it comes, then rest`, async ({ page }) => {
-    await page.goto('/');
-    const { moves } = await arrive(page, button);
-    expect(await moves()).toBe(true);
-    await expect.poll(moves, { timeout: 15_000 }).toBe(false);
+    const pictures = await (await watchDrawings(page))(button);
+    // Standing still it draws 2 at most: before and after it gets its size.
+    await expect.poll(pictures, { timeout: 15_000 }).toBeGreaterThan(4);
+    await expect.poll(async () => {
+      const before = await pictures();
+      await page.waitForTimeout(1000);
+      return (await pictures()) - before;
+    }, { timeout: 20_000 }).toBe(0);
   });
 }
 
 test('the pause button stops the radar', async ({ page }) => {
-  await page.goto('/');
+  const goTo = await watchDrawings(page);
   await page.getByRole('button', { name: 'Stop changing slides' }).click();
-  const { moves } = await arrive(page, 'Go to slide 2');
-  expect(await moves()).toBe(false);
+  const pictures = await goTo('Go to slide 2');
+  await expect.poll(pictures).toBeGreaterThan(0);
+  await page.waitForTimeout(1500);
+  expect(await pictures()).toBeLessThanOrEqual(2);
 });
 
 test('the question to the AI is typed once, and only when its slide is reached', async ({ page }) => {

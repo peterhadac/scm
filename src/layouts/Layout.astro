@@ -144,7 +144,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
           if (window.goatcounter && window.goatcounter.count) {
             window.goatcounter.count({
               path: 'out:' + url.host + url.pathname,
-              title: (a.textContent || '').trim().slice(0, 100),
+              title: (a.textContent.trim() || a.title).slice(0, 100),
               // GoatCounter doesn't record the page of an event, so the referrer says where the click was.
               referrer: 'scm ' + SECTION + (place ? ' ' + place.dataset.place : ''),
               event: true,

@@ -44,8 +44,13 @@ test('the carousel changes slides by itself until told to stop', async ({ page }
 // The slide in view, once it has stopped and its background can draw.
 async function arrive(page: Page, button: string) {
   const carousel = page.getByRole('region', { name: 'What you can do here' });
+  // Typed letters over the picture would pass for motion of the background.
+  await page.addStyleTag({ content: '.t-type { visibility: hidden; }' });
   await carousel.getByRole('button', { name: button }).click();
-  const slide = carousel.locator('[role="group"][data-motion="go"]:not([inert])');
+  // By its place: just after the click the first slide is still the one in view.
+  const slides = carousel.locator('[role="group"]');
+  const slide = button === 'Previous slide' ? slides.last() : slides.nth(Number(button.slice(-1)) - 1);
+  await expect(slide).toHaveAttribute('data-motion', 'go');
   await expect(slide.locator('astro-island:not([ssr]) canvas')).toBeVisible();
   await page.mouse.move(0, 0);
   const picture = async () => (await slide.locator('canvas').screenshot()).toString('base64');
@@ -61,7 +66,6 @@ async function arrive(page: Page, button: string) {
 for (const [name, button] of [['radar', 'Go to slide 2'], ['rings', 'Go to slide 3'], ['stars', 'Previous slide']]) {
   test(`the ${name} on a slide move when it comes, then rest`, async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Go to slide 2' }).waitFor();
     const { moves } = await arrive(page, button);
     expect(await moves()).toBe(true);
     await expect.poll(moves, { timeout: 15_000 }).toBe(false);

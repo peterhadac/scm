@@ -170,7 +170,7 @@ export const isBag = (row: CoffeeRow) => row.roast_type !== 'nespresso' && row.r
 // Several coffees sold together: "SET Výberových káv", "Spoznaj 5 káv na zalievanú". Several packs of one
 // coffee ("Brazília 4x1kg", "City Blend 5+1") aren't a set, and "Mix" or "Duo" alone can name a blend.
 const SET_NAMES = [
-  /(^|\s)(set|sada|balík|balíče?k|krabička|bundle|(tasting|four|six) pack)(\s|$)/i,
+  /(^|\s)(set|sada|degustačný balík|balíče?k|krabička|bundle|(tasting|four|six) pack)(\s|$)/i,
   /\d+ káv[ay]?(\s|$)|^\d+ ?x.* kávy(\s|$)/i,
   // "Ochutnávkový mix", "Mix espresso káv 5+1", "MIX blendy zrnková káva 4x1kg"
   /(^|\s)(ochutnávkový mix|mix (.* )?(kávy?|blendy)\s.*\d ?[x+] ?\d)/i,

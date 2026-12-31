@@ -157,6 +157,8 @@ for (const name of [
   'Espresso zmes Duo',
   'Duetto',
   'City Blend 5+1',
+  'Výhodný balík: 3x Klasické Espresso',
+  'Výhodný balík 3x Klasické Espresso',
   'Coffee Veronia Brazília zrnková káva 4x1kg',
   'Výhodné balenie Habesh Offiska 5x1kg',
   'Espresso: zmes výberových káv Hana',

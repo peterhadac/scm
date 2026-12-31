@@ -5,6 +5,7 @@ from pathlib import Path
 
 import jsonschema
 import pytest
+import yaml
 
 import compare_rules
 import reporting
@@ -276,7 +277,7 @@ def test_a_cut_report_says_how_many_pages_it_leaves_out():
 def test_a_broken_checked_pages_file_is_an_error(tmp_path, text):
     path = tmp_path / "checked_pages.yaml"
     path.write_text(text)
-    with pytest.raises(Exception):
+    with pytest.raises((ValueError, yaml.YAMLError)):
         storage.load_checked_pages(path)
 
 

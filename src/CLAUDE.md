@@ -191,6 +191,8 @@ tested by `pnpm test:unit`.
   never pass for bags of beans. Without a stated roast type it says "Roast not stated": the data
   keeps `null`, the filter value is `not-stated`. Such coffees are on the pages that promise no roast
   (all, origins, blends, decaf), never on the roast-type pages, the price signs or in suggestions.
+- Blends are on the roast-type pages too. The Blends and Decaf pages are another way to look at the same
+  coffees, so a coffee can be on several pages.
 - Coffees the shop marks as sold out are left out of the whole site (`isListed()` in
   `lib/coffees.ts`); a pre-order has a "Pre-order" badge under its name.
 - "Decaf" shows whether or not the process is known.

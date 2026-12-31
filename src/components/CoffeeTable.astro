@@ -29,10 +29,8 @@ interface Props {
   // Locks the page to one canonical English origin key (/origins/<slug>/,
   // issue #58).
   origin?: string;
-  // Blend split (issue #92): true → only multi-origin blends, false →
-  // single-origin only (so blends move rather than duplicate), unset → no
-  // blend filtering. Keys off the canonical `origin === 'Blend'` sentinel.
-  blend?: boolean;
+  // Only multi-origin blends (the /coffees/blends/ page), of any roast type.
+  blend?: true;
   // Only decaffeinated coffees (the /coffees/decaf/ page, #306), of any
   // roast type, so the Roast filter stays available.
   decaf?: boolean;

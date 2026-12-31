@@ -189,8 +189,8 @@ export const firstPer = <T>(items: T[], key: (item: T) => string) => {
 export interface CoffeeSelection {
   roastType?: RoastType;
   origin?: string;
-  // true: only multi-origin blends; false: single-origin only.
-  blend?: boolean;
+  // Only multi-origin blends.
+  blend?: true;
   decaf?: boolean;
 }
 
@@ -200,7 +200,7 @@ export function selectCoffees(rows: CoffeeRow[], { roastType, origin, blend, dec
       (!roastType || c.roast_type === roastType) &&
       (!origin || c.origin === origin) &&
       (!decaf || c.is_decaffeinated) &&
-      (blend === undefined || (c.origin === 'Blend') === blend),
+      (!blend || c.origin === 'Blend'),
   );
 }
 

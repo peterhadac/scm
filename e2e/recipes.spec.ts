@@ -43,7 +43,7 @@ test('the homepage signpost is drawn in 3D, with real links on its plates', asyn
   // One above the other, in the order they are read.
   const tops = (await boxes()).map((b) => b.top);
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
-  await signs.getByRole('link', { name: /Espresso/ }).click();
+  await signs.getByRole('link', { name: /^Espresso/ }).click();
   await expect(page).toHaveURL(/\/coffees\/espresso\/$/);
 });
 

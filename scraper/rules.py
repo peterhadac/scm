@@ -118,6 +118,14 @@ IS_BLEND_RE = re.compile(
     r"(?<!nie )(?<![a-z])(?:je|predstavuje) (?:(?!(?:nie|zo?|na|pre|do|v) )[\w-]+ ){0,3}(?:zmes(?:ou)?|blend(?:om)?)"
     r"(?=,| (?:ktor|tvoren|zlozen|od zalozenia))"
 )
+# "Káva nie je zmes arabík", "nejde o zmes", within the same part of the sentence.
+NOT_A_BLEND_RE = re.compile(r"(?<![a-z])(?:nie|nejde|ziadn\w+|na rozdiel od)(?![a-z])[^,;]*$")
+# "Skúste aj našu zmes arabík": advice to buy another coffee, unless it names this one.
+OTHER_COFFEE_RE = re.compile(r"(?<![a-z])(?:skus|vyskus|ochutnaj|odporuc|chutil|pozrite)|\?$")
+# "Zmes arabík Kaľamárka": a blend with its own name.
+NAMED_BLEND_RE = re.compile(r"(?i:arab[ií]k|arabiky|arabicy|k[áa]v|zmes|blend) (?!(?i:arab[ií]|robust|k[áa]v))([^\W\d_])\w")
+# A line cut by inline tags: "30 %" / "El Salvador", "Brazília a" / "Honduras", "Pitalito x" / "Kirinyaga".
+UNFINISHED_RE = re.compile(r"(?:%|&|\+|×|(?<![a-z])(?:a|aj|i|x|zo?|so?|vo?|na|od|do|alebo|and|or|from|of|in|with))$")
 VARIETIES_RE = re.compile(r"(?<![a-z])(?:odrod|variet)")
 # Words many coffees have in their name, so they don't show which coffee a sentence is about.
 COMMON_NAME_WORDS = {"kava", "zrnkova", "mleta", "prazena", "vyberova", "bezkofeinova", "coffee", "espresso", "filter", "blend", "zmes"}
@@ -350,19 +358,21 @@ def _species_mixes(lines):
 
 
 def _lines_after_name(lines, name):
-    """The lines that describe the coffee itself, folded. Empty when the name isn't a line of its own."""
+    """The lines that describe the coffee itself. Empty when the name isn't a line of its own."""
     folded = [_fold(line) for line in lines]
     start = folded.index(_fold(name)) + 1 if _fold(name) in folded else len(lines)
-    return folded[start : start + OWN_LINES]
+    return lines[start : start + OWN_LINES]
 
 
 def _place_country(own_lines):
     """The one country named in lines that hold only a place, or None."""
     found = set()
-    for before, line in pairwise(["", *own_lines]):
+    for before, line in pairwise(["", *map(_fold, own_lines)]):
         parts = [part.strip() for part in re.split(r"[,/]| [–-] ", line)]
         # "Odroda:" / "Colombia, Castillo" are varieties.
-        if len(line) > 60 or re.search(r"\d", line) or VARIETIES_RE.match(before) or any(k in line for k in BLEND_KEYWORDS):
+        if len(line) > 60 or re.search(r"\d", line) or any(k in line for k in BLEND_KEYWORDS):
+            continue
+        if VARIETIES_RE.match(before) or UNFINISHED_RE.search(before):
             continue
         if any(PLACE_RE.fullmatch(part) for part in parts):
             found.update(_countries_in(line))
@@ -370,18 +380,29 @@ def _place_country(own_lines):
 
 
 def _stated_blend(own_lines, name):
-    """"Blend" when the page calls the coffee a blend, the country when all its parts come from one, or None."""
+    """"Blend" when the page calls the coffee a blend, the country when all its parts come from one, or None.
+
+    CONFLICT when it is a blend whose countries can't be told.
+    """
     name_words = set(re.findall(r"[a-z]{4,}", _fold(name))) - COMMON_NAME_WORDS
     origins = set()
     for before, line in pairwise(["", *own_lines]):
         # A line with a bag size is maybe another product's name, one cut off its teaser.
-        if (WEIGHT_TOKEN_RE.search(line) and _fold(name) not in line) or line.endswith(("…", "...")):
+        if (WEIGHT_TOKEN_RE.search(line) and _fold(name) not in _fold(line)) or line.endswith(("…", "...")):
             continue
-        for sentence in re.split(r"[.!?|]\s", line):
+        for raw in re.split(r"(?<=[.!?|])\s", line):
+            sentence = _fold(raw)
             blend_of, is_blend = BLEND_OF_RE.search(sentence), IS_BLEND_RE.search(sentence)
             # "Karneval" / "je zmes, ktorú tvoria ...": the name can stand on the line before.
-            about_it = name_words & set(re.findall(r"[a-z]+", f"{before} {sentence}"))
-            if not blend_of and not (is_blend and about_it and not VARIETIES_RE.search(sentence)):
+            about_it = name_words & set(re.findall(r"[a-z]+", _fold(f"{before} {raw}")))
+            if blend_of and not about_it:
+                named = any(m[1].isupper() for m in NAMED_BLEND_RE.finditer(raw)) and not raw.isupper()
+                if named or OTHER_COFFEE_RE.search(sentence):
+                    blend_of = None
+            if is_blend and (not about_it or VARIETIES_RE.search(sentence)):
+                is_blend = None
+            found = blend_of or is_blend
+            if not found or NOT_A_BLEND_RE.search(sentence[: found.start()]):
                 continue
             countries = _countries_in(sentence)
             if not countries:
@@ -389,8 +410,8 @@ def _stated_blend(own_lines, name):
             elif blend_of and len(countries) == 1 and _countries_in(blend_of[0]) == countries:
                 origins.add(countries[0])
             else:
-                return None  # "zmes arabík z Brazílie a robusty Kaapi Royale": the countries named may not be all
-    return origins.pop() if len(origins) == 1 else None
+                return CONFLICT  # "zmes arabík z Brazílie a robusty Kaapi Royale": the countries named may not be all
+    return CONFLICT if len(origins) > 1 else origins.pop() if origins else None
 
 
 def find_origin(soup, own, lines, name):
@@ -421,7 +442,10 @@ def find_origin(soup, own, lines, name):
     stated = [countries for countries in stated if len(countries) > 1]
     if stated:
         # The first can name only some of the countries. One that lacks any of them is about another coffee, e.g. in a review.
-        return "Blend", max((c for c in stated if set(c) >= set(stated[0])), key=len)
+        countries = max((c for c in stated if set(c) >= set(stated[0])), key=len)
+        # In a set the sentence can be about one of its coffees: another country beside it shows that.
+        others = _countries_in(_fold(" | ".join(_lines_after_name(lines, name)))) if SET_RE.search(_fold(name)) else []
+        return "Blend", countries if set(others) <= set(countries) else []
     if not normalize_origin(None, name):
         countries = _countries_in(_fold(_page_title(soup)))
         # A set's title can name one of its coffees: "Set espresso káv - Brazília, B50, B80".

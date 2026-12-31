@@ -797,6 +797,16 @@ def test_webnode_stock_of_a_coffee_in_one_size():
         # One country is named, but not every part's.
         ("Kávostroj", "<p>Zmes troch výberových arabík z Brazílie a robusty Kaapi Royale.</p>", None),  # Riksa káva
         ("Do psej matere", "<p>Do psej matere je blend 70 % exkluzívnej svetlo praženej vietnamskej kávy Lang Biang Lavender.</p>", None),
+        ("Kávostroj", "<p>Zmes troch výberových arabík z Brazílie a robusty Kaapi Royale.</p><p>Brazília</p>", None),
+        # Not a blend, in a shop's words about another coffee (Simple Coffee) and about this one.
+        ("Berry Velvet", "<p>Berry Velvet nie je zmes arabík, ale jednodruhová káva.</p>", None),
+        ("Berry Velvet", "<p>Nejde o zmes arabík.</p>", None),
+        ("Berry Velvet", "<p>Na rozdiel od bežných blendov nie je Berry Velvet zmes, ktorá by bola horká.</p>", None),
+        # Another blend, recommended or named.
+        ("Berry Velvet", "<p>Chutila vám naša zmes arabík Večerná? Skúste aj túto.</p>", None),
+        ("Berry Velvet", "<p>Skúste aj našu zmes arabík.</p>", None),
+        ("Berry Velvet", "<p>Zmes arabík Kaľamárka</p>", None),  # Frišná káva
+        ("Berry Velvet", "<p>Zmes výberových káv REBEKA light</p>", None),  # Mlsná káva
         # Varieties of one farm, another coffee's teaser, and one far below.
         ("Berry Velvet", "<p>Berry Velvet je zmes, ktorú tvoria odrody Caturra a Pink Bourbon.</p>", None),
         ("Berry Velvet", "<p>Moja Obľúbená je špeciálny vianočný espresso blend, ktorý spája:</p>", None),  # Alternativ Coffee
@@ -821,6 +831,10 @@ def test_a_coffee_called_a_blend_without_countries(name, body, origin):
         ("ATUNKAA", "<p>Odroda:</p><p>Colombia, Castillo</p>", None),
         ("Vianočná káva", "<p>arabiku z Brazílie, Etiópie, Indonézie a Ugandy</p>", None),
         ("Set arabík Nômad", "<p>Etiópia</p>", None),
+        # A sentence or a share cut by inline tags.
+        ("Tá pravá káva", "<p>Zrná z Brazílie a</p><p>Honduras</p>", None),  # Simple Coffee
+        ("Chocolate Cream", "<p>30 %</p><p>El Salvador</p>", None),  # 9 Grams Coffee
+        ("Wild Lemonade", "<p>Pitalito x</p><p>Kirinyaga</p>", None),
     ],
 )
 def test_a_line_that_is_only_a_place_states_the_origin(name, body, origin):
@@ -843,3 +857,14 @@ def test_a_line_that_is_only_a_place_states_the_origin(name, body, origin):
 def test_a_set_has_a_weight_when_its_bags_add_up_to_the_stated_total(name, body, weight_g):
     [entry] = read(page(f"{body}<p>Praženie: espresso</p>", name=name, price="70.00")).entries
     assert [t["weight_g"] for t in entry["packaging"]] == [weight_g]
+
+
+def test_a_set_does_not_take_its_countries_from_one_of_its_coffees():
+    # Frišná káva's Klasik set
+    first = "<p>Espresso zmes Detvianska nátura, praženie tmavé espresso (80% arabiky z Brazílie, 20% robusty z Indie).</p>"
+    second = "<p>Costa Rica El Naranjo, 100% arabika, spracovanie washed, praženie moderné espresso</p>"
+    total = "<p>4 x 100g</p><p>Hmotnosť: 0.400 kg</p>"
+    [entry] = read(page(first + second + total, name="Klasik set v krabičke")).entries
+    assert (entry["origin"], entry.get("blend_origins")) == ("Blend", None)
+    [entry] = read(page(first + total, name="Klasik set v krabičke")).entries
+    assert (entry["origin"], entry["blend_origins"]) == ("Blend", ["Brazil", "India"])

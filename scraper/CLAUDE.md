@@ -36,6 +36,7 @@ before you change what is found, read or kept. Terms are in [`GLOSSARY.md`](../G
 | What is kept or dropped, the run itself | `scrape.py` | `test_scrape.py`, `test_flagged.py` |
 | Files in `data/` and their format | `storage.py`, the two `*.schema.yaml` | `test_storage.py` |
 | Annotations, run summary, flagged report | `reporting.py` | `test_reporting.py`, `test_flagged.py` |
+| The weekly check of the roasters' websites | `check_links.py` | `test_check_links.py` |
 | Health issues, drops in coffees read | `roaster_health.py`, `data_quality.py` | `test_roaster_health.py`, `test_data_quality.py` |
 
 The tests need no network. `conftest.py` has the fake crawler and pages, and makes every
@@ -108,6 +109,10 @@ to miss. These show it:
   none of these hold, or when it leaves `roasters.yaml`. One or two failed runs neither open nor close
   one. A shop that really removed most of its coffees raises an issue too, which closes by itself
   after 14 days. Issues that `github-actions[bot]` didn't open are ignored.
+- **"Roaster links to check" issue** (`check_links.py`, weekly): each `url` in `roasters.yaml` and
+  `other-roasters.yaml` that is dead, moved to another domain or down. Sites that refuse scripts, and
+  Facebook and Instagram, are listed apart and don't open the issue. It closes when nothing is dead, moved
+  or down. `--dry-run` opens the links but only prints the text.
 
 The numbers behind them are in `data/scrape_status.yaml` and `data/quality_history.csv`, explained in
 [`Architecture.md`](../Architecture.md#histories-and-health).

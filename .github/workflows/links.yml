@@ -1,0 +1,34 @@
+name: Check roaster links
+
+on:
+  schedule:
+    - cron: '0 5 * * 0'   # weekly, on Sundays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write   # keeps the "Roaster links to check" issue
+
+# Two runs at once could both find no issue yet and open one each.
+concurrency:
+  group: links
+  cancel-in-progress: false
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: scraper/uv.lock
+      - run: uv sync --directory scraper --locked
+      - env:
+          PYTHONUNBUFFERED: '1'
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: uv run --directory scraper python check_links.py

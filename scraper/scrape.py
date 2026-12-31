@@ -80,7 +80,9 @@ CROSS_ROASTER_CONCURRENCY = 8
 # A roaster still running after this long is reported "failed" and keeps its
 # prior entries, so one stuck shop can't use up the job and lose every other
 # roaster's data. test_scrape.py checks that scrape.yml's time limit has room for
-# every roaster to use all of it; the second try isn't counted in.
+# every roaster to use all of it. The second try isn't counted in: only roasters
+# that failed sooner get one, and it adds at most this long for every
+# CROSS_ROASTER_CONCURRENCY of them.
 ROASTER_TIMEOUT_SECONDS = 15 * 60
 
 # Wait before trying roasters again that couldn't be reached. They were usually
@@ -350,7 +352,11 @@ async def run(
                 save_products(products, products_path)
 
         await _gather_or_cancel(process_one(roaster) for roaster in roasters)
-        unreached = [r for r in roasters if statuses[r["name"]] == "failed"]
+        # One that used up its whole time would probably do so again, and the job could run out of time.
+        unreached = [
+            r for r in roasters
+            if statuses[r["name"]] == "failed" and durations[r["name"]] < ROASTER_TIMEOUT_SECONDS
+        ]
         if unreached:
             print(f"second try: {', '.join(r['name'] for r in unreached)}")
             await asyncio.sleep(SECOND_TRY_DELAY_SECONDS)

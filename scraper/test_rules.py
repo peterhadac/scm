@@ -91,6 +91,9 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
          [("Burundi", "washed", roast, [(250, 17.0), (1000, 61.0)]) for roast in ("filter", "espresso")]),
         ("selectors_black", "black", "blend • juicy pussy", [("Blend", None, "filter", [(200, 13.5)])]),
         ("selectors_idylika", "idylika", "Mozaika 100%", [("Blend", None, "espresso", [(200, 7.9)])]),
+        # on sale: the old price stands beside the new one
+        ("selectors_kavoholik", "kavoholik", "Kolumbia, Quebraditas, Gesha, Washed",
+         [("Colombia", "washed", "filter", [(200, 16.68)])]),
         ("selectors_karma", "karma-coffee", "FUNKY FILTER",
          [("Colombia", "natural", "filter", [(250, 14.0)]), ("Colombia", "natural", "espresso", [(250, 14.0)])]),
     ],

@@ -891,7 +891,7 @@ async def test_run_persists_scrape_status_with_consecutive_non_ok_tracking(monke
     async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=discovery.MAX_PAGES):
         if roaster["slug"] == "broken-roaster":
             return existing_entries, "failed"
-        return [{"name": roaster["name"], "url": roaster["url"] + "p"}], "ok"
+        return [{"name": roaster["name"], "url": roaster["url"] + "p", "last_seen": today}], "ok"
 
     monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
 

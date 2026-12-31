@@ -1,6 +1,7 @@
 """What happens to a page the rules can't read in full: kept, flagged, reported."""
 
 import csv
+from datetime import date, timedelta
 from pathlib import Path
 
 import jsonschema
@@ -220,13 +221,16 @@ async def test_a_coffee_hidden_until_now_is_not_recorded_as_news(monkeypatch, tm
     paths = {f"{k}_path": tmp_path / k for k in ("roasters", "products", "status", "history")}
     paths["roasters_path"].write_text("roasters:\n- {name: Shop, slug: shop, url: u, scrape_url: u, metadata: {city: X}}\n")
     unclear = {"url": "https://x.sk/unclear/", "status": "unclear", "name": "Mix", "missing_fields": ["is_coffee"], "last_seen": "2026-07-14"}
-    storage.save_products({"shop": [INCOMPLETE, unclear]}, paths["products_path"])
+    # Read today: after a long gap no coffee there would be news.
+    read_today = {"last_seen": date.today().isoformat()}
+    storage.save_products({"shop": [INCOMPLETE | read_today, unclear]}, paths["products_path"])
     paths["history_path"].write_text(f"{','.join(storage.PRICE_HISTORY_COLUMNS)}\n2026-07-14,shop,{URL},250,7.5,Rwanda,,,\n")
-    today = {"entries": [NOT_STATED, dict(NOT_STATED, url="https://x.sk/new/"), dict(NOT_STATED, url=unclear["url"])]}
+    fresh = NOT_STATED | read_today
+    today = {"entries": [fresh, dict(fresh, url="https://x.sk/new/"), dict(fresh, url=unclear["url"])]}
 
     async def process(crawler, roaster, existing, day):
         # Published before its page is read, so also when the shop can't be.
-        assert existing[0] == NOT_STATED
+        assert existing[0] == fresh
         return today["entries"], "ok"
 
     monkeypatch.setattr(scrape, "process_roaster", process)
@@ -240,6 +244,34 @@ async def test_a_coffee_hidden_until_now_is_not_recorded_as_news(monkeypatch, tm
         (URL, "9.0", "1"), ("https://x.sk/new/", "9.0", ""), (unclear["url"], "9.0", "1"),
         (URL, "8.0", ""), ("https://x.sk/new/", "8.0", ""), (unclear["url"], "8.0", ""),
     ]
+
+
+@pytest.mark.parametrize("days_unread, mark", [(1, ""), (7, ""), (8, "1")])
+async def test_a_coffee_first_seen_after_a_long_gap_is_not_recorded_as_news(monkeypatch, tmp_path, days_unread, mark):
+    paths = {f"{k}_path": tmp_path / k for k in ("roasters", "products", "status", "history")}
+    shop = "- {{name: {0}, slug: {0}, url: u, scrape_url: u, metadata: {{city: X}}}}\n"
+    paths["roasters_path"].write_text("roasters:\n" + shop.format("gap") + shop.format("daily"))
+    last_read = (date.today() - timedelta(days=days_unread)).isoformat()
+    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    storage.save_products({
+        "gap": [entry(last_seen=last_read), {"url": "https://x.sk/old/", "status": "not_a_product", "last_seen": "2026-07-14"}],
+        "daily": [entry(url="https://y.sk/a/", last_seen=yesterday)],
+    }, paths["products_path"])
+    paths["history_path"].write_text(
+        f"{','.join(storage.PRICE_HISTORY_COLUMNS)}\n2026-07-14,gap,{URL},250,7.5,Rwanda,,,\n2026-07-14,daily,https://y.sk/a/,250,9.0,Rwanda,,,\n"
+    )
+    new = {"gap": "https://x.sk/new/", "daily": "https://y.sk/new/"}
+
+    async def process(crawler, roaster, existing, day):
+        coffees = [e for e in existing if e["status"] == "ok"]
+        return [dict(e, last_seen=day) for e in [*coffees, entry(url=new[roaster["slug"]])]], "ok"
+
+    monkeypatch.setattr(scrape, "process_roaster", process)
+    await scrape.run(**paths)
+    with open(paths["history_path"], newline="", encoding="utf-8") as f:
+        recorded = {r["url"]: r["correction"] for r in list(csv.DictReader(f))[2:]}
+    # A stored coffee's new price is a real change, however long the gap was.
+    assert recorded == {URL: "", new["gap"]: mark, new["daily"]: ""}
 
 
 def test_stored_price_history_has_the_header_we_append_to():

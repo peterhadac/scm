@@ -87,6 +87,10 @@ CROSS_ROASTER_CONCURRENCY = 8
 # CROSS_ROASTER_CONCURRENCY of them.
 ROASTER_TIMEOUT_SECONDS = 15 * 60
 
+# After this many days without reading a roaster, a coffee we find there for the first
+# time may have been on sale for a while, so it isn't reported as new.
+UNREAD_ROASTER_DAYS = 7
+
 # Wait before trying roasters again that couldn't be reached. They were usually
 # throttled (HTTP 429) or timed out early in the run.
 SECOND_TRY_DELAY_SECONDS = 60
@@ -271,6 +275,9 @@ async def run(
     read_by_ai = {e["url"] for e in stored if "page_hash" in e}
     # On sale before, but not published because a fact was missing: a first price now isn't news.
     was_hidden = {e["url"] for e in stored if e.get("status") in ("incomplete", "unclear")}
+    long_unread_since = (date.fromisoformat(today) - timedelta(days=UNREAD_ROASTER_DAYS)).isoformat()
+    long_unread = {slug for slug, entries in products.items() if entries and max(e["last_seen"] for e in entries) < long_unread_since}
+    known_coffees = {e["url"] for e in stored if e.get("status") != "not_a_product"}
     # shortcut: hidden for a missing roast type alone until #373; drop this line once no entry like that is stored.
     products = {slug: [publish_without_roast(e) for e in entries] for slug, entries in products.items()}
     statuses = {}
@@ -401,7 +408,9 @@ async def run(
     # checkpointed, against the FULL products dict — a roaster skipped this
     # run (--only) simply contributes no new observations, since its prices
     # match what the history already recorded.
-    history_rows = build_price_history_rows(products, today, load_last_known_prices(history_path), read_by_ai | was_hidden)
+    first_seen_after_gap = {e["url"] for slug in long_unread for e in products[slug]} - known_coffees
+    not_news = read_by_ai | was_hidden | first_seen_after_gap
+    history_rows = build_price_history_rows(products, today, load_last_known_prices(history_path), not_news)
     append_price_history(history_rows, history_path)
     if history_rows:
         print(f"price_history: appended {len(history_rows)} observation(s)")

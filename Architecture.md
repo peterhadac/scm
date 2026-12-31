@@ -24,7 +24,7 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 `discover_product_urls()` fetches the listing page(s), follows pagination and keeps links that could be a product: same domain, no plumbing segment in the path (`looks_like_product_link()`), and link text that isn't equipment, vouchers, chocolate or tea (`is_coffee()`). It is a first pass; whatever slips through is judged on its own page.
 
 - A timeout or refused connection is retried once after 10 s. HTTP errors are not retried, except 429 (see "Politeness and limits").
-- **PrestaShop variant URLs:** links carry the default variant's id, which moves with stock. `collapse_prestashop_variants()` maps them back to the stored URL.
+- **PrestaShop variant URLs:** links carry the default variant's id, which moves with stock. `collapse_prestashop_variants()` maps them back to the stored URL, unless no link of the shop has such an id any more: then the shop was rebuilt and the stored URL is dead.
 - **A slash at the end:** a link that differs from a stored coffee's URL only in its last `/` is that coffee (`stored_slashes()`), so it keeps its stored URL and price history.
 - **Language:** crawl4ai asks for English pages. A shop that then answers with translated names gets `language: sk` in `roasters.yaml`.
 
@@ -81,7 +81,7 @@ Every page is read on every run, so a better rule takes effect on the next one. 
 
 ## Histories and health
 
-- **Prices:** `data/price_history.csv` only grows. It gets a row when a pack's price is new or changed, so a run without changes adds nothing. A pack is identified by roaster, URL, weight and variant, plus the roast type when one URL holds both roasts. `correction` is `1` where the old AI extraction had recorded another price, or where a coffee was on sale before we could show it, so the site doesn't report it as a price change or a new coffee.
+- **Prices:** `data/price_history.csv` only grows. It gets a row when a pack's price is new or changed, so a run without changes adds nothing. A pack is identified by roaster, URL, weight and variant, plus the roast type when one URL holds both roasts. `correction` is `1` where the old AI extraction had recorded another price, or where a coffee was on sale before we could show it. That includes every coffee first seen when a roaster is read again after more than 7 days (`UNREAD_ROASTER_DAYS`). With it the site doesn't report the row as a price change or a new coffee.
 - **Quality:** `data/quality_history.csv` gets a row when a roaster's counts change, so a row holds until the next one. A second run on the same day replaces that day's rows. `read` counts the product pages read in full in that run; the others count everything stored as flagged, incomplete, unclear or missing a fact. A coffee published without its roast type counts only under `missing_roast_type`. Counting every `ok` entry instead would hide a problem for up to 21 days. The site never reads this file.
 - **Health:** `data/scrape_status.yaml` has each roaster's last status, date and product list, and `consecutive_non_ok`: how many runs in a row were not `ok`. A roaster left out of a run (`--only`) keeps its record.
 

@@ -485,14 +485,19 @@ async def discover_product_urls(crawler, roaster, max_pages=MAX_PAGES, throttle=
 
 
 # PrestaShop product path: /<category>/<id>[-<variant id>]-<slug>.html
-PRESTASHOP_PRODUCT_RE = re.compile(r"/(\d+)(?:-\d+)?-([^/]*[a-z][^/]*)\.html$")
+PRESTASHOP_PRODUCT_RE = re.compile(r"/(\d+)(-\d+)?-([^/]*[a-z][^/]*)\.html$")
 
 
 def _prestashop_product_key(url):
     """(host, product id, slug) for a PrestaShop product URL, else None."""
     parsed = urlparse(url)
     match = PRESTASHOP_PRODUCT_RE.search(parsed.path.lower())
-    return (parsed.netloc, *match.groups()) if match else None
+    return (parsed.netloc, match[1], match[3]) if match else None
+
+
+def _has_variant_id(url):
+    match = PRESTASHOP_PRODUCT_RE.search(urlparse(url).path.lower())
+    return bool(match and match[2])
 
 
 def collapse_prestashop_variants(discovered, existing_entries):
@@ -504,11 +509,14 @@ def collapse_prestashop_variants(discovered, existing_entries):
     one delisting plus one new product: enough of them trip the mass-delist
     guard, and each restarts its price history. Non-PrestaShop URLs pass
     through unchanged.
+
+    A shop where no link has a variant id any more was rebuilt: its stored URLs with one are dead.
     """
+    uses_variant_ids = any(map(_has_variant_id, discovered))
     known = {}
     for entry in existing_entries:
         key = _prestashop_product_key(entry["url"])
-        if key:
+        if key and (uses_variant_ids or not _has_variant_id(entry["url"])):
             good = entry.get("status") in ("ok", "incomplete")
             known.setdefault(key, {})[entry["url"]] = good
 

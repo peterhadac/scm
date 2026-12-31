@@ -281,11 +281,9 @@ def emit_warning_annotations(statuses_by_slug):
 def escalate_repeated_failures(records, threshold=CONSECUTIVE_NON_OK_ALERT_THRESHOLD):
     """Print a distinct ``::error::`` annotation for any roaster stuck non-ok.
 
-    Issue #28, suggested fix 3. `records` is the FULL merged
-    data/scrape_status.yaml content (see build_scrape_status_records), not
-    just this run's statuses — a roaster's streak can cross `threshold` even
-    in a run where it wasn't reprocessed at all (e.g. `--only`), so every
-    persisted record is checked, not only ones touched this run.
+    Issue #28, suggested fix 3. `records` is the merged
+    data/scrape_status.yaml content (see build_scrape_status_records): all of
+    it in a full run, only the roasters that were read with `--only`.
 
     Deliberately just an annotation, not a GitHub API call: actually
     opening/commenting on an issue needs a GITHUB_TOKEN and gh/API calls,

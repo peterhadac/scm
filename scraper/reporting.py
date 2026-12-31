@@ -30,6 +30,11 @@ FLAGGED_GRACE_DAYS = 21
 MAX_REPORT_CHARS = 60_000
 
 
+def one_line(text):
+    """A shop's text on one line and without backticks, so it can't end the code formatting it is shown in."""
+    return " ".join(text.replace("`", "'").split())
+
+
 def flagged_gaps(entry):
     """What the rules couldn't read for this entry; empty when nothing is flagged."""
     return entry.get("flagged") or entry.get("missing_fields") or []
@@ -61,7 +66,7 @@ def build_flagged_report(products, roasters, known_urls=frozenset(), checked=Non
         for entry in products.get(roaster["slug"], []):
             gaps = flagged_gaps(entry)
             # Code formatting keeps a shop's text from mentioning GitHub users or breaking the list.
-            name = " ".join((entry.get("name") or entry["url"]).replace("`", "'").split())
+            name = one_line(entry.get("name") or entry["url"])
             published = entry.get("status") == "ok"
             if published and entry["origin"] != "Blend" and BLEND_NAME_RE.search(name):
                 if ONE_ORIGIN not in checked.get(entry["url"], ()):
@@ -129,8 +134,8 @@ def list_entries(entries, today):
     for e in entries:
         if e["status"] == "not_a_product":
             not_products += 1
-        # One line, no code fence, and no "::error::" at its start, which GitHub Actions would obey.
-        name = " ".join((e.get("name") or "").replace("`", "'").split()).lstrip(": ") or "-"
+        # No "::error::" at the start of the line, which GitHub Actions would obey.
+        name = one_line(e.get("name") or "").lstrip(": ") or "-"
         # A roaster stays `ok` while some of its pages can't be fetched, so each kept entry says so itself.
         old = f" | not read this time, last read {e['last_seen']}" if e["last_seen"] < today else ""
         if e["status"] == "ok":
@@ -138,7 +143,7 @@ def list_entries(entries, today):
             if origin == "Blend":
                 origin += f" ({', '.join(e.get('blend_origins') or ['-'])})"
             sizes = ", ".join(
-                f"{p['price']:.2f} €/{p['weight_g']} g" + (f" ({p['variant']})" if p.get("variant") else "")
+                f"{p['price']:.2f} €/{p['weight_g']} g" + (f" ({one_line(p['variant'])})" if p.get("variant") else "")
                 for p in e["packaging"]
             )
             facts = (name, origin, e.get("process"), e.get("roast_type"), sizes, e.get("stock_status"), e["url"])
@@ -248,6 +253,14 @@ def write_github_step_summary(statuses_by_slug, summary_path=None, records=None)
                 lines.append("")
     with open(summary_path, "a", encoding="utf-8") as f:
         f.write("\n".join(lines))
+
+
+def write_entries_summary(lines):
+    """Append the lists a trial printed to $GITHUB_STEP_SUMMARY, in a code block; does nothing outside GitHub Actions."""
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path and lines:
+        with open(summary_path, "a", encoding="utf-8") as f:
+            f.write("\n\n## What was read\n\n```text\n" + "\n".join(lines) + "\n```\n")
 
 
 def emit_warning_annotations(statuses_by_slug):

@@ -63,7 +63,8 @@ The command is in the root [`CLAUDE.md`](../CLAUDE.md#commands).
 - Use absolute paths: `--directory scraper` makes relative ones start in `scraper/`.
 - `compare_versions.py --pages DIR` compares your rules with `origin/main` on saved shop pages, without
   network. Put its first line and its news list in the PR of every rule change.
-- `--only` takes part of a roaster's name. Leave it out for a full run.
+- `--only` takes part of a roaster's name. Leave it out for a full run. With `--data-dir`, the command
+  fails when a chosen roaster isn't `ok` or none has that name.
 - `roaster_health.py --dry-run` prints which issues it would open, update or close. It and
   `data_quality.py` always use the real `data/`, not the copy.
 

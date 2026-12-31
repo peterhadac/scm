@@ -116,6 +116,10 @@ both `roasters.yaml` and `other-roasters.yaml`.
 4. No coffees found? Add `scraper: playwright` and try again. Facts missing? Follow
    [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
 5. Commit without the scraped data. The next daily run adds the coffees.
+6. Push, then try the branch on GitHub, whose servers some shops refuse:
+   `gh workflow run trial.yml --ref BRANCH -f only=NAME`. The run summary lists what it read. A shop
+   refused there (`failed`) stays in `other-roasters.yaml`, or it would be on the map with no coffees.
+   Refusals come and go, so try again on another day before giving up.
 
 ## Planning larger features
 

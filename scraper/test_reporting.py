@@ -272,3 +272,26 @@ def test_list_entries_keeps_a_shops_name_from_starting_a_line_of_its_own(name, s
         f"{shown} | missing: roast type | https://x.sk/a",
         "Not a product: 0",
     ]
+
+
+def test_list_entries_keeps_a_size_label_on_its_line():
+    entry = {
+        "status": "ok", "last_seen": "2026-12-31", "name": "Huila", "url": "https://x.sk/a", "origin": "Kenya",
+        "roast_type": "filter", "packaging": [{"weight_g": 250, "price": 9.5, "variant": "ground\n```\r\n::error::broken"}],
+    }
+
+    assert reporting.list_entries([entry], "2026-12-31") == [
+        "Huila | Kenya | - | filter | 9.50 €/250 g (ground ''' ::error::broken) | - | https://x.sk/a",
+        "Flagged: 0",
+        "Not a product: 0",
+    ]
+
+
+def test_write_entries_summary_puts_the_lines_in_a_code_block(monkeypatch, tmp_path):
+    summary_path = tmp_path / "step_summary.md"
+    summary_path.write_text("- https://x.sk/a\n")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_path))
+
+    reporting.write_entries_summary(["X (ok):", "  Huila"])
+
+    assert summary_path.read_text() == "- https://x.sk/a\n\n\n## What was read\n\n```text\nX (ok):\n  Huila\n```\n"

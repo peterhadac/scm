@@ -130,7 +130,7 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 - **Section front pages** (`PageList.astro`): drinks and brew methods show their own 3D drawing, from
   `pnpm drawings`; run it after changing `recipeScene.ts`. Guides have an icon in `KnowledgeIndex.astro`.
 - **Knowledge base:** a new guide is one menu item in `lib/nav.ts` (its place there is its place in the
-  reading order) and one MDX file per language. Link to live coffees with a filtered address, such as
+  reading order) and one MDX file per language, with the day its text last changed in `updated`. Link to live coffees with a filtered address, such as
   `/coffees/?process=washed`.
 - **About the data** and the knowledge base are the MDX pages. They pass `components={mdxComponents}` to `<Content />`,
   so Markdown tables render as shadcn Table.

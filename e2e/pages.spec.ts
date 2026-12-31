@@ -179,10 +179,19 @@ test('Enter in the header search shows results and never opens a shop', async ({
     const loaded = page.waitForResponse('**/search.json');
     await search.fill(text);
     await (await loaded).finished();
-    await expect(page.getByRole('search').getByRole('status')).toHaveText('');
+    await expect(page.getByRole('search').getByRole('status')).toHaveText(/^\d+ návrh(y|ov)?$/);
   };
   await type('decaf');
   await expect(page.getByRole('search').getByRole('group', { name: 'Kávy' })).toBeVisible();
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/sk\/coffees\/\?q=decaf$/);
+  // A mouse that only passes over the list leaves nothing marked.
+  await type('decaf');
+  const marked = page.getByRole('search').locator('[aria-selected="true"]');
+  await page.getByRole('search').getByRole('group', { name: 'Kávy' }).getByRole('option').first().hover();
+  await expect(marked).toHaveCount(1);
+  await page.mouse.move(2, 700);
+  await expect(marked).toHaveCount(0);
   await search.press('Enter');
   await expect(page).toHaveURL(/\/sk\/coffees\/\?q=decaf$/);
   // No coffee is called this, so the first of our own pages opens.

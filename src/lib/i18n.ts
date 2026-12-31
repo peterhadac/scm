@@ -86,6 +86,7 @@ export const UI = {
     optionCount: (n: number) => `${n} option${n !== 1 ? 's' : ''}`,
     roasterCount: (n: number) => `${n} roaster${n !== 1 ? 's' : ''}`,
     packSizeCount: (n: number) => `${n} pack size${n !== 1 ? 's' : ''}`,
+    suggestionCount: (n: number) => `${n} suggestion${n !== 1 ? 's' : ''}`,
     roasterScrapeStatus: (status: ScrapeStatus) =>
       ({
         'not-allowed': 'The shop doesn’t allow price tracking',
@@ -182,6 +183,7 @@ export const UI = {
     optionCount: (n: number) => `${n} ${skCount(n, 'variant', 'varianty', 'variantov')}`,
     roasterCount: (n: number) => `${n} ${skCount(n, 'pražiareň', 'pražiarne', 'pražiarní')}`,
     packSizeCount: (n: number) => `${n} ${skCount(n, 'veľkosť', 'veľkosti', 'veľkostí')} balenia`,
+    suggestionCount: (n: number) => `${n} ${skCount(n, 'návrh', 'návrhy', 'návrhov')}`,
     roasterScrapeStatus: (status: ScrapeStatus) =>
       ({
         'not-allowed': 'Obchod nepovoľuje sledovanie cien',

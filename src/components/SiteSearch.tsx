@@ -3,7 +3,7 @@ import { ArrowUpRightIcon, SearchIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { Lang } from '@/lib/i18n';
+import { UI, type Lang } from '@/lib/i18n';
 import type { SearchEntry, SearchIndex } from '@/lib/search';
 import { suggest } from '@/lib/suggest';
 
@@ -185,6 +185,7 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
           data-state="open"
           // Keeps the focus in the field while a suggestion is pressed.
           onMouseDown={(e) => e.preventDefault()}
+          onMouseLeave={() => setActive(-1)}
           className="absolute inset-x-0 top-full z-50 mt-1 origin-top overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md"
         >
           {options.length > 0 && (
@@ -229,7 +230,7 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
         </div>
       )}
       <span role="status" className="sr-only">
-        {expanded && message}
+        {expanded && (message || UI[lang].suggestionCount(options.length))}
       </span>
     </form>
   );

@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/empty';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CoffeeTableRow } from './CoffeeTableRow';
 import { CoffeeTableToolbar, markedSize } from './CoffeeTableToolbar';
@@ -169,6 +170,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     setNow(Date.now());
     setReady(true);
   }, [rows, roastLocked]);
+
+  // Shows what CoffeeTable.astro hid, once the rows match the filters from the address:
+  // the text and the prices reach them a moment later.
+  const settled = ready && deferredQuery === query && deferredPrices === prices;
+  React.useEffect(() => {
+    if (settled) delete document.documentElement.dataset.filtering;
+  }, [settled]);
 
   // The address follows the filters, so a filtered table can be shared. Not on
   // every step of a drag: Safari throws after 100 changes in 30 seconds.
@@ -438,6 +446,17 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         }
         shown={visible.length}
       />
+
+      {/* Shown by CoffeeTable.astro while it hides the table. Takes no room: no height,
+          and the margin undoes the gap. Gone as the filters apply, or the growing toolbar would move it. */}
+      {!ready && (
+        <div id="table-loading" className="-mb-3 hidden h-0">
+          <p role="status" className="m-0 flex h-11 w-full shrink-0 items-center justify-center gap-2 text-sm text-muted-foreground">
+            <Spinner aria-hidden="true" />
+            {t.loadingCoffees}
+          </p>
+        </div>
+      )}
 
       {visible.length === 0 ? (
         <Empty id="empty-state" className="t-reveal border border-solid bg-card">

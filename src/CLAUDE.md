@@ -102,7 +102,7 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   hiking post, and the same links lie over its plates as clear panes.
   **The roaster row ("Roasters" / "Pražiarne") never shows a roaster we don't scrape, and shows only
   original logos:** the file from the roaster's own site, never recoloured, inverted, redrawn or replaced
-  by the name. No original logo, no place in the row. `lib/featuredRoasters.ts` lists the ones the owner
+  by the name, always on white. The one exception is Grand Roastery's white logo, shown in black (`invert`). No original logo, no place in the row. `lib/featuredRoasters.ts` lists the ones the owner
   chose, their logos are in `public/logos/`, and one missing from `roasters.yaml` is left out. The answers repeat our guides: change both. The price signs skip probable scrape errors through `coffeesByPrice()`.
 - **Drink and brew drawings:** both pages share `RecipeBuild.astro`, a three.js drawing that stays put
   and is poured by scrolling. Its script turns the scroll into one number (0 to 1) per step;

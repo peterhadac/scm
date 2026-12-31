@@ -47,7 +47,7 @@ export const GET: APIRoute = ({ site }) => {
   <channel>
     <title>Slovak Coffee Map — weekly changes</title>
     <link>${esc(pageUrl)}</link>
-    <description>New coffees and price changes across Slovak specialty roasters, from the last seven days.</description>
+    <description>New coffees and price drops across Slovak roasters, from the last seven days.</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 ${items.join('\n')}

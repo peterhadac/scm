@@ -4,6 +4,7 @@ import { load } from 'js-yaml';
 import { ROAST_NOT_STATED } from '@/lib/coffees';
 import {
   formatEur,
+  FROM_ORIGIN_SK,
   localizedOrigin,
   localizedProcess,
   localizedRoastType,
@@ -28,6 +29,11 @@ for (const [field, values, labels] of [
     expect(values.filter((v: string) => !labels[v]?.en || !labels[v]?.sk)).toEqual([]);
   });
 }
+
+test('every country has its Slovak "from" form', () => {
+  const countries = Object.keys(ORIGIN_LABELS).filter((o) => o !== 'Blend');
+  expect(countries.filter((o) => !/^zo? /.test(FROM_ORIGIN_SK[o] ?? ''))).toEqual([]);
+});
 
 test('both languages have the same interface texts', () => {
   expect(Object.keys(UI.sk).sort()).toEqual(Object.keys(UI.en).sort());

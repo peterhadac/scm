@@ -313,6 +313,53 @@ export const ORIGIN_LABELS: Record<string, Record<Lang, string>> = {
   Blend: { en: 'Blend', sk: 'Zmes' },
 };
 
+// "From" each country in Slovak, for "Káva z Etiópie". A blend has no country.
+export const FROM_ORIGIN_SK: Record<string, string> = {
+  Ethiopia: 'z Etiópie',
+  Brazil: 'z Brazílie',
+  Colombia: 'z Kolumbie',
+  Kenya: 'z Kene',
+  Guatemala: 'z Guatemaly',
+  Rwanda: 'z Rwandy',
+  Burundi: 'z Burundi',
+  Honduras: 'z Hondurasu',
+  Peru: 'z Peru',
+  Mexico: 'z Mexika',
+  Nicaragua: 'z Nikaraguy',
+  'Costa Rica': 'z Kostariky',
+  Panama: 'z Panamy',
+  'El Salvador': 'zo Salvádora',
+  Bolivia: 'z Bolívie',
+  Ecuador: 'z Ekvádora',
+  Vietnam: 'z Vietnamu',
+  Indonesia: 'z Indonézie',
+  India: 'z Indie',
+  Yemen: 'z Jemenu',
+  China: 'z Číny',
+  Tanzania: 'z Tanzánie',
+  Uganda: 'z Ugandy',
+  Malawi: 'z Malawi',
+  Zambia: 'zo Zambie',
+  'Papua New Guinea': 'z Papuy Novej Guiney',
+  'South Africa': 'z Južnej Afriky',
+  'Democratic Republic of the Congo': 'z Konžskej demokratickej republiky',
+  'Ivory Coast': 'z Pobrežia Slonoviny',
+  'Dominican Republic': 'z Dominikánskej republiky',
+  Jamaica: 'z Jamajky',
+  Cuba: 'z Kuby',
+  Haiti: 'z Haiti',
+  Philippines: 'z Filipín',
+  Thailand: 'z Thajska',
+  Myanmar: 'z Mjanmarska',
+  Laos: 'z Laosu',
+  Australia: 'z Austrálie',
+  'Timor-Leste': 'z Východného Timoru',
+  Nepal: 'z Nepálu',
+  Zimbabwe: 'zo Zimbabwe',
+  Venezuela: 'z Venezuely',
+  'Puerto Rico': 'z Portorika',
+};
+
 export function localizedOrigin(origin: string | null | undefined, lang: Lang): string | null {
   if (!origin) return null;
   return ORIGIN_LABELS[origin]?.[lang] ?? origin;

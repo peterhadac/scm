@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/sheet';
 import { daysSince } from '@/lib/coffeeTable';
 import { UI, formatDaysAgo, type Lang } from '@/lib/i18n';
+import { SupportLink } from './SupportLink';
 import { SiteSearch } from './SiteSearch';
 import { Wordmark } from './Wordmark';
 
@@ -232,19 +233,16 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
           <SiteSearch lang={lang} pages={pages} indexHref={searchIndexHref} coffeesHref={coffeesHref} className="mb-2 h-10 basis-full @max-[48rem]:order-last @min-[48rem]:mb-0 @min-[48rem]:flex-1 @min-[48rem]:basis-0" />
 
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-            <Button asChild variant="outline" size="sm" className="h-10 @max-[48rem]:px-1 @max-[17.5rem]:hidden">
-              <a
-                href={supportHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${labels.support} (Ko-fi) ${labels.opensNewTab}`}
-                title={labels.supportUs}
-              >
-                <HeartIcon aria-hidden="true" />
-                <span className="hidden @min-[48rem]:inline">{labels.support}</span>
-                <span className="@min-[48rem]:hidden">Ko-fi</span>
-              </a>
-            </Button>
+            <SupportLink
+              href={supportHref}
+              aria-label={`${labels.support} (Ko-fi) ${labels.opensNewTab}`}
+              title={labels.supportUs}
+              className="gap-1.5 @max-[48rem]:px-1.5 @max-[17.5rem]:hidden"
+            >
+              <HeartIcon aria-hidden="true" />
+              <span className="hidden @min-[48rem]:inline">{labels.support}</span>
+              <span className="@min-[48rem]:hidden">Ko-fi</span>
+            </SupportLink>
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button type="button" variant="outline" size="sm" className="h-10 @max-[37rem]:w-10" aria-label={labels.menu}>
@@ -313,13 +311,11 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                       {labels.bug}
                     </a>
                   </Button>
-                  <Button asChild className="mt-4">
-                    <a href={supportHref} target="_blank" rel="noopener noreferrer">
-                      <HeartIcon aria-hidden="true" />
-                      {labels.supportUs}
-                      <span className="sr-only"> {labels.opensNewTab}</span>
-                    </a>
-                  </Button>
+                  <SupportLink href={supportHref} className="mt-4">
+                    <HeartIcon aria-hidden="true" />
+                    {labels.supportUs}
+                    <span className="sr-only"> {labels.opensNewTab}</span>
+                  </SupportLink>
                 </div>
               </SheetContent>
             </Sheet>

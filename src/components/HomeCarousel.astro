@@ -4,11 +4,19 @@
 // (https://21st.dev/@wensity/components/carousel). The track is a plain
 // scroller that snaps, so swiping works by itself and without a script; the
 // script adds the buttons, the dots and the slow change of slides.
+// Each slide moves for a few seconds, then rests: the numbers count up among stars
+// (SlideGalaxy.tsx), a radar looks for roasters (MapRadar.tsx), the pour makes rings
+// (RecipeRings.tsx), the prices change (t-price) under rays of light (WeekRays.tsx), and a question
+// is typed (t-type) among the same stars.
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { buttonVariants } from './ui/button';
 import CountingNumber from './CountingNumber.astro';
+import MapRadar from './MapRadar';
+import RecipeRings from './RecipeRings';
 import Signpost from './Signpost.astro';
+import SlideGalaxy from './SlideGalaxy';
+import WeekRays from './WeekRays';
 import { flattenProducts } from '../lib/coffees';
 import { buildDigest, changesByCoffee } from '../lib/digest';
 import { COFFEE_G, filterRecipe } from '../lib/filterRecipe';
@@ -132,8 +140,13 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             role="group"
             aria-roledescription="slide"
             aria-label={T.slide(i + 1, slides.length)}
-            class={cn('grid w-full shrink-0 snap-center grid-cols-[minmax(0,1fr)] items-center max-lg:grid-rows-[auto_1fr] lg:content-center gap-8 rounded-lg p-[24px] sm:p-10 lg:min-h-[26rem] lg:grid-cols-2 lg:gap-12 lg:px-16', s.ground)}
+            class={cn('relative isolate grid w-full shrink-0 overflow-hidden snap-center grid-cols-[minmax(0,1fr)] items-center max-lg:grid-rows-[auto_1fr] lg:content-center gap-8 rounded-lg p-[24px] sm:p-10 lg:min-h-[26rem] lg:grid-cols-2 lg:gap-12 lg:px-16', s.ground)}
           >
+            {(s.id === 'pitch' || s.id === 'week' || s.id === 'ai') && (
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+                {s.id === 'week' ? <WeekRays client:visible /> : <SlideGalaxy client:visible />}
+              </div>
+            )}
             <div>
               <Heading class="m-0 text-5xl leading-[0.9] sm:text-6xl">
                 {s.title.map((line) => <span class="block">{line} </span>)}
@@ -154,10 +167,15 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
               </div>
             )}
             {s.id === 'map' && (
-              <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" class="block h-auto w-full">
-                <path d={outline} class="fill-spruce" />
-                {towns.map((town) => <circle cx={town.x} cy={town.y} r={town.r} class="fill-signpost stroke-spruce stroke-2" />)}
-              </svg>
+              <div class="relative">
+                <div aria-hidden="true" class="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[140%] -translate-1/2">
+                  <MapRadar client:visible />
+                </div>
+                <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" class="block h-auto w-full">
+                  <path d={outline} class="fill-spruce" />
+                  {towns.map((town) => <circle cx={town.x} cy={town.y} r={town.r} class="fill-signpost stroke-spruce stroke-2" />)}
+                </svg>
+              </div>
             )}
             {s.id === 'recipe' && (
               <div class="flex items-center justify-between gap-4">
@@ -169,7 +187,12 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
                     <span>{COFFEE_G} g : {recipe.water} g</span>
                   </p>
                 </div>
-                <img src={picture('v60')} alt="" width="575" height="843" loading="lazy" class="w-1/3 max-w-56 min-w-0 sm:w-5/12" />
+                <div class="relative w-1/3 max-w-56 min-w-0 sm:w-5/12">
+                  <div aria-hidden="true" class="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[170%] -translate-1/2">
+                    <RecipeRings client:visible />
+                  </div>
+                  <img src={picture('v60')} alt="" width="575" height="843" loading="lazy" class="w-full" />
+                </div>
               </div>
             )}
             {s.id === 'week' && (
@@ -182,7 +205,10 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
                       <span class="block truncate text-sm text-muted-foreground">{row.roaster} · {row.weight_g} g</span>
                     </span>
                     <span class="ml-auto shrink-0 text-right">
-                      <span class={cn(big, 'block text-3xl')}>{formatEur(row.price, lang)}</span>
+                      <span class={cn(big, 'block text-3xl')}>
+                        <span class="sr-only">{formatEur(row.price, lang)}</span>
+                        <span aria-hidden="true" class="t-price" style={`--from: ${Math.round(prevPrice * 100)}; --to: ${Math.round(row.price * 100)}`} />
+                      </span>
                       <span class="text-sm text-muted-foreground">{T.was} {formatEur(prevPrice, lang)}</span>
                     </span>
                   </li>
@@ -191,7 +217,10 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
             )}
             {s.id === 'ai' && (
               <div class="flex flex-col items-center gap-4 lg:gap-6">
-                <p class="m-0 w-full border-l-4 border-input pl-6 font-display text-2xl leading-tight font-bold sm:text-4xl">{T.aiAsk}</p>
+                <p class="m-0 w-full border-l-4 border-input pl-6 font-display text-2xl leading-tight font-bold sm:text-4xl">
+                  <span class="sr-only">{T.aiAsk}</span>
+                  <span aria-hidden="true" class="t-type">{[...T.aiAsk].map((letter, n) => <span style={`--i: ${n}`}>{letter}</span>)}</span>
+                </p>
                 <img src={picture('cup')} alt="" width="799" height="551" loading="lazy" class="h-32 w-auto object-contain sm:h-56" />
               </div>
             )}
@@ -234,6 +263,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     var current = 0;
     var playing;
+    var settled;
 
     function go(n) {
       // Around the ends.
@@ -253,6 +283,13 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
         if (i === current) dots[i].setAttribute('aria-current', 'true');
         else dots[i].removeAttribute('aria-current');
       });
+      // The one-time motion of a slide (t-price, t-type) starts once it has
+      // stopped here, not when it only passes by.
+      clearTimeout(settled);
+      settled = setTimeout(function () {
+        // A slow frame can look like a stop.
+        if (Math.abs(track.scrollLeft - slides[current].offsetLeft) < 2) slides[current].dataset.motion = 'go';
+      }, 150);
     }
 
     track.addEventListener('scroll', mark, { passive: true });
@@ -267,7 +304,11 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
     dots.forEach(function (dot, i) {
       dot.addEventListener('click', function () { play(false); go(i); });
     });
-    toggle.addEventListener('click', function () { play(!playing); });
+    toggle.addEventListener('click', function () {
+      play(!playing);
+      // Only this button stops the moving backgrounds too; the arrows and dots don't.
+      root.toggleAttribute('data-still', !playing);
+    });
     setInterval(function () {
       if (!playing || document.hidden || root.matches(':hover')) return;
       // The play button keeps the focus after a press; anything else here pauses.
@@ -277,6 +318,7 @@ const big = 'font-display font-extrabold leading-none tabular-nums';
       go(current + 1);
     }, 7000);
 
+    slides.forEach(function (slide) { slide.dataset.motion = 'wait'; });
     play(!calm.matches);
     mark();
     root.querySelector('[data-controls]').classList.remove('invisible');

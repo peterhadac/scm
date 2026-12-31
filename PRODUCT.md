@@ -75,7 +75,7 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
   pages stay static, and only the parts listed in `src/CLAUDE.md` ("Static by default") hydrate in the
   browser. Custom-drawn exceptions, which have no shadcn equivalent: the MapLibre roaster
   map, the origins choropleth, the homepage carousel, its map of
-  Slovakia and the drifting row of roasters, the signpost plates, the tip ribbon, the recipe grind scale, the recipe finder's trail, and the logo and wordmark.
+  Slovakia with the radar behind it, the moving backgrounds of its other slides, the light on the support link, and the drifting row of roasters, the signpost plates, the tip ribbon, the recipe grind scale, the recipe finder's trail, and the logo and wordmark.
 
 ## Brand Commitments
 

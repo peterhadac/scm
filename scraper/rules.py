@@ -9,6 +9,7 @@ See docs/adr/0001-no-ai-in-extraction.md and GLOSSARY.md.
 import json
 import re
 from dataclasses import dataclass, field
+from html import unescape
 from itertools import takewhile
 
 from bs4 import BeautifulSoup
@@ -232,15 +233,16 @@ def _name_node(soup, selectors=None):
 
 
 def find_name(soup, product, selectors=None):
+    # Some shops encode the name twice, so one layer of entities is left after parsing: unescape() it.
     node = _name_node(soup, selectors)
     if node and node.get_text(strip=True):
         # Shoptet puts a subtitle inside the heading.
         subtitle = node.select_one(".product-appendix")
         texts = [t for t in node.find_all(string=True) if not subtitle or subtitle not in t.parents]
-        return VARIANT_SUFFIX_RE.sub("", " ".join(" ".join(texts).split()))
+        return VARIANT_SUFFIX_RE.sub("", " ".join(unescape(" ".join(texts)).split()))
     if product and product.get("name"):
-        return BeautifulSoup(str(product["name"]), "html.parser").get_text(" ", strip=True)
-    title = _meta(soup, "og:title")
+        return unescape(BeautifulSoup(str(product["name"]), "html.parser").get_text(" ", strip=True))
+    title = unescape(_meta(soup, "og:title") or "")
     # "Coffee name | Shop" / "Coffee name – Shop": the last part is the shop.
     return re.split(r"\s+(?:\||–|-)\s+(?=[^|–]*$)", title)[0].strip() if title else None
 

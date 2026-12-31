@@ -24,6 +24,12 @@ TODAY = "2026-12-26"
 SELECTORS = {r["slug"]: r.get("selectors") for r in storage.load_roasters()}
 
 
+@pytest.mark.parametrize(("slug", "css"), [(slug, css) for slug, chosen in SELECTORS.items() for css in (chosen or {}).values()])
+def test_every_configured_selector_is_valid(slug, css):
+    # An invalid one raises on every page of that roaster.
+    BeautifulSoup("", "html.parser").select(css)
+
+
 def read(html, **kwargs):
     return rules.read_page(html, "https://shop.test/p", TODAY, **kwargs)
 

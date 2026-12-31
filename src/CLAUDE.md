@@ -198,6 +198,7 @@ tested by `pnpm test:unit`.
   `lib/coffees.ts`); a pre-order has a "Pre-order" badge under its name.
 - "Decaf" shows whether or not the process is known.
 - "Lowest price" marks the lowest €/100 g, sets included, only on pages with 3 or more coffees.
+  It means the lowest of any pack size, also when a size is chosen.
 - Prices go through `formatEur(amount, lang)`: "€3.00" in English, "3,00 €" in Slovak.
 
 **Probable scrape errors** (one product with the same price for several weights, `priceSuspects()`)

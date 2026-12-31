@@ -229,6 +229,21 @@ for (const [width, path] of [
   });
 }
 
+// Slovak names are the longest. Cut, "Pražiareň" and "Praženie" look alike.
+for (const width of [1024, 1280]) {
+  for (const query of ['origin=Ethiopia', 'size=250&origin=Ethiopia']) {
+    test(`no filter name or choice is cut in Slovak at ${width}px: ${query}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoTable(page, `/sk/coffees/?${query}`);
+      await expect(page.locator('#filter-origin')).toHaveText('Etiópia');
+      await page.evaluate(() => document.fonts.ready);
+      const texts = page.locator('[id^="filter-"][role="combobox"] > span');
+      await expect(texts).toHaveCount(5);
+      expect(await texts.evaluateAll((spans) => spans.filter((s) => s.scrollWidth > s.clientWidth).map((s) => s.textContent))).toEqual([]);
+    });
+  }
+}
+
 test('applied filters show as chips that remove their filter', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoTable(page, '/coffees/');

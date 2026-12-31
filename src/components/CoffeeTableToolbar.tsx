@@ -111,7 +111,7 @@ export function CoffeeTableToolbar({
       ref={toolbarRef}
       className="sticky top-[var(--site-header-h,5rem)] z-10 border-b bg-background py-2 short:static"
     >
-      <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-2 xl:gap-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-2">
         {/* One row, to keep the sticky toolbar short: the placeholder names
             the field, the label is for screen readers. */}
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
@@ -181,11 +181,12 @@ export function CoffeeTableToolbar({
           </Sheet>
         )}
 
-        <div className="ml-auto flex items-center justify-end gap-4 max-sm:w-full lg:gap-2 xl:gap-4">
+        <div className="ml-auto flex items-center justify-end gap-4 max-sm:w-full lg:gap-2">
           {anyActive && (
             <Button id="clear-filters" type="button" variant="ghost" className="t-soft h-10 max-sm:mr-auto" onClick={clearAll}>
               <XIcon aria-hidden="true" />
-              {t.clear}
+              {/* Narrow desktops need the room for the filters. */}
+              <span className="lg:max-xl:sr-only">{t.clear}</span>
             </Button>
           )}
           <span

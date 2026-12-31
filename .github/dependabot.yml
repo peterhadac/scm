@@ -12,6 +12,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Site (pnpm-lock.yaml at the repo root).
   - package-ecosystem: npm
@@ -22,6 +25,9 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Scraper (uv-managed pyproject + uv.lock).
   # Must be the uv ecosystem: pip bumps pyproject.toml but leaves uv.lock
@@ -34,3 +40,6 @@ updates:
     groups:
       python-minor-patch:
         update-types: [minor, patch]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]

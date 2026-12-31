@@ -272,7 +272,7 @@ roasters:
   name: The Fleck Coffee Roasters
   scrape_url: https://www.thefleckcoffee.com/eshop/
   selectors:
-    price: .b-e-d-c:not(:has(.prd-variants-group option:nth-of-type(3))) .wnd-product-price
+    price: .b-e-d-c:not(:has(option:nth-of-type(3):is(.prd-variants-group *))) .wnd-product-price
     weight: .prd-variants-group select:not(:has(option:nth-of-type(3))) option:nth-of-type(2)
   slug: the-fleck-coffee-roasters
   url: https://www.thefleckcoffee.com/
@@ -533,7 +533,7 @@ roasters:
     filter: https://www.padmeroastery.sk/kava-na-filter/
   scrape_url: https://www.padmeroastery.sk/e-shop/
   selectors:
-    price: .b-e-d-c:not(:has(.prd-variants-group option:nth-of-type(3))) .wnd-product-price
+    price: .b-e-d-c:not(:has(option:nth-of-type(3):is(.prd-variants-group *))) .wnd-product-price
     weight: .prd-variants-group select:not(:has(option:nth-of-type(3))) option:nth-of-type(2)
   slug: padme-roastery
   url: https://www.padmeroastery.sk/

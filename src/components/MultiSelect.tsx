@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';

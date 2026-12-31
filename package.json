@@ -28,7 +28,6 @@
     "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
     "astro": "^7.5.3",
     "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "js-yaml": "^5.5.0",
@@ -37,7 +36,6 @@
     "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.3",
     "three": "^0.188.0"
   },
   "devDependencies": {

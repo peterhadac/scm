@@ -255,6 +255,8 @@ def _is_set_of_coffees(lowered_name, aliases=None):
 def _countries_in(lowered, aliases=None):
     """Canonical countries whose alias starts a word in `lowered`, in alias order."""
     aliases = COUNTRY_ALIASES if aliases is None else aliases
+    # San Lucas Tolimán is a town in Guatemala, not Colombia's Tolima.
+    lowered = lowered.replace("toliman", "")
     return list(
         dict.fromkeys(
             canonical

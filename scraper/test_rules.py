@@ -96,6 +96,8 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
         ("json_ld_roasts", "valeria-coffee", "KOLUMBIA - BLACK CONDOR",
          [("Colombia", "washed", "filter", [(500, 24.0), (250, 12.5), (1000, 46.0)]),
           ("Colombia", "washed", "espresso", [(250, 12.5), (500, 24.0), (1000, 46.0), (250, 12.0), (1000, 46.0), (500, 24.0)])]),
+        # "Číselná veľkosť - 1" / "Jednotka (špecificky) - kilogramov" is the size.
+        ("numeric_size", "more-kavy", "House Blend", [("Blend", "natural", "espresso", [(1000, 28.0)])]),
         ("selectors_black", "black", "blend • juicy pussy", [("Blend", None, "filter", [(200, 13.5)])]),
         ("selectors_idylika", "idylika", "Mozaika 100%", [("Blend", None, "espresso", [(200, 7.9)])]),
         # on sale: the old price stands beside the new one
@@ -936,3 +938,158 @@ def test_sizes_that_were_not_all_read_are_an_error(note):
     # scrape.py then keeps the stored packs and flags the coffee.
     with pytest.raises(ValueError, match="2 sizes"):
         read(_sizes_page(note), selectors=SIZE_SELECTORS)
+
+
+# --- issue #575: weights without a usual label, countries in a sentence, sets of several countries ---
+
+
+@pytest.mark.parametrize(
+    "body, title, weight_g",
+    [
+        ("<p>Hmotnosť 1 kg</p>", "", 1000),  # Pražiareň Rýdze
+        ("<table><tr><th>Objem</th><td>0,200 kg</td></tr></table>", "", 200),  # Simple Coffee
+        ("", "Zambia Moni Zambezi – zrnková káva 80 g", 80),  # 9 Grams Coffee
+        ("", "Zambia, 250 g alebo 1 kg", None),
+        ("", "Zambia, 18 g na espresso", None),
+        ("<p>Hmotnosť: 250 g</p>", "Zambia 1 kg", 250),
+        ("<p>Hmotnosť 1 kg</p><p>Balenie: 250 g</p>", "", None),
+        ("<p>Číselná veľkosť - 200</p><p>Jednotka (špecificky) - gramy</p>", "", 200),  # More kávy
+        ("<p>Číselná veľkosť - 200</p><p>Priemerné rozmery</p>", "", None),
+    ],
+)
+def test_weights_without_a_usual_label(body, title, weight_g):
+    html = page(f"{body}<p>Praženie: espresso</p>", name="Zambia Zambezi").replace("Zambia Zambezi | Shop", title or "Zambia Zambezi | Shop")
+    assert [t["weight_g"] for t in read(html).entries[0]["packaging"]] == [weight_g]
+
+
+@pytest.mark.parametrize(
+    "name, body, origin",
+    [
+        ("Mammie", "<p>Výberová brazílska 100% arabica bez kofeínu, ktorú sme vytvorili pre tehotné ženy.</p>", "Brazil"),  # Ebenica
+        ("Zero", "<p>EBENICA Zero je 100% kolumbijská arabica s plnou chuťou.</p>", "Colombia"),
+        ("Siesta", "<p>Precízne vyladená zmes kofeínovej a bezkofeínovej kávy z Kolumbie, ktorá má menej kofeínu.</p>", "Colombia"),
+        ("Decaffe", "<p>Pražená káva, 100% arabica – krajina pôvodu Brazíla – odroda Santos.</p>", "Brazil"),  # Toky Caffe
+        ("Espresso 100%", "<p>Zmes troch výberových arabík z Brazílie.</p>", "Brazil"),  # Riksa káva
+        ("Kávový sen na jeseň", "<p>Región: Apaneca-Ilamatepec</p>", "El Salvador"),  # Atelier
+        ("Dominicana odrodová káva", "<p>Oblasť: San José de Ocoa</p>", "Dominican Republic"),  # Pureway
+        # A sentence that goes on after an inline tag, a denial, another coffee, and one part of a blend.
+        ("Ráno", "<p>Zmes troch výberových arabík z Brazílie <b>a robusty Kaapi Royale.</b></p>", None),
+        ("Ráno", "<p>Nie je to 100% brazílska arabica.</p>", None),
+        ("Ráno", "<p>Skúste aj našu 100% brazílsku arabicu.</p>", None),
+        ("Ráno", "<p>100% brazílska arabica, 250g</p>", None),
+        ("Ráno", "<p>Pridali sme 100% brazílsku arabicu a robustu z Indie.</p>", None),
+        ("Espresso blend", "<p>Základom je 100% brazílska arabika.</p>", "Blend"),  # Coffee Veronia
+        ("Ráno", "<p>Vhodná je 100% brazílska arabica.</p><p>Vhodná je 100% kolumbijská arabica.</p>", None),
+    ],
+)
+def test_a_country_stated_in_a_sentence(name, body, origin):
+    [entry] = read(page(f"{body}<p>Praženie: espresso</p><p>Hmotnosť: 250 g</p>", name=name)).entries
+    assert entry["origin"] == origin
+
+
+@pytest.mark.parametrize(
+    "name, body, blend_origins",
+    [
+        ("Peach Sunset", "<p>Ide o blend v pomere:</p><p>60 %</p><p>Ethiopia Yirgacheffe</p><p>40 %</p><p>Simalem infused peach</p>", None),  # Alternativ Coffee
+        ("Harmónia", "<p>Je zmesou našej najpredávanejšej Emílie a kvalitnej bezkofeínovej kávy v pomere 50/50.</p>", None),  # Zlaté Zrnko
+        ("Káva pre ocka", "<p>Náš špeciálny blend Markom vo vlastnej edícii pre ocka.</p>", None),  # Casa del Caffe
+        ("Darčeková edícia Láska", "<p>Kávová zmes Láska je harmonickým spojením výberových zŕn z Južnej a Strednej Ameriky.</p>", None),
+        ("Adam", "<p>Exkluzívna zmes siedmich kvalitných odrôd Arabicy z troch kontinentov.</p>", None),  # Jager Kaffee
+        ("Allesandro", "<p>Pôvod: Výber najlepších plantáží z viacerých krajín sveta</p>", None),  # Ahoj Caffe
+        ("Vianočná káva", "<p>Spojili sme <b>arabiku z Brazílie, Etiópie, Indonézie a Ugandy</b> a upražili ju.</p>",
+         ["Ethiopia", "Brazil", "Indonesia", "Uganda"]),  # Simple Coffee
+    ],
+)
+def test_more_ways_to_call_a_coffee_a_blend(name, body, blend_origins):
+    [entry] = read(page(f"{body}<p>Praženie: espresso</p><p>Hmotnosť: 250 g</p>", name=name)).entries
+    assert (entry["origin"], entry.get("blend_origins")) == ("Blend", blend_origins)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "<p>Vyberáme kávy z rôznych krajín a fariem.</p>",  # Kávy sveta
+        "<p>Nejde o blend v pomere 50/50.</p>",
+        "<p>Ak ide o blend v pomere 50/50, melieme jemnejšie.</p>",
+        "<p>Skúste aj zmes z troch kontinentov.</p>",
+        "<p>Kávová zmes Láska je harmonickým spojením.</p>",
+    ],
+)
+def test_words_about_other_coffees_do_not_make_a_blend(body):
+    [entry] = read(page(f"{body}<p>Praženie: espresso</p><p>Hmotnosť: 250 g</p>", name="Ráno")).entries
+    assert entry["origin"] is None
+
+
+def test_a_process_named_after_a_country_is_not_the_origin():
+    # Toky Caffe
+    body = "<p>Krajina:</p><p>Brazíla, Capricornio.</p><p>Odroda:</p><p>BOUTIQUE process ETHIOPIA.</p>"
+    [entry] = read(page(body, name="Boutique Process Ethiopia 250 g")).entries
+    assert entry["origin"] == "Brazil"
+
+
+def test_a_roast_degree_is_not_a_process():
+    # 9 Grams Coffee captions: "Washed." / "PROCESSING" / "Medium." / "OMNI ROAST"
+    [entry] = read(page("<p>PROCESSING</p><p>Medium.</p><p>Praženie: espresso</p><p>Hmotnosť: 250 g</p>")).entries
+    assert entry["process"] is None
+
+
+def test_a_set_the_buyer_picks_has_no_countries():
+    # Čierna Perla: "2x 250g zrnková (100% ARABICA +Cuba alebo Ethiopia)" is one of six options.
+    [entry] = read((FIXTURES / "set_the_buyer_picks.html").read_text()).entries
+    assert (entry["origin"], entry.get("blend_origins"), entry["status"]) == ("Blend", None, "ok")
+    assert [(t["weight_g"], t["price"]) for t in entry["packaging"]] == [(500, 25.0)]
+
+
+THREE_COFFEES = "<p>Brazília Minas Gerais</p><p>Spracovanie: natural</p><p>Peru Cajamarca</p><p>Spracovanie: washed</p>"
+
+
+@pytest.mark.parametrize(
+    "name, outcome",
+    [
+        ("Degustačný set káv 3x250g", rules.COFFEE),  # Kavala
+        ("Testovacie kilečko 4x250 g", rules.COFFEE),  # Incuple
+        # The buyer picks (Simple Coffee), and a set with a grinder and a cup (Zrnco).
+        ("Podľa vlastného výberu – 4 x 250 g", rules.UNCLEAR),
+        ("Darčeková sada „pomeľ si čerstvo do šálky“", rules.UNCLEAR),
+    ],
+)
+def test_a_set_with_coffees_from_several_countries_is_a_blend(name, outcome):
+    reading = read(page(THREE_COFFEES.replace("Spracovanie", "Chuť"), name=name))
+    assert reading.outcome == outcome
+    assert [(e["origin"], e.get("blend_origins")) for e in reading.entries] == [("Blend", None)] * (outcome == rules.COFFEE)
+
+
+def test_a_set_has_a_process_only_when_all_its_coffees_share_it():
+    [entry] = read(page(THREE_COFFEES, name="Degustačný set káv 3x250g")).entries
+    assert entry["process"] is None
+    [entry] = read(page(THREE_COFFEES.replace("natural", "washed"), name="Degustačný set káv 3x250g")).entries
+    assert entry["process"] == "washed"
+
+
+@pytest.mark.parametrize(
+    "name, body",
+    [
+        ("Káva Coffee set, 250g", THREE_COFFEES),  # Čierna Perla: with a moka pot, one bag of a coffee the buyer picks
+        ("Káva Ráno 2x250g", "<p>Mohli by ste skúsiť:</p><p>Brazília</p><p>Peru</p>"),
+    ],
+)
+def test_countries_on_offer_do_not_make_one_coffee_a_blend(name, body):
+    assert read(page(body, name=name)).entries[0]["origin"] is None
+
+
+@pytest.mark.parametrize(
+    "name, title, body, weight_g",
+    [
+        ("COFFEE SET 1+1, 1x250g + 1x500g", "", "", 750),  # Čierna Perla
+        ("COFFEE SET 1+1+1, 1x250g + 1x500g + 1x1000g", "", "", 1750),
+        # The page also shows another set, with a total of its own.
+        ("Duo Bestseller", "Duo Bestseller – 2 kg kávy", "<p>2 × 1 kg, spolu 2 kg</p><p>Trio: 3 × 1 kg, spolu 3 kg</p>", 2000),  # Alternativ Coffee
+        ("Duo Bestseller", "", "<p>2 × 1 kg, spolu 2 kg</p><p>Trio: 3 × 1 kg, spolu 3 kg</p>", None),
+        ("FOUR PACK LEGENDY", "", "<p>Káva – 4 × 1 kg</p><p>V sete dostanete spolu 4 kg kávy</p>", 4000),  # Padmé Roastery
+    ],
+)
+def test_the_weight_of_all_bags_in_a_set(name, title, body, weight_g):
+    html = page(f"{body}<p>Praženie: espresso</p>", name=name, price="70.00")
+    html = html.replace(f"<title>{name} | Shop", f"<title>{title or name} | Shop")
+    [entry] = read(html).entries
+    assert [t["weight_g"] for t in entry["packaging"]] == [weight_g]

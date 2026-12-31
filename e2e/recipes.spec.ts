@@ -32,6 +32,18 @@ for (const width of [390, 1280]) {
   });
 }
 
+test('the signpost loads no Cyrillic or Greek fonts', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', (request) => request.resourceType() === 'font' && fonts.push(request.url()));
+  for (const path of ['/', '/sk/']) {
+    await page.goto(path);
+    await page.locator('[data-signs]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(page.locator('[data-signs][data-drawn]'), path).toBeVisible(IN_3D);
+    expect(fonts.join(), path).toContain('latin');
+    expect(fonts.filter((url) => /cyrillic|greek/.test(url)), path).toEqual([]);
+  }
+});
+
 test('the homepage signpost is drawn in 3D, with real links on its plates', async ({ page }) => {
   await page.goto('/');
   const signs = page.getByRole('region', { name: 'Which way?' });

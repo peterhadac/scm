@@ -45,7 +45,7 @@ function follow({ href, label }: SearchEntry) {
   a.textContent = label;
   if (isExternal(href)) {
     a.target = '_blank';
-    a.rel = 'noopener noreferrer';
+    a.rel = 'noopener';
   }
   document.body.append(a);
   a.click();

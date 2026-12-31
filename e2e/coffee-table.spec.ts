@@ -550,3 +550,19 @@ test('a link can filter by a roaster whose coffees are not in the server HTML', 
   await page.waitForTimeout(500);
   expect(new URL(page.url()).searchParams.get('roaster')).toBe(late);
 });
+
+test('a shop sees that the visitor came from us', async ({ page, context, baseURL }) => {
+  const ours = new URL(baseURL!);
+  // Never reach a real shop.
+  await context.route((url) => url.host !== ours.host, (route) => route.fulfill({ contentType: 'text/html', body: 'A shop' }));
+  await gotoTable(page, '/coffees/');
+  const link = visibleRows(page).first().locator('a[target="_blank"]');
+  const shop = await link.evaluate((a: HTMLAnchorElement) => a.href);
+  const [tab, request] = await Promise.all([
+    context.waitForEvent('page'),
+    context.waitForEvent('request', (r) => r.url() === shop),
+    link.click(),
+  ]);
+  expect(tab).not.toBe(page);
+  expect((await request.allHeaders()).referer).toBe(`${ours.origin}/`);
+});

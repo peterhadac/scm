@@ -161,7 +161,7 @@ const RowMenu = React.memo(function RowMenu({ coffee: r, lang, onFilter }: { cof
           <a
             href={`https://github.com/peterhadac/scm/issues/new?template=wrong-data.yml&title=${encodeURIComponent(`Wrong data: ${r.name}`)}&product-url=${encodeURIComponent(r.url)}`}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
           >
             {t.reportRow}
             <span className="sr-only"> {t.opensNewTab}</span>
@@ -244,7 +244,7 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, ro
             <a
               href={r.url}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               // Pressed larger than its line, which keeps its height.
               className="group/link rounded-sm py-1 font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
             >

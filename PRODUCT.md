@@ -17,8 +17,9 @@ web
   drinks and brew-method guides, the origin pages, and the weekly digest. They need
   orientation before they can use the table.
 - **Roasters.** Tracked roasters see how their catalogue is represented and the referral
-  traffic the site sends them (GoatCounter outbound-click events). Accurate, fair
-  representation of their products is what earns their cooperation.
+  traffic the site sends them (GoatCounter outbound-click events). They see that traffic
+  in their own shop statistics too. Accurate, fair representation of their products is
+  what earns their cooperation.
 - **AI agents and developers.** Consumers of the public data: `coffees.json`,
   `digest.xml`, `api/stats.json`, and the installable agent skill
   (`npx skills add peterhadac/scm`) that recommends in-stock coffees from live data.

@@ -22,6 +22,6 @@ export function TextLink({
   href,
   ...props
 }: React.ComponentProps<'a'> & VariantProps<typeof textLinkVariants>) {
-  const external = /^https?:/.test(href ?? '') && { target: '_blank', rel: 'noopener noreferrer' };
+  const external = /^https?:/.test(href ?? '') && { target: '_blank', rel: 'noopener' };
   return <a href={href} className={cn(textLinkVariants({ variant }), className)} {...external} {...props} />;
 }

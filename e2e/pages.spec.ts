@@ -586,3 +586,19 @@ test.describe('a British browser', () => {
     }
   });
 });
+
+test('the video in the header name plays once, and not with reduced motion', async ({ page }) => {
+  const video = page.locator('.site-header video');
+  const state = () => video.evaluate((v: HTMLVideoElement) => ({ time: v.currentTime, ended: v.ended, loaded: v.readyState > 0 }));
+  await page.goto('/coffees/');
+  await expect.poll(async () => (await state()).time).toBeGreaterThan(0);
+  await expect.poll(async () => (await state()).ended, { timeout: 10_000 }).toBe(true);
+  // Longer than 5 seconds would need a pause button.
+  expect((await state()).time).toBeLessThan(5);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.locator('.site-header a').first().hover();
+  await page.waitForTimeout(500);
+  expect((await state()).loaded).toBe(false);
+});

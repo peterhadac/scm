@@ -151,6 +151,10 @@ Three rows on every page. The first two are `SiteHeader.tsx`, the third is `Cate
 - **Main line** (`.site-header`): logo, search, Support and Menu. Only this line is sticky. Below 51rem
   the search has its own row and only that row stays in view, through a negative `top`.
   `--site-header-h` is the height that stays in view.
+- **Logo** (`Wordmark.tsx`): a muted video, `assets/wordmark-beans.mp4`, clipped to the name by an SVG text in the
+  same font. It loads after the page and lies over the plain text. The clip is "Coffee beans falling on a layer of
+  more beans" from [Mixkit](https://mixkit.co/free-stock-video/coffee-beans-falling-on-a-layer-of-more-beans-4982/)
+  (Free License). A new one stays under 5 seconds, has no sound and keeps 4.5:1 contrast in both themes.
 - **Search** (`SiteSearch.tsx`): suggestions from `suggest()` in `lib/suggest.ts`. `search.json` loads
   the first time the field gets focus. Enter opens the marked suggestion; the button opens
   `/coffees/?q=…`, which also works without JavaScript.

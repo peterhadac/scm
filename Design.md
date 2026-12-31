@@ -11,7 +11,7 @@ The site borrows Slovakia's own map language: hiking signposts and trail marks. 
 The coffee-cherry map pin on a square chip, followed by "Slovak Coffee Map" on one line in the display face (weight 800).
 
 - Chip `#10291F`, pin `#FFCD1C`, bean cutout `#10291F`, chip corner radius about 9% of its side. These never change with the theme.
-- The wordmark uses the current foreground colour.
+- The wordmark uses the current foreground colour. In the header, falling coffee beans play inside its letters (see "Motion").
 - Source: `src/components/LogoIcon.tsx`, `src/components/Wordmark.tsx`, `public/favicon.svg`, `public/logo-mark.svg` and the PNG exports.
 - Ko-fi page (<https://ko-fi.com/slovakcoffeemap>), set by hand in its settings: `public/logo-mark-1024.png` as the picture, `docs/ko-fi-cover.png` as the cover, trail green `#1D8348` as the button colour (Ko-fi writes on it in white in light mode and near-black in dark mode, and no other brand colour is readable with both).
 - Icon never below 16 px. No shadows, outlines or distortion, and no second symbol mark.
@@ -115,7 +115,7 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Recipe finder: water down the trail | Animated beam (21st.dev, chosen by the owner) | `t-beam`, `t-beam-stop`; one pass per choice, never looping |
 | Recipe finder: pours | Card resize | `t-resize` |
 
-Seven exceptions, chosen by the owner. The first, from 21st.dev, is the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
+Eight exceptions, chosen by the owner. The first, from 21st.dev, is the brew timer's water (`t-pour`). It rises with the recipe's pours and cuts the clock and the instruction in two, solid above the surface and outlined below. It moves only with the clock, never for show.
 
 The second, after [motionsites.ai's Cherry Float](https://motionsites.ai/design/cherry-float-build), is the recipe that makes itself (`RecipeBuild.astro`, three.js drawings in `src/lib/recipeScene.ts`) on drink and brew pages. Glass is drawn as its edges in the text colour, so it shows on both themes. Every brew method stands on a barista's scale that shows the brew time and the recipe's own grams as they are poured. It shows no weight once a plunger goes in, and is off for a rinse and while the jar is in the fridge. The drawing and its camera move only with the scroll and run backwards when you scroll back; nothing plays on its own. Under `prefers-reduced-motion` no tool or camera moves and each step is simply done or not done. Without JavaScript or WebGL the drawing is left out and the written steps remain.
 
@@ -123,7 +123,9 @@ The third is the tip ribbon (`TipRibbon.tsx`, `t-ribbon`): two crossed yellow ba
 
 The fourth is the homepage carousel (`HomeCarousel.astro`, after Wensity's on 21st.dev). It moves on every 7 seconds, and stops under the cursor, with the keyboard in it, out of sight, and for good once someone uses it or presses pause. Its first and last slides stand still, by the owner's choice. The fifth is the row of roasters (`RoasterWall.astro`, after UI Layouts' Autoscroll Slider), which drifts at 40 px a second, waits under the cursor, a finger or the keyboard, and has a pause button. The sixth is the signpost (`PriceSigns.astro`, `src/lib/signpostScene.ts`): the post turns a little with the scroll and the pointer, and the plate under the pointer or the keyboard comes forward. It never moves on its own and stands still under `prefers-reduced-motion`. The seventh is the motion in the carousel's three middle slides. Each moves for a few seconds when it comes into view, and then rests: a radar sweeps about twice behind the map (`MapRadar.tsx`, Radar from React Bits; no blips, which would pass for roasters), yellow rings spread behind the V60 for one pour (`RecipeRings.tsx`, Magic Rings from React Bits), and this week's prices go from the old one to the new (`t-price`) under rays of light (`WeekRays.tsx`, Light Rays from React Bits). Prices play once per visit. The rays lie behind text, so they are faint enough to read it. The pause button stops every background. Under `prefers-reduced-motion` all of these stand still.
 
-Never animated: focus rings, table rows while filtering, content on first load, the price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
+The eighth is the video of falling coffee beans inside the letters of the header's wordmark (`Wordmark.tsx`). It plays once per page, for under 5 seconds, and again under the cursor or on keyboard focus; it never loops. The beans are graded dark brown and inverted in the dark theme, so every frame keeps 4.5:1 against the header. Under `prefers-reduced-motion`, or when the video cannot play, the name stays plain.
+
+Never animated: focus rings, table rows while filtering, content on first load (except the wordmark's video), the price ruler while dragging, and the colours of a theme switch. Everything stops under `prefers-reduced-motion`; CSS motion gets that from `tailwind.css`, motion started in JS has to check it itself.
 
 ## Spacing Grid
 

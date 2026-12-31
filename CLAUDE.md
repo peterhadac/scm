@@ -85,7 +85,8 @@ pnpm instagram:weekly          # filter and espresso prices, with the change in 
 pnpm instagram:monthly         # origins and their prices, with the change in a month
 
 # The scraper tests also run before each push, if `pnpm install` has set the hook and uv is installed.
-# Before a PR: type check, unit tests, YAML lint, schema/scraper tests and build. Not e2e.
+# Before a PR: type check, unit tests, YAML lint, Ruff, schema/scraper tests and build, all in
+# parallel. Not e2e.
 pnpm check
 ```
 

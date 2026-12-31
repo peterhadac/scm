@@ -47,14 +47,7 @@ jobs:
         with:
           # The monthly posts read last month's data from the git history.
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          run_install: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '22.24.0'
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-site
       # --with-deps also installs the font with the flags.
       - run: pnpm exec playwright install --with-deps chromium
       - if: env.WEEKLY == 'true'

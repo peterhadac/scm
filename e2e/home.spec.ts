@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 test('the carousel turns with its arrows and dots, and stops turning by itself', async ({ page }) => {
   await page.goto('/');
@@ -97,16 +97,19 @@ test('the first and the last slide stand still, and a slide only passed by waits
   await page.goto('/');
   const carousel = page.getByRole('region', { name: 'What you can do here' });
   const slides = carousel.locator('[role="group"]');
+  const still = async (slide: Locator) => {
+    await expect(slide.locator('canvas, astro-island')).toHaveCount(0);
+    expect(await slide.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  };
+  // At once: a finished animation is no longer listed.
+  await still(slides.first());
   await expect(carousel.locator('[data-motion="go"]')).toHaveCount(1);
   await expect(slides.first()).toContainText(/\d+\s+coffees\s*\d+\s+roasters/);
   await carousel.getByRole('button', { name: 'Previous slide' }).click();
   await expect(slides.last()).toHaveAttribute('data-motion', 'go', { timeout: 15_000 });
+  await still(slides.last());
   await expect(carousel.locator('[data-motion="go"]')).toHaveCount(2);
   await expect(slides.last().getByText('“Something fruity for my V60. What’s the best value right now?”', { exact: true })).toBeVisible();
-  for (const slide of [slides.first(), slides.last()]) {
-    await expect(slide.locator('canvas, astro-island')).toHaveCount(0);
-    expect(await slide.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
-  }
 });
 
 for (const path of ['/', '/sk/']) {

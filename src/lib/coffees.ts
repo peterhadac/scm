@@ -167,8 +167,17 @@ export const per100g = (row: CoffeeRow) => (row.price / row.weight_g) * 100;
 // when they sell those, so a coffee whose roast type isn't stated counts as a bag.
 export const isBag = (row: CoffeeRow) => row.roast_type !== 'nespresso' && row.roast_type !== 'drip-bag';
 
-// Several coffees sold together: "SET Výberových káv", "Spoznaj 5 káv na zalievanú".
-export const isSet = (c: CoffeeRow) => /(^|\s)(set|sada|balíče?k|krabička|(tasting|four|six) pack)(\s|$)|\d+ káv[ay]?(\s|$)|^\d+ ?x.* kávy(\s|$)/i.test(c.name);
+// Several coffees sold together: "SET Výberových káv", "Spoznaj 5 káv na zalievanú". Several packs of one
+// coffee ("Brazília 4x1kg", "City Blend 5+1") aren't a set, and "Mix" or "Duo" alone can name a blend.
+const SET_NAMES = [
+  /(^|\s)(set|sada|degustačný balík|balíče?k|krabička|bundle|(tasting|four|six) pack)(\s|$)/i,
+  /\d+ káv[ay]?(\s|$)|^\d+ ?x.* kávy(\s|$)/i,
+  // "Ochutnávkový mix", "Mix espresso káv 5+1", "MIX blendy zrnková káva 4x1kg"
+  /(^|\s)(ochutnávkový mix|mix (.* )?(kávy?|blendy)\s.*\d ?[x+] ?\d)/i,
+  /é duo(\s|$)/i, // "Bezkofeínové DUO"
+  /spoznaj najpredávanejšie \d/i,
+];
+export const isSet = (c: CoffeeRow) => SET_NAMES.some((words) => words.test(c.name));
 
 // The first item of each kind: of coffees sorted by price, the cheapest of each roaster.
 export const firstPer = <T>(items: T[], key: (item: T) => string) => {

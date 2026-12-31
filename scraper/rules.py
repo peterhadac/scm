@@ -10,7 +10,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from html import unescape
-from itertools import takewhile
+from itertools import pairwise, takewhile
 
 from bs4 import BeautifulSoup
 
@@ -18,6 +18,7 @@ from normalize import (
     OMNI_RE,
     BLEND_KEYWORDS,
     COFFEE_WORD_RE,
+    COUNTRY_ALIASES,
     HTML_PARSER,
     Hints,
     _countries_in,
@@ -47,7 +48,7 @@ from normalize import (
 COFFEE, NOT_COFFEE, UNCLEAR = "coffee", "not_a_product", "unclear"
 
 # Labels roasters print beside a value, folded to plain lowercase.
-ORIGIN_LABELS = r"krajina(?: povodu)?|povod(?: kavy)?|origin|country(?: of origin)?|zem povodu"
+ORIGIN_LABELS = r"krajina(?: povodu)?|povod(?: kavy)?|(?:single )?origin|country(?: of origin)?|zem povodu"
 # A region or a composition resolves only through a country alias in it.
 ORIGIN_DETAIL_LABELS = r"region|oblast|farmar / oblast|zlozenie(?: blendu| zmesi)?|kava|arabica|arabika|farma"
 PROCESS_LABELS = r"(?:sposob |metoda )?spracovani[ea](?: kavy)?(?: - metoda)?|process(?:ing)?(?: method)?"
@@ -105,6 +106,37 @@ SPECIES_MIX_RE = re.compile(
 )
 # "100% arabika z Indie". Without the 100% it can be a general text about coffee or one part of a blend.
 SPECIES_FROM_RE = re.compile(r"(?<!\d)100 ?% (?:arabi[ck]|robust)[a-z]* (zo? [^.;|]{3,120})")
+# "Zmes dvoch druhov arabík", "zmesou tých najlepších arabík", "Blend brazílskych káv", "100% ARABICA – ZMES".
+# Not "zmes odrôd": several varieties can grow on one farm.
+BLEND_OF_RE = re.compile(
+    r"(?<![a-z])(?:zmes(?:ou)?|blend(?:om)?) (?:(?:\d+ ?%|(?!(?:zo?|so?|a|na|pre|do|v|odrod\w*) )[^\W\d][\w-]*) ){0,4}?"
+    r"(?:arabi(?:k|ky|cy)|kav)(?![a-z])"
+    r"|100 ?% arabi[ck]a (?:[–-] )?(?:zmes|blend)(?![a-z])"
+)
+# "Vittoria je espresso zmes, určená na ...", "predstavuje prvú zmes od založenia našej značky".
+IS_BLEND_RE = re.compile(
+    r"(?<!nie )(?<![a-z])(?:je|predstavuje) (?:(?!(?:nie|zo?|na|pre|do|v) )[\w-]+ ){0,3}(?:zmes(?:ou)?|blend(?:om)?)"
+    r"(?=,| (?:ktor|tvoren|zlozen|od zalozenia))"
+)
+# "Káva nie je zmes arabík", "nejde o zmes", within the same part of the sentence.
+NOT_A_BLEND_RE = re.compile(r"(?<![a-z])(?:nie|nejde|ziadn\w+|na rozdiel od)(?![a-z])[^,;]*$")
+# "Skúste aj našu zmes arabík": advice to buy another coffee, unless it names this one.
+OTHER_COFFEE_RE = re.compile(r"(?<![a-z])(?:skus|vyskus|ochutnaj|odporuc|chutil|pozrite)|\?$")
+# "Zmes arabík Kaľamárka": a blend with its own name.
+NAMED_BLEND_RE = re.compile(r"(?i:arab[ií]k|arabiky|arabicy|k[áa]v|zmes|blend) (?!(?i:arab[ií]|robust|k[áa]v))([^\W\d_])\w")
+# A line cut by inline tags: "30 %" / "El Salvador", "Brazília a" / "Honduras", "Pitalito x" / "Kirinyaga".
+UNFINISHED_RE = re.compile(r"(?:%|&|\+|×|(?<![a-z])(?:a|aj|i|x|zo?|so?|vo?|na|od|do|alebo|and|or|from|of|in|with))$")
+VARIETIES_RE = re.compile(r"(?<![a-z])(?:odrod|variet)")
+# Words many coffees have in their name, so they don't show which coffee a sentence is about.
+COMMON_NAME_WORDS = {"kava", "zrnkova", "mleta", "prazena", "vyberova", "bezkofeinova", "coffee", "espresso", "filter", "blend", "zmes"}
+# How many lines after its name a page still describes the coffee itself; other products come further down.
+OWN_LINES = 60
+# "KOLUMBIA", "Shantawene, Sidama, ETIÓPIA": a part of the line that is only a country or a region.
+PLACE_RE = re.compile("(?:%s)[aeo]?" % "|".join(re.escape(alias.strip()) for alias in COUNTRY_ALIASES))
+# "spolu 500g", "spolu 3 × 1 kg": what all the bags weigh together.
+TOGETHER_RE = re.compile(r"(?<![a-z])spolu (\d+ ?[x×] ?)?(\d+(?:[.,]\d+)? ?(?:kg|g))(?![a-z])")
+# "4 x 100g", and "3 x 1kg + 1kg ZDARMA" with the free bag.
+BAGS_RE = re.compile(r"(?<![\w.,])(\d+ ?[x×] ?\d+(?:[.,]\d+)? ?(?:kg|g))(?![a-z])(?: ?\+ ?(\d+(?:[.,]\d+)? ?(?:kg|g))(?![a-z]))?")
 PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
 LEADING_SHARE_RE = re.compile(r"^\d+ ?%")
 TRAILING_SHARE_RE = re.compile(r"(?<!\d)\d\d? ?%$")
@@ -319,8 +351,67 @@ def labelled_values(lines, labels):
 
 def _species_mixes(lines):
     """The different arabica and robusta shares the lines state. "100% arabica, 0% robusta" isn't a mix."""
+    # "70% Arabica" / "30% Robusta" can stand on two lines.
+    lines = [*lines, *(f"{a} {b}" for a, b in pairwise(lines) if len(a) < 20 and len(b) < 20)]
     stated = (re.findall(r"(\d+) ?%", m[0]) for line in lines if (m := SPECIES_MIX_RE.search(line)))
     return {shares for shares in (tuple(sorted(map(int, s))) for s in stated) if sum(shares) == 100 and shares[0]}
+
+
+def _lines_after_name(lines, name):
+    """The lines that describe the coffee itself. Empty when the name isn't a line of its own."""
+    folded = [_fold(line) for line in lines]
+    start = folded.index(_fold(name)) + 1 if _fold(name) in folded else len(lines)
+    return lines[start : start + OWN_LINES]
+
+
+def _place_country(own_lines):
+    """The one country named in lines that hold only a place, or None."""
+    found = set()
+    for before, line in pairwise(["", *map(_fold, own_lines)]):
+        parts = [part.strip() for part in re.split(r"[,/]| [–-] ", line)]
+        # "Odroda:" / "Colombia, Castillo" are varieties.
+        if len(line) > 60 or re.search(r"\d", line) or any(k in line for k in BLEND_KEYWORDS):
+            continue
+        if VARIETIES_RE.match(before) or UNFINISHED_RE.search(before):
+            continue
+        if any(PLACE_RE.fullmatch(part) for part in parts):
+            found.update(_countries_in(line))
+    return found.pop() if len(found) == 1 else None
+
+
+def _stated_blend(own_lines, name):
+    """"Blend" when the page calls the coffee a blend, the country when all its parts come from one, or None.
+
+    CONFLICT when it is a blend whose countries can't be told.
+    """
+    name_words = set(re.findall(r"[a-z]{4,}", _fold(name))) - COMMON_NAME_WORDS
+    origins = set()
+    for before, line in pairwise(["", *own_lines]):
+        # A line with a bag size is maybe another product's name, one cut off its teaser.
+        if (WEIGHT_TOKEN_RE.search(line) and _fold(name) not in _fold(line)) or line.endswith(("…", "...")):
+            continue
+        for raw in re.split(r"(?<=[.!?|])\s", line):
+            sentence = _fold(raw)
+            blend_of, is_blend = BLEND_OF_RE.search(sentence), IS_BLEND_RE.search(sentence)
+            # "Karneval" / "je zmes, ktorú tvoria ...": the name can stand on the line before.
+            about_it = name_words & set(re.findall(r"[a-z]+", _fold(f"{before} {raw}")))
+            if blend_of and not about_it:
+                named = any(m[1].isupper() for m in NAMED_BLEND_RE.finditer(raw)) and not raw.isupper()
+                if named or OTHER_COFFEE_RE.search(sentence):
+                    blend_of = None
+            if is_blend and (not about_it or VARIETIES_RE.search(sentence)):
+                is_blend = None
+            found = blend_of or is_blend
+            if not found or NOT_A_BLEND_RE.search(sentence[: found.start()]):
+                continue
+            countries = _countries_in(sentence)
+            if not countries:
+                origins.add("Blend")
+            elif blend_of and len(countries) == 1 and _countries_in(blend_of[0]) == countries:
+                origins.add(countries[0])
+            else:
+                return CONFLICT  # "zmes arabík z Brazílie a robusty Kaapi Royale": the countries named may not be all
+    return CONFLICT if len(origins) > 1 else origins.pop() if origins else None
 
 
 def find_origin(soup, own, lines, name):
@@ -351,7 +442,10 @@ def find_origin(soup, own, lines, name):
     stated = [countries for countries in stated if len(countries) > 1]
     if stated:
         # The first can name only some of the countries. One that lacks any of them is about another coffee, e.g. in a review.
-        return "Blend", max((c for c in stated if set(c) >= set(stated[0])), key=len)
+        countries = max((c for c in stated if set(c) >= set(stated[0])), key=len)
+        # In a set the sentence can be about one of its coffees: another country beside it shows that.
+        others = _countries_in(_fold(" | ".join(_lines_after_name(lines, name)))) if SET_RE.search(_fold(name)) else []
+        return "Blend", countries if set(others) <= set(countries) else []
     if not normalize_origin(None, name):
         countries = _countries_in(_fold(_page_title(soup)))
         # A set's title can name one of its coffees: "Set espresso káv - Brazília, B50, B80".
@@ -365,6 +459,9 @@ def find_origin(soup, own, lines, name):
         species_from = {c for line in own_lines for m in SPECIES_FROM_RE.findall(line) for c in _countries_in(m)}
         if len(species_from) == 1:
             return species_from.pop(), []
+        own_lines = _lines_after_name(lines, name)
+        # In a set, a line with a country is only one of its coffees.
+        return _stated_blend(own_lines, name) or (None if SET_RE.search(_fold(name)) else _place_country(own_lines)), []
     return None, []
 
 
@@ -502,6 +599,16 @@ def find_price(soup, own, product, selectors=None):
     return _visible_price(own, own_ids, selectors)
 
 
+def _whole_set_weight(own, lines):
+    """Weight of all bags of a set, when the page states it and its count of bags gives the same. None otherwise."""
+    text = _fold(own.get_text(" "))
+    bags = {parse_weight(bag) + (parse_weight(free) or 0) for bag, free in BAGS_RE.findall(text)}
+    stated = {parse_weight(t) for v in labelled_values(lines, WEIGHT_LABELS) for t in WEIGHT_TOKEN_RE.findall(v)}
+    stated |= {parse_weight("".join(total)) for total in TOGETHER_RE.findall(text)} | {extract_woocommerce_weight(own)}
+    agreed = bags & stated
+    return agreed.pop() if len(agreed) == 1 else None
+
+
 def find_weight(soup, product, own, lines, name, selectors=None):
     """Weight of the bag the stated price buys, or None when that isn't certain.
 
@@ -515,7 +622,7 @@ def find_weight(soup, product, own, lines, name, selectors=None):
     if parse_multipack(name) or in_name:
         return parse_weight(name) if parse_multipack(name) else in_name[0]
     if SET_RE.search(_fold(name)):
-        return None
+        return _whole_set_weight(own, lines)
     in_data = [parse_weight(str(product.get(key) or "")) for key in ("size", "name")] if product else []
     # A ProductGroup with one size: its only variant names it ("Colombia · 200 g").
     in_data += [parse_weight(str(v.get("size") or "")) for v in (product or {}).get("hasVariant") or [] if isinstance(v, dict)]
@@ -636,7 +743,7 @@ def read_page(html, url, today, listed_under=None, selectors=None):
     if not tiers:
         price = find_price(soup, own, product, selectors)
         if price:
-            weight_g = None if several_bags else find_weight(soup, product, own, lines, name, selectors)
+            weight_g = _whole_set_weight(own, lines) if several_bags else find_weight(soup, product, own, lines, name, selectors)
             packaging = [{"weight": f"{weight_g} g" if weight_g else "", "price": price}]
     if not says_coffee:
         return PageReading(UNCLEAR, gaps=["is_coffee"], name=name)

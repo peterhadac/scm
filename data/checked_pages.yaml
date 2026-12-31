@@ -162,3 +162,40 @@ https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/jednoducho-kava-esp
 https://www.popradske.sk/kava/sob-single-origin-blend-espresso-modern-roast-1-kg-549/: [one_origin]
 https://www.popradske.sk/kava/sob-single-origin-blend-espresso-modern-roast-250-g-550/: [one_origin]
 https://www.readyafter.sk/winterfresh-blend/: [one_origin]  # names only regions, all in Vietnam
+
+# alternativ-coffee: drip bags counted in pieces, no weight
+https://avcoffee.sk/dripbagy/17502-19814-dripbag-indonesia-merapi.html: [weight_g]
+https://avcoffee.sk/dripbagy/17520-19868-dripbag-rwanda-honeyfer.html: [weight_g]
+https://avcoffee.sk/dripbagy/17521-19870-dripbag-indonesia-kiss-miss.html: [weight_g]
+https://avcoffee.sk/dripbagy/17523-19875-dripbag-kenya-gura.html: [weight_g]
+
+# black: capsules counted in pieces, no weight
+https://www.black.sk/sk/kapsule-black-sheep: [weight_g]
+https://www.black.sk/sk/kapsule-decaf: [weight_g]
+https://www.black.sk/sk/kapsule-honduras-el-paraiso: [weight_g]
+
+# coffeein: returned bags, any coffee can be inside
+https://www.coffeein.sk/detail/850/vratena-nechcena-kava-svetle-prazenie-200g/: [origin]
+https://www.coffeein.sk/detail/851/vratena-nechcena-kava-stredne-tmave-prazenie-200g/: [origin]
+
+# concept-coffee-roasters: capsules counted in pieces, no weight
+https://www.conceptcoffee.sk/chocolate-brazil-nespresso/: [weight_g]
+https://www.conceptcoffee.sk/holysh-t-nespresso/: [weight_g]
+
+# goriffee: brew bags counted in pieces, no weight
+https://www.goriffee.com/shop/kava/peach-please-brew-bags/: [weight_g]
+
+# jager-kaffee: only "100% Arabica", no country or brewing method
+https://jagerkaffee.com/produkt/blue-coffee/: [origin, roast_type]
+https://jagerkaffee.com/produkt/golf-coffee/: [origin, roast_type]
+
+# jungle-roastery: capsules counted in pieces, no weight
+https://www.jungleroastery.sk/kapsule/: [weight_g]
+
+# lubezna-kava: only "arabica 100%", no country or brewing method
+https://lubezna.sk/produkt/mamina-bezkofeinova-mleta-250g-mleta-bezkofeinova-kava/: [origin, roast_type]
+https://lubezna.sk/produkt/mamina-bezkofeinova-zrnkova-250g-zrnkova-bezkofeinova-kava/: [origin, roast_type]
+
+# verticcio: only "Južná Amerika"
+https://www.verticcio.sk/kava-verticcio/verticcio-mama-coffee-decaf-200g: [origin]
+https://www.verticcio.sk/z-20-na-19-ceny-s-dph/verticcio-mama-coffee-decaf-500g: [origin]

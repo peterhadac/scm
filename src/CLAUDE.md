@@ -267,7 +267,7 @@ and set your own `window.goatcounter = { count: console.log }`.
   drawn outside its parent, so it needs its own `data-place`.
 - **`no-result: <text>`**: a table search that no coffee on the page matches, even without the filters. Sent two
   seconds after the last key press, once per text and page view. `noResultEvent()` in `lib/track.ts` skips texts
-  that may be personal.
+  that may be personal: with an `@`, or six digits with at most spaces or phone punctuation between them.
 - Count a new event with `track()` from `lib/track.ts`.
 
 ## Languages

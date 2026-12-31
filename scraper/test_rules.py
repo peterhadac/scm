@@ -89,6 +89,13 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
          [("Rwanda", "washed", roast, [(250, 11.0), (500, 21.0), (1000, 33.0)]) for roast in ("filter", "espresso")]),
         ("woocommerce_roast_and_size_in_one", "quickborn-roastery", "Burundi",
          [("Burundi", "washed", roast, [(250, 17.0), (1000, 61.0)]) for roast in ("filter", "espresso")]),
+        # Shopify options like "Filter 250g" and "Espresso 250g".
+        ("shopify_roast_and_size_in_one", "coffia", "Rwanda Mushonyi NATURAL - výberová káva",
+         [("Rwanda", "natural", roast, [(250, 14.5), (500, 26.0), (1000, 50.0)]) for roast in ("filter", "espresso")]),
+        # The last three are roasted for automatic machines, one at its own price.
+        ("json_ld_roasts", "valeria-coffee", "KOLUMBIA - BLACK CONDOR",
+         [("Colombia", "washed", "filter", [(500, 24.0), (250, 12.5), (1000, 46.0)]),
+          ("Colombia", "washed", "espresso", [(250, 12.5), (500, 24.0), (1000, 46.0), (250, 12.0), (1000, 46.0), (500, 24.0)])]),
         ("selectors_black", "black", "blend • juicy pussy", [("Blend", None, "filter", [(200, 13.5)])]),
         ("selectors_idylika", "idylika", "Mozaika 100%", [("Blend", None, "espresso", [(200, 7.9)])]),
         # on sale: the old price stands beside the new one
@@ -253,6 +260,24 @@ def test_shopify_tiers_come_from_the_page_itself():
         {"weight_g": 200, "price": 14.5, "variant": "Filter"},
         {"weight_g": 500, "price": 29.0, "variant": "Espresso"},
     ]
+
+
+def test_shopify_option_that_joins_roast_and_size():
+    # Coffia's Bombe Abore has no 1 kg espresso. Sedmitchka's bottle is only the pack.
+    variants = '[{"price":1600,"public_title":"Filter 250g"},{"price":1700,"public_title":"Espresso 250g"},{"price":5650,"public_title":"Filter 1kg"},{"price":1450,"public_title":"200g bottle"}]'
+    assert normalize.extract_shopify_variations(shopify(variants)) == [
+        {"weight_g": 250, "price": 16.0, "variant": "Filter"},
+        {"weight_g": 250, "price": 17.0, "variant": "Espresso"},
+        {"weight_g": 1000, "price": 56.5, "variant": "Filter"},
+        {"weight_g": 200, "price": 14.5},
+    ]
+
+
+def test_a_second_roast_of_a_listed_coffee_is_no_news():
+    entries = read((FIXTURES / "shopify_roast_and_size_in_one.html").read_text()).entries
+    known = {("coffia", "https://shop.test/p", w, "", ""): p for w, p in ((250, 14.5), (500, 26.0), (1000, 50.0))}
+    assert len(entries) == 2
+    assert storage.build_price_history_rows({"coffia": entries}, TODAY, known) == []
 
 
 @pytest.mark.parametrize("kind, outcome", [("Čaj", rules.NOT_COFFEE), ("Káva", rules.COFFEE), ("", rules.COFFEE)])

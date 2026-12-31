@@ -1490,6 +1490,8 @@ def test_multipack_with_the_unit_written_out():
         ("tmave espresso", ("espresso", "")),
         ("Stredne tmavé (na espresso)", ("espresso", "")),
         ("Svetlé (na filter)", ("filter", "")),
+        ("Old School Espresso", ("espresso", "")),
+        ("Automat", ("espresso", "Automat")),
         # How it is ground, not roasted.
         ("mleta na filter", None),
         ("jemne mletie espresso", None),

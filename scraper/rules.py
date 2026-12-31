@@ -41,6 +41,7 @@ from normalize import (
     parse_multipack,
     parse_weight,
     shopify_product,
+    split_roast_variant,
     strip_diacritics,
     woocommerce_variations,
 )
@@ -207,16 +208,20 @@ def _offers(product):
 
 
 def json_ld_tiers(product):
-    """Tiers from a ProductGroup whose variants each state a size and a price."""
+    """Tiers from a ProductGroup whose variants each state a size and a price, and maybe a roast."""
     tiers = []
     for variant in (product or {}).get("hasVariant") or []:
         if not isinstance(variant, dict):
             continue
-        weight_g = parse_weight(str(variant.get("size") or "")) or parse_weight(str(variant.get("name") or ""))
+        properties = variant.get("additionalProperty") or []
+        options = [str(p.get("value") or "") for p in properties if isinstance(p, dict)] if isinstance(properties, list) else []
+        texts = [str(variant.get("size") or ""), *options, str(variant.get("name") or "")]
+        weight_g = next((w for text in texts if (w := parse_weight(text))), None)
+        roast = next((o for o in options if split_roast_variant(o)), None)
         for offer in _offers(variant)[:1]:
             price = normalize_price(offer.get("price"))
             if offer.get("priceCurrency", "EUR") == "EUR" and is_valid_tier(weight_g, price):
-                tiers.append({"weight_g": weight_g, "price": price})
+                tiers.append({"weight_g": weight_g, "price": price, **({"variant": roast} if roast else {})})
     return tiers
 
 

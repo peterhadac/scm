@@ -248,7 +248,8 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       labels={{ bug: T.bug, support: T.support, supportUs: T.supportUs, opensNewTab: T.opensNewTab, switchTo: T.switchTo, theme: T.theme, language: T.language, menu: T.menu, menuDescription: T.menuDescription, close: T.close }}
     />
     <CategoryTabs lang={lang} />
-    {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} homeHref={homeHref} labels={{ home: T.home, breadcrumb: T.breadcrumb }} />}
+    {/* On phones the marked tab already says which coffee page this is. */}
+    {crumbs.length > 0 && <Breadcrumbs className={path.startsWith('/coffees/') ? 'max-lg:hidden' : undefined} crumbs={crumbs} homeHref={homeHref} labels={{ home: T.home, breadcrumb: T.breadcrumb }} />}
     <main id="content" class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <slot />
     </main>

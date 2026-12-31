@@ -6,13 +6,15 @@ import AxeBuilder from '@axe-core/playwright';
 // Minor/moderate findings are reported in CI logs but don't fail, so the
 // gate stays actionable instead of noisy.
 
-async function seriousViolations(page: import('@playwright/test').Page) {
+async function seriousViolations(page: import('@playwright/test').Page, except?: string) {
   // The rows' staggered entry animation blends ancestor opacity into
   // axe's computed colors — scanning mid-fade reports phantom contrast
   // failures (two identical badges measured 3.02 vs 4.09 during the
   // fade). Let the animation finish before measuring steady state.
   await page.waitForTimeout(2000);
-  const results = await new AxeBuilder({ page })
+  const axe = new AxeBuilder({ page });
+  if (except) axe.exclude(except);
+  const results = await axe
     // Ko-fi's injected donate widget (iframe without title, img without
     // alt, sub-4.5:1 button text) is third-party DOM we can't fix here.
     .exclude('[id^="kofi-wo-container"]')
@@ -74,6 +76,17 @@ for (const path of [
     expect(await seriousViolations(page)).toEqual([]);
   });
 }
+
+test('the phone table and its open Filters sheet have no serious/critical a11y violations', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/coffees/decaf/?size=250&q=a');
+  await expect(page.locator('#result-count')).not.toHaveText('');
+  // Not the header: its Ko-fi button shows other words on phones than its name says.
+  expect(await seriousViolations(page, '.site-header')).toEqual([]);
+  await page.locator('#filters-toggle').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await seriousViolations(page, '.site-header')).toEqual([]);
+});
 
 test('open filter, comparison, menu and search have no serious/critical a11y violations', async ({ page }) => {
   // A short table: three scans of the full one take too long.

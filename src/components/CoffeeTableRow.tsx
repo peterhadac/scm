@@ -262,13 +262,14 @@ export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, ro
             </a>
             {/* Secondary line. Desktop: the roast type (unless the
                 page is locked to one), so capsules and drip bags never
-                pass for bags of beans. Mobile: also the roaster and
-                process, whose columns are hidden there. */}
+                pass for bags of beans. Mobile: also the roaster,
+                process and, on phones, country, whose columns are hidden there. */}
             {!roastLocked && r.roastLabel && (
               <span className="mt-0.5 block text-[0.8125rem]/4 text-muted-foreground max-lg:hidden">{r.roastLabel}</span>
             )}
             <span className="mt-0.5 block text-[0.8125rem]/4 text-muted-foreground lg:hidden">
               {roaster}
+              {r.originLabel && <span className="min-[520px]:hidden"> · {r.originLabel}</span>}
               {[!roastLocked && r.roastLabel, r.processLabel, r.decaf && t.decaf]
                 .filter(Boolean)
                 .map((part) => ` · ${part}`)}

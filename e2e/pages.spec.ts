@@ -392,6 +392,9 @@ for (const [path, name, trail, hrefs] of [
     await expect(crumbs.getByRole('listitem')).toHaveText(trail);
     expect(await crumbs.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(hrefs);
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText(trail.at(-1)!);
+    // On phones the marked tab stands in for it on the coffee pages.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(crumbs).toBeVisible({ visible: !path.includes('/coffees/') });
   });
 }
 
@@ -519,15 +522,22 @@ test.describe('with touch', () => {
     test(`a swipe over the slider scrolls, a drag and a tap move it: ${path}`, async ({ page }) => {
       await page.goto(path);
       const slider = page.getByRole('slider').last();
+      await expect(page.locator('#result-count')).not.toHaveText('');
+      // The ruler is in the Filters sheet, which scrolls on its own.
+      await page.locator('#filters-toggle').click();
+      const sheet = page.getByRole('dialog');
+      await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      // Room to scroll both ways, wherever the ruler is.
+      await sheet.evaluate((el) => (el.style.maxHeight = '400px'));
       await page.locator('[data-slot="slider"]').scrollIntoViewIfNeeded();
-      await expect(page.locator('astro-island', { has: slider })).not.toHaveAttribute('ssr', '');
-      await page.evaluate(() => {
-        const box = document.querySelector('[data-slot=slider]')!.getBoundingClientRect();
-        scrollBy(0, box.top - 350);
+      await sheet.evaluate((el) => {
+        const footer = el.querySelector<HTMLElement>('[data-slot=sheet-footer]')!;
+        footer.style.paddingBottom = '400px';
+        el.scrollTop += el.querySelector('[data-slot=slider]')!.getBoundingClientRect().top - el.getBoundingClientRect().top - 250;
       });
       const cdp = await page.context().newCDPSession(page);
       const value = () => slider.getAttribute('aria-valuenow');
-      const top = () => page.evaluate(() => scrollY);
+      const top = () => sheet.evaluate((el) => el.scrollTop);
       const swipe = async (dx: number, dy: number, moves = 10) => {
         const box = (await slider.boundingBox())!;
         const at = (part: number) => [{ x: 280 + dx * part, y: box.y + box.height / 2 + dy * part }];
@@ -540,11 +550,11 @@ test.describe('with touch', () => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       };
       const [before, from] = [await value(), await top()];
-      // The page coasts on after a swipe, taking the slider with it.
+      // The sheet coasts on after a swipe, taking the slider with it.
       const back = async () => {
         let last = -1;
         await expect.poll(async () => last === (last = await top()), { intervals: [150] }).toBe(true);
-        await page.evaluate((y) => scrollTo(0, y), from);
+        await sheet.evaluate((el, y) => (el.scrollTop = y), from);
         await expect.poll(top).toBe(from);
       };
       await swipe(0, -200);

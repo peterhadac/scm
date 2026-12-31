@@ -308,19 +308,96 @@ for (const width of [1024, 1280]) {
 }
 
 // PRODUCT.md: nothing buries the table for someone who came to buy.
-for (const [name, width, height, limit] of [
-  ['desktop', 1440, 900, 480],
-  ['phone', 390, 844, 740],
+for (const [name, width, height, path, limit] of [
+  ['desktop', 1440, 900, '/sk/coffees/', 480],
+  ['desktop', 1440, 900, '/sk/origins/colombia/', 480],
+  // Low enough for three coffees.
+  ['phone', 390, 844, '/sk/coffees/', 460],
+  ['phone', 390, 844, '/coffees/filter/', 460],
+  // Its breadcrumb and the country's shape take more room.
+  ['phone', 390, 844, '/sk/origins/colombia/', 490],
 ] as const) {
-  for (const path of ['/sk/coffees/', '/sk/origins/colombia/']) {
-    test(`the first coffee is on the first screen: ${name} ${path}`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await gotoTable(page, path);
-      const box = await visibleRows(page).first().boundingBox();
-      expect(box!.y).toBeLessThan(limit);
-    });
-  }
+  test(`the first coffee is on the first screen: ${name} ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await gotoTable(page, path);
+    const box = await visibleRows(page).first().boundingBox();
+    expect(box!.y).toBeLessThan(limit);
+  });
 }
+
+test('a row names its country once: under the name on phones, in the column from 520px', async ({ page }) => {
+  await gotoTable(page, '/coffees/');
+  await showAll(page);
+  for (const [width, inLine] of [[390, true], [519, true], [520, false], [600, false]] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    const wrong = await visibleRows(page).evaluateAll(
+      (trs, inLine) =>
+        trs.filter((tr) => {
+          const [name, , origin] = (tr as HTMLTableRowElement).cells;
+          const country = (tr as HTMLElement).dataset.origin!;
+          const line = [...name.querySelectorAll('span')].filter((s) => s.textContent === ` · ${country}` && s.getClientRects().length);
+          return line.length !== (inLine ? 1 : 0) || (origin.getClientRects().length > 0) === inLine;
+        }).map((tr) => (tr as HTMLElement).dataset.name),
+      inLine,
+    );
+    expect(wrong, `${width}px`).toEqual([]);
+  }
+});
+
+test('phones choose the pack size above the table, in step with the Filters sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoTable(page, '/coffees/');
+  const total = await matching(page);
+  const sizes = page.getByRole('radiogroup', { name: 'Pack' });
+  const marked = sizes.getByRole('radio', { checked: true });
+  await expect(marked).toHaveAccessibleName('Any size');
+  await sizes.getByRole('radio', { name: 'up to 250 g' }).click();
+  await expect(page).toHaveURL(/\?size=250$/);
+  expect(await matching(page)).toBeLessThan(total);
+  // The marked button says it, so there is no chip.
+  const chips = page.getByRole('list', { name: 'Active filters' }).getByRole('button');
+  await expect(chips).toHaveCount(0);
+
+  // Two sizes: no single button can show them.
+  await openFilters(page);
+  await expect(page.locator('#filter-size')).toHaveText('up to 250 g');
+  await choose(page, 'size', '500');
+  await page.keyboard.press('Escape');
+  await expect(sizes.getByRole('radio')).toHaveCount(4);
+  await expect(marked).toHaveCount(0);
+  await expect(chips).toHaveText(['Pack: up to 250 g, 251–500 g']);
+  await sizes.getByRole('radio', { name: 'Any size' }).click();
+  await expect.poll(() => matching(page)).toBe(total);
+
+  await gotoTable(page, '/coffees/?size=over-1000');
+  await expect(marked).toHaveCount(0);
+  await expect(chips).toHaveText(['Pack: over 1 kg']);
+});
+
+test('phones keep the text field and the price ruler in the Filters sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoTable(page, '/coffees/?q=kenya');
+  const found = await matching(page);
+  const chips = page.getByRole('list', { name: 'Active filters' }).getByRole('button');
+  await expect(chips).toHaveText(['“kenya”']);
+  // The header's search is the only text field in view.
+  const fields = page.locator('input:visible');
+  await expect(fields).toHaveCount(1);
+  await expect(page.getByRole('slider')).toHaveCount(0);
+
+  await openFilters(page);
+  // Without the keyboard covering the sheet.
+  await expect(page.getByRole('dialog')).toBeFocused();
+  await expect(page.getByLabel('Find in this list')).toHaveValue('kenya');
+  await page.locator('#price-limit').press('PageDown');
+  await page.getByRole('button', { name: /^Show \d+ coffees$/ }).click();
+  await expect(chips).toHaveCount(2);
+  await chips.filter({ hasText: 'kenya' }).click();
+  await expect.poll(() => matching(page)).toBeGreaterThan(found);
+  await page.locator('#clear-filters').click();
+  await expect(chips).toHaveCount(0);
+  await expect(page.locator('#filters-toggle')).toBeFocused();
+});
 
 test('homepage and table agree on how many coffees there are', async ({ page }) => {
   await page.goto('/');

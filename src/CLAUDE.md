@@ -276,6 +276,9 @@ and set your own `window.goatcounter = { count: console.log }`.
 - **`no-result: <text>`**: a table search that no coffee on the page matches, even without the filters. Sent two
   seconds after the last key press, once per text and page view. `noResultEvent()` in `lib/track.ts` skips texts
   that may be personal: with an `@`, or six digits with at most spaces or phone punctuation between them.
+- **No hit holds a typed text or a filter from the address:** `Layout.astro` passes everything GoatCounter's script
+  sends through `cleanHit()` in `lib/track.ts`, which keeps only `utm_…` and `ref` of our own addresses' queries, and
+  counts the page view itself only after that.
 - Count a new event with `track()` from `lib/track.ts`.
 
 ## Languages

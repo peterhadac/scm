@@ -502,8 +502,8 @@ test('the price limit works from the keyboard and with Clear', async ({ page }) 
   await gotoTable(page, '/sk/coffees/');
   const total = await matching(page);
   const handle = page.locator('#price-limit');
-  // Below the cheapest coffee, €1 a press.
-  for (let left = 20; left && Number(await handle.getAttribute('aria-valuenow')) > 1; left--) await handle.press('PageDown');
+  // Down to €0, below any coffee, €1 a press.
+  for (let left = 60; left && Number(await handle.getAttribute('aria-valuenow')) > 0; left--) await handle.press('PageDown');
   await expect(page.locator('#empty-state')).toBeVisible();
   await page.locator('#clear-filters').click();
   await expect.poll(() => matching(page)).toBe(total);
@@ -620,15 +620,16 @@ const shownWeights = (page: Page) =>
   visibleRows(page).evaluateAll((trs) => trs.map((tr) => Number((tr as HTMLElement).dataset.weight)));
 
 test('a pack size leaves only packs of that size, in the table, the ruler and the address', async ({ page }) => {
-  await gotoTable(page, '/coffees/');
+  // A page without capsules, which the ruler of /coffees/ leaves out.
+  await gotoTable(page, '/coffees/filter/');
   const total = await matching(page);
   const heading = page.locator('main p', { hasText: 'Taller bars' });
   const anySize = await heading.innerText();
+  await showAll(page);
   expect(Math.max(...(await shownWeights(page)))).toBeGreaterThan(250);
   await choose(page, 'size', '250');
   await expect(page.locator('#filter-size')).toHaveText('up to 250 g');
-  await expect(page).toHaveURL(/\/coffees\/\?size=250$/);
-  await expect(heading).not.toHaveText(anySize);
+  await expect(page).toHaveURL(/\/coffees\/filter\/\?size=250$/);
   expect(await matching(page)).toBeLessThan(total);
   await showAll(page);
   const weights = await shownWeights(page);
@@ -636,6 +637,9 @@ test('a pack size leaves only packs of that size, in the table, the ruler and th
   expect(Math.max(...weights)).toBeLessThanOrEqual(250);
   const prices = (await shownPrices(page)).filter(Boolean);
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
+  // By its count: the cheapest and the dearest coffee can both be in small packs.
+  await page.locator('#price-limit').press('PageDown');
+  await expect(page.locator('main')).toContainText(` of ${prices.length} coffees`);
 
   await page.locator('#clear-filters').click();
   await expect(heading).toHaveText(anySize);

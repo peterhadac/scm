@@ -733,6 +733,26 @@ async def test_other_http_errors_are_not_asked_again(slept):
     assert slept == []
 
 
+def test_only_a_shop_with_a_sizes_selector_gets_its_sizes_clicked():
+    assert discovery.product_page_config({"selectors": {"price": ".p"}}) is discovery.FETCH_CONFIG
+    config = discovery.product_page_config({"selectors": {"price": ".p", "weight": ".w", "sizes": ".s button"}})
+    assert config.prefetch and '".s button"' in config.js_code
+
+
+@pytest.mark.asyncio
+async def test_product_pages_are_fetched_with_the_given_config():
+    configs = []
+
+    class Crawler(FakeCrawler):
+        async def arun(self, url, config=None):
+            configs.append(config)
+            return await super().arun(url, config)
+
+    config = discovery.product_page_config({"selectors": {"sizes": "button"}})
+    await discovery._fetch_product_pages(Crawler({"a": fake_result()}), ["a"], None, config)
+    assert configs == [config]
+
+
 def test_every_fetch_goes_through_the_throttle():
     """crawl4ai's arun_many() skips it, and returns pages in another order."""
     files = [f for f in Path(__file__).parent.glob("*.py") if f != Path(__file__)]

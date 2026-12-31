@@ -562,6 +562,57 @@ def extract_webnode_variations(soup):
     return tiers
 
 
+def extract_offer_table_variations(soup):
+    """Tiers of a microdata table with an offer per option: "250 g | Celé zrno | 4,75 €" under "Hmotnosť | Mletie | Cena".
+
+    An option that doesn't change the price, such as the grind, isn't a pack of its own. A roast always is.
+    """
+    first = soup.select_one("tr[itemprop=offers]")
+    table = first.find_parent("table") if first else None
+    if not table:
+        return []
+    heads = [th.get_text(" ", strip=True) for th in table.select("th")]
+    tiers, prices = [], {}
+    for row in table.select("tr[itemprop=offers]"):
+        cells = row.find_all("td", recursive=False)
+        stated, currency = row.select_one("[itemprop=price]"), row.select_one("[itemprop=priceCurrency]")
+        if len(cells) != len(heads) or not stated or not currency or currency.get("content") != "EUR":
+            return []
+        # The code, the stock and the price are marked up; the options are plain text.
+        options = [(h, c.get_text(" ", strip=True)) for h, c in zip(heads, cells, strict=True)
+                   if not c.get("itemprop") and not c.select_one("[itemprop]")]
+        weight_g = next((w for _, option in options if (w := parse_weight(option))), None)
+        price = normalize_price(stated.get("content"))
+        if is_valid_tier(weight_g, price):
+            label = ", ".join(f"{head}: {option}" for head, option in options if parse_weight(option) is None)
+            tiers.append({"weight_g": weight_g, "price": price, "variant": label})
+            prices.setdefault(weight_g, set()).add(price)
+    for tier in tiers:
+        if len(prices[tier["weight_g"]]) == 1 and not split_roast_variant(tier["variant"]):
+            tier["variant"] = ""
+    return _deduplicate_packaging(tiers)
+
+
+CLICKED_SIZES_ID = "scm-clicked-sizes"
+
+
+def extract_clicked_sizes(soup, size_buttons):
+    """Tiers noted by the browser, which clicked every size on the page (see discovery.product_page_config()).
+
+    Raises when it didn't note each size once: the page then shows the price of one size only,
+    and storing that alone would drop the others.
+    """
+    buttons = soup.select(size_buttons)
+    if len(buttons) < 2:
+        return []
+    script = soup.find("script", id=CLICKED_SIZES_ID)
+    sizes = json.loads(script.string) if script else []
+    if len({size["weight"] for size in sizes}) != len(buttons):
+        raise ValueError(f"{len(buttons)} sizes on the page, but clicking them gave {sizes}")
+    tiers = [{"weight_g": parse_weight(size["weight"]), "price": normalize_price(size["price"])} for size in sizes]
+    return [tier for tier in tiers if is_valid_tier(tier["weight_g"], tier["price"])]
+
+
 def normalize_price(raw):
     """Parse the first EUR amount out of a raw price string into a float.
 

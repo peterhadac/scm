@@ -20,6 +20,7 @@ from discovery import (
     collapse_prestashop_variants,
     discover_product_urls,
     discover_roast_type_hints,
+    product_page_config,
     stored_slashes,
     visible_html_text_length,
 )
@@ -187,7 +188,7 @@ async def process_roaster(crawler, roaster, existing_entries, today, max_pages=M
 
     kept = []
     unread = 0
-    pages = await _fetch_product_pages(crawler, discovered, throttle)
+    pages = await _fetch_product_pages(crawler, discovered, throttle, product_page_config(roaster))
     for url in discovered:
         result, priors = pages.get(url), existing_by_url.get(url, [])
         if not result or not result.success or visible_html_text_length(result.html) < MIN_TEXT_LENGTH:

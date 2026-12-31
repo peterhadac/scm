@@ -101,6 +101,9 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
         # on sale: the old price stands beside the new one
         ("selectors_kavoholik", "kavoholik", "Kolumbia, Quebraditas, Gesha, Washed",
          [("Colombia", "washed", "filter", [(200, 16.68)])]),
+        # the browser clicked both sizes and noted their prices
+        ("clicked_sizes", "kavoholik", "espresso káva Jánošík, A/R, zmes 90/10",
+         [("Blend", None, "espresso", [(250, 10.84), (1000, 34.99)])]),
         ("selectors_karma", "karma-coffee", "FUNKY FILTER",
          [("Colombia", "natural", "filter", [(250, 14.0)]), ("Colombia", "natural", "espresso", [(250, 14.0)])]),
     ],
@@ -893,3 +896,33 @@ def test_a_set_does_not_take_its_countries_from_one_of_its_coffees():
     assert (entry["origin"], entry.get("blend_origins")) == ("Blend", None)
     [entry] = read(page(first + total, name="Klasik set v krabičke")).entries
     assert (entry["origin"], entry["blend_origins"]) == ("Blend", ["Brazil", "India"])
+
+
+def test_an_offer_table_gives_every_size_once():
+    reading = read((FIXTURES / "offer_table.html").read_text())
+    assert (reading.outcome, reading.name, reading.gaps) == (rules.COFFEE, "Uganda 1005 Robusta", ["roast_type"])
+    # The grind doesn't change the price.
+    assert facts(reading) == [("Uganda", None, None, [(250, 3.57), (500, 7.02), (1000, 12.5)])]
+    assert not any("variant" in t for t in reading.entries[0]["packaging"])
+
+
+SIZE_SELECTORS = {"price": "#p", "weight": "#w", "sizes": ".s button"}
+
+
+def _sizes_page(note):
+    buttons = '<div class="s"><button>250 g</button><button>1 kg</button></div><p id="w">250 g</p><b id="p">10 €</b>'
+    script = f'<script type="application/json" id="{normalize.CLICKED_SIZES_ID}">{json.dumps(note)}</script>' if note else ""
+    return page(f"<p>Krajina: Kolumbia</p>{buttons}{script}")
+
+
+def test_every_clicked_size_is_a_pack_and_one_without_a_price_is_left_out():
+    small, big = {"weight": "Cena za 250 g", "price": "10,00 €"}, {"weight": "Cena za 1 kg", "price": "36,00 €"}
+    assert facts(read(_sizes_page([small, big]), selectors=SIZE_SELECTORS))[0][3] == [(250, 10.0), (1000, 36.0)]
+    assert facts(read(_sizes_page([small, dict(big, price="")]), selectors=SIZE_SELECTORS))[0][3] == [(250, 10.0)]
+
+
+@pytest.mark.parametrize("note", [None, [{"weight": "250 g", "price": "10 €"}] * 2])
+def test_sizes_that_were_not_all_clicked_are_an_error(note):
+    # scrape.py then keeps the stored packs and flags the coffee.
+    with pytest.raises(ValueError, match="2 sizes"):
+        read(_sizes_page(note), selectors=SIZE_SELECTORS)

@@ -55,11 +55,11 @@ def compare_url(stored, reading):
     return ("differs" if differs else "same"), differs
 
 
-async def fetch_pages(crawler, urls, throttle):
+async def fetch_pages(crawler, urls, throttle, config=discovery.FETCH_CONFIG):
     """Yield (url, result) one by one, stopping when the shop stops answering."""
     failures = 0
     for url in urls:
-        result = (await discovery._fetch_product_pages(crawler, [url], throttle)).get(url)
+        result = (await discovery._fetch_product_pages(crawler, [url], throttle, config)).get(url)
         # A dead link (404) says nothing about the shop itself.
         gone = result and "HTTP 404" in str(getattr(result, "error_message", ""))
         refused = not (result and result.success) and not gone
@@ -86,7 +86,7 @@ async def read_roaster(crawler, roaster, entries, today, pages_dir, discover=Fal
         return page_path(pages_dir, url)
 
     pages = {u: cached(u).read_text() for u in by_url if pages_dir and cached(u).exists()}
-    async for url, result in fetch_pages(crawler, [u for u in by_url if u not in pages], throttle):
+    async for url, result in fetch_pages(crawler, [u for u in by_url if u not in pages], throttle, discovery.product_page_config(roaster)):
         if result and result.success:
             final = getattr(result, "redirected_url", None) or url
             if urlparse(final).path.rstrip("/") != urlparse(url).path.rstrip("/"):
@@ -168,6 +168,12 @@ def explain(html, url, selectors=None):
     return "\n".join([*out, f"lines about roast: {roast}", "", "text the rules read:", *lines])
 
 
+def open_crawler(roaster):
+    if roaster.get("scraper") == "playwright":
+        return AsyncWebCrawler(config=BrowserConfig(headless=True, user_agent=discovery.USER_AGENT))
+    return scrape.http_crawler(roaster)
+
+
 async def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--only", help="limit to roasters whose name contains this")
@@ -185,8 +191,8 @@ async def main():
         if path and path.exists():
             html = path.read_text()
         else:
-            async with scrape.http_crawler(roaster) as crawler:
-                result = await crawler.arun(args.url, config=discovery.FETCH_CONFIG)
+            async with open_crawler(roaster) as crawler:
+                result = await crawler.arun(args.url, config=discovery.product_page_config(roaster))
             if not result.success:
                 raise SystemExit(f"could not fetch {args.url}: {result.error_message}")
             html = result.html or ""
@@ -197,14 +203,8 @@ async def main():
     results, limit = {}, asyncio.Semaphore(scrape.CROSS_ROASTER_CONCURRENCY)
 
     async def one(roaster):
-        browser = roaster.get("scraper") == "playwright"
-        crawler = (
-            AsyncWebCrawler(config=BrowserConfig(headless=True, user_agent=discovery.USER_AGENT))
-            if browser
-            else scrape.http_crawler(roaster)
-        )
         try:
-            async with limit, crawler:
+            async with limit, open_crawler(roaster) as crawler:
                 results[roaster["name"]] = await read_roaster(
                     crawler, roaster, products.get(roaster["slug"], []), date.today().isoformat(), args.pages, args.discover
                 )

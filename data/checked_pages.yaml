@@ -199,3 +199,107 @@ https://lubezna.sk/produkt/mamina-bezkofeinova-zrnkova-250g-zrnkova-bezkofeinova
 # verticcio: only "Južná Amerika"
 https://www.verticcio.sk/kava-verticcio/verticcio-mama-coffee-decaf-200g: [origin]
 https://www.verticcio.sk/z-20-na-19-ceny-s-dph/verticcio-mama-coffee-decaf-500g: [origin]
+
+# The next three groups aren't one coffee, so they are listed whatever their pages state.
+# not a coffee: gear, mugs, tea, sweets, vouchers and ready drinks
+https://idylika.megusta.sk/polozka/8068/vegan-caramel-latte/: [is_coffee]
+https://theccafe.sk/produkt/tahiti-vanilla/: [is_coffee]
+https://www.black.sk/sk/simplify-the-brewer: [is_coffee]
+https://www.bozinroastery.sk/produkt/amarettini/: [is_coffee]
+https://www.bozinroastery.sk/produkt/biskvit-susienka-6g/: [is_coffee]
+https://www.bozinroastery.sk/produkt/cukor-hygienicky-baleny-4g-1000ks-kopia/: [is_coffee]
+https://www.bozinroastery.sk/produkt/med-hygienicky-baleny-12-g-200-ks/: [is_coffee]
+https://www.bozinroastery.sk/produkt/trstinovy-cukor-hb-v-priesvitnom-obale-4g-1000ks/: [is_coffee]
+https://www.bozinroastery.sk/produkt/trstinovy-cukor-hygienicky-baleny-4-g-1000-ks/: [is_coffee]
+https://www.coffeeart.me/blend-tea-milla-herbal-100ks/: [roast_type, weight_g]
+https://www.coffeeveronia.sk/plechacik-300ml-brazilia/: [roast_type, weight_g]
+https://www.coffeeveronia.sk/plechacik-300ml-coffee-veronia/: [origin, roast_type, weight_g]
+https://www.coffegarden.sk/avx-5110-10g-delonghi-51mm-sitko/: [is_coffee]
+https://www.melodyroastery.sk/darcekove-predmety/melody-for-you/: [is_coffee]
+https://www.melodyroastery.sk/rucna-keramika/uzky-dripper/: [roast_type, weight_g]
+https://www.verticcio.sk/napoje/fonte-ube-latte-250g: [is_coffee]
+https://www.verticcio.sk/napoje/ginger-double-shot-100ml: [is_coffee]
+https://zivakava.sk/produkt/kava/kavova-permanentka/: [price]
+
+# a shop's category, not one coffee
+https://quickborn.sk/en/product-category/coffee/: [price]
+https://www.25coffee.sk/product-category/nase-vlastne-zmesi/: [price]
+https://www.25coffee.sk/product-category/zrnkova-bezkofeinova-kava/: [price]
+https://www.25coffee.sk/product-category/zrnkova-kava-100-arabica/: [price]
+https://www.graano.sk/darceky/: [is_coffee]
+https://www.graano.sk/kava/bezkofeinova-kava/: [price]
+https://www.graano.sk/kava/blend/: [price]
+https://www.graano.sk/kava/espresso/: [price]
+
+# gift packs: coffee with a mug, tea, sweets, a coffee maker or other things
+https://australiancoffeecompany.sk/produkt/vianocny-balicek/: [roast_type, weight_g]
+https://caffe4u.sk/produkt/vianocny_balik/: [is_coffee]
+https://incuple.sk/produkt/vesele-vianoce-kavovy-set/: [roast_type, weight_g]
+https://incuple.sk/produkt/vianocne-trio-podla-vas/: [is_coffee]
+https://incuple.sk/produkt/vianocny-set-classic/: [is_coffee]
+https://incuple.sk/produkt/vianocny-set-premium/: [is_coffee]
+https://simplecoffee.sk/produkt/vianocny-kavovy-vak/: [is_coffee]
+https://starabatovka.sk/obchod/darcekove-balenia/darcekovy-set-pre-muzov/: [is_coffee]
+https://www.ciernaperla.sk/shop/pure-arabica-2/darcekove-balenie-coffee-set-250g-prazena-odrodova-kava-100-arabika/: [origin, roast_type]
+https://www.ciernaperla.sk/shop/pure-arabica-2/darcekove-balenie-exclusive/: [price]
+https://www.ciernaperla.sk/shop/pure-arabica-2/darcekove-balenie-trendy-black-pearl-250g/: [price]
+https://www.coffeein.sk/detail/914/super-ocko-set/: [origin, weight_g]
+https://www.coffeein.sk/detail/915/mega-mama-set/: [is_coffee]
+https://www.coffeesheep.sk/degustacne-balicky/answer-degustacny-balicek/: [is_coffee]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-coffee-veronia--zazvorovy-napoj-a-krowky/: [origin, roast_type, weight_g]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-cokolada/: [origin, roast_type, weight_g]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-mladych--cokolada-a-caj/: [origin, roast_type, weight_g]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-mladych--zazvorovy-napoj-a-caj/: [origin, roast_type, weight_g]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-mladych-a-3-sirupy-do-kavy/: [origin, roast_type, weight_g]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-rodicov--krowky-a-sypany-caj/: [origin, roast_type, weight_g]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-rodicov-a-3-sirupy-do-kavy/: [origin, roast_type, weight_g]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-rodicov-a-sypany-caj/: [origin, roast_type, weight_g]
+https://www.coffeeveronia.sk/vianocne-darcekove-balenie-produktov-s-prirodnym-jodom/: [is_coffee]
+https://www.zrnco.sk/obchod/mlyncek-espresso-salka-a-kava/: [is_coffee]
+
+# one bag of a coffee the shop picks at random
+https://casadelcaffe.sk/obchod/surprise-del-casa/: [is_coffee]
+https://starabatovka.sk/obchod/cerstva-kava/zrnkova-kava/dakujem-kava/: [is_coffee]
+
+# capsules and drip bags counted in pieces, no weight
+https://sweetbeans.sk/sk/coffee/0f3844d7-fa96-445d-ac24-4faa9199eca9: [weight_g]
+https://sweetbeans.sk/sk/coffee/16275501-a715-494b-b07c-caf569375787: [weight_g]
+https://sweetbeans.sk/sk/coffee/65e23cd4-da87-4425-aa80-6cb96dc3347c: [weight_g]
+https://sweetbeans.sk/sk/coffee/de4369c5-689e-41cd-8e5b-04803afe3bc1: [weight_g]
+
+# sold out, and the page no longer states a size with its price
+https://eshop.ahojcaffe.sk/kava/7-cuba-serano-lavado-prazena-zrnkova-kava.html: [price]
+https://ripit.sk/produkt/grejpsot-guatemala/: [weight_g]
+https://ripit.sk/produkt/kalmsot-colombia/: [weight_g]
+https://ripit.sk/produkt/kejksot-colombia/: [weight_g]
+https://ripit.sk/produkt/popsot-guatemala/: [weight_g]
+https://ripit.sk/produkt/sorbysot-colombia/: [weight_g]
+
+# no weight on the page
+https://www.imperialcoffee.sk/etiopia: [roast_type, weight_g]
+
+# no country: at most a continent, or where it is roasted
+https://casadelcaffe.sk/obchod/woman-power/: [origin]
+https://oucafe.sk/obchod/kava/pre-espresso/kava-dukla-trencin/: [origin]
+https://starabatovka.sk/obchod/cerstva-kava/studentska-kava/: [origin]
+https://www.baristacafe.sk/kava-kopi-luwak-cibetkova-kayumas-estate-100--arabika/: [origin, roast_type]
+https://www.ciernaperla.sk/shop/bezkofeninova-decaf/bezkofeinova-kava-decaf/: [origin]
+https://www.kavamagula.sk/p/havran: [origin]
+
+# only a degree of roast, or nothing about it
+https://atelierkava.sk/produkt/kavovy-sen-na-jesen/: [roast_type]
+https://simplecoffee.sk/produkt/vyberova-cajamarca/: [roast_type]
+https://tokycaffe.sk/obchod/boutique-process-burundi-250-g/: [roast_type]
+https://tokycaffe.sk/obchod/boutique-process-ethiopia-250-g/: [roast_type]
+https://tokycaffe.sk/obchod/boutique-process-kenya-250-g/: [roast_type]
+https://tokycaffe.sk/obchod/toky-caffe-decaffe/: [roast_type]
+https://www.morekavy.sk/p/brazilia1/: [roast_type]
+https://www.morekavy.sk/p/honduras1/: [roast_type]
+https://www.morekavy.sk/p/mexico1/: [roast_type]
+https://www.morekavy.sk/p/panama-boquete-premium-la-jungle1/: [roast_type]
+https://www.morekavy.sk/p/panama-boquete-premium-la-jungle3/: [roast_type]
+https://www.morekavy.sk/p/papua-nova-guynea1/: [roast_type]
+https://www.morekavy.sk/p/papua-nova-guynea11/: [roast_type]
+https://www.morekavy.sk/p/peru1/: [roast_type]
+https://www.morekavy.sk/p/rwanda-gicumbi-northern-rwanda1/: [roast_type]
+https://www.morekavy.sk/p/sk-etiopia-sidamo-bensa/: [roast_type]

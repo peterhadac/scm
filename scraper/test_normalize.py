@@ -1289,6 +1289,9 @@ def test_words_that_only_look_like_a_country():
     assert normalize._countries_in("supremo | australian coffee company, know-how z australie") == []
     assert normalize._countries_in("australia skybury plantation") == ["Australia"]
     assert normalize._countries_in("arabika z brazilie a indie") == ["Brazil", "India"]
+    # San Lucas Tolimán is in Guatemala.
+    assert normalize._countries_in("san lucas toliman") == []
+    assert normalize._countries_in("planadas, tolima") == ["Colombia"]
     assert normalize._countries_in("vietor z indickeho oceanu, indicky ocean, syndicka kava, timorsky hybrid") == []
 
 

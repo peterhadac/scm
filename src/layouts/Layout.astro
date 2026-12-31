@@ -152,22 +152,20 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     )}
 
     <script is:inline define:vars={{ BASE: base }}>
-      // Persists the visited locale (localStorage — no server for a cookie)
-      // and redirects to the stored locale's mirror of the current path on
-      // load. Every page has a 1:1 /sk/ counterpart.
-      // Only writes localStorage on the very first visit or on an explicit
-      // .lang-switch click (mirroring the old script's change-event-only
-      // write) — writing on every load would make the switcher unusable
-      // once a preference is stored, since the destination page would just
-      // read the stale value and bounce straight back.
+      // Stores a language only when the visitor picks one, with a click on
+      // .lang-switch, and then opens every page in it. Every page has a 1:1
+      // /sk/ counterpart. With nothing chosen, a page opens in the language of
+      // its address; only the homepage sends Slovak and Czech browsers to /sk/.
       (function () {
-        var KEY = 'scm-lang';
+        var KEY = 'scm-lang-choice';
         var skPrefix = BASE + '/sk';
         var path = window.location.pathname;
         var isSk = path === skPrefix || path.indexOf(skPrefix + '/') === 0;
         // Filters and anchors survive the move to the other language.
         var rest = window.location.search + window.location.hash;
-        var stored = null;
+        // Stays undefined when storage is blocked. Then the homepage doesn't redirect
+        // either, or it would send back a visitor who has just picked English.
+        var stored;
         try { stored = localStorage.getItem(KEY); } catch (e) {}
 
         if (stored === 'sk' && !isSk) {
@@ -178,8 +176,10 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
           window.location.replace(BASE + (path.slice(skPrefix.length) || '/') + rest);
           return;
         }
-        if (stored === null) {
-          try { localStorage.setItem(KEY, isSk ? 'sk' : 'en'); } catch (e2) {}
+        var browserLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+        if (stored === null && path === BASE + '/' && /^(sk|cs)\b/i.test(browserLang)) {
+          window.location.replace(skPrefix + '/' + rest);
+          return;
         }
 
         document.addEventListener('click', function (e) {
@@ -187,7 +187,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
           if (!a) return;
           a.search = window.location.search;
           var newIsSk = a.getAttribute('hreflang') === 'sk';
-          try { localStorage.setItem(KEY, newIsSk ? 'sk' : 'en'); } catch (e3) {}
+          try { localStorage.setItem(KEY, newIsSk ? 'sk' : 'en'); } catch (e2) {}
         });
       })();
     </script>

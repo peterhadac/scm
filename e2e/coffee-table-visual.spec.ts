@@ -2,9 +2,6 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function openTable(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
-  await page.addInitScript(() => {
-    localStorage.setItem('scm-lang', 'en');
-  });
   const response = await page.goto('/coffees/', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBeLessThan(400);
   await expect(page).toHaveURL(/\/coffees\/(?:\?.*)?(?:#.*)?$/);

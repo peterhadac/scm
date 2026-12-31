@@ -250,9 +250,11 @@ this page or not.
   paths; components take an explicit `lang` prop.
 - `lib/i18n.ts` holds the table's strings (`UI`) and the display labels for origin, process and roast
   type, keyed by the English value.
-- An inline script in `Layout.astro` stores the language in `localStorage` on the first visit and on
-  a click on `.lang-switch`. On any other load it redirects to the stored language's mirror, with the query string and anchor. Don't
-  store it on every load: the page you switch to would send you straight back.
+- An inline script in `Layout.astro` stores a language in `localStorage` (`scm-lang-choice`) only on a
+  click on `.lang-switch`. Every page then redirects to that language's mirror, with the query string
+  and anchor. With nothing chosen, a page opens in the language of its address; only `/` sends Slovak
+  and Czech browsers to `/sk/`. Don't store a language on load: a visitor who chose nothing would get
+  stuck in it.
 
 ## Theme
 

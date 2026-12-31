@@ -213,7 +213,6 @@ test('the theme menu sets, keeps and clears the theme', async ({ page }) => {
 });
 
 test('the category tabs are on every page and mark the current one', async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem('scm-lang'));
   for (const [path, nav, current] of [
     ['/', 'Coffee types', null],
     ['/coffees/filter/', 'Coffee types', 'Filter'],
@@ -360,7 +359,6 @@ test('all pages reflow at 320px with 200% text', async ({ page }) => {
   const routes = [...builtPageRoutes(), '/404.html'];
   expect(routes.length).toBeGreaterThan(60);
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.addInitScript(() => localStorage.removeItem('scm-lang'));
 
   for (const path of routes) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -494,4 +492,52 @@ test('focus shows in high-contrast mode', async ({ page }) => {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe('solid');
   }
+});
+
+test.describe('a Slovak browser', () => {
+  test.use({ locale: 'sk-SK' });
+
+  test('goes from the homepage to the Slovak one', async ({ page }) => {
+    await page.goto('/?a=1#faq');
+    await expect(page).toHaveURL(/\/sk\/\?a=1#faq$/);
+  });
+
+  test('opens every other page in the language of its address', async ({ page }) => {
+    await page.goto('/coffees/');
+    await expect(page).toHaveURL(/:\d+\/coffees\/$/);
+    await page.goto('/sk/coffees/filter/');
+    await expect(page).toHaveURL(/\/sk\/coffees\/filter\/$/);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('scm-lang')))).toEqual([]);
+  });
+
+  test('stays in English after picking it', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/sk\/$/);
+    await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
+    await page.getByRole('button', { name: /^Jazyk/ }).click();
+    await page.getByRole('menuitemradio', { name: /English/ }).click();
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await page.goto('/');
+    await expect(page).toHaveURL(/:\d+\/$/);
+  });
+});
+
+test.describe('a Czech browser', () => {
+  test.use({ locale: 'cs-CZ' });
+
+  test('goes from the homepage to the Slovak one', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/sk\/$/);
+  });
+});
+
+test.describe('a British browser', () => {
+  test.use({ locale: 'en-GB' });
+
+  test('opens every page in the language of its address', async ({ page }) => {
+    for (const path of ['/', '/sk/coffees/', '/coffees/']) {
+      await page.goto(path);
+      await expect(page).toHaveURL(new RegExp(`:\\d+${path}$`));
+    }
+  });
 });

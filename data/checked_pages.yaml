@@ -200,6 +200,7 @@ https://lubezna.sk/produkt/mamina-bezkofeinova-zrnkova-250g-zrnkova-bezkofeinova
 https://www.verticcio.sk/kava-verticcio/verticcio-mama-coffee-decaf-200g: [origin]
 https://www.verticcio.sk/z-20-na-19-ceny-s-dph/verticcio-mama-coffee-decaf-500g: [origin]
 
+# The next three groups aren't one coffee, so they are listed whatever their pages state.
 # not a coffee: gear, mugs, tea, sweets, vouchers and ready drinks
 https://idylika.megusta.sk/polozka/8068/vegan-caramel-latte/: [is_coffee]
 https://theccafe.sk/produkt/tahiti-vanilla/: [is_coffee]
@@ -260,31 +261,19 @@ https://www.zrnco.sk/obchod/mlyncek-espresso-salka-a-kava/: [is_coffee]
 https://casadelcaffe.sk/obchod/surprise-del-casa/: [is_coffee]
 https://starabatovka.sk/obchod/cerstva-kava/zrnkova-kava/dakujem-kava/: [is_coffee]
 
-# a box of six coffees, without their weight
-https://starabatovka.sk/obchod/cerstva-kava/seria-bata/: [weight_g]
-
 # capsules and drip bags counted in pieces, no weight
 https://sweetbeans.sk/sk/coffee/0f3844d7-fa96-445d-ac24-4faa9199eca9: [weight_g]
 https://sweetbeans.sk/sk/coffee/16275501-a715-494b-b07c-caf569375787: [weight_g]
 https://sweetbeans.sk/sk/coffee/65e23cd4-da87-4425-aa80-6cb96dc3347c: [weight_g]
 https://sweetbeans.sk/sk/coffee/de4369c5-689e-41cd-8e5b-04803afe3bc1: [weight_g]
-https://www.aurelica.coffee/obchod/2024/kavove-kapsule-pre-nespresso/: [weight_g]
 
 # sold out, and the page no longer states a size with its price
 https://eshop.ahojcaffe.sk/kava/7-cuba-serano-lavado-prazena-zrnkova-kava.html: [price]
 https://ripit.sk/produkt/grejpsot-guatemala/: [weight_g]
 https://ripit.sk/produkt/kalmsot-colombia/: [weight_g]
 https://ripit.sk/produkt/kejksot-colombia/: [weight_g]
-https://ripit.sk/produkt/kremysot-honduras/: [price]
 https://ripit.sk/produkt/popsot-guatemala/: [weight_g]
 https://ripit.sk/produkt/sorbysot-colombia/: [weight_g]
-https://www.bozinroastery.sk/produkt/burundi-speciality-coffee-prazena-zrnkova-kava/: [price]
-https://www.bozinroastery.sk/produkt/colombia-speciality-coffee/: [price]
-https://www.bozinroastery.sk/produkt/cuba-serano-lavado-superior-prazena-zrnkova-kava/: [price]
-https://www.bozinroastery.sk/produkt/el-salvador-speciality-coffee/: [price]
-https://www.bozinroastery.sk/produkt/kenya-speciality-coffee-prazena-zrnkova-kava/: [price]
-https://www.bozinroastery.sk/produkt/nicaragua-speciality-coffee/: [price]
-https://www.bozinroastery.sk/produkt/rwanda-speciality-coffee/: [price]
 
 # no weight on the page
 https://www.imperialcoffee.sk/etiopia: [roast_type, weight_g]

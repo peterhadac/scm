@@ -73,7 +73,7 @@ _Avoid_: bezof, káva bez
 ### Where it comes from
 
 **Origin**:
-The one country a coffee was grown in, or "Blend" when there are several.
+The one country a coffee was grown in, or "Blend" when there are several. Hawaii, a US state, counts as an origin of its own.
 _Slovak_: pôvod; krajina pôvodu in full sentences
 _Avoid_: source; pôvod for a region or a farm
 

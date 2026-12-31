@@ -78,7 +78,7 @@ export function buildChoropleth(width = 1440, height = 360): ChoroplethData {
   ) as unknown as FeatureCollection<Geometry, { name: string }>;
 
   // Only the coffee belt: the crop runs a little past the tropics, and the
-  // Pacific, where nobody grows any, is left out.
+  // Pacific is left out. Hawaii, the one origin there, is named below the map.
   const { west, east } = BELT;
   const scale = width / (((east - west) * Math.PI) / 180);
   const projection = geoEquirectangular()

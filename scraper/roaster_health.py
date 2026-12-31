@@ -3,14 +3,15 @@
     uv run --directory scraper python roaster_health.py [--dry-run]
 
 scrape.yml runs this after the scrape. plan() decides from the scraped data and
-the open issues; apply() does it with the `gh` CLI. `--dry-run` only reads the
-issues and prints what would change.
+the open issues; apply() does it with the `gh` CLI. If a change fails, both run
+once more. `--dry-run` only reads the issues and prints what would change.
 """
 
 import argparse
 import json
 import subprocess
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
@@ -25,6 +26,7 @@ TITLE_PREFIX = "Roaster health: "
 LABELS = ("bug", "scraper")
 # How `gh ... --json author` names github-actions[bot].
 BOT_LOGIN = "app/github-actions"
+RETRY_WAIT_SECONDS = 10
 
 
 class Action(NamedTuple):
@@ -122,13 +124,13 @@ def gh_args(action):
     return ["issue", "close", str(action.number), "--comment", action.text]
 
 
-def apply(actions):
-    """Run every action, even after one fails. Returns the number of failures."""
+def apply(actions, level="error"):
+    """Run every action, even after one fails. Returns the number of failures, each annotated as `level`."""
     failures = 0
     for action in actions:
         if subprocess.run(["gh", *gh_args(action)], check=False).returncode:
             failures += 1
-            print(f"::error::Could not {action.kind} the issue '{action.title}'")
+            print(f"::{level}::Could not {action.kind} the issue '{action.title}'")
     return failures
 
 
@@ -149,14 +151,20 @@ def main():
         for path in ("roasters.yaml", "data/scrape_status.yaml", "data/products.yaml")
     )
     history = load_history(ROOT / "data" / "quality_history.csv")
-    actions = plan(roasters["roasters"], status, products, fetch_open_issues(), history)
-    for action in actions:
-        number = f"#{action.number} " if action.number else ""
-        print(f"{action.kind} {number}{action.title}\n{action.text}\n", flush=True)
-    if not actions:
-        print("Nothing to change")
-    if not args.dry_run and apply(actions):
-        sys.exit(1)
+    for attempt, level in ((1, "warning"), (2, "error")):
+        # Plan again from fresh issues: GitHub can answer with an error and still have made the change.
+        actions = plan(roasters["roasters"], status, products, fetch_open_issues(), history)
+        for action in actions:
+            number = f"#{action.number} " if action.number else ""
+            print(f"{action.kind} {number}{action.title}\n{action.text}\n", flush=True)
+        if not actions:
+            print("Nothing to change")
+        if args.dry_run or not apply(actions, level):
+            return
+        if attempt == 1:
+            print(f"Trying once more in {RETRY_WAIT_SECONDS} seconds", flush=True)
+            time.sleep(RETRY_WAIT_SECONDS)
+    sys.exit(1)
 
 
 if __name__ == "__main__":

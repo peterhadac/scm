@@ -1,6 +1,7 @@
 """Tests for roaster_health.py: which issues are opened, updated and closed. No network."""
 
 import json
+import re
 import subprocess
 import sys
 
@@ -205,29 +206,60 @@ def test_a_failed_gh_call_is_reported_and_the_rest_still_run(monkeypatch, capsys
     assert f"::error::Could not close the issue '{TITLE}'" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("dry_run", [True, False])
-def test_main_reads_issues_and_changes_them_only_without_dry_run(monkeypatch, tmp_path, capsys, dry_run):
+@pytest.fixture
+def run_main(monkeypatch, tmp_path):
+    """Runs main() for a roaster that needs an issue, with a fake `gh`. Returns the exit code, `gh` calls and waits.
+
+    `creates` has one (exit code, issue was created) pair for each `gh issue create`.
+    """
     (tmp_path / "data").mkdir()
     (tmp_path / "roasters.yaml").write_text(json.dumps({"roasters": ROASTERS}))
     (tmp_path / "data/scrape_status.yaml").write_text(json.dumps(record("failed", 3)))
     (tmp_path / "data/products.yaml").write_text("{}")
-    calls = []
 
-    def fake_run(command, **kwargs):
-        calls.append(command)
-        listing = "list" in command
-        return subprocess.CompletedProcess(command, 0 if listing else 1, stdout=b"[]" if listing else None)
+    def run(*args, creates=()):
+        results, issues, calls, waits = iter(creates), [], [], []
 
-    monkeypatch.setattr(roaster_health, "ROOT", tmp_path)
-    monkeypatch.setattr(subprocess, "run", fake_run)
-    monkeypatch.setattr(sys, "argv", ["roaster_health.py", *(["--dry-run"] if dry_run else [])])
-    if dry_run:
-        roaster_health.main()
-        assert len(calls) == 1
-    else:
-        with pytest.raises(SystemExit) as failed:
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            if command[2] == "list":
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps(issues).encode())
+            code, created = next(results)
+            if created:
+                issues.append(issue(body=command[command.index("--body") + 1]))
+            return subprocess.CompletedProcess(command, code)
+
+        monkeypatch.setattr(roaster_health, "ROOT", tmp_path)
+        monkeypatch.setattr(subprocess, "run", fake_run)
+        monkeypatch.setattr(roaster_health.time, "sleep", waits.append)
+        monkeypatch.setattr(sys, "argv", ["roaster_health.py", *args])
+        try:
             roaster_health.main()
-        assert failed.value.code == 1
-        assert [command[2] for command in calls] == ["list", "create"]
+            code = 0
+        except SystemExit as stop:
+            code = stop.code
+        return code, calls, waits
+
+    return run
+
+
+def test_dry_run_only_reads_the_issues(run_main, capsys):
+    code, calls, waits = run_main("--dry-run")
+    assert (code, [command[2] for command in calls], waits) == (0, ["list"], [])
     assert "--limit" in calls[0]
     assert f"create {TITLE}" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("creates", "commands", "waits", "code", "annotations"),
+    [
+        pytest.param([(0, True)], ["list", "create"], [], 0, [], id="works at once"),
+        pytest.param([(1, False), (0, True)], ["list", "create"] * 2, [10], 0, ["warning"], id="fails once"),
+        pytest.param([(1, True)], ["list", "create", "list"], [10], 0, ["warning"], id="error, but the issue was created"),
+        pytest.param([(1, False)] * 2, ["list", "create"] * 2, [10], 1, ["warning", "error"], id="fails twice"),
+    ],
+)
+def test_main_tries_a_failed_change_once_more(run_main, capsys, creates, commands, waits, code, annotations):
+    result, calls, waited = run_main(creates=creates)
+    assert ([command[2] for command in calls], waited, result) == (commands, waits, code)
+    assert re.findall(r"^::(\w+)::Could not create", capsys.readouterr().out, re.M) == annotations

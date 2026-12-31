@@ -250,6 +250,18 @@ export const PROCESS_LABELS: Record<string, Record<Lang, string>> = {
   other: { en: 'Other', sk: 'Iné' },
 };
 
+// What people type in the table's search for a process or a decaf, in either
+// language; matched without diacritics, on both language versions.
+export const SEARCH_WORDS: Record<string, string> = {
+  washed: 'washed mokré premytá premyté umytá',
+  natural: 'natural naturálna naturálne suché',
+  honey: 'honey',
+  anaerobic: 'anaerobic anaeróbna anaeróbne',
+  'carbonic-maceration': 'carbonic maceration karbonická macerácia',
+  'wet-hulled': 'wet-hulled',
+  decaf: 'decaf bez kofeínu bezkofeínová bezkofeínové',
+};
+
 export const ROAST_TYPE_LABELS: Record<string, Record<Lang, string>> = {
   filter: { en: 'Filter', sk: 'Filter' },
   espresso: { en: 'Espresso', sk: 'Espresso' },

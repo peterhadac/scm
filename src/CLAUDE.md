@@ -156,8 +156,10 @@ Three rows on every page. The first two are `SiteHeader.tsx`, the third is `Cate
   more beans" from [Mixkit](https://mixkit.co/free-stock-video/coffee-beans-falling-on-a-layer-of-more-beans-4982/)
   (Free License). A new one stays under 5 seconds, has no sound and keeps 4.5:1 contrast in both themes.
 - **Search** (`SiteSearch.tsx`): suggestions from `suggest()` in `lib/suggest.ts`. `search.json` loads
-  the first time the field gets focus. Enter opens the marked suggestion; the button opens
-  `/coffees/?q=…`, which also works without JavaScript.
+  the first time the field gets focus. Coffees come one per roaster first. Nothing is marked until the visitor
+  does it. Enter opens the marked suggestion; with none marked it opens `/coffees/?q=…`, as the button does, or,
+  when no coffee matches, the first suggestion, which is then always our own page. The button also works
+  without JavaScript.
 - **Category tabs:** links to the coffee pages, and in a nav of their own ("Guides") to Drinks, Brew methods
   and the Knowledge base. An origin's page marks "By origin". A category with fewer than 10 coffees has a tab
   only on its own page. This week and Map follow By origin only while the top bar is too narrow (48rem) to
@@ -200,7 +202,9 @@ stay visible with a "Price unclear" badge. They have an empty `data-per100g`, so
 have no value, and never count as "Lowest price".
 
 **Search, filters, sorting**
-- Search ignores diacritics and matches every word in the name, the roaster or the country. Each filter (roaster, origin, process, roast) takes several choices.
+- Search ignores diacritics and matches every word in the name, the roaster, the country, the process,
+  the roast or decaf. The words people type for a process or decaf, in both languages, are `SEARCH_WORDS` in
+  `lib/i18n.ts`. `unpackRows()` builds each pack's search text once. Each filter (roaster, origin, process, roast) takes several choices.
 - The roast filter is hidden on the roast-type pages. The decaf page keeps it, since decafs come in
   every roast.
 - **The address holds the filters** (`?roaster=Goriffee&origin=Kenya&q=…&min=3&max=6`), on every page with the

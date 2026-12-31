@@ -40,13 +40,8 @@ const sent = (url: string, over: Partial<PackData> = {}): PackData => ({
   ...over,
 });
 const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
-  ...sent(url),
+  ...unpackRows(packRows([sent(url, over)]), 'en')[0],
   id: `${url}-${over.weight}`,
-  originLabel: 'Kenya',
-  processLabel: 'Washed',
-  processVariant: 'washed',
-  stockLabel: null,
-  roastLabel: 'Filter',
   per100g: 4,
   ...over,
 });
@@ -233,10 +228,26 @@ test('an address with unknown or broken values filters by nothing', () => {
   expect(viewFromSearch('?max=-1&min=x', [pack('a')])).toMatchObject({ floor: null, limit: null });
 });
 
-test('the search matches every word in the name, the roaster or the country', () => {
-  const rows = [pack('a', { name: 'Žltý Bourbon', roaster: 'Goriffee', origin: 'Kenya', originLabel: 'Keňa' }), pack('b', { name: 'Kenya look-alike', roaster: 'Other', origin: 'Peru', originLabel: 'Peru' })];
+test('the search matches every word in the name, the roaster, the country, the process, the roast or decaf', () => {
+  const rows = unpackRows(packRows([sent('a', { name: 'Žltý Bourbon' }), sent('b', { name: 'Kenya look-alike', roaster: 'Other', origin: 'Peru' })]), 'sk');
   expect(urls(rows, { query: 'zlty goriffee' })).toEqual(['a']);
   expect(urls(rows, { query: 'keňa' })).toEqual(['a']);
   expect(urls(rows, { query: ' kenya ' }).sort()).toEqual(['a', 'b']);
   expect(urls(rows, { query: 'goriffee peru' })).toEqual([]);
+
+  const packs = packRows([
+    sent('washed', { origin: 'Ethiopia' }),
+    sent('natural', { origin: 'Ethiopia', process: 'natural', roast: ROAST_NOT_STATED }),
+    sent('decaf', { origin: 'Peru', process: '', decaf: true, roast: 'espresso' }),
+  ]);
+  for (const lang of ['en', 'sk'] as const) {
+    const found = (query: string) => urls(unpackRows(packs, lang), { query }, lang);
+    expect(found('washed ethiopia')).toEqual(['washed']);
+    expect(found('ethiopia premyta')).toEqual(['washed']);
+    expect(found('suché')).toEqual(['natural']);
+    expect(found('bez kofeinu')).toEqual(['decaf']);
+    expect(found('decaf espresso')).toEqual(['decaf']);
+    for (const typed of ['stated', 'neuvedené']) expect(found(typed)).toEqual([]);
+  }
+  expect(urls(unpackRows(packs, 'sk'), { query: 'etiopia premyta' }, 'sk')).toEqual(['washed']);
 });

@@ -1,8 +1,8 @@
 // The coffee table's rules, without its UI: what one row is, which rows match
 // the filters, their order, and when a price is too old to trust. Used by
 // CoffeeTableIsland.tsx in the browser; tested in unit/coffeeTable.spec.ts.
-import { matchWords } from './fold';
-import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, type Lang } from './i18n';
+import { fold } from './fold';
+import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, SEARCH_WORDS, type Lang } from './i18n';
 
 // One pack of one coffee, as the page sends it.
 export interface PackData {
@@ -40,6 +40,8 @@ export interface TableRowData extends PackData {
   stockLabel: string | null;
   roastLabel: string;
   per100g: number | null;
+  // Everything the search looks in, folded once: it runs over every pack on each key press.
+  searchText: string;
 }
 
 export const pricePer100g = (price: number, weight: number | null) => (weight ? (price / weight) * 100 : null);
@@ -71,16 +73,29 @@ export function unpackRows(packed: string, lang: Lang): TableRowData[] {
       for (let n = runs[i + 1] as number; n > 0; n--) (rows[row++] ??= {})[key] = runs[i];
     }
   }
-  return (rows as unknown as PackData[]).map((r, i) => ({
-    ...r,
-    id: String(i),
-    originLabel: localizedOrigin(r.origin, lang),
-    processLabel: localizedProcess(r.process, lang),
-    processVariant: r.process === 'washed' || r.process === 'natural' || r.process === 'honey' ? r.process : 'process',
-    stockLabel: localizedStockStatus(r.stock, lang),
-    roastLabel: localizedRoastType(r.roast, lang) ?? '',
-    per100g: pricePer100g(r.price, r.weight),
-  }));
+  return (rows as unknown as PackData[]).map((r, i) => {
+    const originLabel = localizedOrigin(r.origin, lang);
+    const processLabel = localizedProcess(r.process, lang);
+    const roastLabel = localizedRoastType(r.roast, lang) ?? '';
+    return {
+      ...r,
+      id: String(i),
+      originLabel,
+      processLabel,
+      processVariant: r.process === 'washed' || r.process === 'natural' || r.process === 'honey' ? r.process : 'process',
+      stockLabel: localizedStockStatus(r.stock, lang),
+      roastLabel,
+      per100g: pricePer100g(r.price, r.weight),
+      searchText: fold(
+        [
+          r.name, r.roaster, originLabel, r.origin, processLabel, r.process, SEARCH_WORDS[r.process],
+          // "Roast not stated" is no roast to search for.
+          ...(r.roast === 'not-stated' ? [] : [roastLabel, r.roast]),
+          r.decaf && SEARCH_WORDS.decaf,
+        ].filter(Boolean).join(' '),
+      ),
+    };
+  });
 }
 
 // One table row: a coffee, shown at its cheapest pack per 100 g.
@@ -237,9 +252,10 @@ export function visibleCoffees(
   },
   lang: Lang,
 ): CoffeeGroup[] {
+  const words = fold(query.trim()).split(/\s+/);
   const matched = rows.filter(
     (r) =>
-      matchWords('', query.trim(), [r.name, r.roaster, r.originLabel ?? '', r.origin]) &&
+      words.every((word) => r.searchText.includes(word)) &&
       allows(filters.roaster, r.roaster) &&
       allows(filters.origin, r.origin) &&
       allows(filters.process, r.process) &&

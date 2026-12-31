@@ -153,14 +153,54 @@ test('the header search finds coffees, countries and guides on any page', async 
   const options = page.getByRole('search').getByRole('option');
   await expect.poll(() => options.count()).toBeGreaterThan(1);
   await expect(options.first()).toContainText('Kolumbia');
+  // Nothing is marked until an arrow key: down starts at the first, up at the last.
+  const marked = page.getByRole('search').locator('[aria-selected="true"]');
+  await expect(marked).toHaveCount(0);
+  await expect(search).not.toHaveAttribute('aria-activedescendant');
+  await search.press('ArrowUp');
+  await expect(options.last()).toHaveAttribute('aria-selected', 'true');
   await search.press('ArrowDown');
-  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
   await search.press('Escape');
   await expect(options).toHaveCount(0);
   await search.press('ArrowDown');
-  await search.press('ArrowUp');
+  await expect(options.first()).toBeVisible();
+  await expect(marked).toHaveCount(0);
+  await search.press('ArrowDown');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/sk\/origins\/colombia\/$/);
+});
+
+test('Enter in the header search shows results and never opens a shop', async ({ page, context }) => {
+  const search = page.getByRole('search').getByRole('combobox');
+  const type = async (text: string) => {
+    await page.goto('/sk/map/');
+    await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
+    const loaded = page.waitForResponse('**/search.json');
+    await search.fill(text);
+    await (await loaded).finished();
+    await expect(page.getByRole('search').getByRole('status')).toHaveText('');
+  };
+  await type('decaf');
+  await expect(page.getByRole('search').getByRole('group', { name: 'Kávy' })).toBeVisible();
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/sk\/coffees\/\?q=decaf$/);
+  // No coffee is called this, so the first of our own pages opens.
+  await type('v60');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/sk\/(filter-recipe|brew-methods\/v60)\/$/);
+  expect(context.pages()).toHaveLength(1);
+});
+
+test('Enter shows results while the coffees are still loading', async ({ page }) => {
+  await page.route('**/search.json', () => {});
+  await page.goto('/map/');
+  await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
+  const search = page.getByRole('search').getByRole('combobox');
+  await search.fill('v60');
+  await expect(page.getByRole('search').getByRole('option').first()).toBeVisible();
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/coffees\/\?q=v60$/);
 });
 
 test('typing in the search leaves a scrolled page where it is', async ({ page }) => {

@@ -20,6 +20,10 @@ jobs:
     permissions:
       contents: read
       issues: write   # keeps the "Roaster links to check" issue
+    env:
+      # The linters stay out: actionlint-py has no wheel, so its build would run
+      # unlocked packages and a download here.
+      UV_NO_DEV: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -12,6 +12,9 @@
 // break the build.
 import fs from 'node:fs';
 import path from 'node:path';
+import type { RoastType } from './coffees';
+
+const ROAST_TYPES: RoastType[] = ['filter', 'espresso', 'nespresso', 'drip-bag'];
 
 export interface PricePoint {
   date: string;
@@ -65,7 +68,11 @@ export function seriesFor(
 ): PricePoint[] {
   const shared = history.get(historyKey(row.url, row.weight_g, row.variant)) ?? [];
   const own = (row.roast_type && history.get(historyKey(row.url, row.weight_g, row.variant, row.roast_type))) || [];
-  const series = own.length === 0 ? shared : [...shared, ...own].sort((a, b) => a.date.localeCompare(b.date));
+  // A correction of the same pack in another roast shows that the shared price before it was misread too.
+  const corrections = own.length === 0 ? [] : ROAST_TYPES.flatMap((roast) =>
+    (history.get(historyKey(row.url, row.weight_g, row.variant, roast)) ?? []).filter((p) => p.corrected && p.date <= own[0].date));
+  const trusted = shared.filter((p) => corrections.every((c) => p.date >= c.date));
+  const series = own.length === 0 ? shared : [...trusted, ...own].sort((a, b) => a.date.localeCompare(b.date));
   // What was recorded before a correction was misread.
   return series.slice(Math.max(0, series.findLastIndex((p) => p.corrected)));
 }

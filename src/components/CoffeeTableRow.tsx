@@ -151,7 +151,7 @@ const RowMenu = React.memo(function RowMenu({ coffee: r, lang, onFilter }: { cof
   return (
     <DropdownMenu modal={false} defaultOpen>
       <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent data-place="table" align="end">
         <DropdownMenuItem onSelect={() => void navigator.clipboard?.writeText(r.url)}>{t.copyLink}</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onFilter('roaster', [r.roaster])}>{t.only(r.roaster)}</DropdownMenuItem>
         {r.originLabel && <DropdownMenuItem onSelect={() => onFilter('origin', [r.origin])}>{t.only(r.originLabel)}</DropdownMenuItem>}

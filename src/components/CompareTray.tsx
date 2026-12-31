@@ -86,7 +86,7 @@ export function CompareTray({ lang, coffees, onRemove, onClear }: Props) {
             {t.compare}
           </Button>
         </SheetTrigger>
-        <SheetContent side="bottom" closeLabel={t.close} className="max-h-[90svh] gap-0 overflow-y-auto rounded-t-2xl">
+        <SheetContent data-place="compare" side="bottom" closeLabel={t.close} className="max-h-[90svh] gap-0 overflow-y-auto rounded-t-2xl">
           <div className="mx-auto w-full max-w-6xl pb-6">
             <SheetHeader>
               <SheetTitle className="text-3xl">{t.compareTitle}</SheetTitle>

@@ -203,7 +203,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
 
   return (
     // No box of its own, or the sticky row would leave with it.
-    <header className="contents">
+    <header className="contents" data-place="header">
       <div className="top-bar @container border-b bg-muted px-4 sm:px-6">
         <div className="mx-auto flex min-h-10 max-w-[69rem] items-center gap-1">
           <CatalogueNote lang={lang} builtAt={builtAt} {...summary} />
@@ -252,7 +252,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
               </SheetTrigger>
               {/* The gate: two bands lead the panel in, then the links rise one
                   after another. The panel paints inside, so the bands sit behind it. */}
-              <SheetContent side="right" showCloseButton={false} className="menu-gate w-full border-l-0 bg-transparent shadow-none sm:max-w-2xl">
+              <SheetContent data-place="menu" side="right" showCloseButton={false} className="menu-gate w-full border-l-0 bg-transparent shadow-none sm:max-w-2xl">
                 <div className="h-full overflow-y-auto bg-background px-4 pb-8 sm:px-8">
                   <div className="flex h-16 items-center justify-between">
                     <SheetTitle className="sr-only">{labels.menu}</SheetTitle>

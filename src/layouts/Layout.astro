@@ -133,17 +133,20 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       ></script>
     )}
     {goatcounterCode && (
-      <script is:inline>
+      <script is:inline define:vars={{ SECTION: path.split('/')[1] || 'home' }}>
         document.addEventListener('click', function (e) {
           var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
           if (!a) return;
           var url;
           try { url = new URL(a.href); } catch (err) { return; }
           if (url.host === window.location.host) return;
+          var place = a.closest('[data-place]');
           if (window.goatcounter && window.goatcounter.count) {
             window.goatcounter.count({
               path: 'out:' + url.host + url.pathname,
               title: (a.textContent || '').trim().slice(0, 100),
+              // GoatCounter doesn't record the page of an event, so the referrer says where the click was.
+              referrer: 'scm ' + SECTION + (place ? ' ' + place.dataset.place : ''),
               event: true,
             });
           }

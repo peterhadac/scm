@@ -18,8 +18,8 @@ const rules = [
   { rule: 'asChild loses the classes in .astro: style the link with buttonVariants()', breaks: /\basChild\b/, where: /\.astro$/ },
   { rule: 'stock shadcn motion: use a recipe from styles/transitions.css', breaks: /\banimate-(in|out)\b|\btransition-all\b/, where: /\.(astro|tsx)$/ },
   { rule: 'a half-strength focus ring has too little contrast: use ring-ring', breaks: /\bring-ring\/\d/, where: /./ },
-  { rule: 'import cn from the cn package, not from lib/utils', breaks: /from ['"]@\/lib\/utils['"]/, where: /\.(astro|tsx?)$/ },
-  { rule: 'motion comes from transitions.dev, icons from lucide-react', breaks: /from ['"](gsap|motion|framer-motion|react-icons|@phosphor-icons|@heroicons)\b/, where: /\.(astro|tsx?)$/ },
+  { rule: 'import cn from the cn package, not from lib/utils', breaks: /from ['"][^'"]*\/lib\/utils['"]/, where: /\.(astro|tsx?)$/ },
+  { rule: 'motion comes from transitions.dev, icons from lucide-react', breaks: /\b(from|import)\s*\(?\s*['"](@?gsap|motion|framer-motion|react-icons|@phosphor-icons|@heroicons)\b/, where: /\.(astro|tsx?)$/ },
 ];
 for (const { rule, breaks, where } of rules) {
   test(rule, () => {

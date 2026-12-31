@@ -8,7 +8,10 @@ grep -qv '^(delete)' || exit 0
 cd "$(git rev-parse --show-toplevel)/scraper" || exit 1
 # Git sets these for hooks; a test that calls git must not act on this repo.
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
-if .venv/bin/python -c 'import pytest' 2>/dev/null; then
+# uv makes the environment if this checkout has none yet, in about a second.
+if command -v uv >/dev/null; then
+  exec uv run --locked pytest -q
+elif .venv/bin/python -c 'import pytest' 2>/dev/null; then
   exec .venv/bin/python -m pytest -q
 fi
-echo "pre-push: scraper tests skipped, run 'uv sync --directory scraper' to have them. CI runs them too." >&2
+echo "pre-push: scraper tests skipped, install uv to have them. CI runs them too." >&2

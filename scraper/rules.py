@@ -73,6 +73,7 @@ STOCK_BY_SCHEMA = {"InStock": "in-stock", "LimitedAvailability": "in-stock", "Ou
 # WooCommerce also counts a coffee roasted to order ("Na objednávku, doručenie 3 - 7 dní") as in stock.
 STOCK_BY_WOOCOMMERCE = {True: "in-stock", False: "out-of-stock",
                         "instock": "in-stock", "onbackorder": "in-stock", "outofstock": "out-of-stock"}
+STOCK_BY_WEBNODE = {False: "in-stock", True: "out-of-stock"}
 SCHEMA_PRODUCT_RE = re.compile(r"schema\.org/Product$")
 DECAF_RE = re.compile(r"(?<![a-z])(?:decaf|bezkofein|bez kofeinu|decaffeinated)")
 WEIGHT_TOKEN_RE = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)?\s*(?:kg|gr|g)\b", re.I)
@@ -535,6 +536,21 @@ def _woocommerce_stock(soup, title):
     return options or [STOCK_BY_WOOCOMMERCE[c] for c in (own["class"] if own else []) if c in STOCK_BY_WOOCOMMERCE]
 
 
+def _webnode_stock(soup):
+    """Stock of every option on a Webnode product page, or of the coffee itself when it has none."""
+    block = soup.select_one("[data-wnd_product_data]")
+    if not block:
+        return []
+    # Some shops only put their own "Vypredané" label on the coffee and leave the data at "available".
+    if any(_fold(label.get_text(" ", strip=True)) == "vypredane" for label in block.select(".prd-label")):
+        return ["out-of-stock"]
+    try:
+        data = json.loads(block["data-wnd_product_data"])
+        return [STOCK_BY_WEBNODE.get(option.get("out_of_stock")) for option in data.get("variants") or [data]]
+    except (ValueError, AttributeError, TypeError):
+        return []
+
+
 def _schema_stock(product, title):
     """Stock of every offer in the page's JSON-LD, else in the microdata around the coffee's name."""
     items = [product or {}, *((product or {}).get("hasVariant") or [])]
@@ -552,7 +568,7 @@ def find_stock(soup, product, tiers, selectors=None):
     if (_prestashop_product(soup).get("quantity_all_versions") or 0) > 0:
         return "in-stock"
     title = _name_node(soup, selectors)
-    stated = _woocommerce_stock(soup, title)
+    stated = _woocommerce_stock(soup, title) or _webnode_stock(soup)
     if not stated:
         stated = _schema_stock(product, title)
         # Upgates' one offer doesn't cover every option either: the others are unstated.

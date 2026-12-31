@@ -337,6 +337,7 @@ def test_a_coffee_is_sold_out_only_when_every_option_is(availabilities, all_vers
         ("upgates", "in-stock"),
         # Each size has its own offer, and there is none for the coffee as a whole.
         ("json_ld_sizes", "in-stock"),
+        ("webnode", "in-stock"),
     ],
 )
 def test_reads_stock_from_a_real_page(fixture, expected):
@@ -702,3 +703,31 @@ def test_a_shop_menu_of_brewing_gear_states_no_roast(label, expected):
 def test_a_composition_goes_on_below_its_label(composition, origin, blend_origins):
     entry = read(page(composition, name="Harmony Espresso 250g")).entries[0]
     assert (entry["origin"], entry.get("blend_origins")) == (origin, blend_origins)
+
+
+def _webnode(sold_out, label=""):
+    """The Webnode fixture with the first `sold_out` of its six options sold out and the shop's own label."""
+    html = (FIXTURES / "webnode.html").read_text().replace('<span class="prd-label-c"></span>', f'<span class="prd-label-c">{label}</span>')
+    head, variants = html.split('"variants"', 1)
+    return f'{head}"variants"' + variants.replace('"out_of_stock": false', '"out_of_stock": true', sold_out)
+
+
+@pytest.mark.parametrize(
+    "sold_out, label, expected",
+    [
+        (5, "", "in-stock"),
+        (6, "", "out-of-stock"),
+        # More kávy sells out by label only; its data still says available.
+        (0, "vypredané", "out-of-stock"),
+        (0, "Posledné kusy na espresso", "in-stock"),
+    ],
+)
+def test_webnode_stock(sold_out, label, expected):
+    assert {e["stock_status"] for e in read(_webnode(sold_out, label)).entries} == {expected}
+
+
+def test_webnode_stock_of_a_coffee_in_one_size():
+    html = re.sub(r', "variants": \[.*?\](?=\})', "", _webnode(0), flags=re.S)
+    states = [html, html.replace('"out_of_stock": false', '"out_of_stock": true'), html.replace(', "out_of_stock": false', "")]
+    assert '"variants"' not in html
+    assert [rules.find_stock(BeautifulSoup(h, "lxml"), None, []) for h in states] == ["in-stock", "out-of-stock", None]

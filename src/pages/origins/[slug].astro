@@ -6,7 +6,7 @@
 import Layout from '../../layouts/Layout.astro';
 import CoffeeTable from '../../components/CoffeeTable.astro';
 import { listOrigins, originJsonLd } from '../../lib/origins';
-import { localizedOrigin, UI } from '../../lib/i18n';
+import { fromOriginEn, localizedOrigin, UI } from '../../lib/i18n';
 
 export function getStaticPaths() {
   return listOrigins().map((o) => ({ params: { slug: o.slug }, props: { summary: o } }));
@@ -15,15 +15,15 @@ export function getStaticPaths() {
 const { summary } = Astro.props;
 const T = UI.en;
 const label = localizedOrigin(summary.origin, 'en') ?? summary.origin;
-const title = summary.origin === 'Blend' ? 'Coffee blends' : `Coffee from ${label}`;
+const title = summary.origin === 'Blend' ? 'Coffee blends' : `Coffee ${fromOriginEn(summary.origin)}`;
 // coffeeCount (distinct products) and tierCount (packaging-tier rows, what
 // the table below actually lists a row per) can differ — say which is
 // which instead of two unlabeled "coffees" numbers on the same page.
-const packNote = summary.tierCount !== summary.coffeeCount ? ` (${summary.tierCount} pack sizes)` : '';
+const packNote = summary.tierCount !== summary.coffeeCount ? ` (${T.packSizeCount(summary.tierCount)})` : '';
 const intro =
   summary.origin === 'Blend'
     ? `All multi-origin blends currently available from Slovak roasters: ${T.coffeeCount(summary.coffeeCount)}${packNote} from ${T.roasterCount(summary.roasterCount)}. We aim to refresh the data daily.`
-    : `Every coffee from ${label} currently available from Slovak roasters: ${T.coffeeCount(summary.coffeeCount)}${packNote} from ${T.roasterCount(summary.roasterCount)}. We aim to refresh the data daily.`;
+    : `Every coffee ${fromOriginEn(summary.origin)} currently available from Slovak roasters: ${T.coffeeCount(summary.coffeeCount)}${packNote} from ${T.roasterCount(summary.roasterCount)}. We aim to refresh the data daily.`;
 ---
 
 <Layout title={title} description={intro} crumb={label} jsonLd={[originJsonLd(summary.origin)]}>

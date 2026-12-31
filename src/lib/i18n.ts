@@ -85,6 +85,7 @@ export const UI = {
     packCount: (n: number) => `${n} pack${n !== 1 ? 's' : ''}`,
     optionCount: (n: number) => `${n} option${n !== 1 ? 's' : ''}`,
     roasterCount: (n: number) => `${n} roaster${n !== 1 ? 's' : ''}`,
+    packSizeCount: (n: number) => `${n} pack size${n !== 1 ? 's' : ''}`,
     roasterScrapeStatus: (status: ScrapeStatus) =>
       ({
         'not-allowed': 'The shop doesn’t allow price tracking',
@@ -180,6 +181,7 @@ export const UI = {
     packCount: (n: number) => `${n} ${skCount(n, 'balenie', 'balenia', 'balení')}`,
     optionCount: (n: number) => `${n} ${skCount(n, 'variant', 'varianty', 'variantov')}`,
     roasterCount: (n: number) => `${n} ${skCount(n, 'pražiareň', 'pražiarne', 'pražiarní')}`,
+    packSizeCount: (n: number) => `${n} ${skCount(n, 'veľkosť', 'veľkosti', 'veľkostí')} balenia`,
     roasterScrapeStatus: (status: ScrapeStatus) =>
       ({
         'not-allowed': 'Obchod nepovoľuje sledovanie cien',
@@ -310,6 +312,12 @@ export const ORIGIN_LABELS: Record<string, Record<Lang, string>> = {
   'Puerto Rico': { en: 'Puerto Rico', sk: 'Portoriko' },
   Blend: { en: 'Blend', sk: 'Zmes' },
 };
+
+// "From" a country in English, for "Coffee from the Philippines". Labels stay without the article.
+const WITH_ARTICLE = ['Democratic Republic of the Congo', 'Dominican Republic', 'Philippines'];
+export function fromOriginEn(origin: string): string {
+  return `from ${WITH_ARTICLE.includes(origin) ? 'the ' : ''}${localizedOrigin(origin, 'en')}`;
+}
 
 // "From" each country in Slovak, for "Káva z Etiópie". A blend has no country.
 export const FROM_ORIGIN_SK: Record<string, string> = {

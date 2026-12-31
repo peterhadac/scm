@@ -307,7 +307,7 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                   </nav>
                   <div className="mt-8 flex flex-wrap gap-2">
                     <Button asChild variant="secondary">
-                      <a href={bugHref} target="_blank" rel="noopener noreferrer">
+                      <a href={bugHref} target="_blank" rel="noopener">
                         <BugIcon aria-hidden="true" />
                         {labels.bug}
                       </a>

@@ -34,7 +34,7 @@ export function TipRibbon({ text, link, newTab, className }: Props) {
     <a
       href="https://ko-fi.com/slovakcoffeemap"
       target="_blank"
-      rel="noopener noreferrer"
+      rel="noopener"
       // Tall enough for a 3 degree tilt across the whole screen.
       className={cn('full-bleed block h-[calc(5.5vw+3.5rem)] overflow-hidden outline-offset-[-4px]', className)}
     >

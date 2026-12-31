@@ -37,7 +37,7 @@ the failure says what to do instead.
   - Badge and Button: the `link` variant uses the link colour, not yellow.
   - Every focus ring is `ring-ring`, not `ring-ring/50`: at half strength it has 2.2:1 contrast.
   - CardTitle and SheetTitle: the display face.
-  - Checkbox: a plain button without Radix. The table has 600+ of them, and Radix slowed it down.
+  - Checkbox: a plain button without Radix. The table has one per coffee, and Radix slowed it down.
     Disabled it is dashed, not faded.
   - Sheet: `closeLabel`, the close button's translated name.
   - RadioGroup: an item with children is a whole card.
@@ -171,7 +171,7 @@ tested by `pnpm test:unit`.
 - `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering.
 - The table shows one page of 15 coffees, in the server HTML too. Below it, visitors choose 15, 30, 60,
   100 or all (`PAGE_SIZES`) and turn pages. A new search, filter or sort starts at the first page; they
-  always cover every coffee. All 650 at once kept a slow phone busy for 4 seconds, so never by default.
+  always cover every coffee. Every coffee at once kept a slow phone busy for 4 seconds, so never by default.
 - Keep the data small. `packRows()` sends one list per field and a value repeated from pack to pack only
   once, so keep a coffee's packs next to each other. `unpackRows()` adds what the browser can work out:
   labels and the price per 100 g. A list of numbers in the island's props goes as JSON text, because
@@ -212,7 +212,8 @@ have no value, and never count as "Lowest price".
 **UI change verification**
 
 Before finishing any UI change, run `pnpm dev` and use the Playwright MCP browser to open
-`http://localhost:4321/scm/coffees/`. Inspect and screenshot the coffee table at **375 px** and
+`/coffees/` at the address it prints. Don't assume port 4321: another checkout may hold it, and Astro
+then takes the next one. Inspect and screenshot the coffee table at **375 px** and
 **1440 px** wide, then verify that applying a filter changes the matching rows and that sorting
 changes their order. Review the screenshots visually; passing automated tests alone is not enough.
 

@@ -107,8 +107,8 @@ def save_scrape_status(records, path=STATUS_PATH):
 # share url/weight/variant and may be priced differently; "" everywhere else,
 # so rows older than this column keep their key too. Chosen over
 # reconstructing history from git commits of products.yaml: the CSV is self-contained (survives history
-# rewrites, needs no git at read time), append-only (weekly diffs stay tiny
-# — a no-change week appends nothing), and directly loadable by pandas/a
+# rewrites, needs no git at read time), append-only (a run without changes
+# appends nothing), and directly loadable by pandas/a
 # future chart component. Assortment history isn't duplicated here — a
 # product's first/last appearance is already derivable from this file's
 # first row / products.yaml's presence.

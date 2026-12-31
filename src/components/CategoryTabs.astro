@@ -19,8 +19,8 @@ const T = { en: { kinds: 'Coffee types', guides: 'Guides' }, sk: { kinds: 'Druhy
 // `selection` is what the page lists, as in pages/coffees/. All and By origin have none.
 const kinds: { en: string; sk: string; href: string; selection?: CoffeeSelection }[] = [
   { en: 'All', sk: 'Všetky', href: '/coffees/' },
-  { en: 'Filter', sk: 'Filter', href: '/coffees/filter/', selection: { roastType: 'filter', blend: false } },
-  { en: 'Espresso', sk: 'Espresso', href: '/coffees/espresso/', selection: { roastType: 'espresso', blend: false } },
+  { en: 'Filter', sk: 'Filter', href: '/coffees/filter/', selection: { roastType: 'filter' } },
+  { en: 'Espresso', sk: 'Espresso', href: '/coffees/espresso/', selection: { roastType: 'espresso' } },
   { en: 'Blends', sk: 'Zmesi', href: '/coffees/blends/', selection: { blend: true } },
   { en: 'Decaf', sk: 'Bez kofeínu', href: '/coffees/decaf/', selection: { decaf: true } },
   { en: 'Capsules', sk: 'Kapsuly', href: '/coffees/nespresso/', selection: { roastType: 'nespresso' } },

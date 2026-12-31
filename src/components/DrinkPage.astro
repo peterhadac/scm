@@ -24,7 +24,7 @@ const steps = drink.layers.flatMap((layer) =>
   })),
 );
 
-const cheapest = coffeesByPrice().find((r) => r.roast_type === drink.beans && r.origin !== 'Blend');
+const cheapest = coffeesByPrice().find((r) => r.roast_type === drink.beans);
 
 const T = {
   en: {

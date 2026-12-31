@@ -105,9 +105,8 @@ test('selectCoffees narrows by roast, origin, blend and decaf together', () => {
   expect(selectCoffees(all, { roastType: 'espresso' })).toEqual([brazil, blend]);
   expect(selectCoffees(all, { origin: 'Kenya' })).toEqual([kenya]);
   expect(selectCoffees(all, { blend: true })).toEqual([blend]);
-  expect(selectCoffees(all, { blend: false })).toEqual([kenya, brazil]);
   expect(selectCoffees(all, { decaf: true })).toEqual([brazil]);
-  expect(selectCoffees(all, { roastType: 'espresso', blend: false })).toEqual([brazil]);
+  expect(selectCoffees(all, { roastType: 'espresso', blend: true })).toEqual([blend]);
 });
 
 test('a coffee without a stated roast is listed, but never as filter or espresso', () => {
@@ -118,7 +117,7 @@ test('a coffee without a stated roast is listed, but never as filter or espresso
 
   const all = [listed, row({ url: 'filter' })];
   expect(selectCoffees(all, {})).toHaveLength(2);
-  expect(selectCoffees(all, { origin: 'Kenya', blend: false })).toHaveLength(2);
+  expect(selectCoffees(all, { origin: 'Kenya' })).toHaveLength(2);
   for (const roastType of ['filter', 'espresso', 'nespresso', 'drip-bag'] as const) {
     expect(selectCoffees(all, { roastType })).not.toContain(listed);
   }

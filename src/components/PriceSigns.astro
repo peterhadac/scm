@@ -4,7 +4,7 @@
 // so it never reads as an editorial pick. The plates below are what search
 // engines, screen readers and browsers without WebGL get; the script draws the
 // post in 3D (lib/signpostScene.ts) and lays the same links over its plates.
-import { coffeesByPrice, flattenProducts, isSet, per100g, type CoffeeRow } from '../lib/coffees';
+import { coffeesByPrice, flattenProducts, isSet, per100g } from '../lib/coffees';
 import Signpost from './Signpost.astro';
 import SignpostPole from './SignpostPole.astro';
 import { formatDate, formatEur, type Lang } from '../lib/i18n';
@@ -19,12 +19,11 @@ const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/
 const coffees = coffeesByPrice().filter((r) => r.roast_type && !isSet(r));
 const updated = flattenProducts().reduce((max, r) => (r.last_seen > max ? r.last_seen : max), '');
 
-// Same split as the category pages each plate links to.
-const single = (r: CoffeeRow) => r.origin !== 'Blend';
+// Each plate names the cheapest coffee on the page it links to, so two may name the same one.
 const plates = [
-  { en: 'Filter', sk: 'Filter', href: 'filter', coffee: coffees.find((r) => r.roast_type === 'filter' && single(r)) },
-  { en: 'Espresso', sk: 'Espresso', href: 'espresso', coffee: coffees.find((r) => r.roast_type === 'espresso' && single(r)) },
-  { en: 'Blends', sk: 'Zmesi', href: 'blends', coffee: coffees.find((r) => !single(r)) },
+  { en: 'Filter', sk: 'Filter', href: 'filter', coffee: coffees.find((r) => r.roast_type === 'filter') },
+  { en: 'Espresso', sk: 'Espresso', href: 'espresso', coffee: coffees.find((r) => r.roast_type === 'espresso') },
+  { en: 'Blends', sk: 'Zmesi', href: 'blends', coffee: coffees.find((r) => r.origin === 'Blend') },
   { en: 'Decaf', sk: 'Bez kofeínu', href: 'decaf', coffee: coffees.find((r) => r.is_decaffeinated) },
 ].filter((p) => p.coffee !== undefined);
 

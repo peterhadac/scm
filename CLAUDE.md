@@ -49,6 +49,8 @@ Both halves rely on this about `data/products.yaml`. The rest is in
 - **Count coffees by URL, not by entry.** A coffee sold in both roasts has two entries, and a blend
   has the origin `Blend` ([ADR 0004](./docs/adr/0004-blends-and-both-roasts.md)).
 - `price` is in euros, for the whole pack.
+- `git diff` and `git show` only name `data/products.yaml` and the lock files (`.gitattributes`). Add
+  `--text` to see their lines.
 
 ## Site rules that matter outside `src/`
 

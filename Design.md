@@ -48,7 +48,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 
 | Page | Shape |
 |---|---|
-| Homepage | A carousel: first what the site is and how much it covers, then the map of Slovakia, the recipe finder, this week and the AI picker. Below it the roasters with their logos, a hiking signpost in 3D with the lowest price each way, then questions with short answers |
+| Homepage | A carousel: first what the site is and how much it covers, then the map of Slovakia, the recipe finder, this week and the AI picker. Below it the roasters with their logos, a hiking signpost in 3D with the lowest price each way, four photos from the plant to the cup, then questions with short answers |
 | Coffee tables, single origins | One short band with a price ruler from €0 to where all but the dearest 1% end (the last bar holds those), drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose two handles filter the table by the least and the most you'd pay per 100 g. The first coffee stays on the first screen (tested) |
 | Origins | The coffee belt, with a number only where it fits on the country, cropped just past the tropics; on phones it folds into three strips |
 | Drinks | One glass stays in view and fills as you scroll: each step pours its ingredient, and the finished drink points to the beans |
@@ -58,7 +58,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | Catalogue stats | Full-width bands cut in proportion |
 | AI picker | The command is the headline |
 | Roaster map | The whole country with one dot per town, its number of roasters inside. Dots never cover each other: from afar they are nudged apart. On phones, where they don't all fit, near towns share a double-ringed dot until you tap it or zoom in |
-| Knowledge base | A list in the order coffee travels, from the plant to the cup; each guide has its headings on the left and ends in a signpost to the next |
+| Knowledge base | A list in the order coffee travels, from the plant to the cup; each guide opens with a photo, has its headings on the left and ends in a signpost to the next |
 | About the data | One real record, field by field |
 
 ## Typography
@@ -78,6 +78,9 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
 - The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere, through `Signpost.astro`. Plates are yellow; where one post points two ways, the lesser way is Clearing (`tone="muted"`), as for dearer coffees on This week.
 - Buttons (`ui/button.tsx`) follow Shugar's Button on 21st.dev, chosen by the owner: flat, 6 px corners, 32, 40 or 48 px high, solid grey when disabled (secondary ones lose their fill instead). The colours are ours: yellow for the main action, a soft Clearing fill for the rest, and Spruce (light in the dark theme) for the link to Ko-fi alone. No button has an outline, by the owner's choice; only fields do (search, filters).
 - The homepage carousel's pictures (coffee bags, a V60, a cup with coffee cherries) are 3D drawings on a clear ground, never yellow. The bags carry no roaster's name.
+- Photos show real coffee work (picking, drying, roasting, brewing), only where people come to learn: the guides and the
+  homepage's row of guides. Never in or above a coffee table, and never one with a roaster's name or bag, because we favour
+  nobody. No text over them, no tint; corners 8 px. The author is credited under the guide's photo.
 - Roasters' logos are the originals, never recoloured, and always stand on white, in both themes. When a roaster's usual logo is white, use the dark one from its own site. One exception, by the owner's choice: Grand Roastery publishes only a white logo, so it is shown in black. Only on the homepage, and only roasters we track.
 - Price history is drawn only where coffees are compared (`Sparkline`), never in the main table: it was removed there as noise.
 - Prefer rules between rows to boxes around them. The coffee table is the exception.

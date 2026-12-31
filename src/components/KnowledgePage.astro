@@ -1,8 +1,10 @@
 ---
 // One guide of the knowledge base, and a signpost to the next one.
+import { Image } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { GUIDES } from '../lib/nav';
+import { PHOTOS } from '../lib/photos';
 import { formatDate, type Lang } from '../lib/i18n';
 import { mdxComponents } from './mdxComponents';
 import Signpost from './Signpost.astro';
@@ -20,16 +22,23 @@ const entry = await getEntry('docs', id);
 if (!entry?.data.updated) throw new Error(`Missing guide, or its updated date: src/content/docs/${id}.mdx`);
 const { Content } = await render(entry);
 
+const photo = PHOTOS[slug];
+if (!photo) throw new Error(`Missing photo for the guide "${slug}": src/lib/photos.ts`);
+
 const next = GUIDES[GUIDES.findIndex((guide) => guide.slug === slug) + 1];
 const T = {
-  en: { updated: 'Updated', more: 'More guides', next: 'Next', all: 'All guides', coffees: 'All coffees' },
-  sk: { updated: 'Aktualizované', more: 'Ďalšie návody', next: 'Ďalej', all: 'Všetky návody', coffees: 'Všetky kávy' },
+  en: { photo: 'Photo', updated: 'Updated', more: 'More guides', next: 'Next', all: 'All guides', coffees: 'All coffees' },
+  sk: { photo: 'Foto', updated: 'Aktualizované', more: 'Ďalšie návody', next: 'Ďalej', all: 'Všetky návody', coffees: 'Všetky kávy' },
 }[lang];
 ---
 
 <Layout title={entry.data.title} description={entry.data.description}>
   <h1>{entry.data.title}</h1>
   <p class="mt-2 mb-6 text-sm text-muted-foreground">{T.updated} <time datetime={entry.data.updated}>{formatDate(entry.data.updated, lang)}</time></p>
+  <figure class="m-0 mb-8">
+    <Image src={photo.image} alt={photo.alt[lang]} widths={[480, 800, 1120, 1920]} sizes="(min-width: 72rem) 69rem, 100vw" priority class="aspect-[3/2] w-full rounded-lg object-cover sm:aspect-[5/2]" />
+    <figcaption class="mt-2 text-sm text-muted-foreground">{T.photo}: <TextLink variant="muted" href={photo.source}>{photo.author}, Unsplash</TextLink></figcaption>
+  </figure>
   <div class="prose-scm prose-ledger">
     <Content components={mdxComponents} />
   </div>

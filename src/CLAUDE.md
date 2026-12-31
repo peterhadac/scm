@@ -93,14 +93,14 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 | `map` | `RoasterMap.astro` | `lib/mapData.ts` |
 | `stats` | `StatsView.astro` | `lib/stats.ts` |
 | `ai-coffee` | `AiPicker.astro` | `flattenProducts()` in `lib/coffees.ts` |
-| `knowledge/index`, `knowledge/[slug]` | `KnowledgeIndex.astro`, `KnowledgePage.astro` | `GUIDES` in `lib/nav.ts`, `content/docs/**/knowledge/*.mdx` |
+| `knowledge/index`, `knowledge/[slug]` | `KnowledgeIndex.astro`, `KnowledgePage.astro` | `GUIDES` in `lib/nav.ts`, `lib/photos.ts`, `content/docs/**/knowledge/*.mdx` |
 | `about-data` | `content/docs/**/about-data.mdx` | `FieldSpecimen.astro` shows one real record |
 
 - **Data is read at build time**, straight from `data/products.yaml` and `roasters.yaml`. There is
   no generated JSON in between, and a new scrape shows only after a rebuild.
 - **Home:** `HomeCarousel.astro` (a scroller that snaps, plus a small script; five slides, and the week's
   only when a price moved; the pictures in `public/carousel/` are drawn by `pnpm carousel` from the three.js
-  scenes in `scripts/carousel.html`), `RoasterWall.astro`, the price signs, `HomeFaq.tsx`.
+  scenes in `scripts/carousel.html`), `RoasterWall.astro`, the price signs, `HomeGuides.astro`, `HomeFaq.tsx`.
   `PriceSigns.astro` is plain plates until you scroll near; then `lib/signpostScene.ts` (three.js) draws the
   hiking post, and the same links lie over its plates as clear panes.
   **The roaster row ("Roasters" / "Pražiarne") never shows a roaster we don't scrape, and shows only
@@ -131,9 +131,12 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   groups near towns while the whole country is phone-sized (`GROUP_BELOW_ZOOM`); pressing a group
   zooms to its towns.
 - **Section front pages** (`PageList.astro`): drinks and brew methods show their own 3D drawing, from
-  `pnpm drawings`; run it after changing `recipeScene.ts`. Guides have an icon in `KnowledgeIndex.astro`.
+  `pnpm drawings`; run it after changing `recipeScene.ts`. Guides show their photo.
+- **Photos** (`lib/photos.ts`, files in `src/assets/photos/`, 1920 px wide): one per guide, shown on the guide, in the
+  list of guides and, for four of them, on the homepage (`HomeGuides.astro`). Astro makes the smaller WebP sizes. Take only
+  free Unsplash photos, never Unsplash+, and give the author and the photo's page.
 - **Knowledge base:** a new guide is one menu item in `lib/nav.ts` (its place there is its place in the
-  reading order) and one MDX file per language, with the day its text last changed in `updated`. Link to live coffees with a filtered address, such as
+  reading order) one photo in `lib/photos.ts` and one MDX file per language, with the day its text last changed in `updated`. Link to live coffees with a filtered address, such as
   `/coffees/?process=washed`.
 - **About the data** and the knowledge base are the MDX pages. They pass `components={mdxComponents}` to `<Content />`,
   so Markdown tables render as shadcn Table.

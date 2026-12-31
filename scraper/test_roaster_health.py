@@ -1,6 +1,7 @@
 """Tests for roaster_health.py: which issues are opened, updated and closed. No network."""
 
 import json
+import re
 import subprocess
 import sys
 
@@ -250,14 +251,15 @@ def test_dry_run_only_reads_the_issues(run_main, capsys):
 
 
 @pytest.mark.parametrize(
-    ("creates", "commands", "waits", "code"),
+    ("creates", "commands", "waits", "code", "annotations"),
     [
-        pytest.param([(0, True)], ["list", "create"], [], 0, id="works at once"),
-        pytest.param([(1, False), (0, True)], ["list", "create"] * 2, [10], 0, id="fails once"),
-        pytest.param([(1, True)], ["list", "create", "list"], [10], 0, id="error, but the issue was created"),
-        pytest.param([(1, False)] * 2, ["list", "create"] * 2, [10], 1, id="fails twice"),
+        pytest.param([(0, True)], ["list", "create"], [], 0, [], id="works at once"),
+        pytest.param([(1, False), (0, True)], ["list", "create"] * 2, [10], 0, ["warning"], id="fails once"),
+        pytest.param([(1, True)], ["list", "create", "list"], [10], 0, ["warning"], id="error, but the issue was created"),
+        pytest.param([(1, False)] * 2, ["list", "create"] * 2, [10], 1, ["warning", "error"], id="fails twice"),
     ],
 )
-def test_main_tries_a_failed_change_once_more(run_main, creates, commands, waits, code):
+def test_main_tries_a_failed_change_once_more(run_main, capsys, creates, commands, waits, code, annotations):
     result, calls, waited = run_main(creates=creates)
     assert ([command[2] for command in calls], waited, result) == (commands, waits, code)
+    assert re.findall(r"^::(\w+)::Could not create", capsys.readouterr().out, re.M) == annotations

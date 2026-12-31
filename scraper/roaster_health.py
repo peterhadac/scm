@@ -124,13 +124,13 @@ def gh_args(action):
     return ["issue", "close", str(action.number), "--comment", action.text]
 
 
-def apply(actions):
-    """Run every action, even after one fails. Returns the number of failures."""
+def apply(actions, level="error"):
+    """Run every action, even after one fails. Returns the number of failures, each annotated as `level`."""
     failures = 0
     for action in actions:
         if subprocess.run(["gh", *gh_args(action)], check=False).returncode:
             failures += 1
-            print(f"::error::Could not {action.kind} the issue '{action.title}'")
+            print(f"::{level}::Could not {action.kind} the issue '{action.title}'")
     return failures
 
 
@@ -151,7 +151,7 @@ def main():
         for path in ("roasters.yaml", "data/scrape_status.yaml", "data/products.yaml")
     )
     history = load_history(ROOT / "data" / "quality_history.csv")
-    for attempt in (1, 2):
+    for attempt, level in ((1, "warning"), (2, "error")):
         # Plan again from fresh issues: GitHub can answer with an error and still have made the change.
         actions = plan(roasters["roasters"], status, products, fetch_open_issues(), history)
         for action in actions:
@@ -159,7 +159,7 @@ def main():
             print(f"{action.kind} {number}{action.title}\n{action.text}\n", flush=True)
         if not actions:
             print("Nothing to change")
-        if args.dry_run or not apply(actions):
+        if args.dry_run or not apply(actions, level):
             return
         if attempt == 1:
             print(f"Trying once more in {RETRY_WAIT_SECONDS} seconds", flush=True)

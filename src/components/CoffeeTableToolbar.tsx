@@ -199,7 +199,7 @@ export function CoffeeTableToolbar({
             nothing jumps. */}
         <div className="flex min-w-0 flex-1 items-start gap-2 sm:flex-none lg:hidden">
           {packSizes}
-          <Sheet open={filtersOpen && !isDesktop} onOpenChange={setFiltersOpen}>
+          <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
             <SheetTrigger asChild>
               <Button ref={filtersRef} id="filters-toggle" type="button" variant="secondary" className="relative size-11 p-0">
                 <SlidersHorizontalIcon aria-hidden="true" />
@@ -207,36 +207,39 @@ export function CoffeeTableToolbar({
                 {activeFilterCount > 0 && <Badge className="absolute -top-1.5 -right-1.5 bg-foreground text-background t-pop h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
               </Button>
             </SheetTrigger>
-            <SheetContent
-              side="bottom"
-              closeLabel={t.close}
-              // Not into the text field: the keyboard would cover the sheet.
-              onOpenAutoFocus={(e) => {
-                e.preventDefault();
-                (e.currentTarget as HTMLElement).focus();
-              }}
-              className="max-h-[85svh] gap-0 overflow-y-auto rounded-t-2xl outline-none"
-            >
-              <SheetHeader>
-                <SheetTitle>{t.filters}</SheetTitle>
-                <SheetDescription className="sr-only">{t.filtersDescription}</SheetDescription>
-              </SheetHeader>
-              <div className="grid gap-4 px-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="filter-search" className="text-sm font-medium text-muted-foreground">
-                    {t.findInList}
-                  </Label>
-                  {searchInput}
+            {/* Gone at once on desktop: while it closed, its ids would exist twice. */}
+            {!isDesktop && (
+              <SheetContent
+                side="bottom"
+                closeLabel={t.close}
+                // Not into the text field: the keyboard would cover the sheet.
+                onOpenAutoFocus={(e) => {
+                  e.preventDefault();
+                  (e.currentTarget as HTMLElement).focus();
+                }}
+                className="max-h-[85svh] gap-0 overflow-y-auto rounded-t-2xl outline-none"
+              >
+                <SheetHeader>
+                  <SheetTitle>{t.filters}</SheetTitle>
+                  <SheetDescription className="sr-only">{t.filtersDescription}</SheetDescription>
+                </SheetHeader>
+                <div className="grid gap-4 px-4">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="filter-search" className="text-sm font-medium text-muted-foreground">
+                      {t.findInList}
+                    </Label>
+                    {searchInput}
+                  </div>
+                  {filterControls}
+                  {priceRuler}
                 </div>
-                {filterControls}
-                {priceRuler}
-              </div>
-              <SheetFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <Button type="button" size="lg" className="h-12" onClick={() => setFiltersOpen(false)}>
-                  {t.showResults(shown)}
-                </Button>
-              </SheetFooter>
-            </SheetContent>
+                <SheetFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
+                  <Button type="button" size="lg" className="h-12" onClick={() => setFiltersOpen(false)}>
+                    {t.showResults(shown)}
+                  </Button>
+                </SheetFooter>
+              </SheetContent>
+            )}
           </Sheet>
         </div>
 

@@ -404,6 +404,19 @@ test('phones keep the text field and the price ruler in the Filters sheet', asyn
   await expect(page.locator('#filters-toggle')).toBeFocused();
 });
 
+test('a tablet turned round with the Filters sheet open gets one working desktop toolbar', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await gotoTable(page, '/coffees/?origin=Colombia');
+  await openFilters(page);
+  await page.setViewportSize({ width: 1180, height: 820 });
+  // At once, without waiting for a closing animation.
+  const search = page.locator('#filter-search');
+  expect(await page.waitForFunction(() => document.querySelector('[role=group] #filter-origin') && document.querySelectorAll('#filter-search').length).then((n) => n.jsonValue())).toBe(1);
+  await page.locator('#clear-filters').click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveCount(1);
+});
+
 test('homepage and table agree on how many coffees there are', async ({ page }) => {
   await page.goto('/');
   const count = (await page.locator('[data-carousel] [role="group"]').first().innerText()).match(/(\d+)\s+coffees/)![1];

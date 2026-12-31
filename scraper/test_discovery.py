@@ -637,7 +637,7 @@ def test_stored_slashes_keeps_the_stored_url_of_a_known_coffee():
 
 
 def test_the_scraper_asks_for_slovak_pages():
-    assert discovery.HTTP_HEADERS["Accept-Language"].startswith("sk")
+    assert discovery.HTTP_HEADERS["Accept-Language"] == "sk"
     assert discovery.HTTP_HEADERS["User-Agent"] == discovery.USER_AGENT
 
 

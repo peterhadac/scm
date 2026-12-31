@@ -212,11 +212,12 @@ roasters:
 - metadata:
     city: Prešov
   name: Spojka Roastery
+  # /en/ because the stored coffees have those links; without it the shop picks the language itself
   roast_type_urls:
-    drip-bag: https://shop.spojkaroastery.com/collections/drip-bagy
-    espresso: https://shop.spojkaroastery.com/collections/espresso
-    filter: https://shop.spojkaroastery.com/collections/filtrovana-kava
-  scrape_url: https://shop.spojkaroastery.com/collections/all
+    drip-bag: https://shop.spojkaroastery.com/en/collections/drip-bagy
+    espresso: https://shop.spojkaroastery.com/en/collections/espresso
+    filter: https://shop.spojkaroastery.com/en/collections/filtrovana-kava
+  scrape_url: https://shop.spojkaroastery.com/en/collections/all
   slug: spojka-roastery
   url: https://spojkaroastery.com/
 - metadata:

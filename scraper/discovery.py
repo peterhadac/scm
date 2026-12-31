@@ -19,7 +19,8 @@ from normalize import HTML_PARSER, is_coffee, strip_diacritics
 # (compatible; ...)" is the usual form for crawlers.
 USER_AGENT = "Mozilla/5.0 (compatible; SlovakCoffeeMap/1.0; +https://slovakcoffeemap.info/)"
 # crawl4ai asks for English by default, and a shop with an English version (Idylika) then answers with translated names.
-HTTP_HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "sk,cs;q=0.8,en;q=0.5"}
+# No second language: a shop without a Slovak version would move all its links to it (Spojka to /cs/).
+HTTP_HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "sk"}
 
 # Safety cap so a mis-detected "next" link (e.g. one that loops) can't spin
 # forever. Discovery pages are cheap (raw HTML only), so this is

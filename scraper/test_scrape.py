@@ -1,6 +1,7 @@
 """Tests for scrape.py: processing one roaster, and the run over all of them. No network."""
 
 import asyncio
+import math
 import re
 
 import pytest
@@ -958,3 +959,15 @@ async def test_run_appends_price_history_for_ok_products(monkeypatch, tmp_path):
     # identical second run appends nothing
     await scrape.run(roasters_path=roasters_path, products_path=tmp_path / "products.yaml", status_path=tmp_path / "scrape_status.yaml", history_path=history_path)
     assert len(history_path.read_text().splitlines()) == 2
+
+
+# --- the daily workflow ------------------------------------------------------
+
+
+WORKFLOW = yaml.safe_load((storage.ROOT / ".github/workflows/scrape.yml").read_text())["jobs"]["scrape"]
+
+
+def test_every_roaster_can_use_its_whole_time_within_the_workflow_limit():
+    batches = math.ceil(len(storage.load_roasters()) / scrape.CROSS_ROASTER_CONCURRENCY)
+    other_steps = 15 * 60
+    assert batches * scrape.ROASTER_TIMEOUT_SECONDS + other_steps <= WORKFLOW["timeout-minutes"] * 60

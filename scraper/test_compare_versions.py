@@ -33,9 +33,10 @@ async def test_a_category_page_is_fetched_once_and_then_read_from_disk(tmp_path)
     assert offline.missing == [f"{SHOP}/espresso/"]
 
 
-def test_the_next_scrape_is_played_from_saved_pages(tmp_path):
+@pytest.mark.parametrize("link", [STORED["url"], STORED["url"].rstrip("/")])
+def test_the_next_scrape_is_played_from_saved_pages(tmp_path, link):
     page_path(tmp_path, STORED["url"]).write_text(PAGE)
-    listing = {"url": f"{SHOP}/filter/", "redirected_url": None, "html": "", "links": {"internal": [{"href": STORED["url"]}]}}
+    listing = {"url": f"{SHOP}/filter/", "redirected_url": None, "html": "", "links": {"internal": [{"href": link}]}}
     page_path(tmp_path, f"{SHOP}/filter/").with_suffix(".listing.json").write_text(json.dumps(listing))
     unsaved = dict(STORED, url=f"{SHOP}/kenya/")
     played = compare_versions.read_roaster(ROASTER, [STORED, unsaved], tmp_path, "2026-12-28")

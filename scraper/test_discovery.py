@@ -378,7 +378,9 @@ async def test_discover_roast_type_hints_tags_urls_by_category():
         "roast_type_urls": {"espresso": "https://x.sk/espresso/", "filter": "https://x.sk/filter/"},
     }
     hints = await discovery.discover_roast_type_hints(crawler, roaster)
-    assert hints == {"https://x.sk/rwanda/": ("espresso", True), "https://x.sk/kenya/": ("filter", True), "https://x.sk/peru/": ("filter", False)}
+    expected = {"https://x.sk/rwanda": ("espresso", True), "https://x.sk/kenya": ("filter", True), "https://x.sk/peru": ("filter", False)}
+    # With and without the slash, in case the coffee is stored the other way.
+    assert hints == expected | {f"{url}/": hint for url, hint in expected.items()}
 
 
 @pytest.mark.asyncio
@@ -410,7 +412,7 @@ async def test_discover_roast_type_hints_failed_category_contributes_nothing():
     }
     hints = await discovery.discover_roast_type_hints(crawler, roaster)
     # Not "only": it could be in the listing nobody could read.
-    assert hints == {"https://x.sk/kenya/": ("filter", False)}
+    assert hints == dict.fromkeys(["https://x.sk/kenya/", "https://x.sk/kenya"], ("filter", False))
 
 
 # --- politeness delay (issue #27) --------------------------------------------
@@ -628,17 +630,9 @@ def test_collapse_prestashop_variants_dedupes_new_products_only_by_id_and_slug()
 def test_stored_slashes_keeps_the_stored_url_of_a_known_coffee():
     old, new = "https://x.sk/p/7/kena/", "https://x.sk/p/7/kena"
     entries = [_ok_prior_entry(old), {"url": new, "status": "not_a_product"}]
-    assert discovery.stored_slashes({new, "https://x.sk/p/8/peru"}, entries) == {
-        new: old,
-        "https://x.sk/p/8/peru": "https://x.sk/p/8/peru",
-    }
+    assert discovery.stored_slashes({new, "https://x.sk/p/8/peru"}, entries) == {old, "https://x.sk/p/8/peru"}
     both = [_ok_prior_entry(old), _ok_prior_entry(new)]
-    assert discovery.stored_slashes({old, new}, both) == {old: old, new: new}
-
-
-def test_the_scraper_asks_for_slovak_pages():
-    assert discovery.HTTP_HEADERS["Accept-Language"] == "sk"
-    assert discovery.HTTP_HEADERS["User-Agent"] == discovery.USER_AGENT
+    assert discovery.stored_slashes({old, new}, both) == {old, new}
 
 
 def test_the_scraper_says_who_it_is():

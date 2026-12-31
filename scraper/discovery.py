@@ -18,9 +18,6 @@ from normalize import HTML_PARSER, is_coffee, strip_diacritics
 # Says who we are, so a shop can recognise, allow or block us. "Mozilla/5.0
 # (compatible; ...)" is the usual form for crawlers.
 USER_AGENT = "Mozilla/5.0 (compatible; SlovakCoffeeMap/1.0; +https://slovakcoffeemap.info/)"
-# crawl4ai asks for English by default, and a shop with an English version (Idylika) then answers with translated names.
-# No second language: a shop without a Slovak version would move all its links to it (Spojka to /cs/).
-HTTP_HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "sk"}
 
 # Safety cap so a mis-detected "next" link (e.g. one that loops) can't spin
 # forever. Discovery pages are cheap (raw HTML only), so this is
@@ -533,14 +530,14 @@ def collapse_prestashop_variants(discovered, existing_entries):
 
 
 def stored_slashes(urls, existing_entries):
-    """{url: the stored coffee's URL, when they differ only in the slash at the end}.
+    """The URLs, each as the stored coffee has it when they differ only in the slash at the end.
 
     A shop that starts or stops ending its links with "/" would otherwise look like
     it dropped every coffee and added as many new ones.
     """
     good = {e["url"] for e in existing_entries if e.get("status") in ("ok", "incomplete")}
     by_path = {url.rstrip("/"): url for url in good}
-    return {url: url if url in good else by_path.get(url.rstrip("/"), url) for url in urls}
+    return {url if url in good else by_path.get(url.rstrip("/"), url) for url in urls}
 
 
 class ListedUnder(NamedTuple):
@@ -560,7 +557,8 @@ async def discover_roast_type_hints(crawler, roaster, max_pages=MAX_PAGES, throt
     product's own page never states "Filter" or "Espresso" at all. This is
     a best-effort hint, not authoritative: a fetch failure on one category
     just means no hints from it, not a roaster-level failure. Returns
-    {url: ListedUnder}.
+    {url: ListedUnder}, with every link both with and without a slash at the
+    end, because the stored coffee may have the other one (`stored_slashes()`).
 
     `throttle` (issue #27) is shared with every other fetch made for this
     roaster — see `_politeness_wait`.
@@ -573,7 +571,9 @@ async def discover_roast_type_hints(crawler, roaster, max_pages=MAX_PAGES, throt
         for discovered_url in urls:
             listed.setdefault(discovered_url, []).append(roast_type)
     both_read = {"espresso", "filter"} <= read
-    return {url: ListedUnder(roasts[-1], both_read and len(roasts) == 1) for url, roasts in listed.items()}
+    hints = {url: ListedUnder(roasts[-1], both_read and len(roasts) == 1) for url, roasts in listed.items()}
+    other_slash = {url[:-1] if url.endswith("/") else f"{url}/": hint for url, hint in hints.items()}
+    return other_slash | hints
 
 
 _NON_COFFEE_URL_PATHS_RAW = (

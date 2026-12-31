@@ -474,6 +474,25 @@ def write_roasters_yaml(path, roasters):
 
 
 @pytest.mark.asyncio
+async def test_run_asks_only_a_roaster_with_a_language_for_it(monkeypatch, tmp_path):
+    roasters = three_roasters()
+    roasters[1]["language"] = "sk"
+    roasters_path = tmp_path / "roasters.yaml"
+    write_roasters_yaml(roasters_path, roasters)
+    headers = {}
+
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=discovery.MAX_PAGES):
+        headers[roaster["slug"]] = crawler.crawler_strategy.browser_config.headers
+        return [], "ok"
+
+    monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
+    await scrape.run(roasters_path=roasters_path, products_path=tmp_path / "products.yaml", status_path=tmp_path / "scrape_status.yaml", history_path=tmp_path / "price_history.csv")
+
+    plain = {"User-Agent": discovery.USER_AGENT}
+    assert headers == {"roaster-one": plain, "roaster-two": plain | {"Accept-Language": "sk"}, "roaster-three": plain}
+
+
+@pytest.mark.asyncio
 async def test_run_checkpoints_save_products_after_each_roaster(monkeypatch, tmp_path):
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = three_roasters()

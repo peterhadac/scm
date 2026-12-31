@@ -18,8 +18,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
-from crawl4ai import AsyncWebCrawler, BrowserConfig, HTTPCrawlerConfig
-from crawl4ai.async_crawler_strategy import AsyncHTTPCrawlerStrategy
+from crawl4ai import AsyncWebCrawler, BrowserConfig
 
 import discovery
 import rules
@@ -155,11 +154,6 @@ def build_report(results_by_name):
     return "\n".join(lines)
 
 
-def http_crawler():
-    config = HTTPCrawlerConfig(headers=discovery.HTTP_HEADERS)
-    return AsyncWebCrawler(crawler_strategy=AsyncHTTPCrawlerStrategy(browser_config=config))
-
-
 def explain(html, url, selectors=None):
     """What the rules see on one page, for working out why a fact is missing."""
     reading = rules.read_page(html, url, date.today().isoformat(), selectors=selectors)
@@ -185,17 +179,17 @@ async def main():
     if args.pages:
         args.pages.mkdir(parents=True, exist_ok=True)
     if args.url:
+        host = urlparse(args.url).netloc.removeprefix("www.")
+        roaster = next((r for r in storage.load_roasters() if host in r["scrape_url"]), {})
         path = page_path(args.pages, args.url) if args.pages else None
         if path and path.exists():
             html = path.read_text()
         else:
-            async with http_crawler() as crawler:
+            async with scrape.http_crawler(roaster) as crawler:
                 result = await crawler.arun(args.url, config=discovery.FETCH_CONFIG)
             if not result.success:
                 raise SystemExit(f"could not fetch {args.url}: {result.error_message}")
             html = result.html or ""
-        host = urlparse(args.url).netloc.removeprefix("www.")
-        roaster = next((r for r in storage.load_roasters() if host in r["scrape_url"]), {})
         print(explain(html, args.url, roaster.get("selectors")))
         return
     products = storage.load_products()
@@ -207,7 +201,7 @@ async def main():
         crawler = (
             AsyncWebCrawler(config=BrowserConfig(headless=True, user_agent=discovery.USER_AGENT))
             if browser
-            else http_crawler()
+            else scrape.http_crawler(roaster)
         )
         try:
             async with limit, crawler:

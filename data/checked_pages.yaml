@@ -233,7 +233,6 @@ https://www.graano.sk/kava/espresso/: [price]
 # gift packs: coffee with a mug, tea, sweets, a coffee maker or other things
 https://australiancoffeecompany.sk/produkt/vianocny-balicek/: [roast_type, weight_g]
 https://caffe4u.sk/produkt/vianocny_balik/: [is_coffee]
-https://casadelcaffe.sk/obchod/vianocne-balicky/: [price]
 https://incuple.sk/produkt/vesele-vianoce-kavovy-set/: [roast_type, weight_g]
 https://incuple.sk/produkt/vianocne-trio-podla-vas/: [is_coffee]
 https://incuple.sk/produkt/vianocny-set-classic/: [is_coffee]
@@ -255,42 +254,21 @@ https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-rodicov--krowky
 https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-rodicov-a-3-sirupy-do-kavy/: [origin, roast_type, weight_g]
 https://www.coffeeveronia.sk/vianocne-darcekove-balenie-kava-pre-rodicov-a-sypany-caj/: [origin, roast_type, weight_g]
 https://www.coffeeveronia.sk/vianocne-darcekove-balenie-produktov-s-prirodnym-jodom/: [is_coffee]
-https://www.coffeeveronia.sk/vianocne-darcekove-balenie-zrnkovych-kav-s-prirodnym-jodom/: [is_coffee]
 https://www.zrnco.sk/obchod/mlyncek-espresso-salka-a-kava/: [is_coffee]
 
-# sets that don't say which coffees are inside, or where they are from
-https://atelierkava.sk/produkt/kava-vo-vreci/: [origin, roast_type]
-https://atelierkava.sk/produkt/vianocna-krabicka-svetle-prazenie/: [is_coffee]
-https://atelierkava.sk/produkt/vianocna-krabicka-tmave-prazenie/: [is_coffee]
+# one bag of a coffee the shop picks at random
 https://casadelcaffe.sk/obchod/surprise-del-casa/: [is_coffee]
-https://diroastery.sk/produkt/adventny-kalendar-specialty-coffee-2026/: [origin, weight_g]
-https://habesh.sk/obchod/ochutnavkove-balenie/: [is_coffee]
-https://incuple.sk/produkt/cesta-okolo-sveta-6-x-125-g/: [is_coffee]
-https://mlsnacava.sk/produkt/degustacny-set-vyberovych-kav/: [is_coffee]
-https://poetrycoffee.sk/produkt/degustacny-balicek: [is_coffee]
 https://starabatovka.sk/obchod/cerstva-kava/zrnkova-kava/dakujem-kava/: [is_coffee]
-https://www.verticcio.sk/kava/tradicne-espresso-darcekove-balenie-kavy-verticcio-eshop: [origin]
-https://zivakava.sk/produkt/kava/ochutnavkovy-balicek/: [is_coffee]
-https://zlatezrnko.sk/obchod/kava-zlate-zrnko-adventny-kalendar-2026-24x50g/: [origin, roast_type]
-https://zlatezrnko.sk/obchod/kava-zlate-zrnko-romeo-a-julia/: [origin, roast_type]
-https://zlatezrnko.sk/obchod/spoznaj-5-kav-na-velmi-horke-espresso/: [origin]
 
-# sets without the weight of all the coffees
+# a box of six coffees, without their weight
 https://starabatovka.sk/obchod/cerstva-kava/seria-bata/: [weight_g]
-https://www.goriffee.com/shop/kava/bezkofeinova-kava/vyhodny-balik-3x-bezkofeinova-kava/: [roast_type, weight_g]
-https://www.goriffee.com/shop/kava/vyhodne-baliky/vyhodny-balik-3x-klasicke-espresso/: [weight_g]
-https://www.goriffee.com/shop/kava/vyhodne-baliky/vyhodny-balik-brazil-caramelo-na-3-sposoby/: [roast_type, weight_g]
 
 # capsules and drip bags counted in pieces, no weight
-https://sweetbeans.sk/sk/coffee/0f3844d7-fa96-445d-ac24-4faa9199eca9: [roast_type, weight_g]
-https://sweetbeans.sk/sk/coffee/16275501-a715-494b-b07c-caf569375787: [roast_type, weight_g]
-https://sweetbeans.sk/sk/coffee/65e23cd4-da87-4425-aa80-6cb96dc3347c: [roast_type, weight_g]
-https://sweetbeans.sk/sk/coffee/de4369c5-689e-41cd-8e5b-04803afe3bc1: [roast_type, weight_g]
+https://sweetbeans.sk/sk/coffee/0f3844d7-fa96-445d-ac24-4faa9199eca9: [weight_g]
+https://sweetbeans.sk/sk/coffee/16275501-a715-494b-b07c-caf569375787: [weight_g]
+https://sweetbeans.sk/sk/coffee/65e23cd4-da87-4425-aa80-6cb96dc3347c: [weight_g]
+https://sweetbeans.sk/sk/coffee/de4369c5-689e-41cd-8e5b-04803afe3bc1: [weight_g]
 https://www.aurelica.coffee/obchod/2024/kavove-kapsule-pre-nespresso/: [weight_g]
-https://www.black.sk/sk/drippin: [is_coffee]
-https://www.goriffee.com/shop/kava/bezkofeinova-kava/colombia-tumbaga-decaf-kavove-kapsule/: [price]
-https://www.goriffee.com/shop/kava/kavove-kapsule/brazil-caramelo-kavove-kapsule/: [price]
-https://www.goriffee.com/shop/kava/kavove-kapsule/milkyway-kavove-kapsule/: [price]
 
 # sold out, and the page no longer states a size with its price
 https://eshop.ahojcaffe.sk/kava/7-cuba-serano-lavado-prazena-zrnkova-kava.html: [price]
@@ -307,32 +285,16 @@ https://www.bozinroastery.sk/produkt/el-salvador-speciality-coffee/: [price]
 https://www.bozinroastery.sk/produkt/kenya-speciality-coffee-prazena-zrnkova-kava/: [price]
 https://www.bozinroastery.sk/produkt/nicaragua-speciality-coffee/: [price]
 https://www.bozinroastery.sk/produkt/rwanda-speciality-coffee/: [price]
-https://zarno.sk/produkt/brazil-whiskey-blend/: [price]
-https://zarno.sk/produkt/trio-arabica-espresso-blend/: [price]
-https://zarno.sk/produkt/trio-espresso-blend/: [price]
-https://zarno.sk/produkt/uganda-ngoma-scr-18-robusta/: [price]
 
 # no weight on the page
-https://www.coffeeart.me/9-grams-coffee-pumpkin-cinnamon/: [weight_g]
 https://www.imperialcoffee.sk/etiopia: [roast_type, weight_g]
-https://www.kavaondrejka.sk/produkt/vianocny-blend-2026-250g/: [weight_g]
 
-# no country: at most a continent, or "100% arabica"
-https://atelierkava.sk/produkt/odnes-ma-do-satne-1kg/: [is_coffee]
-https://atelierkava.sk/produkt/odnes-ma-do-satne/: [is_coffee]
-https://casadelcaffe.sk/obchod/toscana/: [is_coffee]
+# no country: at most a continent, or where it is roasted
 https://casadelcaffe.sk/obchod/woman-power/: [origin]
-https://ciernypeter.sk/produkt/bezkofeinova-kava/: [is_coffee]
-https://ebenica.sk/kava-ebenica-harmonelle/: [origin]
-https://jagerkaffee.com/produkt/edicia-budha/: [is_coffee]
-https://jagerkaffee.com/produkt/edicia-marilyn/: [is_coffee]
 https://oucafe.sk/obchod/kava/pre-espresso/kava-dukla-trencin/: [origin]
 https://starabatovka.sk/obchod/cerstva-kava/studentska-kava/: [origin]
-https://starabatovka.sk/obchod/cerstva-kava/zrnkova-kava/povod/azia/levandulova-kava/: [origin]
-https://tokycaffe.sk/obchod/kopi-luwak-250-g/: [is_coffee]
-https://tokycaffe.sk/obchod/toky-caffe-arabica/: [origin, roast_type]
 https://www.baristacafe.sk/kava-kopi-luwak-cibetkova-kayumas-estate-100--arabika/: [origin, roast_type]
-https://www.ciernaperla.sk/shop/bezkofeninova-decaf/bezkofeinova-kava-decaf/: [origin, roast_type]
+https://www.ciernaperla.sk/shop/bezkofeninova-decaf/bezkofeinova-kava-decaf/: [origin]
 https://www.kavamagula.sk/p/havran: [origin]
 
 # only a degree of roast, or nothing about it

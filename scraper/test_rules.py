@@ -978,8 +978,16 @@ def test_weights_without_a_usual_label(body, title, weight_g):
         ("Ráno", "<p>Skúste aj našu 100% brazílsku arabicu.</p>", None),
         ("Ráno", "<p>100% brazílska arabica, 250g</p>", None),
         ("Ráno", "<p>Pridali sme 100% brazílsku arabicu a robustu z Indie.</p>", None),
+        # One part of a blend, in the same sentence, the next one and the next line.
+        ("Ráno", "<p>Základom je 100% brazílska arabica. Doplnená je o indickú robustu.</p>", None),
+        ("Ráno", "<p>Základ tvorí 100% kolumbijská arabica, doplnená robustou.</p>", None),
+        ("Ráno", "<p>Do zmesi dávame 100% brazílsku arabicu a robustu.</p>", None),
+        ("Ráno", "<p>Ráno je 100% brazílska arabica.</p><p>Dopĺňa ju robusta.</p>", None),
+        ("Ráno", "<p>Chutí ako 100% kolumbijská arabica.</p>", None),
+        ("Ráno", "<p>100% brazílska arabica to nie je.</p>", None),
+        ("Ráno", "<p>Majiteľ kedysi pil iba 100% brazílsku arabicu.</p>", None),
         ("Espresso blend", "<p>Základom je 100% brazílska arabika.</p>", "Blend"),  # Coffee Veronia
-        ("Ráno", "<p>Vhodná je 100% brazílska arabica.</p><p>Vhodná je 100% kolumbijská arabica.</p>", None),
+        ("Ráno", "<p>Káva je 100% brazílska arabica.</p><p>Káva je 100% kolumbijská arabica.</p>", None),
     ],
 )
 def test_a_country_stated_in_a_sentence(name, body, origin):
@@ -998,6 +1006,7 @@ def test_a_country_stated_in_a_sentence(name, body, origin):
         ("Allesandro", "<p>Pôvod: Výber najlepších plantáží z viacerých krajín sveta</p>", None),  # Ahoj Caffe
         ("Vianočná káva", "<p>Spojili sme <b>arabiku z Brazílie, Etiópie, Indonézie a Ugandy</b> a upražili ju.</p>",
          ["Ethiopia", "Brazil", "Indonesia", "Uganda"]),  # Simple Coffee
+        ("Harmonelle", "<p>Lokalita</p><p>Honduras, Guatemala, Ethiopia</p>", ["Ethiopia", "Guatemala", "Honduras"]),  # Ebenica
     ],
 )
 def test_more_ways_to_call_a_coffee_a_blend(name, body, blend_origins):
@@ -1013,6 +1022,10 @@ def test_more_ways_to_call_a_coffee_a_blend(name, body, blend_origins):
         "<p>Ak ide o blend v pomere 50/50, melieme jemnejšie.</p>",
         "<p>Skúste aj zmes z troch kontinentov.</p>",
         "<p>Kávová zmes Láska je harmonickým spojením.</p>",
+        "<p>Ide o zmes odrôd Caturra a Typica v pomere 50/50.</p>",
+        "<p>Je zmesou odrôd Caturra a Typica v pomere 50/50.</p>",
+        "<p>Spojili sme sa s farmármi z Brazílie, Etiópie a Ugandy.</p>",
+        "<p>Zmes chutí z rôznych krajín sveta.</p>",
     ],
 )
 def test_words_about_other_coffees_do_not_make_a_blend(body):
@@ -1059,6 +1072,13 @@ def test_a_set_with_coffees_from_several_countries_is_a_blend(name, outcome):
     assert [(e["origin"], e.get("blend_origins")) for e in reading.entries] == [("Blend", None)] * (outcome == rules.COFFEE)
 
 
+def test_a_set_takes_no_countries_from_its_locality():
+    # Ebenica's Filter Coffee Set, which also has a coffee from "Kolombia".
+    body = "<p>Trojica káv z Ugandy, Etiópie a Kolumbie</p><p>Lokalita</p><p>Uganda, Ethiopia, Kolombia</p><p>Praženie: filter</p>"
+    [entry] = read(page(body, name="Filter Coffee Set 3x70g")).entries
+    assert (entry["origin"], entry.get("blend_origins")) == ("Blend", None)
+
+
 def test_a_set_has_a_process_only_when_all_its_coffees_share_it():
     [entry] = read(page(THREE_COFFEES, name="Degustačný set káv 3x250g")).entries
     assert entry["process"] is None
@@ -1082,6 +1102,7 @@ def test_countries_on_offer_do_not_make_one_coffee_a_blend(name, body):
     [
         ("COFFEE SET 1+1, 1x250g + 1x500g", "", "", 750),  # Čierna Perla
         ("COFFEE SET 1+1+1, 1x250g + 1x500g + 1x1000g", "", "", 1750),
+        ("COFFEE SET 1x250g + 1x500g + 250g zdarma", "", "", None),
         # The page also shows another set, with a total of its own.
         ("Duo Bestseller", "Duo Bestseller – 2 kg kávy", "<p>2 × 1 kg, spolu 2 kg</p><p>Trio: 3 × 1 kg, spolu 3 kg</p>", 2000),  # Alternativ Coffee
         ("Duo Bestseller", "", "<p>2 × 1 kg, spolu 2 kg</p><p>Trio: 3 × 1 kg, spolu 3 kg</p>", None),

@@ -76,7 +76,7 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
 
 - Corners are nearly square (2-12 px). No pills.
 - The signpost plate (`.signpost`) is straight at the pole and pointed at the other end (`.signpost` points right, `.signpost-left` left). Use it only for links that lead somewhere, through `Signpost.astro`. Plates are yellow; where one post points two ways, the lesser way is Clearing (`tone="muted"`), as for dearer coffees on This week.
-- Buttons (`ui/button.tsx`) follow Shugar's Button on 21st.dev, chosen by the owner: flat, 6 px corners, 32, 40 or 48 px high, solid grey when disabled. The colours are ours: yellow for the main action, a soft Clearing fill for the rest, and Spruce (light in the dark theme) for the link to Ko-fi alone. No button has an outline, by the owner's choice; only fields do (search, filters).
+- Buttons (`ui/button.tsx`) follow Shugar's Button on 21st.dev, chosen by the owner: flat, 6 px corners, 32, 40 or 48 px high, solid grey when disabled (secondary ones lose their fill instead). The colours are ours: yellow for the main action, a soft Clearing fill for the rest, and Spruce (light in the dark theme) for the link to Ko-fi alone. No button has an outline, by the owner's choice; only fields do (search, filters).
 - The homepage carousel's pictures (coffee bags, a V60, a cup with coffee cherries) are 3D drawings on a clear ground, never yellow. The bags carry no roaster's name.
 - Roasters' logos are the originals, never recoloured. They stand on white in both themes, or on black when the original is white. Only on the homepage, and only roasters we track.
 - Price history is drawn only where coffees are compared (`Sparkline`), never in the main table: it was removed there as noise.

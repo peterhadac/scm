@@ -79,7 +79,7 @@ export function CoffeeTableToolbar({
     <Button id="filters-toggle" type="button" variant="secondary" className="h-10">
       <SlidersHorizontalIcon aria-hidden="true" />
       {t.filters}
-      {activeFilterCount > 0 && <Badge variant="secondary" className="t-pop h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
+      {activeFilterCount > 0 && <Badge variant="secondary" className="bg-card t-pop h-5 min-w-5 px-1.5 tabular-nums">{activeFilterCount}</Badge>}
     </Button>
   );
 

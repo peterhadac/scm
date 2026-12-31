@@ -55,7 +55,7 @@ const PackOptions = React.memo(function PackOptions({ coffee, lang }: { coffee: 
           type="button"
           variant="secondary"
           size="xs"
-          className="mt-1.5 flex w-fit text-[0.8125rem] text-link max-lg:mt-0.5 max-lg:h-8 max-lg:px-3"
+          className="mt-1.5 flex w-fit bg-border text-[0.8125rem] text-link hover:underline max-lg:mt-0.5 max-lg:h-8 max-lg:px-3"
           aria-label={`${label}: ${coffee.name}`}
         >
           {label}

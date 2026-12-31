@@ -893,3 +893,41 @@ def test_a_set_does_not_take_its_countries_from_one_of_its_coffees():
     assert (entry["origin"], entry.get("blend_origins")) == ("Blend", None)
     [entry] = read(page(first + total, name="Klasik set v krabičke")).entries
     assert (entry["origin"], entry["blend_origins"]) == ("Blend", ["Brazil", "India"])
+
+
+@pytest.mark.parametrize(
+    "fixture, flavours",
+    [
+        ("woocommerce", ["berry", "caramel", "chocolate"]),
+        ("shoptet", ["caramel", "chocolate", "nutty"]),
+        # Its sentence also names caramel and dried fruit; only the two short rows count.
+        ("roast_advised", ["chocolate"]),
+    ],
+)
+def test_flavours_on_a_real_page(fixture, flavours):
+    lines = rules.page_lines(rules.own_content((FIXTURES / f"{fixture}.html").read_text()))
+    assert rules.find_flavours(lines) == flavours
+
+
+@pytest.mark.parametrize(
+    "lines, flavours",
+    [
+        (["Chuťový profil:", "Pri prvom dúšku tu hrá prím mliečna čokoláda, sladký karamel a jemný dotyk ovocia."], []),
+        (["V šálke je čokoláda, karamel"], []),  # no label
+        (["Chuť: " + "čokoláda, " * 13], []),  # too long
+        (["Tóny: jazmín · škorica | ovocné a orechové"], ["floral", "fruity", "nutty", "spicy"]),
+        (["Chuť: med"], ["caramel"]),
+        (["Chuť: medium"], []),
+        (["Chuť:", "Ovocnosť:", "3"], []),  # an empty label before the next one
+        (["Chuť: horká čokoláda, bez ovocných tónov"], ["chocolate"]),
+        (["Chuť: dochuť kakaa"], ["chocolate"]),
+        (["Chuť: muškátový oriešok, citrónová tráva"], []),
+        (["Tasting notes: nutmeg, lemongrass, honeydew"], []),
+        (["Chuť: kvetový med"], ["caramel"]),
+        (["Chuť: pomarančový kvet"], ["floral"]),
+        (["Chuť: kvet pomaranča, čerešňa"], ["berry", "floral"]),
+        (["Tasting notes: orange blossom"], ["floral"]),
+    ],
+)
+def test_flavours_come_only_from_a_labelled_short_list(lines, flavours):
+    assert rules.find_flavours(lines) == flavours

@@ -470,6 +470,57 @@ def find_origin(soup, own, lines, name):
     return None, []
 
 
+# Rows that name what the coffee tastes of, folded.
+FLAVOUR_LABELS = (
+    r"chutovy profil(?: kavy)?|profil chuti|chut(?: kavy)?|chute|chutove tony|tony|"
+    r"tasting notes|flavou?r notes|(?:flavou?r|taste) profile"
+)
+# Flavour group -> how its words begin, folded: "čokoláda", "čokoládová", "čokoládové tóny".
+FLAVOUR_RES = {
+    group: re.compile(rf"(?<![a-z])(?:{words})")
+    for group, words in {
+        "chocolate": r"cokolad|kaka[oa]|chocolate|cocoa",
+        "nutty": r"orech|oriesk|mandl|arasid|lieskov|nut|almond|hazelnut",
+        # "med" is honey, but "medium" is a roast.
+        "caramel": r"karamel|med(?![a-z])|trstinov|melas|toffee|caramel|honey",
+        "berry": r"jahod|malin|cucoried|cernic|ribezl|ceresn|visn|berry|strawberry|cherry",
+        "citrus": r"citrus|citron|limet|pomaranc|grapefruit|grep|mandarink|bergamot|lemon|orange",
+        "fruity": r"ovoc|jablk|hrusk|hrozn|broskyn|marhul|slivk|mango|marakuj|ananas|tropick|fruit|apple|peach",
+        "floral": r"kvet|jazmin|ibistek|ruza|floral|jasmine",
+        "spicy": r"koreni|skoric|klincek|tabak|spice|cinnamon",
+    }.items()
+}
+# Names that hold another flavour's word -> what they taste of: nutmeg, lemongrass and honeydew
+# are no nut, citrus or honey, blossom honey is honey, and orange blossom is a flower.
+FLAVOUR_NAMES = (
+    (re.compile(r"muskatov\w+ (?:orech|oriesk|oriesok)\w*|nutmeg|citronov\w+ trav\w+|lemon ?grass|honeyd\w+"), ""),
+    (re.compile(r"kvetov\w+ med(?![a-z])"), "med"),
+    (re.compile(r"(?:pomaranc|citr|ceresn)\w+ (?=kvet)|(?<=kvet )(?:pomaranc|citr|ceresn)\w+"), ""),
+    (re.compile(r"(?:orange|lemon|cherry) blossom"), "floral"),
+)
+FLAVOUR_SPLIT_RE = re.compile(r"[,;/|·•–-]|(?<![a-z])(?:a|and)(?![a-z])")
+# "minimálna acidita bez ovocných tónov": a flavour the coffee doesn't have.
+WITHOUT_RE = re.compile(r"(?<![a-z])(?:bez|ziadn\w+|nie|no|without)(?![a-z])")
+
+
+def find_flavours(lines):
+    """Flavour groups named in a labelled short list, sorted. A sentence gives nothing.
+
+    Not called by read_page(): it only measures how many shops state them (issue 464).
+    """
+    found = set()
+    for value in map(_fold, labelled_values(lines, FLAVOUR_LABELS)):
+        parts = FLAVOUR_SPLIT_RE.split(value)
+        # A value ending in a colon is the next label.
+        if len(value) > 120 or value.endswith(":") or any(len(part.split()) > 4 for part in parts):
+            continue
+        stated = ", ".join(part for part in parts if not WITHOUT_RE.search(part))
+        for name, taste in FLAVOUR_NAMES:
+            stated = name.sub(taste, stated)
+        found.update(group for group, words in FLAVOUR_RES.items() if words.search(stated))
+    return sorted(found)
+
+
 def find_process(lines, name):
     values = [v for v in labelled_values(lines, PROCESS_LABELS) if len(v) <= 120]
     known = next((v for v in values if normalize_process(_fold(v)) != "other"), None)

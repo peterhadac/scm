@@ -252,11 +252,17 @@ def _is_set_of_coffees(lowered_name, aliases=None):
     return False
 
 
+# San Lucas Tolimán is a town in Guatemala, not Colombia's Tolima. "Havajská" is also a pizza,
+# a flavour and a flower, so it counts only before a word for coffee or for the islands.
+NOT_THE_PLACE_RE = re.compile(
+    r"toliman|\b(?:hawaiian|hawaisk[a-z]*|havajsk[a-z]*)\b(?! (?:kav|arabi[kc]|kona|coffee|ostrov|island))"
+)
+
+
 def _countries_in(lowered, aliases=None):
     """Canonical countries whose alias starts a word in `lowered`, in alias order."""
     aliases = COUNTRY_ALIASES if aliases is None else aliases
-    # San Lucas Tolimán is a town in Guatemala, not Colombia's Tolima.
-    lowered = lowered.replace("toliman", "")
+    lowered = NOT_THE_PLACE_RE.sub("", lowered)
     return list(
         dict.fromkeys(
             canonical
@@ -284,6 +290,8 @@ def normalize_origin(raw, name, aliases=None):
         return "Blend"
     lowered = strip_diacritics(raw.lower()) if raw else lowered_name
     countries = _countries_in(lowered, aliases)
+    if countries == ["Hawaii"] and any(k in lowered for k in BLEND_KEYWORDS):
+        return "Blend"  # "Hawaii Blend" is a name for a mix, not where it grew
     if countries:
         return "Blend" if raw and len(countries) > 1 else countries[0]
     if any(keyword in lowered for keyword in BLEND_KEYWORDS):

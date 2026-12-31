@@ -37,7 +37,7 @@ const ISO: Record<string, string> = {
   Uganda: 'UG', Malawi: 'MW', Zambia: 'ZM', 'Papua New Guinea': 'PG', 'South Africa': 'ZA',
   'Democratic Republic of the Congo': 'CD', 'Ivory Coast': 'CI', 'Dominican Republic': 'DO', Jamaica: 'JM', Cuba: 'CU',
   Haiti: 'HT', Philippines: 'PH', Thailand: 'TH', Myanmar: 'MM', Laos: 'LA', 'Timor-Leste': 'TL', Nepal: 'NP',
-  Zimbabwe: 'ZW', Venezuela: 'VE', 'Puerto Rico': 'PR', Australia: 'AU',
+  Zimbabwe: 'ZW', Venezuela: 'VE', 'Puerto Rico': 'PR', Australia: 'AU', Hawaii: 'US',
 };
 // A blend has no country, so it gets the globe.
 export const flag = (origin: string) =>

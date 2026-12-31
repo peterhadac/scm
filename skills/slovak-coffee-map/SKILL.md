@@ -40,7 +40,7 @@ Shape: `{ generated, source, license, count, coffees: [...] }`. Each row in
 | --- | --- |
 | `name` | Coffee name as the roaster publishes it, only without shouted capitals |
 | `roaster` | Roaster display name |
-| `origin` | English country name, or `"Blend"` for multi-origin blends |
+| `origin` | English country name, `"Hawaii"`, or `"Blend"` for multi-origin blends |
 | `process` | `washed` / `natural` / `honey` / `wet-hulled` / `anaerobic` / `carbonic-maceration` / `other` / `null` |
 | `roast_type` | `filter` / `espresso` / `nespresso` / `drip-bag` / `null` when the shop doesn't state it |
 | `weight_g`, `price` | Package size (g) and price (EUR) |

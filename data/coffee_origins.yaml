@@ -57,3 +57,6 @@ Nepal: [nepal]
 Zimbabwe: [zimbabwe]
 Venezuela: [venezuela]
 Puerto Rico: [puerto rico, portoriko]
+# A US state, but coffee people treat it as an origin of its own. Not "kona", its best-known
+# region: other names use the word too.
+Hawaii: [hawai, havaj]

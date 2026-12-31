@@ -702,6 +702,23 @@ def test_normalize_origin_heals_region_and_foreign_country_aliases(raw, expected
     assert normalize.normalize_origin(raw, None) == expected
 
 
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("Hawaii 100% Kona Coffee", "Hawaii"),
+        ("Káva z Havaja", "Hawaii"),
+        ("Havajská káva", "Hawaii"),
+        ("Hawai Kona", "Hawaii"),
+        ("Hawaii Blend", "Blend"),
+        ("Káva Havajský orech", None),
+        ("Hawaiian Hazelnut", None),
+        ("Kona", None),
+    ],
+)
+def test_normalize_origin_hawaii_is_a_place_not_a_flavour(name, expected):
+    assert normalize.normalize_origin(None, name) == expected
+
+
 def test_normalize_origin_svet_world_is_not_a_country():
     # "Svet" (Slovak/Czech for "world") pins no source country — stays null
     # rather than leaking into the origin dropdown (issue #106).

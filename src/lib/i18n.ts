@@ -340,6 +340,7 @@ export const ORIGIN_LABELS: Record<string, Record<Lang, string>> = {
   Zimbabwe: { en: 'Zimbabwe', sk: 'Zimbabwe' },
   Venezuela: { en: 'Venezuela', sk: 'Venezuela' },
   'Puerto Rico': { en: 'Puerto Rico', sk: 'Portoriko' },
+  Hawaii: { en: 'Hawaii', sk: 'Havaj' },
   Blend: { en: 'Blend', sk: 'Zmes' },
 };
 
@@ -394,6 +395,7 @@ export const FROM_ORIGIN_SK: Record<string, string> = {
   Zimbabwe: 'zo Zimbabwe',
   Venezuela: 'z Venezuely',
   'Puerto Rico': 'z Portorika',
+  Hawaii: 'z Havaja',
 };
 
 export function localizedOrigin(origin: string | null | undefined, lang: Lang): string | null {

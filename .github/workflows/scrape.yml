@@ -6,10 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read   # the push to main uses the deploy key below
-  # Needed by the "Escalate roasters non-ok for 3+ consecutive runs" step
-  # below (issue #28), which opens/comments on an issue via `gh issue`.
-  issues: write
+  contents: read
 
 concurrency:
   group: scrape
@@ -22,6 +19,9 @@ jobs:
     # 45 (issue #38) — headroom, not a target; the per-roaster durations in
     # the scrape_status stdout summary show where the time actually goes.
     timeout-minutes: 300
+    permissions:
+      contents: read   # the push to main uses the deploy key below
+      issues: write   # the roaster health and flagged coffees issues
     env:
       # Without this, a cancelled or timed-out run loses its buffered output.
       PYTHONUNBUFFERED: '1'
@@ -32,7 +32,8 @@ jobs:
           # exception, so the data commit below can go straight in. GitHub
           # doesn't allow GITHUB_TOKEN as an exception on a personal repo.
           ssh-key: ${{ secrets.SCRAPE_DEPLOY_KEY }}
-      - uses: astral-sh/setup-uv@v7
+          persist-credentials: true   # for that push
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           enable-cache: true
           cache-dependency-glob: scraper/uv.lock
@@ -82,8 +83,8 @@ jobs:
             echo "No changes to commit"
             exit 0
           fi
-          # [skip ci]: a push with the deploy key would start pages.yml, ci.yml
-          # and e2e.yml. pages.yml and e2e.yml run after this workflow instead.
+          # [skip ci]: a push with the deploy key would start pages.yml, ci.yml,
+          # e2e.yml and autorebase.yml. All but ci.yml run after this workflow instead.
           git commit -m "data: $(date -u +%F) [skip ci]"
           for i in 1 2 3; do
             if git pull --rebase origin main && git push; then
@@ -122,8 +123,8 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # pages.yml and e2e.yml only follow a successful run, so a failed gh call
-    # here must not keep a good scrape's data off the site.
+    # pages.yml, e2e.yml and autorebase.yml only follow a successful run, so a
+    # failed gh call here must not keep a good scrape's data off the site.
     continue-on-error: true
     permissions:
       issues: write

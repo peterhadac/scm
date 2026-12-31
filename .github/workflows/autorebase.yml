@@ -6,7 +6,7 @@ on:
     branches: [main]
   # scrape.yml's data commits say [skip ci], so on:push ignores them. Without this
   # trigger, PRs waiting to merge stay behind main until the next ordinary push.
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] only after our own scrape, and it runs no code from the repo
     workflows: ["Scrape coffee data"]
     types: [completed]
 

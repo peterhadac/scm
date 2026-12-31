@@ -1,14 +1,17 @@
 version: 2
+# cooldown: bad releases are usually found within days, so wait a week. It
+# doesn't delay security updates.
 updates:
-  # Workflow actions — some are SHA-pinned (checkout, setup-node, deploy
-  # steps), others float on tags (setup-uv, pnpm/action-setup); Dependabot
-  # keeps both current and preserves the pin style it finds.
+  # Workflow actions, all pinned to a commit. Dependabot updates the commit and
+  # the version in the comment next to it.
   - package-ecosystem: github-actions
     # Dependabot finds only .github/workflows by itself.
     directories: ["/", "/.github/actions/setup-site"]
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
@@ -22,6 +25,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
@@ -37,6 +42,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       python-minor-patch:
         update-types: [minor, patch]

@@ -128,6 +128,7 @@ NON_COFFEE_KEYWORDS = (
     # unroasted beans
     "neprazen",
     "zelena kava",
+    "zelena mleta kava",
     "green coffee",
     "unroasted",
     "natierk",
@@ -364,6 +365,10 @@ def woocommerce_variations(form):
     return [v for v in variations if isinstance(v, dict)] if isinstance(variations, list) else []
 
 
+def _without_weight(text):
+    return " ".join(re.sub(r"\d+(?:[.,]\d+)?\s*k?g\b", " ", text, flags=re.I).split())
+
+
 def extract_woocommerce_variations(form):
     """Tiers from the options in a WooCommerce product's own order form (None when it has none).
 
@@ -388,6 +393,11 @@ def extract_woocommerce_variations(form):
                 ),
                 None,
             )
+            # One attribute for everything ("prazena-na-espresso-250g"), under a name that doesn't say size.
+            joined = None
+            if weight_slug is None:
+                joined = next((v for v in attributes.values() if isinstance(v, str) and parse_weight(v.replace("-", " "))), None)
+                weight_slug = joined
             weight_text = (weight_slug or "").replace("-", " ")
             # "gramaz" options can be bare numbers ("250"), which are grams.
             if weight_text.isdigit() and any("gramaz" in k.lower() for k in attributes):
@@ -416,6 +426,8 @@ def extract_woocommerce_variations(form):
                 if values == [""] and select:
                     values = [o["value"] for o in select.find_all("option") if o.get("value")]
                 labels = [v.replace("-", " ").strip() for v in values if v] or labels
+            if joined:
+                labels = [_without_weight(label or joined.replace("-", " ")) or None for label in labels]
             price = variation.get("display_price")
         except (AttributeError, TypeError):
             continue
@@ -516,7 +528,7 @@ def extract_upgates_variations(soup):
     seen_tiers = set()
     for label, price in zip(labels, prices):
         weight_g = parse_weight(label)
-        variant = " ".join(re.sub(r"\d+(?:[.,]\d+)?\s*k?g\b", " ", label, flags=re.I).split())
+        variant = _without_weight(label)
         if not is_valid_tier(weight_g, price) or (weight_g, variant) in seen_tiers:
             continue
         seen_tiers.add((weight_g, variant))
@@ -524,6 +536,31 @@ def extract_upgates_variations(soup):
         if variant:
             tier["variant"] = variant
         tiers.append(tier)
+    return tiers
+
+
+def extract_webnode_variations(soup):
+    """Tiers of a Webnode product: its block holds every variant's price, the <select>s name the options by id."""
+    block = soup.select_one("[data-wnd_product_data]")
+    shown = block.select_one(".prd-price") if block else None
+    if not shown or "€" not in shown.get_text():
+        return []
+    options = {o["value"]: o.get_text(" ", strip=True) for o in block.select("select[data-wnd_option_group] option[value]")}
+    tiers, seen = [], set()
+    try:
+        for variant in json.loads(block["data-wnd_product_data"])["variants"]:
+            labels = [options[i] for i in variant["option_ids"]]
+            weight_g = next((w for label in labels if (w := parse_weight(label))), None)
+            name = ", ".join(label for label in labels if parse_weight(label) is None)
+            if not is_valid_tier(weight_g, variant.get("price")) or (weight_g, name) in seen:
+                continue
+            seen.add((weight_g, name))
+            tier = {"weight_g": weight_g, "price": round(float(variant["price"]), 2)}
+            if name:
+                tier["variant"] = name
+            tiers.append(tier)
+    except (ValueError, KeyError, TypeError):
+        return []  # an option without a name: no telling which size a price buys
     return tiers
 
 
@@ -653,7 +690,8 @@ def extract_woocommerce_roast_type(soup):
 # ("Mletie", "Mletá na filter") carry no listed label.
 STATED_ROAST_RE = re.compile(
     r"(?<![a-z])(?:(?P<roast>(?:profil|stupen) prazenia|praze?nie)|kava vhodna na|vhodna na|vhodna priprava|"
-    r"odporucana priprava|sposob pripravy|priprava|pouzitie)"
+    # "Alternatívna príprava" followed by "Aeropress" is a shop menu.
+    r"odporucana priprava|sposob pripravy|(?<!alternativna )priprava|pouzitie)"
     r"\s*[:\-–]?\s*(?:vyberte moznost\s*)?(?:automaticky kavovar\s+)?(?:(?:na|pre)\s+)?(?:(?:moderne|tradicne)\s+)?(?:v style\s+)?"
     # "stredné/espresso", "tmavé (espresso)": the degree, then the roast.
     r"(?:(?:stredne\s+)?(?:tmave|svetle|stredne)\s*[/(]\s*)?(?:(?:moderne|tradicne)\s+)?"
@@ -791,10 +829,10 @@ def _deduplicate_packaging(packaging: list[dict]) -> list[dict]:
 
 
 # A variant that is a roast choice ("Praženie: Moderné espresso", "Nespresso original", "Tmavé espresso",
-# "Svetlé (na filter)", "na esspreso moka", "filterroast"), matched diacritic-free.
+# "Svetlé (na filter)", "na esspreso moka", "filterroast", "Pražená na filter"), matched diacritic-free.
 ROAST_VARIANT_RE = re.compile(
-    r"^(?:prazenie[^:]*:)?\s*(?:(?:stredne )?(?:tmave|svetle)\s+)?\(?(?:na )?(?:moderne|tradicne)?\s*"
-    r"(?P<roast>espresso|esspreso|filter|nespresso)(?:roast)?\b(?:\s+(?:tmave|svetle|original|moka)\b)?\)?"
+    r"^(?:prazenie[^:]*:)?\s*(?:(?:stredne )?(?:tmave|svetle)\s+)?\(?(?:prazena )?(?:na )?(?:moderne|tradicne)?\s*"
+    r"(?P<roast>espresso|esspreso|filter|nespresso)(?:\s*roast)?\b(?:\s+(?:tmave|svetle|original|moka)\b)?\)?"
 )
 
 

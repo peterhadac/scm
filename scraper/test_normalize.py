@@ -169,6 +169,20 @@ def test_extract_woocommerce_variations_reads_other_slovak_size_attributes(attri
     assert tiers == [{"weight_g": 250, "price": 11.5}]
 
 
+def test_extract_woocommerce_variations_reads_a_size_under_any_attribute_name():
+    variations = [
+        {"attributes": {"attribute_pa_variant-kosik": "220g-zrnkova"}, "display_price": 11.9},
+        {"attributes": {"attribute_pa_variant-kosik": "zrnkova"}, "display_price": 23.8},
+    ]
+    html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
+    tiers = normalize.extract_woocommerce_variations(_soup(html).form)
+    assert tiers == [{"weight_g": 220, "price": 11.9, "variant": "zrnkova"}]
+
+
+def test_ground_green_coffee_is_not_roasted_coffee():
+    assert not normalize.is_coffee("GREENPRESSO – zelená mletá káva, 100% arabika")
+
+
 def test_extract_woocommerce_variations_ignores_clothing_sizes():
     variations = [{"attributes": {"attribute_velkost": "XL"}, "display_price": 29}]
     html = f"<form data-product_variations='{json.dumps(variations)}'></form>"
@@ -1456,3 +1470,8 @@ def test_multipack_with_the_unit_written_out():
 )
 def test_roast_options_in_the_shops_own_words(variant, expected):
     assert normalize.split_roast_variant(variant) == expected
+
+
+@pytest.mark.parametrize("label, expected", [("Filter Roast", ("filter", "")), ("prazena na espresso", ("espresso", ""))])
+def test_a_roast_option_leaves_no_other_label(label, expected):
+    assert normalize.split_roast_variant(label) == expected

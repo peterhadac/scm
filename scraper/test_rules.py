@@ -79,6 +79,10 @@ def page(body, name="Colombia Huila", price="10.00", head=""):
         # Sold once for automatic and once for espresso machines, at the same prices.
         ("roast_automat", "diamonds-roastery", "Guatemala Molino - zrnková káva",
          [("Guatemala", "washed", "espresso", [(250, 10.0), (500, 20.0), (1000, 38.0)] * 2)]),
+        ("webnode", "barista-coffee-roasters", "Rwanda Fugi",
+         [("Rwanda", "washed", roast, [(250, 11.0), (500, 21.0), (1000, 33.0)]) for roast in ("filter", "espresso")]),
+        ("woocommerce_roast_and_size_in_one", "quickborn-roastery", "Burundi",
+         [("Burundi", "washed", roast, [(250, 17.0), (1000, 61.0)]) for roast in ("filter", "espresso")]),
         ("selectors_black", "black", "blend • juicy pussy", [("Blend", None, "filter", [(200, 13.5)])]),
         ("selectors_karma", "karma-coffee", "FUNKY FILTER",
          [("Colombia", "natural", "filter", [(250, 14.0)]), ("Colombia", "natural", "espresso", [(250, 14.0)])]),
@@ -670,3 +674,19 @@ def test_a_stated_mix_is_a_blend(stated, expected):
 def test_a_stated_country_beats_the_mix():
     body = "<p>Krajina pôvodu: India</p><p>80% Arabica + 20% Robusta</p><p>Praženie: espresso</p><p>Hmotnosť: 250 g</p>"
     assert read(page(body, name="Krásne ráno")).entries[0]["origin"] == "India"
+
+
+def test_a_webnode_option_without_a_name_gives_no_price():
+    html = re.sub(r"<option[^>]*>250g</option>", "", (FIXTURES / "webnode.html").read_text())
+    assert normalize.extract_webnode_variations(BeautifulSoup(html, "lxml")) == []
+
+
+def test_a_webnode_price_in_another_currency_is_not_read():
+    html = (FIXTURES / "webnode.html").read_text().replace("€", "Kč")
+    assert normalize.extract_webnode_variations(BeautifulSoup(html, "lxml")) == []
+
+
+@pytest.mark.parametrize("label, expected", [("Alternatívna príprava", None), ("Príprava", "filter")])
+def test_a_shop_menu_of_brewing_gear_states_no_roast(label, expected):
+    soup = BeautifulSoup(f"<ul><li>{label}</li><li>Aeropress</li></ul>", "lxml")
+    assert normalize.extract_stated_roast_type(soup) == expected

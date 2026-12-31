@@ -11,7 +11,7 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 | `scraper/scrape.py` | The run: takes each roaster through the modules below and decides what to keep or drop |
 | `scraper/discovery.py` | Finds product URLs and fetches pages, politely |
 | `scraper/rules.py` | Finds the facts on one product page (`read_page()`) |
-| `scraper/normalize.py` | Shop-platform data (WooCommerce, Shoptet, Upgates, Shopify) and our controlled vocabularies |
+| `scraper/normalize.py` | Shop-platform data (WooCommerce, Shoptet, Upgates, Shopify, Webnode) and our controlled vocabularies |
 | `scraper/storage.py` | Loads, validates and saves `roasters.yaml`, the scraped data and the price history |
 | `scraper/reporting.py` | Health records, GitHub annotations and summary, the flagged report |
 | `scraper/compare_rules.py` | Reports how the rules read pages against the stored data, for work on the rules |
@@ -46,7 +46,7 @@ Each roaster's run ends with one status. Coffees are dropped only when every lis
 | `not_a_product` | No product markup, a listing page, or a non-coffee name |
 | `unclear` | A product with no readable price, a price per 100 g outside `PLAUSIBLE_PER_100G`, or no sign that it is coffee |
 
-- **Prices** come from the shop's embedded data for every bag size (WooCommerce `data-product_variations`, Shoptet `trackingScript`, Upgates `var upgates`, Shopify `var meta`, JSON-LD variants). The visible price is only the selected size's. A WooCommerce or Shoptet order form, or a printed price, that belongs to a related product is never read. Without such data, the one stated price is used, and only with a weight that is certain. A pack's `variant` is the shop's own, untranslated name for any other option, such as the grind.
+- **Prices** come from the shop's embedded data for every bag size (WooCommerce `data-product_variations`, Shoptet `trackingScript`, Upgates `var upgates`, Shopify `var meta`, Webnode `data-wnd_product_data`, JSON-LD variants). The visible price is only the selected size's. A WooCommerce or Shoptet order form, or a printed price, that belongs to a related product is never read. Without such data, the one stated price is used, and only with a weight that is certain. A pack's `variant` is the shop's own, untranslated name for any other option, such as the grind.
 - **Origin** is a country from `data/coffee_origins.yaml`, stated on the page or else in the name. Several countries, or a word for a blend or a mix of arabica and robusta without a country, give `Blend`, and the countries the page names go into `blend_origins`. A name and an origin row that disagree are a gap.
 - **Roast type**, in order: a capsule or drip-bag word in the name; the roasts the shop offers as options; espresso or filter in the name; what the page says; the category that lists the coffee, from `roast_type_urls` or the page itself (a coffee whose own page files it under both gets both roasts; the listings can't settle that, because they also link recommended coffees). Grind options never count. An omni roast is listed as both filter and espresso, unless the shop files it only under espresso, and a page selling both roasts becomes two entries with the same URL ([ADR 0004](./docs/adr/0004-blends-and-both-roasts.md)).
 - **Process** comes from a label or the name, and stays `null` when neither states it. A method we have no value for is `other`.

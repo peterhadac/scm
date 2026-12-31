@@ -11,6 +11,7 @@
 # hides a coffee, so try those again first), no price or no origin our rules can
 # read, sells mostly other brands, refuses crawlers or asks them for a pace too
 # slow for a daily run (BARZZUZ, Caffé ORO), or doesn't exist.
+# All links were checked on 2026-12-31, except that Facebook and Instagram pages can't be checked by a script.
 # Compiled 2026-12-26 from blogokave.sk/praziarne-kavy, kavickari.sk/zoznam-praziarni,
 # salkakavy.sk, specialtyatlas.com, blackcheckguide.com/sk/praziarne, azet.sk and OSM. Roasteries whose site was gone were left out.
 roasters:
@@ -45,12 +46,6 @@ roasters:
 - name: 'Rooster''s Corner'
   city: Bratislava
   url: https://roosterscorner.coffee/
-- name: 'Spirit Coffee'
-  city: Bratislava
-  url: https://spiritcoffee.sk/
-- name: 'Finca Coffee'
-  city: Chorvátsky Grob
-  url: https://www.fincacoffee.sk/
 - name: 'Burcoffee'
   city: Galanta
 - name: 'Surfin Bird'
@@ -59,9 +54,6 @@ roasters:
 - name: 'Spaceship Roastery'
   city: Hurbanovo
   url: https://www.spaceship.coffee/
-- name: 'Ahoj Caffé'
-  city: Ivanka pri Dunaji
-  url: https://bratislava.ahojcaffe.sk/
 - name: 'Green Plantation'
   city: Komárno
   url: https://www.greenplantation.com/
@@ -80,24 +72,15 @@ roasters:
 - name: 'Pražiareň kávy Košice'
   city: Košice
   url: https://praziarenkavy.com/
-- name: 'Profile Coffee Roastery'
-  city: Krupina
-  url: https://www.profileroastery.sk/
 - name: 'Oravakafe'
   city: Krušetnica
   url: https://muzeumkavy.sk/
 - name: 'Don Pepe'
   city: Liptovský Mikuláš
   url: https://www.nicolaus.sk/en/produkt/don-pepe/
-- name: 'Barista Coffee Roasters'
-  city: Lučenec
-  url: https://www.baristacoffeeroasters.sk/
 - name: 'Pražiareň kávy Pavel Kubej'
   city: Martin
   url: https://www.instagram.com/praziarenkavymartin/
-- name: 'Ebenica Coffee'
-  city: Modra
-  url: https://ebenica.sk/
 - name: 'Flyers Coffee'
   city: Myjava
   url: https://www.facebook.com/Flyerscoffee
@@ -116,40 +99,27 @@ roasters:
 - name: 'Mephisto Coffee'
   city: Nové Zámky
   url: https://www.pressicko.sk/
-- name: 'Imperial Coffee'
-  city: Ostratice
-  url: https://www.imperialcoffee.sk/
 - name: 'Bowlèn Coffee'
   city: Partizánske
-  url: https://bowlencoffee.sk/
 - name: 'Classic Coffee'
   city: Piešťany
   url: https://classic-coffee.sk/
-- name: 'Severan'
-  city: Poprad
-  url: https://severan.eu/
 - name: 'AMENO coffee'
   city: Prešov
   url: https://www.ameno.sk/
 - name: 'This is Coffee'
   city: Prešov
-- name: 'Miroma'
-  city: Prievidza
-  url: https://www.praziarenmiroma.sk/
 - name: 'Ollivier Coffee'
   city: Prievidza
 - name: 'Koloniál Coffee'
   city: Skalica
-  url: https://kolonialcoffee.sk/
-- name: 'Quickborn Roastery'
-  city: Skalica
-  url: https://quickborn.sk/
+  url: https://www.facebook.com/praziaren.skalica/
 - name: 'Naša káva'
   city: Stará Ľubovňa
   url: https://www.facebook.com/nasakavas.r.o
-- name: 'More kávy'
-  city: Štefanov nad Oravou
-  url: https://www.morekavy.sk/
+- name: 'Noblesso'
+  city: Šurany
+  url: https://www.noblesso.sk/
 - name: 'TB Coffee'
   city: Šurany
   url: https://tbcoffee.sk/
@@ -175,9 +145,6 @@ roasters:
   city: Trnava
 - name: 'Shanti'
   city: Žiar nad Hronom
-- name: 'Habesh Coffee'
-  city: Žilina
-  url: https://habeshcoffee.sk/
 - name: 'Caffé ORO'
   scrape_status: not-allowed
   city: Zvolen

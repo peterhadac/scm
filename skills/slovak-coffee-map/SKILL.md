@@ -44,14 +44,14 @@ Shape: `{ generated, source, license, count, coffees: [...] }`. Each row in
 | `process` | `washed` / `natural` / `honey` / `wet-hulled` / `anaerobic` / `carbonic-maceration` / `other` / `null` |
 | `roast_type` | `filter` / `espresso` / `nespresso` / `drip-bag` / `null` when the shop doesn't state it |
 | `weight_g`, `price` | Package size (g) and price (EUR) |
-| `variant` | The shop's own, untranslated name for the option, often the grind ("zrnková" is whole bean, "mletá" is ground). Absent when the pack has no other option. Mention it when the user cares about the grind |
+| `variant` | The shop's own, untranslated name for the option, often the grind ("zrnková" is whole bean, "mletá" is ground). Absent when the pack has no other option. Mention it when the user cares about the grind. Spelling differs by shop, so list the values before filtering. |
 | `is_decaffeinated` | `true` for decaf, absent otherwise |
 | `url` | The roaster's own product page — this is the buy link |
 | `last_seen` | Date the entry was last confirmed on the roaster's site |
 | `stock_status` | `pre-order` when the coffee can't ship yet; absent otherwise. Coffees marked sold out are not in the file |
 | `blend`, `blend_origins` | Present on blends only; `blend_origins` lists component countries when known |
 
-New coffees and price changes of the last seven days (optional, for "anything on sale?"):
+New coffees and price drops of the last seven days (optional, for "anything on sale?"):
 `https://slovakcoffeemap.info/digest.xml` (RSS; `↓` items are drops).
 
 ## How to recommend

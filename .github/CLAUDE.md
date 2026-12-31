@@ -28,7 +28,12 @@ Paths are from the repo root.
   `AUTOREBASE_TOKEN` (see "Secrets and variables"). After a rebase with `GITHUB_TOKEN` they wait for
   approval.
 - **The daily scrape is the one exception.** It pushes with a deploy key (`SCRAPE_DEPLOY_KEY`) that the
-  ruleset lets through. Never use that key for anything else.
+  ruleset lets through. Only the job `save` in `scrape.yml` gets it: that job runs none of our code and
+  no packages. Never use that key for anything else.
+- **When the job `scrape` passed but `save` failed,** repeat only the save: "Re-run failed jobs" on the
+  run's page, or `gh run rerun RUN_ID --failed`. It takes the scraped files from the run's artifact
+  `scraped`, kept for 7 days. Do it before the next scrape has saved its data: after that the old data
+  conflicts, and isn't needed.
 - **The scrape's own push starts no workflow:** its commit says `[skip ci]`. So `pages.yml`,
   `e2e.yml` and `autorebase.yml` wait for the workflow named "Scrape coffee data" to finish. Rename it
   in all four files, or new data no longer reaches the site and open PRs stay behind `main`.
@@ -42,7 +47,7 @@ Paths are from the repo root.
 ## Secrets and variables
 
 - `SCRAPE_DEPLOY_KEY` (Actions secret): the private half of the deploy key "Daily scrape: push data to
-  main". Without it the scrape can't check out the repo. To replace it, make a new key pair, add the
+  main". Without it the job `save` can't push the data. To replace it, make a new key pair, add the
   public half as a deploy key with write access, and store the private half here.
 
 - `AUTOREBASE_TOKEN` (Actions secret): the owner's fine-grained token that `autorebase.yml` rebases PRs

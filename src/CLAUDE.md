@@ -36,7 +36,7 @@ the failure says what to do instead.
   - Badge: the process variants (`washed`, `honey`, `natural`, `process`), drawn as trail marks.
   - Badge and Button: the `link` variant uses the link colour, not yellow.
   - Every focus ring is `ring-ring`, not `ring-ring/50`: at half strength it has 2.2:1 contrast.
-  - CardTitle and SheetTitle: the display face.
+  - SheetTitle: the display face.
   - Checkbox: a plain button without Radix. The table has one per coffee, and Radix slowed it down.
     Disabled it is dashed, not faded.
   - Sheet: `closeLabel`, the close button's translated name.

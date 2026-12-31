@@ -17,6 +17,7 @@ roasters.yaml ─► discover product URLs ─► fetch each page ─► read it
 | `scraper/compare_rules.py` | Reports how the rules read pages against the stored data, for work on the rules |
 | `scraper/data_quality.py` | Counts what was read at each roaster after a scrape, and finds drops |
 | `scraper/roaster_health.py` | Opens, updates and closes the "Roaster health" issues |
+| `scraper/check_links.py` | Once a week, checks that the roasters' websites still work and keeps the "Roaster links to check" issue |
 
 ## Discovery
 

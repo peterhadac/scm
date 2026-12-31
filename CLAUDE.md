@@ -22,7 +22,7 @@ files by itself only when you open a file in their folder.
 
 ```
 roasters.yaml          ← the roasters we scrape and how to read their shops (checked by roasters.schema.yaml)
-other-roasters.yaml    ← Slovak roasteries we don't scrape, only for the map page; the scraper never reads it
+other-roasters.yaml    ← Slovak roasteries we don't scrape, only for the map page; the scrape never reads it
 scraper/               ← the scraper (Python, uv), its tests and saved shop pages
 data/
   products.yaml        ← the coffees; the site is built from this file and roasters.yaml

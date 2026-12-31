@@ -12,6 +12,7 @@ Paths are from the repo root.
 | `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
 | `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
 | `instagram.yml` | Mondays (prices) and the month's first Tuesday (origins), a PR that changes the posts, or by hand | Draws the Instagram posts, kept for 90 days as artifacts, and schedules the Slovak ones in BulkPublish for 17:00 UTC. A PR only draws; by hand you choose |
+| `links.yml` | Sundays, or by hand | Opens every roaster's website and keeps the "Roaster links to check" issue |
 | `autorebase.yml` | Push to `main`, after a successful scrape | Rebases all open PRs targeting `main` |
 
 - **`main` takes only PRs** whose `site-build`, `scraper-tests` and `e2e` pass and that are up to date

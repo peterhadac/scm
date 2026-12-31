@@ -1,5 +1,5 @@
 # Slovak roasteries we do not scrape, shown on /map/ beside those in
-# roasters.yaml. The scraper never reads this file. Move an entry to
+# roasters.yaml. The scrape never reads this file; check_links.py checks its links every week. Move an entry to
 # roasters.yaml when we start scraping it. `city` needs coordinates in
 # CITY_COORDS (src/lib/mapData.ts); leave `url` out if there is no website.
 # A brand counts even if another company roasts its coffee, as long as it is

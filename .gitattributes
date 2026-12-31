@@ -1,0 +1,5 @@
+# Rewritten by the scrape or a package manager. Git only names these in a diff; --text shows the lines.
+data/products.yaml -diff
+data/scrape_status.yaml -diff
+pnpm-lock.yaml -diff
+scraper/uv.lock -diff

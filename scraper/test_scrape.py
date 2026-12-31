@@ -995,6 +995,35 @@ async def test_run_escalates_after_three_consecutive_non_ok_runs(monkeypatch, tm
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("only, reported", [
+    ("Tried", ["Tried Roaster"]),
+    (None, ["Other Roaster", "Tried Roaster"]),
+])
+async def test_a_trial_reports_long_failures_only_of_the_roasters_it_read(monkeypatch, tmp_path, capsys, only, reported):
+    monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
+    roasters_path = tmp_path / "roasters.yaml"
+    write_roasters_yaml(roasters_path, [
+        {"name": f"{n} Roaster", "slug": f"{n.lower()}-roaster", "url": f"https://{n.lower()}.sk/", "scrape_url": f"https://{n.lower()}.sk/", "metadata": {"city": "Bratislava"}}
+        for n in ("Tried", "Other")
+    ])
+    status_path = tmp_path / "scrape_status.yaml"
+    storage.save_scrape_status({
+        f"{n.lower()}-roaster": {"name": f"{n} Roaster", "status": "failed", "last_run": "2026-07-06", "consecutive_non_ok": 4, "product_count": 0, "product_urls": []}
+        for n in ("Tried", "Other")
+    }, status_path)
+
+    async def fake_process_roaster(crawler, roaster, existing_entries, today, max_pages=discovery.MAX_PAGES):
+        return existing_entries, "failed"
+
+    monkeypatch.setattr(scrape, "process_roaster", fake_process_roaster)
+
+    await scrape.run(only=only, roasters_path=roasters_path, products_path=tmp_path / "products.yaml", status_path=status_path, history_path=tmp_path / "price_history.csv")
+
+    errors = [line for line in capsys.readouterr().out.splitlines() if line.startswith("::error::")]
+    assert [line.split("'")[1] for line in errors] == reported
+
+
+@pytest.mark.asyncio
 async def test_run_appends_price_history_for_ok_products(monkeypatch, tmp_path):
     monkeypatch.setattr(scrape, "AsyncWebCrawler", FakeWebCrawler)
     roasters = [

@@ -94,7 +94,7 @@ A roaster that can't be read keeps its old data and the run still succeeds, so a
 to miss. These show it:
 
 - **Run summary and annotations** (`reporting.py`): every roaster's status, a warning for each one that
-  isn't `ok`, and an error from the third such run in a row. `data_quality.py` adds the totals and
+  isn't `ok`, and an error from the third such run in a row (with `--only`, just for the roasters it read). `data_quality.py` adds the totals and
   their change.
 - **"Flagged coffees: <date>" issue** (`build_flagged_report()`): every page the rules couldn't read in
   full, except pages in `data/checked_pages.yaml`, which somebody has read and which don't state the fact.

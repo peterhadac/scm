@@ -404,7 +404,8 @@ async def run(
     # that's been stuck non-ok for CONSECUTIVE_NON_OK_ALERT_THRESHOLD+ runs.
     emit_warning_annotations(statuses_by_slug)
     write_github_step_summary(statuses_by_slug, None, status_records)
-    escalate_repeated_failures(status_records)
+    # Whoever tries one roaster (--only) can't act on the others' streaks.
+    escalate_repeated_failures({s: r for s, r in status_records.items() if s in statuses_by_slug} if only else status_records)
 
     # Price time series (issue #41): appended after every roaster has
     # checkpointed, against the FULL products dict — a roaster skipped this

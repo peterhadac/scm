@@ -106,6 +106,10 @@ SPECIES_MIX_RE = re.compile(
 # "100% arabika z Indie". Without the 100% it can be a general text about coffee or one part of a blend.
 SPECIES_FROM_RE = re.compile(r"(?<!\d)100 ?% (?:arabi[ck]|robust)[a-z]* (zo? [^.;|]{3,120})")
 PART_LINE_RE = re.compile(r"^\d+ ?(?:%|x )")
+LEADING_SHARE_RE = re.compile(r"^\d+ ?%")
+TRAILING_SHARE_RE = re.compile(r"(?<!\d)\d\d? ?%$")
+# Not 100%, which leaves nothing for a next line.
+FIRST_SHARE_RE = re.compile(r"^\d\d? ?%|(?<!\d)\d\d? ?%$")
 UNIT_LINE_RE = re.compile(r"^(?:kg|gr|g)$", re.I)
 # Several bags sold together: one bag's weight isn't what the price buys.
 SET_RE = re.compile(r"(?<![a-z])(?:set|sada|balik|balicek|trio|duo|kalendar|tasting pack|box)(?![a-z])")
@@ -302,12 +306,12 @@ def labelled_values(lines, labels):
         if not match:
             continue
         following = [v.lstrip(" :–-") for v in lines[i + 1 : i + 8] if v.strip(" :–-")]
-        # "40 % Indonesia" / "60 % Colombia": a composition runs over several lines.
-        shares = list(takewhile(lambda v: re.match(r"\d+ ?%", v), following))
+        # "40 % Indonesia" / "60 % Colombia", or "Brazília 70%" / "India 30%": a composition runs over several lines.
+        shares = max((list(takewhile(share.search, following)) for share in (LEADING_SHARE_RE, TRAILING_SHARE_RE)), key=len)
         if match["value"]:
             value = line[re.search(r"[:–-]", line).end() :].strip()
             # The first share can stand beside the label.
-            values.append(", ".join([value, *shares]) if re.match(r"\d\d? ?%", value) else value)
+            values.append(", ".join([value, *shares]) if FIRST_SHARE_RE.search(value) else value)
             continue
         values += [", ".join(shares)] if shares else following[:1]
     return values

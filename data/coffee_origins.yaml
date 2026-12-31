@@ -2,24 +2,25 @@
 # spellings) used to translate a stated origin to English and, when origin is
 # null, to scan the product name for a country mention. An alias matches the
 # start of a word, so a stem also covers Slovak case endings (kolumbi: Kolumbia,
-# Kolumbie, Kolumbii). Sidamo is deliberately NOT included: it is also a variety
+# Kolumbie, Kolumbii). An adjective formed differently has its own stem (etiópsk:
+# etiópska, etiópskej). Sidamo is deliberately NOT included: it is also a variety
 # grown in Colombia. A region that unambiguously belongs to exactly one country
 # IS listed as an alias of that country (e.g. Huila/Tolima -> Colombia, Blue Mountain ->
 # Jamaica, Sumatra -> Indonesia), so a page stating only the region still
 # resolves to its country instead of falling to null (issue #106).
-Ethiopia: [ethiopia, etiópia, etiopi, yirgacheff, yiergacheff, guji, harrar, djimmah, jimma]
+Ethiopia: [ethiopi, etiópia, etiopi, etiópsk, yirgacheff, yiergacheff, guji, harrar, djimmah, jimma]
 Brazil: [brazil, brazília, brazilia, brasil, minas gerais, cerrado, mogiana]
 Colombia: [colombia, kolumbi, columbia, huila, tolima, quindio, narino]
-Kenya: [kenya, keňa, kena, kene, keni, kirinyaga, nyeri]
+Kenya: [kenya, keňa, kena, kene, keni, kensk, kirinyaga, nyeri]
 Guatemala: [guatemal, huehuetenango]
 Rwanda: [rwand]
 Burundi: [burundi]
 Honduras: [honduras]
 Peru: [peru]
-Mexico: [mexico, mexik, chiapas]
+Mexico: [mexico, mexik, mexick, chiapas]
 Nicaragua: [nicaragua, nikaragu]
-Costa Rica: [costa rica, kostarik, costarica, tarrazu]
-Panama: [panama, panamá]
+Costa Rica: [costa rica, kostarik, kostarick, costarica, tarrazu]
+Panama: [panama, panamá, panamsk]
 El Salvador: [el salvador, salvador]
 Bolivia: [bolivi]
 Ecuador: [ecuador, ekvador]
@@ -27,12 +28,13 @@ Vietnam: [vietnam, langbiang, lang biang]
 # NOTE: "bali" is deliberately NOT an Indonesia alias — matching is
 # substring-based and "bali" sits inside diacritic-stripped "balíček"
 # (bundle), which would misclassify every coffee-bundle product.
-Indonesia: [indonesia, indonézia, indonezia, indonézie, indonezie, sumatra]
-# Not a bare "indie": it is also an English word in names.
-India: [india, z indie, zo indie, a indie]
+Indonesia: [indonesia, indonézia, indonezia, indonézie, indonezie, indonézsk, sumatra]
+# Not a bare "indie": it is also an English word in names. Not the stem "indick": it also
+# starts "Indický oceán" and "Indického oceána", hence the space at the end of "indické ".
+India: [india, z indie, zo indie, a indie, indická, indickej, indickú, indickou, indických, "indické "]
 Yemen: [yemen, jemen]
 China: [china, čína, cina]
-Tanzania: [tanzani, tanzánia]
+Tanzania: [tanzani, tanzánia, tanzánsk]
 Uganda: [ugand]
 Malawi: [malawi]
 Zambia: [zambia]

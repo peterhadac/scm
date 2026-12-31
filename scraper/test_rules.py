@@ -461,6 +461,13 @@ def test_a_blend_takes_its_countries_from_the_fullest_sentence():
     assert set(entry["blend_origins"]) == {"Brazil", "Costa Rica"}
 
 
+def test_a_blend_names_a_country_by_its_adjective():
+    # Coffee Veronia
+    body = "<p>Espresso Blend vznikol spojením <b>80 % nášho</b> Brasil Blendu s <b>20 % kvalitnej indickej robusty</b>, ktorá dodáva zmesi telo.</p>"
+    [entry] = read(page(body, name="Brazília+Espresso Blend SET 2x500g zrnková káva")).entries
+    assert (entry["origin"], entry["blend_origins"]) == ("Blend", ["Brazil", "India"])
+
+
 @pytest.mark.parametrize(
     "sentence, origin",
     [
@@ -713,6 +720,11 @@ def test_a_shop_menu_of_brewing_gear_states_no_roast(label, expected):
     [
         ("<p>Zloženie: 50% Brazília Doce</p><p>50% Guatemala La Delicia</p>", "Blend", ["Brazil", "Guatemala"]),
         ("<p>Zloženie: 100% Brazília</p><p>20% zľava na Guatemala</p>", "Brazil", None),
+        # Serious Coffee's Brain Blend puts the share last.
+        ("<p>Zloženie:</p><p>arabica: Brazília Sul de Minas 70%</p><p>robusta: India Kaapi Royal 30%</p>", "Blend", ["Brazil", "India"]),
+        ("<p>Zloženie: Brazília 70%</p><p>India 30%</p>", "Blend", ["Brazil", "India"]),
+        ("<p>Zloženie: Brazília 100%</p><p>Guatemala teraz -20%</p>", "Brazil", None),
+        ("<p>Zloženie:</p><p>Brazília 100%</p><p>Guatemala teraz -20%</p>", "Brazil", None),
     ],
 )
 def test_a_composition_goes_on_below_its_label(composition, origin, blend_origins):

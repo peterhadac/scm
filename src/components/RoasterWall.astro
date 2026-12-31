@@ -40,15 +40,15 @@ const T = {
   <p class="mt-2 mb-6 text-muted-foreground">{T.note}</p>
   <ul data-drift class="relative m-0 flex list-none gap-4 overflow-x-auto p-0 [scrollbar-width:none]">
     {
-      featuredRoasters().map(({ name, logo, dark }) => (
+      featuredRoasters().map(({ name, logo, invert }) => (
         <li class="w-48 shrink-0 sm:w-56">
           <a
             href={roasterCoffeesHref(name, lang)}
             class="t-hover flex h-full flex-col rounded-lg border bg-card no-underline outline-none hover:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
           >
-            {/* The same in both themes: the ground each logo was drawn for. */}
-            <span class={cn('flex h-28 items-center justify-center rounded-t-lg border-b p-4', dark ? 'bg-black' : 'bg-white')}>
-              <img src={`${base}/logos/${logo}.webp`} alt="" width="128" height="80" loading="lazy" class="h-20 w-32 object-contain" />
+            {/* White in both themes. */}
+            <span class="flex h-28 items-center justify-center rounded-t-lg border-b bg-white p-4">
+              <img src={`${base}/logos/${logo}.webp`} alt="" width="128" height="80" loading="lazy" class={cn('h-20 w-32 object-contain', invert && 'invert')} />
             </span>
             <span class="p-3 leading-tight font-medium">{name}</span>
           </a>

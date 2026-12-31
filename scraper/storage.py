@@ -157,8 +157,8 @@ def build_price_history_rows(products, today, last_known, corrected_urls=frozens
     recorded price is still one of them, nothing changed; otherwise the first
     tier is recorded, which is also the one the site displays.
 
-    A URL in `corrected_urls` was last read by the old AI extraction, or was on
-    sale but not published, so a different or first price is a corrected reading,
+    A URL in `corrected_urls` was last read by the old AI extraction, was on sale
+    but not published, or was first seen at a roaster we couldn't read for a while, so a different or first price is a corrected reading,
     not a price change or a new coffee. `correction` tells the site not to report
     it as one. The same goes for a pack recorded per roast type whose page states
     no roast type any more, and for a pack whose old label is gone: it was renamed.

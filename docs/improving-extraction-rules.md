@@ -9,7 +9,7 @@ Run from the repo root. Keep `--pages` pointed at one directory outside the repo
    It saves the shops' category pages too. Add `--only NAME` for one shop. Done when the report has a row for every shop you may affect; a rule in `rules.py` or `discovery.py` can affect all of them.
 2. **See what the rules saw.**
    `uv run --directory scraper python compare_rules.py --pages /tmp/pages --url URL`
-   Done when you can quote the words on the page that state the missing fact. If no words state it, and for a roast the shop has no separate espresso and filter listings either (step 3.1), the flag is correct: add the page to `data/checked_pages.yaml` and stop.
+   Done when you can quote the words on the page that state the missing fact. If no words state it, and for a roast the shop has no separate espresso and filter listings either (step 3.1), the flag is correct: add the page to `data/checked_pages.yaml` and stop. For a coffee listed as "Called a blend, but with one origin", stop when the page names one country for the whole coffee, and add it there as `one_origin`.
 3. **Make the smallest change that reads it**, trying in this order:
    1. `roast_type_urls` in `roasters.yaml`, when the shop has separate espresso and filter listings. This alone settled 24 of Incuple's 26 missing roasts.
    2. `selectors` in `roasters.yaml`, when only that shop's markup is unusual.

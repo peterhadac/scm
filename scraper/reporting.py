@@ -1,6 +1,7 @@
 """Tell people how a run went: health records, GitHub annotations and summary, the flagged report."""
 
 import os
+import re
 from datetime import date, timedelta
 
 # A roaster whose scrape_status has been non-"ok" for this many consecutive
@@ -40,27 +41,39 @@ GAP_LABELS = {
 }
 
 
+BLEND_NAME_RE = re.compile(r"\b(?:blend|zmes)\b", re.IGNORECASE)
+# In data/checked_pages.yaml: the page names one country for a coffee called a blend. Not a gap, so not in GAP_LABELS.
+ONE_ORIGIN = "one_origin"
+
+
 def build_flagged_report(products, roasters, known_urls=frozenset(), checked=None):
     """Markdown list of every page the rules couldn't fully read, or "" when there is none.
 
     Becomes one GitHub issue per run (scrape.yml). `known_urls` were flagged before this run.
     Coffees that stay on the site without their roast type come last, on their own.
-    `checked` (data/checked_pages.yaml) holds the facts a page is known not to state: those are only counted.
+    Published coffees called a blend but read with one origin come first, so that the cut never drops them.
+    `checked` (data/checked_pages.yaml) holds what somebody has confirmed on a page: those are only counted.
     """
     checked = checked or {}
     hidden, shown, left_out = {}, {}, set()  # roaster name -> {url: line}
+    blends = {}  # url -> line
     for roaster in sorted(roasters, key=lambda r: r["name"].lower()):
         for entry in products.get(roaster["slug"], []):
             gaps = flagged_gaps(entry)
+            # Code formatting keeps a shop's text from mentioning GitHub users or breaking the list.
+            name = " ".join((entry.get("name") or entry["url"]).replace("`", "'").split())
+            published = entry.get("status") == "ok"
+            if published and entry["origin"] != "Blend" and BLEND_NAME_RE.search(name):
+                if ONE_ORIGIN not in checked.get(entry["url"], ()):
+                    blends[entry["url"]] = f"- [`{name}`]({entry['url']}) ({roaster['name']}): {entry['origin']}"
+                elif not gaps:
+                    left_out.add(entry["url"])
             if not gaps:
                 continue
             # `flagged`: a coffee about to leave the site is always listed.
             if not entry.get("flagged") and set(gaps) <= set(checked.get(entry["url"], ())):
                 left_out.add(entry["url"])
                 continue
-            # Code formatting keeps a shop's text from mentioning GitHub users or breaking the list.
-            name = " ".join((entry.get("name") or entry["url"]).replace("`", "'").split())
-            published = entry.get("status") == "ok"
             stays = published and gaps == ["roast_type"]
             until = ""
             if published and entry.get("flagged"):
@@ -86,7 +99,7 @@ def build_flagged_report(products, roasters, known_urls=frozenset(), checked=Non
             + ("\n\n### Flagged before\n\n" + "\n\n".join(known_lines) if known_lines else "")
         )
 
-    if not hidden and not shown:
+    if not hidden and not shown and not blends:
         return ""
     total = sum(len(lines) for group in (hidden, shown) for lines in group.values())
     body = "\n\n".join([
@@ -94,12 +107,18 @@ def build_flagged_report(products, roasters, known_urls=frozenset(), checked=Non
         "To fix one, follow `docs/improving-extraction-rules.md`. If the page really doesn't state the fact, "
         "add it to `data/checked_pages.yaml`. The next run replaces this issue.",
         *([f"{len(left_out)} more pages are in that file and left out here."] if left_out else []),
+        *([
+            f"## Called a blend, but with one origin ({len(blends)})",
+            "These are on the site, but a rule may have read only part of the composition. If the page names one "
+            f"country for the whole coffee, add it to `data/checked_pages.yaml` as `{ONE_ORIGIN}`.",
+            "\n".join(blends.values()),
+        ] if blends else []),
         *([section("Off the site, or leaving it", hidden)] if hidden else []),
         *([section('On the site, as "Roast not stated"', shown)] if shown else []),
     ])
     if len(body) > MAX_REPORT_CHARS:
         cut = body[:MAX_REPORT_CHARS].rsplit("\n", 1)[0]
-        missing = total - cut.count("\n- [")
+        missing = total + len(blends) - cut.count("\n- [")
         body = cut + f"\n\nThe list is cut here because it is too long for one issue: {missing} more pages are not shown."
     return body + "\n"
 

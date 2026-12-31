@@ -267,6 +267,44 @@ def test_a_checked_page_is_only_counted_until_something_else_is_missing():
     assert reporting.build_flagged_report({"shop": [NOT_STATED]}, [ROASTER], checked=checked) == ""
 
 
+def test_report_lists_a_blend_read_with_one_origin_until_its_page_is_checked():
+    half_read = entry(url="https://x.sk/half", name="Harmony Espresso Blend", origin="Brazil")
+    products = {"shop": [
+        half_read, dict(half_read, roast_type="filter"),  # its second roast: one line
+        entry(url="https://x.sk/zmes", name="Štandardná zmes", origin="Brazil"),
+        entry(url="https://x.sk/real", name="House Blend", origin="Blend"),
+        entry(url="https://x.sk/checked", name="Brazil blend", origin="Brazil"),
+        entry(url="https://x.sk/hidden", name="Dark blend", origin=None, status="incomplete", missing_fields=["origin"]),
+        entry(url="https://x.sk/plain", name="Blender's choice"),
+    ]}
+    checked = {"https://x.sk/checked": ["one_origin"]}
+    report = reporting.build_flagged_report(products, [ROASTER], checked=checked)
+    blends, missing = report.split("## Off the site, or leaving it (1)")
+    assert "## Called a blend, but with one origin (2)" in blends
+    assert "- [`Harmony Espresso Blend`](https://x.sk/half) (Shop): Brazil\n" in blends
+    assert "(https://x.sk/zmes)" in blends and "(https://x.sk/hidden)" in missing
+    assert "x.sk/real" not in report and "x.sk/checked" not in report and "x.sk/plain" not in report
+    assert "1 more pages" in report
+    assert "with one origin (2)" in reporting.build_flagged_report({"shop": products["shop"][:3]}, [ROASTER])
+    assert reporting.build_flagged_report({"shop": [products["shop"][4]]}, [ROASTER], checked=checked) == ""
+
+
+def test_a_checked_origin_never_hides_a_missing_fact():
+    blend = dict(NOT_STATED, name="Brazil blend")
+    report = reporting.build_flagged_report({"shop": [blend]}, [ROASTER], checked={URL: ["one_origin"]})
+    assert "Called a blend" not in report and f"({URL}): roast type" in report and "more pages" not in report
+    report = reporting.build_flagged_report({"shop": [blend]}, [ROASTER], checked={URL: ["roast_type"]})
+    assert "Called a blend" in report and "Roast not stated" not in report
+
+
+def test_a_cut_report_keeps_the_blends():
+    products = {"shop": [dict(NOT_STATED, url=f"https://x.sk/{i}/" + "a" * 100) for i in range(900)]}
+    products["shop"].append(entry(name="Harmony Blend"))
+    report = reporting.build_flagged_report(products, [ROASTER])
+    assert f"({URL}) (Shop): Rwanda" in report
+    assert f"{901 - report.count(chr(10) + '- [')} more pages are not shown" in report
+
+
 def test_a_cut_report_says_how_many_pages_it_leaves_out():
     products = {"shop": [dict(NOT_STATED, url=f"https://x.sk/{i}/" + "a" * 100) for i in range(900)]}
     report = reporting.build_flagged_report(products, [ROASTER])
@@ -298,4 +336,4 @@ async def test_a_broken_checked_pages_file_costs_only_the_filter(tmp_path, monke
 
 def test_the_checked_pages_file_names_known_facts():
     checked = storage.load_checked_pages()
-    assert checked and all(facts and set(facts) <= set(reporting.GAP_LABELS) for facts in checked.values())
+    assert checked and all(facts and set(facts) <= {*reporting.GAP_LABELS, reporting.ONE_ORIGIN} for facts in checked.values())

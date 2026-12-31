@@ -95,7 +95,8 @@ to miss. These show it:
   their change.
 - **"Flagged coffees: <date>" issue** (`build_flagged_report()`): every page the rules couldn't read in
   full, except pages in `data/checked_pages.yaml`, which somebody has read and which don't state the fact.
-  Coffees shown as "Roast not stated" are listed apart from those off the site. Each run opens a new one and closes the last.
+  Coffees shown as "Roast not stated" are listed apart from those off the site. Published coffees called a
+  blend but read with one origin come first, until their page is in that file as `one_origin`. Each run opens a new one and closes the last.
 - **"Roaster health: <name>" issue** (`roaster_health.py`): one open issue per roaster that
   - was not `ok` for 3 or more runs in a row,
   - is `ok` but has no published coffee, or

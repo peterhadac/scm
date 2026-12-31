@@ -80,7 +80,7 @@ pnpm carousel                  # pictures in the homepage carousel; needs no pre
 pnpm instagram:weekly          # filter and espresso prices, with the change in a week
 pnpm instagram:monthly         # origins and their prices, with the change in a month
 
-# The scraper tests also run before each push, if `pnpm install` has set the hook and scraper/.venv exists.
+# The scraper tests also run before each push, if `pnpm install` has set the hook and uv is installed.
 # Before a PR: type check, unit tests, YAML lint, schema/scraper tests and build. Not e2e.
 pnpm check
 ```

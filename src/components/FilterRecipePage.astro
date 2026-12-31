@@ -5,7 +5,7 @@ import Layout from '../layouts/Layout.astro';
 import FilterRecipe, { type MatchingCoffees } from './FilterRecipe';
 import Signpost from './Signpost.astro';
 import { TextLink } from './TextLink';
-import { coffeesByPrice, per100g, safeUrl } from '../lib/coffees';
+import { coffeesByPrice, firstPer, isSet, per100g, safeUrl } from '../lib/coffees';
 import { PROCESSES, SOURCES, type Choice } from '../lib/filterRecipe';
 import type { Lang } from '../lib/i18n';
 
@@ -15,12 +15,12 @@ interface Props {
 const { lang } = Astro.props;
 const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}`;
 
-// One rule for every roaster: the cheapest per 100 g. Decafs have their own page.
-const filters = coffeesByPrice().filter((c) => c.roast_type === 'filter' && !c.is_decaffeinated);
+// One rule for every roaster: its cheapest coffee per 100 g, no sets. Decafs have their own page.
+const filters = coffeesByPrice().filter((c) => c.roast_type === 'filter' && !c.is_decaffeinated && !isSet(c));
 const coffees = Object.fromEntries(
   PROCESSES.map((p) => {
     const all = filters.filter((c) => c.process === p);
-    const cheapest = all.slice(0, 4).map((c) => ({ name: c.name, roaster: c.roaster, url: safeUrl(c.url), per100g: per100g(c) }));
+    const cheapest = firstPer(all, (c) => c.roaster).slice(0, 4).map((c) => ({ name: c.name, roaster: c.roaster, url: safeUrl(c.url), per100g: per100g(c) }));
     return [p, { count: all.length, cheapest }];
   }),
 ) as Record<Choice['process'], MatchingCoffees>;

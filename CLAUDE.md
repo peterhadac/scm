@@ -87,10 +87,6 @@ pnpm check
 
 - **Tests come with the change:** a changed rule in `src/lib` gets a unit test on small inline data.
   After changing how the table filters, sorts or translates, also run `pnpm test:e2e`.
-- **e2e in an agent session:** `astro preview` moves to the background there, so Playwright can't start
-  it. Start it yourself on a free port and name it in `E2E_PORT`: Playwright then tests that server,
-  so check that nothing else answers there first. For example `pnpm preview --port 4477`, then
-  `E2E_PORT=4477 pnpm test:e2e`, then `pnpm preview stop`.
 - **Lighthouse:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and `npx @lhci/cli@0.15.x assert`.
   `autorun`, which CI uses, also uploads the report to public storage for a few days. The minimum
   scores are in [`.lighthouserc.json`](./.lighthouserc.json): `error` fails the job, `warn` doesn't.

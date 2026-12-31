@@ -119,7 +119,8 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   `times.maxCups`), scales every amount to it, and marks the current step. The recipe finder feeds
   the same timer.
 - **This week:** one plate per coffee; `changesByCoffee()` joins its bag sizes, and a coffee sold in
-  both roasts counts once. When no shop was read in the last 7 days, the page says so and shows the
+  both roasts counts once. A coffee is new only at a roaster we read before the week began; the page
+  says when others were left out. When no shop was read in the last 7 days, the page says so and shows the
   last week that was checked.
 - **Tip ribbon:** `TipRibbon.tsx` asks for a tip on Ko-fi, below the table and on This week.
 - **Stats:** counts each coffee once, by URL, except by roast, where one sold in both counts in both.

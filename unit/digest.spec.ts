@@ -57,6 +57,50 @@ test('a refilled catalogue is not a week of news', () => {
   expect(d.newCoffees).toEqual([]);
 });
 
+// Known since before the week, and added in it. Each has a coffee first read in the week.
+test('the coffees of a roaster added this week are not new, and hide no others', () => {
+  const read = (known: string[], added: string[]) => {
+    const first = (url: string) => (url.startsWith('old') ? '2026-03-01' : '2026-03-05');
+    return withFiles(
+      {
+        'roasters.yaml': JSON.stringify({ roasters: [{ slug: 'known', name: 'Known' }, { slug: 'added', name: 'Added' }] }),
+        'data/products.yaml': JSON.stringify({ known: known.map((url) => product({ url })), added: added.map((url) => product({ url })) }),
+        'data/price_history.csv': [
+          'date,roaster,url,weight_g,price,name,variant,roast_type',
+          ...known.map((url) => `${first(url)},known,${url},250,10,K,,`),
+          ...added.map((url) => `${first(url)},added,${url},250,10,K,,`),
+        ].join('\n'),
+      },
+      () => buildDigest(NOW),
+    );
+  };
+  const d = read(['old1', 'old2', 'old3', 'arrival'], ['x', 'y', 'z']);
+  expect(d.newCoffees.map((c) => c.row.url)).toEqual(['arrival']);
+  expect(d).toMatchObject({ isBaseline: false, hasNewRoasters: true });
+
+  // The added roaster's coffees don't dilute a refill of the known one either.
+  expect(read(['old1', 'a', 'b'], ['x', 'y', 'z', 'q', 'r', 's'])).toMatchObject({ isBaseline: true, newCoffees: [] });
+  expect(read(['old1', 'old2'], [])).toMatchObject({ isBaseline: false, hasNewRoasters: false });
+  // The very first run: no roaster was known.
+  expect(read(['a'], ['x'])).toMatchObject({ isBaseline: true, newCoffees: [] });
+});
+
+test('a roaster whose earlier prices were all corrected this week is still a known one', () => {
+  const d = withFiles(
+    {
+      ...catalogue(['a', 'b', 'c', 'arrival'].map((url) => product({ url }))),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type,correction',
+        ...['a', 'b', 'c'].flatMap((url) => [`2026-02-01,goriffee,${url},250,7,K,,,`, `2026-03-05,goriffee,${url},250,10,K,,,1`]),
+        '2026-03-05,goriffee,arrival,250,10,K,,,',
+      ].join('\n'),
+    },
+    () => buildDigest(NOW),
+  );
+  expect(d.newCoffees.map((c) => c.row.url)).toEqual(['arrival']);
+  expect(d.hasNewRoasters).toBe(false);
+});
+
 test('a coffee sold in both roasts is one change', () => {
   const d = digest(
     { both: [['2026-03-01', 12], ['2026-03-05', 10]] },

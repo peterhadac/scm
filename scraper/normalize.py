@@ -599,18 +599,19 @@ CLICKED_SIZES_ID = "scm-clicked-sizes"
 def extract_clicked_sizes(soup, size_buttons):
     """Tiers noted by the browser, which clicked every size on the page (see discovery.product_page_config()).
 
-    Raises when it didn't note each size once: the page then shows the price of one size only,
-    and storing that alone would drop the others.
+    Raises unless it noted each size once with its price: storing only some sizes would drop the others.
+    One price for all of them means the page didn't update.
     """
     buttons = soup.select(size_buttons)
     if len(buttons) < 2:
         return []
     script = soup.find("script", id=CLICKED_SIZES_ID)
     sizes = json.loads(script.string) if script else []
-    if len({size["weight"] for size in sizes}) != len(buttons):
-        raise ValueError(f"{len(buttons)} sizes on the page, but clicking them gave {sizes}")
     tiers = [{"weight_g": parse_weight(size["weight"]), "price": normalize_price(size["price"])} for size in sizes]
-    return [tier for tier in tiers if is_valid_tier(tier["weight_g"], tier["price"])]
+    whole = all(is_valid_tier(tier["weight_g"], tier["price"]) for tier in tiers)
+    if not whole or len({tier["weight_g"] for tier in tiers}) != len(buttons) or len({tier["price"] for tier in tiers}) == 1:
+        raise ValueError(f"{len(buttons)} sizes on the page, but clicking them gave {sizes}")
+    return tiers
 
 
 def normalize_price(raw):

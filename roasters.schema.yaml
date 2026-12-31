@@ -37,11 +37,12 @@ $defs:
         type: object
         minProperties: 1
         additionalProperties: false
+        dependentRequired: {sizes: [price, weight]}
         properties:
           name: {type: string, minLength: 1}
           price: {type: string, minLength: 1}
           weight: {type: string, minLength: 1}
-          # The buttons that choose the size. Needs `scraper: playwright`, `price` and `weight`.
+          # The buttons that choose the size. Needs `scraper: playwright` too.
           sizes: {type: string, minLength: 1}
       roast_type_urls:
         type: object

@@ -915,14 +915,24 @@ def _sizes_page(note):
     return page(f"<p>Krajina: Kolumbia</p>{buttons}{script}")
 
 
-def test_every_clicked_size_is_a_pack_and_one_without_a_price_is_left_out():
-    small, big = {"weight": "Cena za 250 g", "price": "10,00 €"}, {"weight": "Cena za 1 kg", "price": "36,00 €"}
-    assert facts(read(_sizes_page([small, big]), selectors=SIZE_SELECTORS))[0][3] == [(250, 10.0), (1000, 36.0)]
-    assert facts(read(_sizes_page([small, dict(big, price="")]), selectors=SIZE_SELECTORS))[0][3] == [(250, 10.0)]
+SMALL, BIG = {"weight": "Cena za 250 g", "price": "10,00 €"}, {"weight": "Cena za 1 kg", "price": "36,00 €"}
 
 
-@pytest.mark.parametrize("note", [None, [{"weight": "250 g", "price": "10 €"}] * 2])
-def test_sizes_that_were_not_all_clicked_are_an_error(note):
+def test_every_clicked_size_is_a_pack():
+    assert facts(read(_sizes_page([SMALL, BIG]), selectors=SIZE_SELECTORS))[0][3] == [(250, 10.0), (1000, 36.0)]
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        None,
+        [SMALL, SMALL],
+        [SMALL, dict(BIG, price="")],
+        [SMALL, {"weight": "", "price": ""}],  # the shop replaced the whole price block
+        [SMALL, dict(BIG, price=SMALL["price"])],  # the price came too late
+    ],
+)
+def test_sizes_that_were_not_all_read_are_an_error(note):
     # scrape.py then keeps the stored packs and flags the coffee.
     with pytest.raises(ValueError, match="2 sizes"):
         read(_sizes_page(note), selectors=SIZE_SELECTORS)

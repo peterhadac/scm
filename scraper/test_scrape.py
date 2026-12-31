@@ -1103,3 +1103,18 @@ def test_only_a_trial_of_chosen_roasters_shows_what_it_read_and_fails(monkeypatc
 
 def test_the_workflow_asks_to_change_the_real_data():
     assert any("scrape.py --write" in step.get("run", "") for step in WORKFLOW["steps"])
+
+
+@pytest.mark.asyncio
+async def test_a_shop_with_a_sizes_selector_has_them_clicked_on_product_pages_only():
+    clicked = {}
+
+    class Crawler(FakeCrawler):
+        async def arun(self, url, config=None):
+            clicked[url] = bool(config.js_code)
+            return await super().arun(url, config)
+
+    crawler = Crawler({"https://x.sk/": listing_result(["https://x.sk/rwanda/"]), "https://x.sk/rwanda/": coffee_page()})
+    roaster = dict(ROASTER, selectors={"sizes": ".s button", "price": ".p", "weight": ".w"})
+    await scrape.process_roaster(crawler, roaster, [], "2026-12-31")
+    assert clicked == {"https://x.sk/": False, "https://x.sk/rwanda/": True}

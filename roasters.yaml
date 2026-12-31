@@ -68,7 +68,7 @@ roasters:
     espresso: https://bluemondays.sk/collections/moderne-espresso
     filter: https://bluemondays.sk/collections/kavy-na-filter
   slug: blue-mondays-coffee
-  url: https://bluemondayscoffee.com/
+  url: https://bluemondays.sk/
 - metadata:
     city: Bratislava
   name: Caffe4u
@@ -92,7 +92,7 @@ roasters:
   name: Jungle Roastery
   scrape_url: https://www.jungleroastery.sk/kava/
   slug: jungle-roastery
-  url: https://thisisjungle.sk/
+  url: https://www.jungleroastery.sk/
 - metadata:
     city: Bratislava
   name: Sweet Beans Coffee
@@ -764,3 +764,102 @@ roasters:
   scrape_url: https://www.kavomil.sk/znacka/praziaren-nomad/
   slug: nomad
   url: https://nuomad.sk/
+- metadata:
+    city: Bratislava
+  name: Spirit Coffee
+  scrape_url: https://spiritcoffee.sk/c/kava/
+  slug: spirit-coffee
+  url: https://spiritcoffee.sk/
+- metadata:
+    city: Chorvátsky Grob
+  name: Finca Coffee
+  scrape_url: https://www.fincacoffee.sk/eshop
+  slug: finca-coffee
+  url: https://www.fincacoffee.sk/
+- metadata:
+    city: Ivanka pri Dunaji
+  name: Ahoj Caffé
+  scrape_url: https://eshop.ahojcaffe.sk/
+  slug: ahoj-caffe
+  url: https://bratislava.ahojcaffe.sk/
+- metadata:
+    city: Krupina
+  name: Profile Coffee Roastery
+  scrape_url: https://www.profileroastery.sk/produkty
+  slug: profile-coffee-roastery
+  url: https://www.profileroastery.sk/
+- metadata:
+    city: Lučenec
+  name: Barista Coffee Roasters
+  scrape_url: https://www.baristacoffeeroasters.sk/internetovy-obchod/collection-kava.html
+  slug: barista-coffee-roasters
+  url: https://www.baristacoffeeroasters.sk/
+- metadata:
+    city: Modra
+  name: Ebenica Coffee
+  scrape_url: https://ebenica.sk/kava/
+  slug: ebenica-coffee
+  url: https://ebenica.sk/
+- metadata:
+    city: Ostratice
+  name: Imperial Coffee
+  crawl_delay: 2
+  scrape_url: https://www.imperialcoffee.sk/nasa-kava
+  slug: imperial-coffee
+  url: https://www.imperialcoffee.sk/
+- metadata:
+    city: Poprad
+  name: Severan
+  scrape_url: https://severan.eu/shop/
+  slug: severan
+  url: https://severan.eu/
+- metadata:
+    city: Skalica
+  name: Quickborn Roastery
+  scrape_url: https://quickborn.sk/kategoria-produktu/kava/
+  slug: quickborn-roastery
+  url: https://quickborn.sk/
+- metadata:
+    city: Štefanov nad Oravou
+  name: More kávy
+  crawl_delay: 10
+  scrape_url: https://www.morekavy.sk/sk/online-store/?collection=kava1
+  selectors:
+    price: .b-e-d-price .wnd-product-price
+  slug: more-kavy
+  url: https://www.morekavy.sk/
+- metadata:
+    city: Prešov
+  name: Zdravá káva
+  scrape_url: https://www.zdravakava.sk/collections/all-products-jednotlive-kavy
+  slug: zdrava-kava
+  url: https://www.zdravakava.sk/
+- metadata:
+    city: Prievidza
+  name: Miroma
+  crawl_delay: 10
+  # no page lists every coffee, only one page per country
+  scrape_url: https://www.praziarenmiroma.sk/kavove-zmesi/
+  extra_scrape_urls:
+  - https://www.praziarenmiroma.sk/brazilia/
+  - https://www.praziarenmiroma.sk/colombia/
+  - https://www.praziarenmiroma.sk/cuba/
+  - https://www.praziarenmiroma.sk/ethiopia/
+  - https://www.praziarenmiroma.sk/guatemala/
+  - https://www.praziarenmiroma.sk/honduras/
+  - https://www.praziarenmiroma.sk/india/
+  - https://www.praziarenmiroma.sk/mexico/
+  - https://www.praziarenmiroma.sk/nicaragua/
+  - https://www.praziarenmiroma.sk/peru/
+  - https://www.praziarenmiroma.sk/salvador/
+  - https://www.praziarenmiroma.sk/tanzania/
+  - https://www.praziarenmiroma.sk/republica-dominicana/
+  - https://www.praziarenmiroma.sk/specialy/
+  slug: miroma
+  url: https://www.praziarenmiroma.sk/
+- metadata:
+    city: Žilina
+  name: Habesh Coffee
+  scrape_url: https://habesh.sk/kategoria-produktu/zrnkova-kava/
+  slug: habesh-coffee
+  url: https://habesh.sk/

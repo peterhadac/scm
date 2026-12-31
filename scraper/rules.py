@@ -25,6 +25,7 @@ from normalize import (
     extract_shoptet_variations,
     extract_stated_roast_type,
     extract_upgates_variations,
+    extract_webnode_variations,
     extract_woocommerce_origin,
     extract_woocommerce_variations,
     extract_woocommerce_weight,
@@ -297,12 +298,14 @@ def labelled_values(lines, labels):
         match = pattern.match(_fold(line))
         if not match:
             continue
-        if match["value"]:
-            values.append(line[re.search(r"[:–-]", line).end() :].strip())
-            continue
         following = [v.lstrip(" :–-") for v in lines[i + 1 : i + 8] if v.strip(" :–-")]
         # "40 % Indonesia" / "60 % Colombia": a composition runs over several lines.
         shares = list(takewhile(lambda v: re.match(r"\d+ ?%", v), following))
+        if match["value"]:
+            value = line[re.search(r"[:–-]", line).end() :].strip()
+            # The first share can stand beside the label.
+            values.append(", ".join([value, *shares]) if re.match(r"\d\d? ?%", value) else value)
+            continue
         values += [", ".join(shares)] if shares else following[:1]
     return values
 
@@ -419,7 +422,7 @@ def find_tiers(soup, product, selectors=None):
     tiers = extract_woocommerce_variations(form)
     if tiers:
         return tiers
-    for extract in (extract_shoptet_variations, extract_upgates_variations, extract_shopify_variations):
+    for extract in (extract_shoptet_variations, extract_upgates_variations, extract_shopify_variations, extract_webnode_variations):
         tiers = extract(soup)
         if tiers:
             return tiers
@@ -575,6 +578,7 @@ def is_product_page(soup, product, selectors=None):
         or _prestashop_product(soup)
         or soup.select_one(
             "form.cart, form.variations_form, input[name=productId], select.variantsObject, "
+            "[data-wnd_product_data], "
             "body.single-product, [itemtype$='schema.org/Product'], form[action*='/cart/add'] [name=id]"
         )
     )

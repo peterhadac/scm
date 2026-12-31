@@ -254,6 +254,22 @@ when the visual change is intentional.
 in the server HTML: its text is the sign that the table has hydrated. It counts every match, on
 this page or not.
 
+## Statistics
+
+GoatCounter counts events only in a build with `GOATCOUNTER_CODE`. Never send it test events: block `gc.zgo.at`
+and set your own `window.goatcounter = { count: console.log }`.
+
+- **`out:<host><path>`**: a click on a link to another site, from the script in `Layout.astro`. Keep these
+  names, or the numbers can't be compared with older ones.
+- Its referrer says where the click was: `scm <section> <place>`, such as `scm coffees table`. The section is
+  the first part of the path without `/sk`, or `home`. The place is the nearest `data-place`: `header`, `menu`,
+  `search` (a suggestion), `table`, `compare`, `ribbon` or `footer`; elsewhere it is left out. A menu or sheet is
+  drawn outside its parent, so it needs its own `data-place`.
+- **`no-result: <text>`**: a table search that no coffee on the page matches, even without the filters. Sent two
+  seconds after the last key press, once per text and page view. `noResultEvent()` in `lib/track.ts` skips texts
+  that may be personal.
+- Count a new event with `track()` from `lib/track.ts`.
+
 ## Languages
 
 - No framework integration. `lib/lang.ts` reads the language from the `/sk` prefix and rewrites

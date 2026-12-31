@@ -43,6 +43,7 @@ function follow({ href, label }: SearchEntry) {
   const a = document.createElement('a');
   a.href = href;
   a.textContent = label;
+  a.dataset.place = 'search';
   if (isExternal(href)) {
     a.target = '_blank';
     a.rel = 'noopener';

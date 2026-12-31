@@ -256,6 +256,22 @@ test('a search with no matches says what was searched and offers a way back', as
   await expect(visibleRows(page).first()).toBeVisible();
 });
 
+test('a search with no matches is counted once', async ({ page }) => {
+  const events: string[] = [];
+  await page.exposeFunction('counted', (e: { path: string }) => events.push(e.path));
+  await page.addInitScript(() => Object.assign(window, { goatcounter: { count: (e: unknown) => (window as any).counted(e) } }));
+  // Keeps the event away from the real account if the build has GoatCounter on.
+  await page.route('**/gc.zgo.at/**', (route) => route.abort());
+  await gotoTable(page, '/coffees/');
+  const search = page.locator('#filter-search');
+  await search.fill('Zzzz-No-Such-Coffee');
+  await expect.poll(() => events).toEqual(['no-result: zzzz-no-such-coffee']);
+  await search.fill('');
+  await search.fill('zzzz-no-such-coffee');
+  await page.waitForTimeout(2500);
+  expect(events).toHaveLength(1);
+});
+
 test('decaf page lists decaffeinated coffees of any roast type', async ({ page }) => {
   await gotoTable(page, '/coffees/decaf/');
   const rows = await visibleRows(page).count();

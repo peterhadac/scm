@@ -34,6 +34,7 @@ import {
   type UrlView,
 } from '@/lib/coffeeTable';
 import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
+import { noResultEvent, track } from '@/lib/track';
 
 interface Props {
   lang: Lang;
@@ -166,6 +167,19 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     }, 300);
     return () => clearTimeout(timer);
   }, [ready, query, filters, prices]);
+
+  // Counts a text that no coffee here matches, whatever the filters, once the visitor stops typing.
+  const counted = React.useRef(new Set<string>());
+  React.useEffect(() => {
+    const event = noResultEvent(query);
+    if (!event || !rows.length) return;
+    const timer = setTimeout(() => {
+      if (counted.current.has(event) || visibleCoffees(rows, { query, filters: NO_FILTERS, ...NO_LIMITS, sort: { key: 'name', dir: 'asc' } }, lang).length) return;
+      counted.current.add(event);
+      track(event);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [query, rows, lang]);
 
   // Publishes the toolbar's real height as --ct-toolbar-h, so the sticky
   // column headers can tuck exactly under it (its height varies as it wraps).
@@ -414,6 +428,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         <Table
           ref={tableRef}
           id="coffee-table"
+          data-place="table"
           tabIndex={-1}
           aria-rowcount={visible.length + 1}
           containerId="table-wrap"

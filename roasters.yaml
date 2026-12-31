@@ -17,6 +17,7 @@ roasters:
   selectors:
     price: '#price-block .price'
     weight: '#price-block .price-caption'
+    sizes: '.weight-options button'
   slug: kavoholik
   url: https://kavoholik.sk/
 - metadata:

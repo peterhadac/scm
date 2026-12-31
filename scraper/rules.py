@@ -23,6 +23,8 @@ from normalize import (
     Hints,
     _countries_in,
     _name_roast_type,
+    extract_clicked_sizes,
+    extract_offer_table_variations,
     extract_shopify_variations,
     extract_shoptet_variations,
     extract_stated_roast_type,
@@ -527,6 +529,8 @@ def _woocommerce_form(soup, own_ids):
 
 
 def find_tiers(soup, product, selectors=None):
+    if (selectors or {}).get("sizes"):
+        return extract_clicked_sizes(soup, selectors["sizes"])
     form = _woocommerce_form(soup, _woocommerce_ids(soup, _name_node(soup, selectors)))
     tiers = extract_woocommerce_variations(form)
     if tiers:
@@ -535,7 +539,7 @@ def find_tiers(soup, product, selectors=None):
         tiers = extract(soup)
         if tiers:
             return tiers
-    return json_ld_tiers(product)
+    return json_ld_tiers(product) or extract_offer_table_variations(soup)
 
 
 def whole_offers(tiers, text):

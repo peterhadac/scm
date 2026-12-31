@@ -5,6 +5,7 @@ rules.py, and what to keep is decided by scrape.py.
 """
 
 import asyncio
+import json
 import re
 from dataclasses import dataclass
 from typing import NamedTuple
@@ -13,7 +14,7 @@ from urllib.parse import urljoin, urlparse
 from bs4 import BeautifulSoup
 from crawl4ai import CacheMode, CrawlerRunConfig
 
-from normalize import HTML_PARSER, is_coffee, strip_diacritics
+from normalize import CLICKED_SIZES_ID, HTML_PARSER, is_coffee, strip_diacritics
 
 # Says who we are, so a shop can recognise, allow or block us. "Mozilla/5.0
 # (compatible; ...)" is the usual form for crawlers.
@@ -163,6 +164,30 @@ NON_PAGE_EXTENSIONS = (".pdf", ".xml", ".jpg", ".jpeg", ".png", ".webp")
 # prefetch: raw HTML only, no markdown conversion.
 FETCH_CONFIG = CrawlerRunConfig(prefetch=True, cache_mode=CacheMode.BYPASS)
 
+# Clicks every size and notes the weight and price the page then shows, for normalize.extract_clicked_sizes().
+# shortcut: the page must update at once, wait after each click when a shop fetches the price first.
+CLICK_SIZES_JS = """
+const css = %s;
+const text = (selector) => document.querySelector(selector)?.textContent ?? "";
+const sizes = [...document.querySelectorAll(css.sizes)].map((button) => {
+  button.click();
+  return { weight: text(css.weight), price: text(css.price) };
+});
+const note = document.createElement("script");
+note.type = "application/json";
+note.id = "%s";
+note.textContent = JSON.stringify(sizes);
+document.body.append(note);
+"""
+
+
+def product_page_config(roaster):
+    """How to fetch the roaster's product pages: with `selectors.sizes`, every size is clicked."""
+    selectors = roaster.get("selectors") or {}
+    if "sizes" not in selectors:
+        return FETCH_CONFIG
+    return FETCH_CONFIG.clone(js_code=CLICK_SIZES_JS % (json.dumps(selectors), CLICKED_SIZES_ID))
+
 
 def find_next_page_url(html, current_url):
     """Return the absolute URL of the "next" page of a product listing, or None.
@@ -273,7 +298,7 @@ async def _politeness_wait(throttle, delay=None):
     await asyncio.sleep(max(delay, throttle.pace))
 
 
-async def _fetch(crawler, url, throttle):
+async def _fetch(crawler, url, throttle, config=FETCH_CONFIG):
     """Fetch one page, waiting when the shop says "too many requests".
 
     Returns (crawl result or None, error text in lowercase).
@@ -282,7 +307,7 @@ async def _fetch(crawler, url, throttle):
         if throttle and throttle.refused:
             return None, ""
         try:
-            result = await crawler.arun(url, config=FETCH_CONFIG)
+            result = await crawler.arun(url, config=config)
             error = "" if result and result.success else getattr(result, "error_message", "")
         except Exception as exc:
             result, error = None, str(exc)
@@ -297,7 +322,7 @@ async def _fetch(crawler, url, throttle):
         await asyncio.sleep(REFUSAL_WAIT_SECONDS)
 
 
-async def _fetch_product_pages(crawler, urls, throttle):
+async def _fetch_product_pages(crawler, urls, throttle, config=FETCH_CONFIG):
     """Fetch product pages one at a time. Returns {url: result, or None on error}.
 
     Not crawl4ai's arun_many(): it returns results in completion order, which
@@ -307,7 +332,7 @@ async def _fetch_product_pages(crawler, urls, throttle):
     for url in urls:
         if not (throttle and throttle.refused):
             await _politeness_wait(throttle)
-        results[url], _ = await _fetch(crawler, url, throttle)
+        results[url], _ = await _fetch(crawler, url, throttle, config)
     return results
 
 

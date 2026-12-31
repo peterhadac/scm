@@ -1504,3 +1504,23 @@ def test_roast_options_in_the_shops_own_words(variant, expected):
 @pytest.mark.parametrize("label, expected", [("Filter Roast", ("filter", "")), ("prazena na espresso", ("espresso", ""))])
 def test_a_roast_option_leaves_no_other_label(label, expected):
     assert normalize.split_roast_variant(label) == expected
+
+
+def _offer_table(axis, *rows):
+    body = "".join(
+        f'<tr itemprop="offers"><td itemprop="identifier">X</td><td>{size}</td><td>{option}</td>'
+        f'<td><span itemprop="priceCurrency" content="EUR"></span><span itemprop="price" content="{price}"></span></td></tr>'
+        for size, option, price in rows
+    )
+    return _soup(f"<table><tr><th>Kód</th><th>Hmotnosť</th><th>{axis}</th><th>Cena</th></tr>{body}</table>")
+
+
+def test_offer_table_keeps_an_option_only_when_it_changes_the_price_or_is_a_roast():
+    grinds = _offer_table("Mletie", ("250 g", "Zrno", "5.00"), ("250 g", "Na filter", "5.00"), ("1 kg", "Zrno", "18.00"), ("1 kg", "Na filter", "19.00"))
+    assert normalize.extract_offer_table_variations(grinds) == [
+        {"weight_g": 250, "price": 5.0, "variant": ""},
+        {"weight_g": 1000, "price": 18.0, "variant": "Mletie: Zrno"},
+        {"weight_g": 1000, "price": 19.0, "variant": "Mletie: Na filter"},
+    ]
+    roasts = _offer_table("Praženie", ("250 g", "Espresso", "5.00"), ("250 g", "Filter", "5.00"))
+    assert [t["variant"] for t in normalize.extract_offer_table_variations(roasts)] == ["Praženie: Espresso", "Praženie: Filter"]

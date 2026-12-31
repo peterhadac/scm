@@ -77,3 +77,10 @@ def test_repository_json_config_is_valid_and_lighthouse_matches_schema():
     config = json.loads((ROOT / ".lighthouserc.json").read_text(encoding="utf-8"))
     schema = json.loads((ROOT / ".lighthouserc.schema.json").read_text(encoding="utf-8"))
     jsonschema.validate(config, schema, format_checker=jsonschema.FormatChecker())
+
+
+def test_a_sizes_selector_needs_price_and_weight():
+    selectors = read_yaml(ROOT / "roasters.schema.yaml")["$defs"]["roaster"]["properties"]["selectors"]
+    accepts = jsonschema.Draft202012Validator(selectors).is_valid
+    assert accepts({"sizes": "button", "price": ".p", "weight": ".w"})
+    assert not accepts({"sizes": "button", "price": ".p"})

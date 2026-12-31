@@ -36,11 +36,13 @@ def page(status=200, url=URL, html=SHOP):
         (WRONG_HOST, page(url="https://y.sk/"), "moved"),  # Habesh
         (WRONG_HOST, Answer(error="connection"), "dead"),
         (page(url="https://y.sk/"), None, "moved"),
-        (page(403, url="https://y.sk/"), None, "moved"),
+        (page(403, url="https://y.sk/"), None, "unknown"),  # maybe a bot check
+        (page(429, url="https://y.sk/"), None, "unknown"),
         (EXPIRED, EXPIRED, "down"),  # Jager Kaffee: http leads back to https
         (EXPIRED, page(html=PARKING), "dead"),
         (Answer(error="connection"), None, "down"),
         (page(503), None, "down"),
+        (page(302), None, "down"),  # redirects without end
         (page(html="<h1>Prebieha údržba</h1>"), None, "down"),
         (page(html="<h1>Čistenie a údržba</h1>" + "<p>Kávovar</p>" * 300), None, None),  # a shop's category
         (page(403), None, "unknown"),

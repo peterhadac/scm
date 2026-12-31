@@ -90,12 +90,12 @@ def sort_link(url, answer, http_answer=None):
         return "dead", "parking page"
     if answer.status in (404, 410):
         return "dead", f"HTTP {answer.status}"
-    if answer.status >= 500:
+    if answer.status >= 500 or 300 <= answer.status < 400:  # 3xx: redirects without end
         return "down", f"HTTP {answer.status}"
+    if answer.status >= 400:  # before "moved": a shop may send scripts to a bot check on another domain
+        return "unknown", f"HTTP {answer.status}"
     if domain(answer.url) != domain(url):
         return "moved", f"now at `{answer.url.replace('`', '%60')}`"
-    if answer.status >= 400:
-        return "unknown", f"HTTP {answer.status}"
     if MAINTENANCE.search(text):
         return "down", "maintenance page"
     return None

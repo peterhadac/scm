@@ -1,8 +1,8 @@
 # The site (`src/`)
 
-Rules for the Astro site. The data, workflows and test commands are in the root
-[`CLAUDE.md`](../CLAUDE.md), visual rules in [`Design.md`](../Design.md), product rules in
-[`PRODUCT.md`](../PRODUCT.md).
+Rules for the Astro site. The data and test commands are in the root [`CLAUDE.md`](../CLAUDE.md),
+workflows in [`.github/CLAUDE.md`](../.github/CLAUDE.md), visual rules in
+[`Design.md`](../Design.md), product rules in [`PRODUCT.md`](../PRODUCT.md).
 
 ## Binding rules
 

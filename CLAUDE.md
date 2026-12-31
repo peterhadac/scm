@@ -4,13 +4,14 @@ A daily catalogue of the coffees sold by Slovak roasters. A Python scraper reads
 into YAML files, and an Astro site on GitHub Pages shows the result:
 <https://slovakcoffeemap.info/>.
 
-**Read first**, before you plan or change anything there. Claude Code loads the two `CLAUDE.md` files
-by itself only when you open a file in their folder.
+**Read first**, before you plan or change anything there. Claude Code loads the three `CLAUDE.md`
+files by itself only when you open a file in their folder.
 
 | For | Read |
 |---|---|
 | The scraper, the options in `roasters.yaml`, a flagged coffee, a roaster health issue | [`scraper/CLAUDE.md`](./scraper/CLAUDE.md) |
 | Anything on the site | [`src/CLAUDE.md`](./src/CLAUDE.md) |
+| Anything in `.github/`, a failed workflow or deploy, a secret, a rebase | [`.github/CLAUDE.md`](./.github/CLAUDE.md) |
 | How the scrape works, and why a coffee is or isn't published | [`Architecture.md`](./Architecture.md) |
 | Logo, colours, typography, spacing and motion; binding for all UI code | [`Design.md`](./Design.md) |
 | Who the site is for and what it promises | [`PRODUCT.md`](./PRODUCT.md) |
@@ -32,7 +33,7 @@ unit/, e2e/            ← the site's unit and browser tests (Playwright)
 astro.config.mjs       ← canonical site is `https://slovakcoffeemap.info`, hosted at `/`
 skills/                ← the public skill people install to ask an agent about our data
 .agents/skills/, .claude/skills/  ← skills for working on this repo
-.github/workflows/     ← see "Workflows"
+.github/workflows/     ← see `.github/CLAUDE.md`
 ```
 
 ## Data
@@ -94,34 +95,6 @@ pnpm check
   `autorun`, which CI uses, also uploads the report to public storage for a few days. The minimum
   scores are in [`.lighthouserc.json`](./.lighthouserc.json): `error` fails the job, `warn` doesn't.
 
-## Workflows
-
-| File | Runs | Does |
-|---|---|---|
-| `scrape.yml` | Daily at 8:00 UTC, or by hand | Scrapes, commits `data/` to `main`, updates the health and flagged issues |
-| `pages.yml` | Push to `main`, after a successful scrape, or by hand | Builds and deploys the site (Pages source in the repo settings: "GitHub Actions") |
-| `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
-| `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
-| `instagram.yml` | Mondays (prices) and the month's first Tuesday (origins), a PR that changes the posts, or by hand | Draws the Instagram posts, kept for 90 days as artifacts, and schedules the Slovak ones in BulkPublish for 17:00 UTC. A PR only draws; by hand you choose |
-| `autorebase.yml` | Push to `main` | Rebases all open PRs targeting `main` |
-
-- **`main` takes only PRs** whose `site-build`, `scraper-tests` and `e2e` pass and that are up to date
-  with `main` (ruleset "Protect main" in the repo settings). `autorebase.yml` updates open PRs after
-  a merge; if a rebase conflicts, resolve it and update the PR manually. Checks must pass again after
-  a rebase. Lighthouse isn't required, so look at it yourself. Rename one of those jobs and the
-  ruleset has to change too, or no PR can merge.
-- **PR checks after an automated rebase:** `GITHUB_TOKEN` updates do not start PR checks automatically;
-  GitHub may hold those runs for approval. Set the optional `AUTOREBASE_TOKEN` Actions secret to a
-  token with contents and pull-request write permission if rebases should trigger checks without approval.
-- **The daily scrape is the one exception.** It pushes with a deploy key (`SCRAPE_DEPLOY_KEY`) that the
-  ruleset lets through. Never use that key for anything else.
-- **The scrape's own push starts no workflow:** its commit says `[skip ci]`. So `pages.yml` and
-  `e2e.yml` wait for the workflow named "Scrape coffee data" to finish. Rename it in all three files,
-  or new data no longer reaches the site.
-- **Alerts are issues:** "Daily scrape failing" (closed by the next good run; a run GitHub never
-  started isn't reported), "Site deploy failing", "Instagram posts failing" and "E2E tests failing after scrape", next to the
-  scraper's own ("Health and quality checks" in `scraper/CLAUDE.md`).
-
 ## Which roasters belong on the site
 
 Coffee roasted in Slovakia belongs on the site, whoever roasts it. A Slovak brand whose coffee is
@@ -155,20 +128,6 @@ feature becomes a short record in `docs/adr/`.
   closes only the issue right after the keyword, and the others silently stay open.
 - **Open every PR as a draft** (`gh pr create --draft`), and run `gh pr ready` only after a separate
   review found nothing left to fix. GitHub refuses to merge a draft, so nobody merges it by mistake.
+- **`main` takes only PRs** that are up to date with it and pass `site-build`, `scraper-tests` and
+  `e2e`. Lighthouse isn't required, so look at it yourself.
 - **One issue per PR** where practical. When fixing several in parallel worktrees, open one PR for each.
-
-## Secrets and variables
-
-- `SCRAPE_DEPLOY_KEY` (Actions secret): the private half of the deploy key "Daily scrape: push data to
-  main". Without it the scrape can't check out the repo. To replace it, make a new key pair, add the
-  public half as a deploy key with write access, and store the private half here.
-
-- `BULKPUBLISH_API_KEY` (Actions secret): lets `scripts/publish-instagram.ts` schedule Instagram posts at
-  <https://app.bulkpublish.com>. Our Instagram account is connected there.
-
-These repository variables are optional: `pages.yml` passes them to the build, and without them (local
-builds, forks) the feature is left out.
-
-- `GOATCOUNTER_CODE`: visitor statistics, including clicks on links to roasters. They are what we show
-  roasters about the traffic we send them.
-- `GISCUS_REPO_ID`, `GISCUS_CATEGORY_ID`, `GISCUS_CATEGORY`: comments on the "This week" page.

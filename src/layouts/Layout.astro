@@ -128,9 +128,31 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
       <script
         is:inline
         data-goatcounter={`https://${goatcounterCode}.goatcounter.com/count`}
+        data-goatcounter-settings='{"no_onload": true}'
         async
-        src="//gc.zgo.at/count.js"
       ></script>
+    )}
+    {goatcounterCode && (
+      <script>
+        import { cleanHit } from '../lib/track';
+
+        // Loads GoatCounter from here, so that nothing can be counted before its data is cleaned.
+        const script = document.querySelector<HTMLScriptElement>('script[data-goatcounter]')!;
+        script.onload = () => {
+          const goatcounter = window.goatcounter!;
+          const getData = goatcounter.get_data!;
+          goatcounter.get_data = (event) => cleanHit(getData(event), location.origin);
+          // As its own page view does, a page opened in the background counts once it is seen.
+          const countPage = () => {
+            if (document.visibilityState !== 'visible') return;
+            document.removeEventListener('visibilitychange', countPage);
+            goatcounter.count!();
+          };
+          document.addEventListener('visibilitychange', countPage);
+          countPage();
+        };
+        script.src = 'https://gc.zgo.at/count.js';
+      </script>
     )}
     {goatcounterCode && (
       <script is:inline define:vars={{ SECTION: path.split('/')[1] || 'home' }}>

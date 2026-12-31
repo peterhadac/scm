@@ -1,7 +1,22 @@
 declare global {
   interface Window {
-    goatcounter?: { count?: (event: { path: string; event: true }) => void };
+    goatcounter?: { count?: (event?: { path: string; event: true }) => void; get_data?: (event?: object) => Hit };
   }
+}
+
+// What GoatCounter's script is about to send: path, referrer, the page's query, and more.
+type Hit = { p: string; r: string; q: string };
+
+// The hit without what a visitor typed or filtered by, which our addresses hold. Campaign parameters and other sites' referrers stay.
+export function cleanHit<T extends Hit>(hit: T, origin: string): T {
+  const query = new URLSearchParams([...new URLSearchParams(hit.q)].filter(([key]) => /^(utm_.+|ref)$/.test(key)));
+  return {
+    ...hit,
+    // An event's name may hold a question mark. A page's path has a query only on the 404 page, which has no canonical link.
+    p: hit.p.startsWith('/') ? hit.p.split('?')[0] : hit.p,
+    r: hit.r.startsWith(`${origin}/`) ? hit.r.split('?')[0] : hit.r,
+    q: query.size ? `?${query}` : '',
+  };
 }
 
 // Counts an event in GoatCounter. Does nothing where its script is missing, as in local builds.

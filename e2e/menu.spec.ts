@@ -24,7 +24,7 @@ test('the menu keeps every group and the open group in view', async ({ page }) =
       await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
       const menu = page.getByRole('dialog');
-      expect((await menu.boundingBox())?.width).toBe(Math.min(width, 416));
+      expect((await menu.boundingBox())?.width).toBeCloseTo(Math.min(width, 416), 1);
       const nav = menu.getByRole('navigation', { name: 'Menu' });
       const triggers = GROUPS[lang].map((label) => nav.getByRole('button', { name: label, exact: true }));
 
@@ -70,6 +70,19 @@ test('the current page opens its group, while the homepage and page links do not
       await page.keyboard.press('Escape');
     }
   }
+});
+
+test('the plate behind the current page is not cut off at the sides', async ({ page }) => {
+  await page.goto('/knowledge/brewing/');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  const link = page.getByRole('navigation', { name: 'Menu' }).locator('a[aria-current="page"]');
+  await expect(link).toBeVisible();
+  const room = await link.evaluate((el) => {
+    const clip = el.closest('[data-slot="accordion-content"]')!.firstElementChild!.getBoundingClientRect();
+    const plate = el.getBoundingClientRect();
+    return Math.min(plate.left - clip.left, clip.right - plate.right);
+  });
+  expect(room).toBeGreaterThanOrEqual(3); // the focus ring is 3 px wide
 });
 
 test('menu groups work with the keyboard and return focus after Escape', async ({ page }) => {

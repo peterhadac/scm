@@ -303,8 +303,9 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                           <AccordionTrigger className="h-11 py-0 font-display text-2xl leading-none font-bold hover:no-underline">
                             {entry.label}
                           </AccordionTrigger>
-                          <AccordionContent>
-                            <ul className="-mx-3 mt-2 mb-0 list-none px-3">
+                          {/* Folding clips what sticks out: this is room for the links' plates and focus rings. */}
+                          <AccordionContent className="px-3" style={{ marginInline: '-0.75rem' }}>
+                            <ul className="mt-2 mb-0 list-none p-0">
                               {entry.items.map((item) => (
                                 <li key={item.href}>
                                   <a

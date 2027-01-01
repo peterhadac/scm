@@ -22,12 +22,12 @@ import { PriceRuler } from './PriceRuler';
 import {
   NO_FILTERS,
   asksForAll,
+  countMatchingCoffees,
   daysSince,
   groupByCoffee,
   isDataStale,
   isRowStale,
-  priceBins,
-  rulerEnd,
+  matchingPacks,
   rulerPrices,
   searchFromView,
   sizeOptions,
@@ -117,15 +117,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const [filters, setFilters] = React.useState(NO_FILTERS);
   // This page's packs of the chosen sizes; none while no size is chosen.
   const sizedPacks = React.useMemo(() => rows.filter((r) => filters.size.includes(r.size)), [rows, filters.size]);
-  const rulerData = React.useMemo(() => {
-    if (sizedPacks.length === 0) {
-      return { prices: JSON.parse(ruler.prices) as number[], others: JSON.parse(ruler.others) as number[], max: ruler.max };
-    }
-    const prices = rulerPrices(sizedPacks, roastLocked);
-    const max = Math.max(ruler.max, rulerEnd(prices));
-    // No bars of the whole catalogue: those are for packs of any size.
-    return { prices, others: priceBins([], max), max };
-  }, [ruler, sizedPacks, roastLocked]);
+  const deferredFilters = React.useDeferredValue(filters);
   // Coffees ticked for comparison, in the order they were ticked.
   const [compared, setCompared] = React.useState<string[]>([]);
   const toggleCompared = React.useCallback(
@@ -151,6 +143,36 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const [prices, setPrices] = React.useState<PriceLimits>(NO_LIMITS);
   const deferredPrices = React.useDeferredValue(prices);
   const priced = prices.floor !== null || prices.limit !== null;
+  const rulerData = React.useMemo(() => {
+    const matching = matchingPacks(rows, { query: deferredQuery, filters: deferredFilters });
+    return {
+      prices: rulerPrices(matching, roastLocked),
+      others: JSON.parse(ruler.others) as number[],
+      max: ruler.max,
+    };
+  }, [rows, ruler, deferredQuery, deferredFilters, roastLocked]);
+  const rulerCount = React.useMemo(
+    () => countMatchingCoffees(rows, {
+      query: deferredQuery,
+      filters: deferredFilters,
+      floor: null,
+      limit: null,
+      all: true,
+      sort,
+    }, lang),
+    [rows, deferredQuery, deferredFilters, sort, lang],
+  );
+  const rulerWithin = React.useMemo(
+    () => countMatchingCoffees(rows, {
+      query: deferredQuery,
+      filters: deferredFilters,
+      floor: deferredPrices.floor,
+      limit: deferredPrices.limit,
+      all: true,
+      sort,
+    }, lang),
+    [rows, deferredQuery, deferredFilters, deferredPrices, sort, lang],
+  );
   // Like lastFilters: the removed chip keeps its prices while it leaves.
   const [lastPrices, setLastPrices] = React.useState<PriceLimits>({ floor: null, limit: 0 });
   const [hiddenColumns, setHiddenColumns] = React.useState(NONE_HIDDEN);
@@ -257,7 +279,10 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     () => visibleCoffees(rows, { query: deferredQuery, filters, ...deferredPrices, all: all || fitsOnePage, sort }, lang),
     [rows, deferredQuery, deferredPrices, filters, all, fitsOnePage, sort, lang],
   );
-  const matching = visible.reduce((n, c) => n + 1 + c.more, 0);
+  const matching = React.useMemo(
+    () => countMatchingCoffees(rows, { query: deferredQuery, filters, ...deferredPrices, all: true, sort }, lang),
+    [rows, deferredQuery, deferredPrices, filters, sort, lang],
+  );
 
   // The page starts at this coffee; a new list (sort, filter) starts over.
   const [pageSize, setPageSize] = React.useState(PAGE_SIZES[0]);
@@ -416,7 +441,16 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const sortColumnLabel = columns.find((c) => c.key === sort.key)?.label ?? '';
 
   // Drawn once, for its ids: on desktop beside the title, on phones in the Filters sheet.
-  const priceRuler = <PriceRuler lang={lang} {...rulerData} {...prices} onChange={dragPrices} />;
+  const priceRuler = (
+    <PriceRuler
+      lang={lang}
+      {...rulerData}
+      {...prices}
+      count={rulerCount}
+      within={rulerWithin}
+      onChange={dragPrices}
+    />
+  );
 
   return (
     <div ref={wrapRef} className="flex scroll-mt-[calc(var(--site-header-h,5rem)+0.5rem)] flex-col gap-3">

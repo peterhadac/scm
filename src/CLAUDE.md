@@ -198,6 +198,10 @@ tested by `pnpm test:unit`.
 - Every coffee shows at once, without that line, when a roaster is chosen or a text is typed (`asksForAll()`), and
   on pages with 15 coffees or fewer. `#result-count` and the price ruler count every match in both views; the
   page range below the table counts the rows.
+  The ruler count excludes the price while drawing the dark bars and uses text, pack, roaster, origin,
+  process and roast only. With a price range chosen, the ruler line, `#result-count` and the phone sheet
+  button count the same product URLs and apply the same cheapest-pack price rule. The grey bars stay the
+  whole catalogue and the scale never changes with filters. `countMatchingCoffees()` is the shared URL count.
 - One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and
   the price limit all use that pack. "N packs" opens every pack that matches the filters. With a pack size
   chosen, the row, its options and the comparison use only packs of that size.

@@ -584,6 +584,32 @@ test('phones keep the text field and the price ruler in the Filters sheet', asyn
   await expect(page.locator('#filters-toggle')).toBeFocused();
 });
 
+test('ruler, result count and phone sheet count the same coffees in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of [
+    '/coffees/?origin=Ethiopia&process=natural&min=5&max=8&show=all',
+    '/sk/coffees/?origin=Ethiopia&process=natural&min=5&max=8&show=all',
+    '/coffees/?min=5&max=8&show=all',
+    '/sk/coffees/?min=5&max=8&show=all',
+    '/coffees/?q=ethiopia&show=all',
+    '/sk/coffees/?q=ethiopia&show=all',
+  ]) {
+    await gotoTable(page, path);
+    await openFilters(page);
+    const count = await matching(page);
+    await expect(page.getByRole('button', { name: new RegExp(`\\b${count}\\b`) })).toBeVisible();
+    await expect(page.locator('#result-count')).toContainText(String(count));
+
+    if (path.includes('min=')) {
+      const line = await page.locator('[data-price-ruler]').evaluate((ruler) => ruler.previousElementSibling?.textContent ?? '');
+      const match = line.match(/:\s*(\d+)\s+(?:of|z)\s+\d+/);
+      expect(match, path).not.toBeNull();
+      expect(Number(match![1]), path).toBe(count);
+    }
+    await page.keyboard.press('Escape');
+  }
+});
+
 test('a tablet turned round with the Filters sheet open gets one working desktop toolbar', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await gotoTable(page, '/coffees/?origin=Colombia');

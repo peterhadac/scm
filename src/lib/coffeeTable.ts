@@ -350,3 +350,29 @@ export function visibleCoffees(
     return diff * factor;
   });
 }
+
+// Packs that match text and every filter, before the price limits are applied.
+export function matchingPacks(
+  rows: TableRowData[],
+  { query, filters }: Pick<UrlView, 'query' | 'filters'>,
+): TableRowData[] {
+  const words = fold(query.trim()).split(/\s+/);
+  return rows.filter(
+    (r) =>
+      hasWords(words, r.searchText, r.brewing) &&
+      allows(filters.size, r.size) &&
+      allows(filters.roaster, r.roaster) &&
+      allows(filters.origin, r.origin) &&
+      allows(filters.process, r.process) &&
+      allows(filters.roast, r.roast),
+  );
+}
+
+// One URL-count for the table, result line and phone sheet.
+export function countMatchingCoffees(
+  rows: TableRowData[],
+  view: UrlView & { sort: { key: SortKey; dir: 'asc' | 'desc' } },
+  lang: Lang,
+): number {
+  return visibleCoffees(rows, { ...view, all: true }, lang).length;
+}

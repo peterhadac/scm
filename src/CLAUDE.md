@@ -105,6 +105,9 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   existing `Layout.astro` handler counts its outbound click by host and path, without the query.
   ChatGPT uses the four short daily lists (one cheapest fitting coffee per roaster); the skill
   command reads the full catalogue. Tests inspect the ChatGPT URL but never open ChatGPT.
+- **Shop text for AI assistants:** clean it through `cleanAiText()` before writing it to an AI
+  output. Remove control and invisible characters, normalize whitespace, replace `|` with `/`,
+  and limit coffee names to 120 characters. Leave pre-orders out of lists that promise coffee in stock.
 - **Home:** `HomeCarousel.astro` (a scroller that snaps, plus a small script; five slides, and the week's
   only when a price moved; the pictures in `public/carousel/` are drawn by `pnpm carousel` from the three.js
   scenes in `scripts/carousel.html`), `RoasterWall.astro`, the price signs, `HomeGuides.astro`, `HomeFaq.tsx`.

@@ -59,19 +59,42 @@ test('the roaster map opens with every town in view on a phone', async ({ page }
   }
 });
 
-test('the floating donate button never covers the page', async ({ page }) => {
-  // A stand-in for the third-party widget that records whether it is drawn.
-  await page.route(/ko-fi\.com\/cdn/, (route) =>
-    route.fulfill({ contentType: 'text/javascript', body: 'window.drawn=0;window.kofiWidgetOverlay={draw(){window.drawn++}}' }),
-  );
-  for (const [width, drawn] of [[390, 0], [1440, 0], [1600, 1]]) {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto('/coffees/', { waitUntil: 'load' });
-    // The script itself only loads where the button is drawn.
-    await expect
-      .poll(() => page.evaluate(() => (window as unknown as { drawn?: number }).drawn ?? 0), { message: `${width}px` })
-      .toBe(drawn);
-    await expect(page.locator('footer a[href*="ko-fi.com"]')).toBeVisible();
+test('the Ko-fi link in the corner covers neither the table, the tip ribbon nor an open sheet', async ({ page }) => {
+  for (const path of ['/coffees/', '/sk/coffees/']) {
+    await page.setViewportSize({ width: 1535, height: 844 });
+    await page.goto(path);
+    await expect(page.locator('#result-count')).not.toHaveText('');
+    const link = page.locator('[data-place="corner"]');
+    await expect(link).toBeHidden();
+
+    await page.setViewportSize({ width: 1536, height: 844 });
+    await expect(link).toBeVisible();
+    const box = (await link.boundingBox())!;
+    expect(box.x + box.width, path).toBeLessThan((await page.locator('#table-wrap').boundingBox())!.x);
+    const onTop = () => link.evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+    expect(await onTop(), path).toBe(true);
+
+    await page.locator('[data-place="ribbon"]').evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom - innerHeight));
+    expect(await onTop(), path).toBe(false);
+
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('header').getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    expect(await onTop(), path).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+
+    const ticks = page.locator('#coffee-table').getByRole('checkbox');
+    await ticks.nth(0).click();
+    await ticks.nth(1).click();
+    const compare = page.getByRole('button', { name: /^(Compare|Porovnať)$/ });
+    expect(box.x + box.width, path).toBeLessThan((await compare.locator('..').boundingBox())!.x);
+    await compare.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    expect(await onTop(), path).toBe(false);
   }
 });
 
@@ -541,22 +564,25 @@ test('all pages reflow at 320px with 200% text', async ({ page }) => {
   }
 });
 
-test('phones never contact Ko-fi, and a blocked Ko-fi breaks nothing', async ({ page }) => {
-  const kofi: string[] = [];
-  const errors: Error[] = [];
-  page.on('pageerror', (error) => errors.push(error));
-  await page.route('https://storage.ko-fi.com/**', (route) => {
-    kofi.push(route.request().url());
-    return route.abort();
+for (const width of [390, 1600]) {
+  test(`no page asks another site for anything, at ${width} px`, async ({ page, baseURL }) => {
+    // Every page, and some draw in 3D, which CI does in software.
+    test.setTimeout(180_000);
+    const asked = new Set<string>();
+    // Nothing is let through, so the test contacts nobody either.
+    await page.route((url) => url.origin !== baseURL && url.protocol.startsWith('http'), (route) => {
+      const { hostname } = new URL(route.request().url());
+      const path = new URL(page.url()).pathname;
+      const allowed = hostname === 'gc.zgo.at' || hostname.endsWith('.goatcounter.com') || (path.endsWith('/map/') && hostname === 'tiles.openfreemap.org');
+      if (!allowed) asked.add(`${path}: ${hostname}`);
+      return route.abort();
+    });
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of builtPageRoutes()) await page.goto(path, { waitUntil: 'load' });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    expect([...asked]).toEqual([]);
   });
-  await page.setViewportSize({ width: 375, height: 760 });
-  await page.goto('/', { waitUntil: 'load' });
-  expect(kofi).toEqual([]);
-  await page.setViewportSize({ width: 1600, height: 900 });
-  await page.reload({ waitUntil: 'load' });
-  await expect.poll(() => kofi.length).toBe(1);
-  expect(errors).toEqual([]);
-});
+}
 
 test.describe('with touch', () => {
   test.use({ viewport: { width: 375, height: 760 }, hasTouch: true, isMobile: true });

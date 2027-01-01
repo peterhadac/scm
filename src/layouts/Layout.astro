@@ -9,6 +9,7 @@ import CategoryTabs from '../components/CategoryTabs.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Seo from '../components/Seo.astro';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { SupportLink } from '../components/SupportLink';
 import { catalogueSummary } from '../lib/coffees';
 import { NAV, breadcrumbs, isNavGroup } from '../lib/nav';
 import { langFromPath, localePath } from '../lib/lang';
@@ -38,6 +39,7 @@ const T = {
     bug: 'Report a bug',
     support: 'Support',
     supportUs: 'Support us on Ko-fi',
+    donate: 'Donate',
     opensNewTab: '(opens in a new tab)',
     theme: 'Theme',
     language: 'Language',
@@ -53,6 +55,7 @@ const T = {
     bug: 'Nahlásiť chybu',
     support: 'Podpora',
     supportUs: 'Podporte nás na Ko-fi',
+    donate: 'Podporiť',
     opensNewTab: '(otvorí sa v novej karte)',
     theme: 'Téma',
     language: 'Jazyk',
@@ -256,39 +259,10 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     </main>
     <SiteFooter lang={lang} otherLang={{ lang: otherLang, label: T.switchTo, href: otherLangHref }} lastUpdated={summary.lastUpdated} entries={entries} bug={{ label: T.bug, href: bugHref }} />
 
-    <script is:inline>
-      window.addEventListener('load', function () {
-        // Only where the page margin is wide enough to hold it: anywhere
-        // narrower it covers the table. The footer has the same link.
-        // Loaded here, so narrower screens never contact Ko-fi.
-        if (!window.matchMedia('(min-width: 96rem)').matches) return;
-        var script = document.createElement('script');
-        script.src = 'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js';
-        script.onload = drawKofi;
-        document.body.append(script);
-      });
-      function drawKofi() {
-        kofiWidgetOverlay.draw('slovakcoffeemap', {
-          type: 'floating-chat',
-          'floating-chat.donateButton.text': document.documentElement.lang === 'sk' ? 'Podporiť' : 'Donate',
-          'floating-chat.donateButton.background-color': '#10291f',
-          'floating-chat.donateButton.text-color': '#ffcd1c',
-        });
-        var titleKofiFrames = function () {
-          var frames = document.querySelectorAll(
-            '[id*="kofi"] iframe:not([title]), iframe[id*="kofi"]:not([title])'
-          );
-          frames.forEach(function (f) { f.title = 'Ko-fi donations widget'; });
-          return frames.length > 0;
-        };
-        if (!titleKofiFrames()) {
-          var observer = new MutationObserver(function () {
-            if (titleKofiFrames()) observer.disconnect();
-          });
-          observer.observe(document.body, { childList: true, subtree: true });
-        }
-      }
-    </script>
+    {/* Only where the page margin is wide enough to hold it: anywhere narrower it covers the table. */}
+    <SupportLink className="fixed bottom-4 left-4 hidden 2xl:inline-flex" href={supportHref} data-place="corner" aria-label={`${T.donate} (Ko-fi) ${T.opensNewTab}`}>
+      {T.donate}
+    </SupportLink>
 
     <script is:inline>
       // iOS Safari only applies :active (the button press) once a touch

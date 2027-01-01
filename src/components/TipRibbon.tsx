@@ -36,8 +36,8 @@ export function TipRibbon({ text, link, newTab, className }: Props) {
       target="_blank"
       rel="noopener"
       data-place="ribbon"
-      // Tall enough for a 3 degree tilt across the whole screen.
-      className={cn('full-bleed block h-[calc(5.5vw+3.5rem)] overflow-hidden outline-offset-[-4px]', className)}
+      // Tall enough for a 3 degree tilt across the whole screen, and above the Ko-fi link in the corner.
+      className={cn('full-bleed z-[1] block h-[calc(5.5vw+3.5rem)] overflow-hidden outline-offset-[-4px]', className)}
     >
       <span className="sr-only">
         {text} {link} {newTab}

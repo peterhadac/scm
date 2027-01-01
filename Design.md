@@ -82,6 +82,7 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
   homepage's row of guides. Never in or above a coffee table, and never one with a roaster's name or bag, because we favour
   nobody. No text over them, no tint; corners 8 px. The author is credited under the guide's photo.
 - Roasters' logos are the originals, never recoloured, and always stand on white, in both themes. When a roaster's usual logo is white, use the dark one from its own site. One exception, by the owner's choice: Grand Roastery publishes only a white logo, so it is shown in black. Only on the homepage, and only roasters we track.
+- The homepage roaster wall is one white strip, 162 px high, with a thin line above and below. Its cards are 224 px wide with no gap and a `#cdd9cb` divider between them in both themes. Each logo is up to 152 × 84 px and centred above a 15 px medium Spruce name. Hover underlines the name; focus draws the ring inside the card on the white ground.
 - Price history is drawn only where coffees are compared (`Sparkline`), never in the main table: it was removed there as noise.
 - Prefer rules between rows to boxes around them. The coffee table is the exception.
 

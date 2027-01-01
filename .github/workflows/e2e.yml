@@ -134,10 +134,9 @@ jobs:
           test "$RECIPES_RESULT" = success
           test "$REFLOW_RESULT" = success
 
-  # Issue #63: Lighthouse budget on the built table page. Accessibility is
-  # a hard gate (0.95); performance/SEO are warnings — Lighthouse perf
-  # scores fluctuate several points between runs on shared CI runners, and
-  # a flaky red X teaches people to ignore the check.
+  # Lighthouse on the built table page. Accessibility and the page's weight
+  # fail the job, SEO only warns. The performance score isn't checked, because
+  # it changes with the speed of the machine.
   lighthouse:
     needs: build
     if: github.event_name != 'workflow_run'

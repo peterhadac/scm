@@ -98,7 +98,9 @@ pnpm check
   After changing how the table filters, sorts or translates, also run `pnpm test:e2e`.
 - **Lighthouse:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and `npx @lhci/cli@0.15.x assert`.
   `autorun`, which CI uses, also uploads the report to public storage for a few days. The minimum
-  scores are in [`.lighthouserc.json`](./.lighthouserc.json): `error` fails the job, `warn` doesn't.
+  scores and the largest sizes, in bytes, are in [`.lighthouserc.json`](./.lighthouserc.json): `error`
+  fails the job, `warn` doesn't. A PR that makes the page heavier on purpose raises the limit and says
+  why. Locally, Lighthouse measures whatever answers on port 4321, so no other dev server may run there.
 
 ## Which roasters belong on the site
 

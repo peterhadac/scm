@@ -156,7 +156,8 @@ test('the roaster wall is one white band in both themes', async ({ page }) => {
   await expect(track).toHaveCSS('border-top-width', '1px');
   await expect(track).toHaveCSS('border-bottom-width', '1px');
   await expect(track.locator('li').first()).toHaveCSS('width', '224px');
-  await expect(track.locator('li').first()).toHaveCSS('height', '162px');
+  await expect(track.locator('li').first()).toHaveCSS('height', '160px');
+  expect(await track.evaluate((ul) => ul.scrollHeight - ul.clientHeight)).toBe(0); // the band only scrolls sideways
   await expect(goriffee.locator('img')).toHaveCSS('width', '152px');
   await expect(goriffee.locator('img')).toHaveCSS('height', '84px');
   await expect(goriffee.locator('span').last()).toHaveCSS('color', 'rgb(16, 41, 31)');

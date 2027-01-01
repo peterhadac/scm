@@ -38,15 +38,15 @@ const T = {
 <section class="mt-12" aria-labelledby="roasters-heading">
   <h2 id="roasters-heading" class="m-0">{T.heading}</h2>
   <p class="mt-2 mb-6 text-muted-foreground">{T.note}</p>
-  <ul data-drift class="relative m-0 flex h-[162px] list-none gap-0 overflow-x-auto border-y border-[#cdd9cb] bg-white p-0 [scrollbar-width:none]">
+  <ul data-drift class="relative m-0 flex h-[162px] list-none gap-0 overflow-x-auto border-y border-band-muted bg-white p-0 [scrollbar-width:none]">
     {
       featuredRoasters().map(({ name, logo, invert }) => (
-        <li class="h-[162px] w-[224px] shrink-0 border-r border-[#cdd9cb] last:border-r-0">
+        <li class="h-full w-[224px] shrink-0 border-r border-band-muted last:border-r-0">
           <a
             href={roasterCoffeesHref(name, lang)}
-            class="t-hover group flex h-full w-full flex-col bg-white no-underline outline-none [--ring:#1f5fae] focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
+            class="t-hover group flex h-full w-full flex-col bg-white no-underline outline-none [--ring:var(--color-trail-blue)] focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
           >
-            <span class="flex h-[128px] items-center justify-center bg-white pt-4 pb-2">
+            <span class="flex h-[128px] items-center justify-center pt-4 pb-2">
               <img src={`${base}/logos/${logo}.webp`} alt="" width="152" height="84" loading="lazy" class={cn('h-[84px] w-[152px] max-w-full object-contain', invert && 'invert')} />
             </span>
             <span class="block h-[34px] px-2 text-center text-[15px] leading-[34px] font-medium text-spruce group-hover:underline">{name}</span>

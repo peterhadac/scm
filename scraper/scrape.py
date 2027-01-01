@@ -255,14 +255,6 @@ def http_crawler(roaster=None):
     return AsyncWebCrawler(crawler_strategy=AsyncHTTPCrawlerStrategy(browser_config=HTTPCrawlerConfig(headers=headers)))
 
 
-def crossed_out_prices(products):
-    """URLs at the two shops whose crossed-out price was stored instead of the sale price, until the fixed rules (#628) read them.
-
-    shortcut: counts any price change on the first day too; drop this once no stored coffee is that old.
-    """
-    return {e["url"] for slug in ("incuple", "fabbrica-cafe") for e in products.get(slug, []) if e["last_seen"] < "2027-01-02"}
-
-
 async def run(
     only=None,
     roasters_path=ROASTERS_PATH,
@@ -286,7 +278,6 @@ async def run(
     read_by_ai = {e["url"] for e in stored if "page_hash" in e}
     # On sale before, but not published because a fact was missing: a first price now isn't news.
     was_hidden = {e["url"] for e in stored if e.get("status") in ("incomplete", "unclear")}
-    misread_sales = crossed_out_prices(products)
     long_unread_since = (date.fromisoformat(today) - timedelta(days=UNREAD_ROASTER_DAYS)).isoformat()
     long_unread = {slug for slug, entries in products.items() if entries and max(e["last_seen"] for e in entries) < long_unread_since}
     known_coffees = {e["url"] for e in stored if e.get("status") != "not_a_product"}
@@ -422,7 +413,7 @@ async def run(
     # run (--only) simply contributes no new observations, since its prices
     # match what the history already recorded.
     first_seen_after_gap = {e["url"] for slug in long_unread for e in products[slug]} - known_coffees
-    not_news = read_by_ai | was_hidden | first_seen_after_gap | misread_sales
+    not_news = read_by_ai | was_hidden | first_seen_after_gap
     history_rows = build_price_history_rows(products, today, load_last_known_prices(history_path), not_news)
     append_price_history(history_rows, history_path)
     if history_rows:

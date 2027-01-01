@@ -74,9 +74,8 @@ def play(version, data, pages_dir, out):
     today = date.today().isoformat()
     products = storage.load_products(data / "products.yaml")
     stored = [e for entries in products.values() for e in entries]
-    # The same reasons as in scrape.run() why a first price isn't news. Older versions don't have the last one.
+    # The same two reasons as in scrape.run() why a first price isn't news.
     not_news = {e["url"] for e in stored if "page_hash" in e or e.get("status") in ("incomplete", "unclear")}
-    not_news |= getattr(scrape, "crossed_out_prices", lambda _: set())(products)
     roasters = [r for r in storage.load_roasters() if r["slug"] in products]
     with ProcessPoolExecutor(WORKERS) as pool:
         jobs = [

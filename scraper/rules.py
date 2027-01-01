@@ -24,6 +24,7 @@ from normalize import (
     _countries_in,
     _name_roast_type,
     _without_weight,
+    buyable_sizes,
     extract_clicked_sizes,
     extract_offer_table_variations,
     extract_printed_sizes,
@@ -661,7 +662,7 @@ def whole_offers(tiers, text):
         bags = int(option[1]) + 1 if option else 0
         if not option or not re.search(rf"(?<!\d){bags} ?[x×] ?(?:{size}(?![\d.,])|{size / 1000:g} ?kg)", text):
             return []
-        offers.append({"weight_g": size * bags, "price": tier["price"]})
+        offers.append({**{k: v for k, v in tier.items() if k != "variant"}, "weight_g": size * bags})
     return offers
 
 
@@ -923,6 +924,8 @@ def read_page(html, url, today, listed_under=None, selectors=None):
         "is_decaffeinated": True if DECAF_RE.search(_fold(name)) else None,
         "stock_status": find_stock(soup, product, tiers, selectors),
     }
+    # After find_stock(), which counts every option.
+    tiers = buyable_sizes(tiers)
     own_category = find_category_roast(soup)
     listed_roast = listed_under.roast_type if listed_under else None
     text = _fold(own.get_text(" "))

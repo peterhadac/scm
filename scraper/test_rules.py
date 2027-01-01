@@ -408,6 +408,72 @@ def test_reads_stock_from_a_real_page(fixture, expected):
     assert reading.entries and {e["stock_status"] for e in reading.entries} == {expected}
 
 
+# --- sold-out sizes ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "fixture, packs",
+    [
+        # 9 Grams Coffee: the 1 kg bag can't be ordered.
+        ("stock_shoptet_one_size_left", [(250, 9.0)]),
+        ("stock_shoptet_sold_out", [(1000, 59.0), (250, 16.9)]),
+        # Spojka Roastery: the 200 g bag is sold out.
+        ("stock_shopify_one_size_left", [(500, 46.0), (1000, 90.0)]),
+    ],
+)
+def test_a_sold_out_size_is_left_out_while_another_can_be_bought(fixture, packs):
+    for entry in read((FIXTURES / f"{fixture}.html").read_text()).entries:
+        assert [(t["weight_g"], t["price"]) for t in entry["packaging"]] == packs
+
+
+def test_a_shopify_size_stays_when_another_ones_stock_is_unstated():
+    # Blue Mondays prints only the selected size's stock, and there the other one was sold out too.
+    variants = '[{"id":1,"price":1500,"public_title":"250g"},{"id":2,"price":4400,"public_title":"1kg"}]'
+    soup = shopify(variants)
+    soup.append(BeautifulSoup('<script>[{"id":1,"title":"250g","available":false}]</script>', "html.parser"))
+    assert [t["weight_g"] for t in normalize.buyable_sizes(normalize.extract_shopify_variations(soup))] == [250, 1000]
+
+
+def test_a_shoptet_placeholder_is_not_a_sold_out_size():
+    # Doraz: "Zvoľte variant" carries the code of the first size.
+    html = (FIXTURES / "stock_shoptet_one_size_left.html").read_text()
+    sold_out = re.search(r'<input data-codeid="(\d+)" data-disable-button="1"[^>]*>', html)
+    html = html.replace(sold_out[0], f'<option data-codeid="{sold_out[1]}" data-disable-button="1" value="">Zvoľte variant</option>')
+    assert {t["weight_g"] for t in read(html).entries[0]["packaging"]} == {250, 1000}
+
+
+@pytest.mark.parametrize(
+    "in_stock, sizes, stock",
+    [
+        ((True, True, False, False), [250], "in-stock"),
+        ((False, False, False, False), [250, 1000], "out-of-stock"),
+        # Only the ground kilo is sold out.
+        ((True, True, True, False), [250, 1000], "in-stock"),
+        # Not stated.
+        ((True, True, None, False), [250, 1000], "in-stock"),
+    ],
+)
+def test_a_size_is_sold_out_only_when_every_grind_is(in_stock, sizes, stock):
+    options = [(size, grind) for size in ("250-g", "1000-g") for grind in ("zrnkova", "mleta")]
+    variations = json.dumps([
+        {"attributes": {"attribute_hmotnost": size, "attribute_mletie": grind}, "display_price": int(size[:-2]) / 20, "is_in_stock": stocked}
+        for (size, grind), stocked in zip(options, in_stock, strict=True)
+    ])
+    form = f"<form class='variations_form' data-product_id='1' data-product_variations='{variations}'></form>"
+    html = page(f"<p>Praženie: espresso</p>{form}").replace("<body", '<body class="postid-1"')
+    (entry,) = read(html).entries
+    assert sorted({t["weight_g"] for t in entry["packaging"]}) == sizes
+    assert entry["stock_status"] == stock
+
+
+def test_a_size_back_in_stock_writes_no_price_row():
+    known = {("s", "https://shop.test/p", w, "", ""): p for w, p in ((250, 9.0), (1000, 19.9))}
+    entry = {"url": "https://shop.test/p", "status": "ok", "packaging": [{"weight_g": 250, "price": 9.0}]}
+    assert storage.build_price_history_rows({"s": [entry]}, TODAY, known) == []
+    entry["packaging"].append({"weight_g": 1000, "price": 19.9})
+    assert storage.build_price_history_rows({"s": [entry]}, TODAY, known) == []
+
+
 # --- sale prices -------------------------------------------------------------
 
 

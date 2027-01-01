@@ -375,6 +375,20 @@ def woocommerce_variations(form):
     return [v for v in variations if isinstance(v, dict)] if isinstance(variations, list) else []
 
 
+def _mark_sold_out(tiers, options):
+    """The tiers, with `sold_out` on those of a size whose every option is sold out. `options`: (weight_g, sold out) of each."""
+    buyable = {weight_g for weight_g, sold_out in options if not sold_out}
+    for tier in tiers:
+        if tier["weight_g"] not in buyable:
+            tier["sold_out"] = True
+    return tiers
+
+
+def buyable_sizes(tiers):
+    """The tiers without sold-out sizes, or all of them when none can be bought: then the whole coffee is sold out."""
+    return [tier for tier in tiers if not tier.pop("sold_out", False)] or tiers
+
+
 def _woocommerce_price(variation):
     """What an option costs: the sale price it shows, where `display_price` can still hold the crossed-out one."""
     shown = str(variation.get("price_html") or "")
@@ -394,7 +408,7 @@ def extract_woocommerce_variations(form):
     Returns [{"weight_g", "price", "variant"}], `variant` only when there is a second
     axis such as grind, deduped by (weight_g, variant).
     """
-    tiers = []
+    tiers, options = [], []
     seen_tiers = set()
     for variation in woocommerce_variations(form):
         # Any malformed nested field here (non-dict attributes, a non-string
@@ -448,6 +462,7 @@ def extract_woocommerce_variations(form):
             price = _woocommerce_price(variation)
         except (AttributeError, TypeError):
             continue
+        options.append((weight_g, variation.get("is_in_stock") is False))
         for label in labels:
             tier_key = (weight_g, label)
             if not is_valid_tier(weight_g, price) or tier_key in seen_tiers:
@@ -458,7 +473,7 @@ def extract_woocommerce_variations(form):
             if label:
                 tier["variant"] = label
             tiers.append(tier)
-    return tiers
+    return _mark_sold_out(tiers, options)
 
 
 def extract_shoptet_variations(soup):
@@ -485,8 +500,10 @@ def extract_shoptet_variations(soup):
     if not isinstance(products, dict):
         return []
 
-    pairs = []
-    for record in products.values():
+    # "Zvoľte variant" can't be ordered either and can carry a size's code, but it has no value.
+    sold_out = {o["data-codeid"] for o in soup.select('[data-codeid][data-disable-button="1"]') if o.get("value")}
+    records = []
+    for code, record in products.items():
         if not isinstance(record, dict):
             continue
         if str(record.get("base_id")) != str(page_product_id):
@@ -495,12 +512,13 @@ def extract_shoptet_variations(soup):
             price = float(record.get("value"))
         except (TypeError, ValueError):
             continue
-        pairs.append((str(record.get("variant") or ""), price))
+        records.append((str(record.get("variant") or ""), price, code in sold_out))
 
-    tiers = []
+    tiers, options = [], []
     seen_tiers = set()
-    for variant, price in pairs:
+    for variant, price, is_sold_out in records:
         weight_g = parse_weight(variant)
+        options.append((weight_g, is_sold_out))
         # The weight lives in exactly one comma-segment (e.g. "Hmotnosť:
         # 500g"); any other segment(s) (e.g. "Zomlieť kávu?: Zrnková
         # káva") name a second axis — join them as this tier's label.
@@ -514,7 +532,7 @@ def extract_shoptet_variations(soup):
         if variant_label:
             tier["variant"] = variant_label
         tiers.append(tier)
-    return tiers
+    return _mark_sold_out(tiers, options)
 
 
 def extract_upgates_variations(soup):
@@ -983,6 +1001,20 @@ def shopify_product(soup):
     return product if isinstance(product, dict) else {}
 
 
+def _shopify_available(soup, variant_id):
+    """Whether the variant can be bought, from its record the theme prints for the size buttons, or None when unstated."""
+    stated = set()
+    for script in soup.find_all("script"):
+        text = script.string or ""
+        for found in re.finditer(rf'\{{"id":{variant_id},', text):
+            try:
+                stated.add(json.JSONDecoder().raw_decode(text, found.start())[0].get("available"))
+            except ValueError:
+                continue
+    stated -= {None}
+    return stated.pop() if len(stated) == 1 else None
+
+
 def extract_shopify_variations(soup):
     """Tiers of a Shopify product: every variant's title and price in cents."""
     # Shopify can price for the visitor's country; only euros are what a Slovak buyer pays.
@@ -991,8 +1023,10 @@ def extract_shopify_variations(soup):
     variants = shopify_product(soup).get("variants")
     if not isinstance(variants, list):
         return []
-    tiers, seen = [], set()
-    for variant in variants:
+    # Some themes print only the selected size's record: then nothing tells whether another one can be bought.
+    available = [_shopify_available(soup, variant.get("id")) for variant in variants]
+    tiers, seen, options = [], set(), []
+    for variant, is_available in zip(variants, available, strict=True):
         # "Filter / 200g": one option per axis, in any order.
         parts = [p.strip() for p in str(variant.get("public_title") or "").split(" / ")]
         weight_g = next((w for p in parts if (w := parse_weight(p))), None)
@@ -1000,6 +1034,7 @@ def extract_shopify_variations(soup):
         others = [p if parse_weight(p) is None else _without_weight(p) for p in parts]
         label = ", ".join(o for p, o in zip(parts, others, strict=True) if o and (o == p or split_roast_variant(o))) or None
         price = variant.get("price")
+        options.append((weight_g, is_available is False and None not in available))
         if not is_valid_tier(weight_g, price) or (weight_g, label) in seen:
             continue
         seen.add((weight_g, label))
@@ -1007,7 +1042,7 @@ def extract_shopify_variations(soup):
         if label:
             tier["variant"] = label
         tiers.append(tier)
-    return tiers
+    return _mark_sold_out(tiers, options)
 
 
 @dataclass

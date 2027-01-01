@@ -2,7 +2,7 @@
 // "This week" digest view (issue #55): price changes as one signpost, cheaper
 // coffees pointing right and dearer ones left, then the new arrivals. Strings are kept local rather than
 // in lib/i18n.ts — this component owns them and nothing else shares them.
-import { buildDigest, changeRatio, changesByCoffee, digestBuildDate, finishedWeeks, type FinishedWeek, type PriceChange } from '../lib/digest';
+import { buildDigest, changeRatio, changesByCoffee, loadSavedWeek, loadSavedWeeks, type FinishedWeek, type PriceChange } from '../lib/digest';
 import Comments from './Comments.astro';
 import { RssIcon } from 'lucide-react';
 import { cn } from 'cn';
@@ -26,10 +26,20 @@ const ui = UI[lang];
 // No shop read inside the window means nobody knows whether prices moved.
 // Saying "no changes" would be a claim the data can't back, so the page says
 // that instead and shows the last week that was actually checked.
-const buildDate = digestBuildDate();
+const buildDate = new Date();
 const lastChecked = flattenProducts().reduce((max, r) => (r.last_seen > max ? r.last_seen : max), '');
 const asOf = week ? new Date(`${week.to}T00:00:00Z`) : buildDate;
-const current = buildDigest(asOf, { includeDelisted: Boolean(week) });
+const saved = week ? loadSavedWeek(week.key) : undefined;
+const current = week ? (saved ?? {
+  from: week.from,
+  to: week.to,
+  hasHistory: false,
+  isBaseline: false,
+  hasNewRoasters: false,
+  newCoffees: [],
+  drops: [],
+  rises: [],
+}) : buildDigest(asOf);
 const unchecked = !week && Boolean(lastChecked) && lastChecked < current.from;
 const digest = unchecked ? buildDigest(new Date(`${lastChecked}T00:00:00Z`)) : current;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -108,7 +118,7 @@ const weekTitle = week ? (lang === 'en' ? `Week ${week.week}/${week.year}` : `T�
 const archiveSummary = moved || (digest.hasHistory ? T.noChanges : T.noHistory);
 const weekTitleOf = (target: FinishedWeek) =>
   lang === 'en' ? `Week ${target.week}/${target.year}` : `Týždeň ${target.week}/${target.year}`;
-const latestFinishedWeek = finishedWeeks(buildDate).at(-1);
+const latestFinishedWeek = loadSavedWeeks().at(-1);
 
 const eur = (n: number) => formatEur(n, lang);
 const percent = (c: PriceChange) =>

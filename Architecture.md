@@ -79,6 +79,15 @@ A page that couldn't be fetched, or came back almost empty, changes nothing. Its
 
 Every page is read on every run, so a better rule takes effect on the next one. `build_flagged_report()` lists every page that wasn't read in full, the new ones first, with the coffees shown as "Roast not stated" apart from those off the site. It starts with the published coffees called a blend but read with one origin, where a rule may have read only part of the composition. How to fix them: [`docs/improving-extraction-rules.md`](./docs/improving-extraction-rules.md).
 
+## Finished weeks
+
+`scripts/save-weeks.ts` runs before the daily scrape and saves every finished ISO week from
+2026-53 as `data/weeks/<week>.json`. A week is finished only after its Sunday is over in UTC.
+The file is a snapshot of `buildDigest()` at that Sunday: price history is cut to Sunday before
+the two-prices-on-one-day check, and the rows come from today's `data/products.yaml`. Existing
+files are never changed or deleted. The site and RSS feeds read these snapshots only; they never
+recalculate an old week from later history.
+
 ## Histories and health
 
 - **Prices:** `data/price_history.csv` only grows. It gets a row when a pack's price is new or changed, so a run without changes adds nothing. A pack is identified by roaster, URL, weight and variant, plus the roast type when one URL holds both roasts. `correction` is `1` where the old AI extraction had recorded another price, or where a coffee was on sale before we could show it. That includes every coffee first seen when a roaster is read again after more than 7 days (`UNREAD_ROASTER_DAYS`). With it the site doesn't report the row as a price change or a new coffee.

@@ -5,9 +5,10 @@
 // date rather than "the latest run". "New" means the coffee's first ever
 // observation falls inside the window, at a roaster read before it and not just read again; a price change compares today's
 // price with the one that applied when the window opened.
-import { flattenProducts, roasterNames, variantLabel, type CoffeeRow } from './coffees';
-import { isRoastType, loadPriceHistory, seriesFor, type PricePoint } from './priceHistory';
-import { tidyName } from './tidyName';
+import fs from 'node:fs';
+import path from 'node:path';
+import { flattenProducts, variantLabel, type CoffeeRow } from './coffees';
+import { loadPriceHistory, seriesFor, type PricePoint } from './priceHistory';
 
 const WINDOW_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -53,10 +54,6 @@ export function finishedWeeks(now = new Date()): FinishedWeek[] {
   return weeks;
 }
 
-export function digestBuildDate(): Date {
-  return process.env.SCM_E2E_BUILD_DATE ? new Date(process.env.SCM_E2E_BUILD_DATE) : new Date();
-}
-
 export interface PriceChange {
   row: DigestRow;
   prevPrice: number;
@@ -86,6 +83,24 @@ export interface Digest {
   rises: PriceChange[];
 }
 
+export interface SavedWeek extends FinishedWeek, Digest {}
+
+export function loadSavedWeeks(relativeDir = 'data/weeks'): FinishedWeek[] {
+  const dir = path.join(process.cwd(), relativeDir);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((name) => /^\d{4}-\d{1,2}\.json$/.test(name))
+    .map((name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) as SavedWeek)
+    .filter((week) => week.key && week.year && week.week && week.from && week.to)
+    .sort((a, b) => a.from.localeCompare(b.from));
+}
+
+export function loadSavedWeek(key: string, relativeDir = 'data/weeks'): SavedWeek | undefined {
+  const file = path.join(process.cwd(), relativeDir, `${key}.json`);
+  if (!fs.existsSync(file)) return undefined;
+  return JSON.parse(fs.readFileSync(file, 'utf8')) as SavedWeek;
+}
+
 export interface DigestRow {
   name: string;
   roaster: string;
@@ -94,27 +109,6 @@ export interface DigestRow {
   variant?: string;
   url: string;
   roast_type: CoffeeRow['roast_type'];
-}
-
-function historicalRows(history: Map<string, PricePoint[]>): DigestRow[] {
-  const roasters = roasterNames();
-  const rows: DigestRow[] = [];
-  for (const [key, points] of history) {
-    const [url, weight, variant, roastType] = key.split('|');
-    const latest = points.at(-1);
-    if (!url || !latest?.name || !latest.roaster) continue;
-    const row: DigestRow = {
-      name: tidyName(latest.name),
-      roaster: roasters.get(latest.roaster) ?? latest.roaster,
-      url,
-      weight_g: Number(weight),
-      variant: variant || undefined,
-      roast_type: roastType && isRoastType(roastType) ? roastType : null,
-      price: latest.price,
-    };
-    rows.push(row);
-  }
-  return rows;
 }
 
 function historyThrough(history: Map<string, PricePoint[]>, to: string): Map<string, PricePoint[]> {
@@ -147,13 +141,13 @@ export function changesByCoffee(changes: PriceChange[]): PriceChange[][] {
   return coffees.sort((a, b) => size(b[0]) - size(a[0]));
 }
 
-export function buildDigest(now = new Date(), options: { includeDelisted?: boolean } = {}): Digest {
+export function buildDigest(now = new Date(), throughOverride?: string): Digest {
   const to = isoDay(now);
   const from = isoDay(new Date(now.getTime() - (WINDOW_DAYS - 1) * DAY_MS));
 
-  const allHistory = loadPriceHistory();
+  const allHistory = loadPriceHistory('data/price_history.csv', throughOverride);
   const history = historyThrough(allHistory, to);
-  const rows = options.includeDelisted ? historicalRows(history) : flattenProducts();
+  const rows = flattenProducts();
   const tracked = rows
     .map((row) => ({ row, series: seriesFor(history, row) }))
     .filter(({ series }) => series.length > 0);

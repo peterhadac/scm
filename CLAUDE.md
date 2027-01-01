@@ -27,6 +27,7 @@ scraper/               ← the scraper (Python, uv), its tests and saved shop pa
 data/
   products.yaml        ← the coffees; the site is built from this file and roasters.yaml
   price_history.csv, quality_history.csv, scrape_status.yaml   ← also written by the scrape
+  weeks/               ← immutable saved digests for finished ISO weeks, from 2026-53
   products.schema.yaml, coffee_origins.yaml, checked_pages.yaml ← edited by hand
 src/                   ← the site (Astro, pnpm)
 unit/, e2e/            ← the site's unit and browser tests (Playwright)

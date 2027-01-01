@@ -91,6 +91,7 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 | `brew-methods/index`, `brew-methods/[method]` | `BrewIndex.astro`, `BrewPage.astro` | `lib/recipes.ts` |
 | `filter-recipe` | `FilterRecipePage.astro` | `lib/filterRecipe.ts` (every number and its source) |
 | `this-week` | `WeeklyDigest.astro` | `lib/digest.ts` |
+| `week/[week]`, `sk/week/[week]` | `WeeklyDigest.astro` | `data/weeks/*.json` |
 | `map` | `RoasterMap.astro` | `lib/mapData.ts` |
 | `stats` | `StatsView.astro` | `lib/stats.ts` |
 | `ai-coffee` | `AiPicker.astro` | `flattenProducts()` in `lib/coffees.ts` |
@@ -122,10 +123,10 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 - **This week:** one plate per coffee; `changesByCoffee()` joins its bag sizes, and a coffee sold in
   both roasts counts once. A coffee is new only at a roaster we read before the week began, and not
   when at least five and over 30% of the roaster's coffees are new at once: then we could read its shop again. The page
-  says when others were left out. When no shop was read in the last 7 days, the page says so and shows the
-  last week that was checked. Finished-week pages use the same rules but stop price history at Sunday
-  and reconstruct removed coffees from that history; they start at ISO week 2026-53 and never include
-  the running week. English and Slovak RSS feeds each contain at most ten finished weeks, one item per week.
+  says when others were left out. When no shop has been read in the last 7 days, the page says so and shows the
+  last week that was checked. Finished-week pages and both RSS feeds read only saved
+  `data/weeks/*.json` snapshots; missing or empty folders add no routes or items. They start at ISO week
+  2026-53 and never include the running week. Each feed contains at most ten saved weeks, one item per week.
 - **Tip ribbon:** `TipRibbon.tsx` asks for a tip on Ko-fi, below the table and on This week.
 - **Stats:** counts each coffee once, by URL, except by roast, where one sold in both counts in both.
   Fields of `/api/stats.json` keep their meaning: outside readers use them. Add new ones instead.

@@ -1,11 +1,11 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import WeeklyDigest from '../../../components/WeeklyDigest.astro';
-import { digestBuildDate, finishedWeeks } from '../../../lib/digest';
+import { loadSavedWeeks } from '../../../lib/digest';
 import { formatDate } from '../../../lib/i18n';
 
 export function getStaticPaths() {
-  const weeks = finishedWeeks(digestBuildDate());
+  const weeks = loadSavedWeeks();
   return weeks.map((week, index) => ({
     params: { week: week.key },
     props: { week, previous: weeks[index - 1], next: weeks[index + 1] },

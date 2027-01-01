@@ -1,4 +1,4 @@
-import { buildDigest, changesByCoffee, finishedWeeks } from './digest';
+import { changesByCoffee, loadSavedWeek, loadSavedWeeks, type Digest } from './digest';
 import { formatEur, skCount, type Lang } from './i18n';
 
 function escapeXml(text: string): string {
@@ -14,7 +14,7 @@ function newCoffeeCount(count: number, lang: Lang): string {
   return `${count} ${skCount(count, 'nová káva', 'nové kávy', 'nových káv')}`;
 }
 
-function weeklyTitle(week: { week: number; year: number }, digest: ReturnType<typeof buildDigest>, lang: Lang): string {
+function weeklyTitle(week: { week: number; year: number }, digest: Digest, lang: Lang): string {
   const drops = changesByCoffee(digest.drops).length;
   const newCoffees = digest.newCoffees.length;
   const parts = [
@@ -25,7 +25,7 @@ function weeklyTitle(week: { week: number; year: number }, digest: ReturnType<ty
   return `${label}: ${parts.length > 0 ? parts.join(', ') : lang === 'en' ? 'no changes' : 'bez zmien'}`;
 }
 
-function biggestDrop(digest: ReturnType<typeof buildDigest>, lang: Lang): string | undefined {
+function biggestDrop(digest: Digest, lang: Lang): string | undefined {
   const largest = digest.drops.reduce<(typeof digest.drops)[number] | undefined>(
     (best, change) => (!best || change.prevPrice - change.row.price > best.prevPrice - best.row.price ? change : best),
     undefined,
@@ -38,9 +38,11 @@ function biggestDrop(digest: ReturnType<typeof buildDigest>, lang: Lang): string
 export function buildDigestFeed(lang: Lang, now: Date, site: URL, base = ''): string {
   const locale = lang === 'sk' ? '/sk' : '';
   const pageUrl = new URL(`${base}${locale}/this-week/`, site).href;
-  const weeks = finishedWeeks(now).slice(-10).reverse();
-  const items = weeks.map((week) => {
-    const digest = buildDigest(new Date(`${week.to}T00:00:00Z`), { includeDelisted: true });
+  const weeks = loadSavedWeeks().slice(-10).reverse();
+  const items = weeks.flatMap((week) => {
+    const saved = loadSavedWeek(week.key);
+    if (!saved) return [];
+    const digest: Digest = saved;
     const title = weeklyTitle(week, digest, lang);
     const description = biggestDrop(digest, lang);
     const page = new URL(`${base}${locale}/week/${week.key}/`, site).href;

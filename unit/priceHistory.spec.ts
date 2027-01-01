@@ -23,8 +23,8 @@ test('a series is in date order, whatever the order of the file', () => {
     '2026-03-01,goriffee,https://shop.sk/kenya,250,10,"Kenya, AA",,',
   );
   expect(seriesFor(history, kenya)).toEqual([
-    { date: '2026-03-01', price: 10, roaster: 'goriffee', name: 'Kenya, AA' },
-    { date: '2026-03-05', price: 9.5, roaster: 'goriffee', name: 'Kenya, AA' },
+    { date: '2026-03-01', price: 10 },
+    { date: '2026-03-05', price: 9.5 },
   ]);
 });
 
@@ -37,7 +37,7 @@ test('rows from before the variant and roast columns still count, and broken row
     '2026-03-04,goriffee',
   );
   expect(seriesFor(history, kenya)).toEqual([
-    { date: '2026-03-01', price: 10, roaster: 'goriffee', name: 'Kenya AA' },
+    { date: '2026-03-01', price: 10 },
   ]);
 });
 
@@ -62,6 +62,22 @@ test('two prices for one day drop the series, a repeated row does not', () => {
   const day = '2026-03-01,goriffee,https://shop.sk/kenya,250';
   expect(seriesFor(load(`${day},10,Kenya AA,,`, `${day},12,Kenya AA,,`), kenya)).toEqual([]);
   expect(seriesFor(load(`${day},10,Kenya AA,,`, `${day},10,Kenya AA,,`), kenya)).toHaveLength(1);
+});
+
+test('Sunday cutoff happens before the different-prices check', () => {
+  withFiles(
+    {
+      'data/price_history.csv': [
+        HEADER,
+        '2027-01-03,goriffee,https://shop.sk/kenya,250,10,Kenya AA,,',
+        '2027-01-04,goriffee,https://shop.sk/kenya,250,12,Kenya AA,,',
+      ].join('\n'),
+    },
+    () => {
+      const history = loadPriceHistory('data/price_history.csv', '2027-01-03');
+      expect(seriesFor(history, kenya)).toEqual([{ date: '2027-01-03', price: 10 }]);
+    },
+  );
 });
 
 test('the sparkline is higher where the price is higher, and flat when it never moved', () => {

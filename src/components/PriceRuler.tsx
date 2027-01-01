@@ -107,7 +107,6 @@ export function PriceRuler({ lang, prices, others, max, count, within, floor, li
     return () => observer.disconnect();
   }, []);
 
-  if (n === 0) return null;
   const hasHandle = n >= MIN_FOR_HANDLE || priced;
   const range = floor === null && limit === null ? null : t.priceRange(floor === null ? null : eur(floor), limit === null ? null : eur(limit));
   // A link can hold a price beyond the ruler's end. Such a handle stands one

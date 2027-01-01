@@ -103,7 +103,7 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Rows, badges, menu links, other hover colour | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Category under the cursor | Tabs sliding | `t-tab-plate` |
 | The line under the current category | Page side-by-side | slides between pages (`category-line`) |
-| Questions on the homepage, towns below the map | Accordion | `t-accordion`, `t-details` |
+| Questions on the homepage, towns below the map, menu groups | Accordion | `t-accordion`, `t-details` |
 | Theme icon, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |
 | Empty state | Texts reveal | `t-reveal`, `--i` for the stagger |
 | Result count, Clear button | Text swap soft | `t-soft`, re-key to replay |

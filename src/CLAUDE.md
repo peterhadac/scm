@@ -159,6 +159,10 @@ Three rows on every page. The first two are `SiteHeader.tsx`, the third is `Cate
 - **Main line** (`.site-header`): logo, search, Support and Menu. Only this line is sticky. Below 51rem
   the search has its own row and only that row stays in view, through a negative `top`.
   `--site-header-h` is the height that stays in view.
+- **Menu:** four page links, then four one-at-a-time, collapsible groups. On load, the group for the
+  current page is open, including descendant pages found by `breadcrumbs()`; the homepage and the
+  four page links have no group open. The side panel is 26rem wide from `sm`, and closed group links
+  stay in the HTML through `AccordionContent`'s `forceMount`.
 - **Search** (`SiteSearch.tsx`): suggestions from `suggest()` in `lib/suggest.ts`. `search.json` loads
   the first time the field gets focus. Coffees come one per roaster first. Nothing is marked until the visitor
   does it. Enter opens the marked suggestion. With none marked it does what the button does (the form's submit): open

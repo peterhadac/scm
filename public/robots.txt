@@ -5,10 +5,6 @@
 User-agent: *
 Allow: /
 
-# Disallow admin/system files
-Disallow: /api/
-Disallow: /sk/api/
-
 # Sitemap location
 Sitemap: https://slovakcoffeemap.info/sitemap-index.xml
 

@@ -685,6 +685,25 @@ test('price flags replace the scale ends and match both selected prices', async 
   }
 });
 
+test('a price flag never covers half of a number on the scale', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const query of ['', '?min=5&max=8', '?min=4.6&max=9.7']) {
+      await gotoTable(page, `/sk/coffees/${query}`);
+      if (width < 1024) await page.locator('#filters-toggle').click();
+      const flags = await page.locator('[data-price-flag]').all();
+      const numbers = await page.locator('[data-price-ruler] + div > span').all();
+      for (const flag of flags) {
+        const a = (await flag.boundingBox())!;
+        for (const number of numbers) {
+          const b = (await number.boundingBox())!;
+          expect(b.x + b.width <= a.x || b.x >= a.x + a.width, `${width}px ${query} ${await number.textContent()}`).toBe(true);
+        }
+      }
+    }
+  }
+});
+
 test('mouse dragging and arrow keys move both price flags to the scale ends', async ({ page }) => {
   await gotoTable(page, '/coffees/');
   const floor = page.locator('#price-floor');

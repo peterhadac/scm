@@ -112,7 +112,12 @@ export function PriceRuler({ lang, prices, others, max, floor, limit, onChange }
   // step short of it, so that moving to the end still lifts the limit.
   const shown = [Math.min(floor ?? 0, max - 0.1), limit === null ? max : Math.min(limit, max - 0.1)];
   const marks = Array.from({ length: Math.floor(max / 5) + 1 }, (_, i) => i * 5);
-  const visibleMarks = hasHandle ? marks.filter((m) => m !== 0 && m !== max) : marks;
+  // A number of the scale that a flag would cover in part is left out. 84 px: a flag and half a number.
+  const covered = (m: number) => {
+    const [left, right] = shown.map((price) => ((m - price) / max) * rulerWidth);
+    return (left > -84 && left < 20) || (right > -20 && right < 84);
+  };
+  const visibleMarks = hasHandle ? marks.filter((m) => m !== 0 && m !== max && !covered(m)) : marks;
   const leftPrice = floor === null ? (lang === 'sk' ? '0 €' : '€0') : eur(floor);
   const rightPrice =
     limit === null ? (lang === 'sk' ? `${max}+ €` : `€${max}+`) : eur(limit);

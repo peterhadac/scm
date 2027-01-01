@@ -242,6 +242,7 @@ def test_origin_can_come_from_the_page_title():
 @pytest.mark.parametrize(
     "value, expected",
     [("Mokré", "washed"), ("naturálne", "natural"), ("plne premytá", "washed"), ("suché a mokré", "other"),
+     ("praná káva", "washed"), ("praním", "washed"), ("praná a suché", "other"),
      ("Raisin honey", "honey"), ("80", None)],
 )
 def test_process_labels(value, expected):
@@ -405,6 +406,58 @@ def test_a_coffee_is_sold_out_only_when_every_option_is(availabilities, all_vers
 def test_reads_stock_from_a_real_page(fixture, expected):
     reading = read((FIXTURES / f"{fixture}.html").read_text())
     assert reading.entries and {e["stock_status"] for e in reading.entries} == {expected}
+
+
+# --- sale prices -------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "fixture, packs",
+    [
+        # Incuple: 12 € in the JSON-LD, 9.60 € beside the coffee.
+        ("sale_woocommerce", [(200, 9.6)]),
+        # Fabbrica Café: a radio button per size; the page's tag says 9.59 €.
+        ("sale_radio_sizes", [(225, 7.0), (450, 16.99)]),
+    ],
+)
+def test_reads_the_sale_price_from_a_real_page(fixture, packs):
+    (entry,) = read((FIXTURES / f"{fixture}.html").read_text()).entries
+    assert [(t["weight_g"], t["price"]) for t in entry["packaging"]] == packs
+
+
+def _next_product(old, new):
+    return f'<p class="price"><del><span class="amount">{old} €</span></del> <ins><span class="amount">{new} €</span></ins></p>'
+
+
+@pytest.mark.parametrize(
+    "old, new, price",
+    [
+        # A range.
+        ("</ins>", ' – <span class="amount">18,00 €</span></ins>', 12.0),
+        # Zlaté Zrnko: the theme's link to the next product, inside the coffee's own block.
+        ('<p class="price">', _next_product("12,99", "10,99") + '<p class="price">', 9.6),
+        # The same old price and another new one: no telling whose is whose.
+        ('<p class="price">', _next_product("12,00", "10,99") + '<p class="price">', 12.0),
+        # This coffee isn't on sale, only the next one is.
+        (" sale ", " ", 12.0),
+    ],
+)
+def test_only_the_coffees_own_sale_price_counts(old, new, price):
+    html = (FIXTURES / "sale_woocommerce.html").read_text()
+    assert old in html
+    assert read(html.replace(old, new)).entries[0]["packaging"] == [{"weight_g": 200, "price": price}]
+
+
+@pytest.mark.parametrize("label", ["450 g", "450 g - 17.50€ / 19.00€", "225 g - 17.50€", "XL - 17.50€"])
+def test_a_radio_size_without_its_own_price_drops_no_size(label):
+    html = "".join(f'<label><input type="radio" name="option[1]">{text}</label>' for text in ("225 g - 9.59€", label + " €"))
+    with pytest.raises(ValueError):
+        normalize.extract_radio_variations(BeautifulSoup(html, "lxml"))
+
+
+def test_radio_buttons_without_sizes_are_not_packs():
+    html = '<label><input type="radio" name="option[1]">Darčekové balenie + 2.00€</label>'
+    assert normalize.extract_radio_variations(BeautifulSoup(html, "lxml")) == []
 
 
 @pytest.mark.parametrize("with_weights", [True, False])

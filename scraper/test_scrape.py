@@ -1118,3 +1118,12 @@ async def test_a_shop_with_a_sizes_selector_has_them_clicked_on_product_pages_on
     roaster = dict(ROASTER, selectors={"sizes": ".s button", "price": ".p", "weight": ".w"})
     await scrape.process_roaster(crawler, roaster, [], "2026-12-31")
     assert clicked == {"https://x.sk/": False, "https://x.sk/rwanda/": True}
+
+
+def test_a_crossed_out_price_stored_by_the_old_rules_is_a_correction():
+    def stored(day):
+        return [{"url": f"https://{day}.sk/", "last_seen": day}]
+
+    old = {"incuple": stored("2026-12-31"), "fabbrica-cafe": stored("2027-01-01"), "goriffee": stored("2026-12-31")}
+    assert scrape.crossed_out_prices(old) == {"https://2026-12-31.sk/", "https://2027-01-01.sk/"}
+    assert scrape.crossed_out_prices({"incuple": stored("2027-01-02")}) == set()

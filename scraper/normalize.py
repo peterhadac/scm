@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import yaml
+from bs4 import BeautifulSoup
 
 COUNTRIES_PATH = Path(__file__).resolve().parent.parent / "data" / "coffee_origins.yaml"
 
@@ -374,6 +375,14 @@ def woocommerce_variations(form):
     return [v for v in variations if isinstance(v, dict)] if isinstance(variations, list) else []
 
 
+def _woocommerce_price(variation):
+    """What an option costs: the sale price it shows, where `display_price` can still hold the crossed-out one."""
+    shown = str(variation.get("price_html") or "")
+    amounts = BeautifulSoup(shown, HTML_PARSER).select(".price ins .amount") if "<ins" in shown else []
+    sale = {normalize_price(amount.get_text(" ", strip=True)) for amount in amounts} - {None}
+    return sale.pop() if len(sale) == 1 else variation.get("display_price")
+
+
 def _without_weight(text):
     return " ".join(re.sub(r"\d+(?:[.,]\d+)?\s*k?g\b", " ", text, flags=re.I).split())
 
@@ -436,7 +445,7 @@ def extract_woocommerce_variations(form):
                 labels = [v.replace("-", " ").strip() for v in values if v] or labels
             if joined:
                 labels = [_without_weight(label or joined.replace("-", " ")) or None for label in labels]
-            price = variation.get("display_price")
+            price = _woocommerce_price(variation)
         except (AttributeError, TypeError):
             continue
         for label in labels:
@@ -583,6 +592,27 @@ def merge_same_price_options(tiers):
     return _deduplicate_packaging(tiers)
 
 
+def extract_radio_variations(soup):
+    """Tiers of an OpenCart shop whose radio buttons print each size's price: "225 g - <del>9.59€</del> 7.00€".
+
+    Raises when one can't be read: storing only some sizes would drop the others.
+    """
+    labels = [r.find_parent("label") for r in soup.select("label input[type=radio][name^='option[']")]
+    labels = [label for label in labels if "€" in label.get_text()]
+    tiers = []
+    for label in labels:
+        text = " ".join(t for t in label.find_all(string=True) if not t.find_parent("del"))
+        prices = re.findall(r"(\d+(?:[.,]\d+)?)\s*€", text)
+        tier = {"weight_g": parse_weight(text), "price": normalize_price(prices[0]) if len(prices) == 1 else None}
+        tiers.append(tier)
+    if not any(tier["weight_g"] for tier in tiers):
+        return []
+    whole = all(is_valid_tier(tier["weight_g"], tier["price"]) for tier in tiers)
+    if not whole or len({tier["weight_g"] for tier in tiers}) != len(tiers):
+        raise ValueError(f"no single price for each size in {[label.get_text(' ', strip=True) for label in labels]}")
+    return tiers
+
+
 def extract_offer_table_variations(soup):
     """Tiers of a microdata table with an offer per option: "250 g | Celé zrno | 4,75 €" under "Hmotnosť | Mletie | Cena".
 
@@ -692,7 +722,7 @@ PROCESS_KEYWORDS = (
     ("carbonic-maceration", ("carbonic maceration", "karbonick")),
     ("wet-hulled", ("wet-hull", "wet hull", "giling basah")),
     ("honey", ("honey", "medov", "pulped natural", "semi-washed", "semi washed")),
-    ("washed", ("washed", "umyt", "premyt", "premýv", "premyv", "mokr")),
+    ("washed", ("washed", "umyt", "premyt", "premýv", "premyv", "mokr", "praná", "prana", "praním", "pranim")),
     ("natural", ("natural", "naturál", "prírodn", "prirodn", "suchá", "sucha", "suché", "suche", "suchý", "suchy", "dry process")),
 )
 

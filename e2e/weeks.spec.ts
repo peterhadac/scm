@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+// The weeks here are made up, in e2e/data/weeks. After a scrape the site has the real ones instead.
+test.skip(process.env.GITHUB_EVENT_NAME === 'workflow_run', 'built from the real weeks');
+
 const pages = [
   { path: '/week/2026-53/', title: 'Week 53/2026', date: '28 Dec 2026', feed: '/digest.xml', language: 'en', next: 'Week 1/2027' },
   { path: '/sk/week/2026-53/', title: 'Týždeň 53/2026', date: '28. 12. 2026', feed: '/sk/digest.xml', language: 'sk', next: 'Týždeň 1/2027' },

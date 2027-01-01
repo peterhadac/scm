@@ -161,6 +161,9 @@ test('a coffee now shown without its roast is no news, but its next price change
   }
   const later = week(['2026-02-20,goriffee,shown,250,12,K,,,1', '2026-03-06,goriffee,shown,250,9,K,,,'], [null]);
   expect(summary(later.drops)).toEqual([['shown', 12, 9, '2026-03-06']]);
+  // Also when the correction itself is from this week.
+  const sameWeek = week(['2026-02-01,goriffee,shown,250,15,K,,,', '2026-03-05,goriffee,shown,250,12,K,,,1', '2026-03-06,goriffee,shown,250,9,K,,,'], [null]);
+  expect(summary(sameWeek.drops)).toEqual([['shown', 12, 9, '2026-03-06']]);
 });
 
 // The 500 g bag's old price was misread. The filter roast was corrected, and the espresso roast read only later.

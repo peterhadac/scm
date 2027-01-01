@@ -96,8 +96,7 @@ export function buildDigest(now = new Date()): Digest {
   const wasOnSale = new Set(tracked.filter(({ series }) => series[0].corrected).map(({ row }) => row.url));
   for (const { row, series } of tracked) {
     const first = firstSeen.get(row.url)!;
-    if (first >= from) {
-      if (wasOnSale.has(row.url)) continue;
+    if (first >= from && !wasOnSale.has(row.url)) {
       if (!knownRoasters.has(row.roaster)) {
         hasNewRoasters = true;
         continue;
@@ -106,7 +105,8 @@ export function buildDigest(now = new Date()): Digest {
       if (!newByUrl.has(row.url)) newByUrl.set(row.url, { row, date: first });
       continue;
     }
-    const before = series.filter((p) => p.date < from).at(-1);
+    // A price corrected within the week is right from then on, so a later change is real.
+    const before = series.filter((p) => p.date < from).at(-1) ?? series.slice(0, 1).find((p) => p.corrected);
     const last = series[series.length - 1];
     if (!before || last.date < from) continue;
     const key = `${row.url}|${row.weight_g}|${row.variant ?? ''}|${before.price}|${last.price}`;

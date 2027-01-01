@@ -3,7 +3,6 @@
    signpost palette, in light and dark. Fonts live in custom.css, which
    Layout.astro imports first. */
 @import 'tailwindcss';
-@import 'tw-animate-css';
 @import './transitions.css';
 
 /* The site's theme contract (Layout.astro): no data-theme attribute = follow

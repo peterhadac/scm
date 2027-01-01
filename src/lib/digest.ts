@@ -5,7 +5,7 @@
 // date rather than "the latest run". "New" means the coffee's first ever
 // observation falls inside the window, at a roaster read before it and not just read again; a price change compares today's
 // price with the one that applied when the window opened.
-import { flattenProducts, type CoffeeRow } from './coffees';
+import { flattenProducts, variantLabel, type CoffeeRow } from './coffees';
 import { loadPriceHistory, seriesFor } from './priceHistory';
 
 const WINDOW_DAYS = 7;
@@ -86,6 +86,15 @@ export function buildDigest(now = new Date()): Digest {
   const knownRoasters = new Set(rows.filter((row) => readBefore.has(row.url)).map((row) => row.roaster));
   let hasNewRoasters = false;
 
+  // Grinds of one pack can differ in price. The site shows the cheapest one, so only that one is news.
+  const packs = new Map<string, (typeof tracked)[number]>();
+  for (const pack of tracked) {
+    const { row } = pack;
+    const key = `${row.url}|${row.weight_g}|${row.roast_type}|${variantLabel(row.variant)}`;
+    const known = packs.get(key);
+    if (!known || row.price < known.row.price) packs.set(key, pack);
+  }
+
   const newByUrl = new Map<string, NewCoffee>();
   // A coffee sold both as filter and as espresso has a row for each, with one
   // price: that is one change, not two.
@@ -94,7 +103,7 @@ export function buildDigest(now = new Date()): Digest {
   const rises: PriceChange[] = [];
   // First recorded on a corrected reading: on sale before, just not readable.
   const wasOnSale = new Set(tracked.filter(({ series }) => series[0].corrected).map(({ row }) => row.url));
-  for (const { row, series } of tracked) {
+  for (const { row, series } of packs.values()) {
     const first = firstSeen.get(row.url)!;
     if (first >= from) {
       // Listed before, and only now with a size without older prices: the other ones are sold out.
@@ -110,7 +119,7 @@ export function buildDigest(now = new Date()): Digest {
     const before = series.filter((p) => p.date < from).at(-1);
     const last = series[series.length - 1];
     if (!before || last.date < from) continue;
-    const key = `${row.url}|${row.weight_g}|${row.variant ?? ''}|${before.price}|${last.price}`;
+    const key = `${row.url}|${row.weight_g}|${variantLabel(row.variant)}|${before.price}|${last.price}`;
     if (counted.has(key)) continue;
     counted.add(key);
     const change = { row, prevPrice: before.price, date: last.date };

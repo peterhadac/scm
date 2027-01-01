@@ -5,6 +5,7 @@
 // static site.
 import type { APIRoute } from 'astro';
 import { buildDigest } from '../lib/digest';
+import { variantLabel } from '../lib/coffees';
 
 function esc(text: string): string {
   return text
@@ -20,7 +21,8 @@ export const GET: APIRoute = ({ site }) => {
 
   const items: string[] = [];
   for (const d of digest.drops) {
-    const weightText = `${d.row.weight_g} g${d.row.variant ? `, ${d.row.variant}` : ''}`;
+    const label = variantLabel(d.row.variant);
+    const weightText = `${d.row.weight_g} g${label ? `, ${label}` : ''}`;
     items.push(`    <item>
       <title>${esc(`↓ ${d.row.name} (${d.row.roaster}) — €${d.row.price.toFixed(2)}, was €${d.prevPrice.toFixed(2)}`)}</title>
       <link>${esc(d.row.url)}</link>
@@ -31,7 +33,8 @@ export const GET: APIRoute = ({ site }) => {
   }
   if (!digest.isBaseline) {
     for (const { row: c, date } of digest.newCoffees) {
-      const weightText = `${c.weight_g} g${c.variant ? `, ${c.variant}` : ''}`;
+      const label = variantLabel(c.variant);
+      const weightText = `${c.weight_g} g${label ? `, ${label}` : ''}`;
       items.push(`    <item>
       <title>${esc(`NEW: ${c.name} (${c.roaster}) — €${c.price.toFixed(2)} / ${c.weight_g} g`)}</title>
       <link>${esc(c.url)}</link>

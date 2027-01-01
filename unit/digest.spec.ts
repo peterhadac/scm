@@ -153,6 +153,61 @@ test('a coffee sold in both roasts is one change', () => {
   expect(d.drops).toHaveLength(1);
 });
 
+test('grind variants count as one pack in a price change', () => {
+  const d = withFiles(
+    {
+      ...catalogue([
+        product({
+          url: 'uganda',
+          packaging: [
+            { weight_g: 250, price: 9, variant: 'Zomlieť kávu?: Zrnková káva' },
+            { weight_g: 250, price: 9, variant: 'Mletá káva na filter (V60, Chemex)' },
+          ],
+        }),
+      ]),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type',
+        '2026-03-01,goriffee,uganda,250,10,Uganda,Zomlieť kávu?: Zrnková káva,',
+        '2026-03-05,goriffee,uganda,250,9,Uganda,Zomlieť kávu?: Zrnková káva,',
+        '2026-03-01,goriffee,uganda,250,10,Uganda,Mletá káva na filter (V60, Chemex),',
+        '2026-03-05,goriffee,uganda,250,9,Uganda,Mletá káva na filter (V60, Chemex),',
+      ].join('\n'),
+    },
+    () => buildDigest(NOW),
+  );
+  expect(d.drops).toHaveLength(1);
+  expect(d.drops[0].row.variant).toBe('Zomlieť kávu?: Zrnková káva');
+});
+
+test('grinds with different prices count as one pack, at the cheapest price', () => {
+  const known = ['a', 'b', 'c', 'd', 'e', 'f'];
+  const week = (url: string, before: boolean) =>
+    withFiles(
+      {
+        ...catalogue([
+          ...known.map((k) => product({ url: k })),
+          product({
+            url,
+            packaging: [
+              { weight_g: 220, price: 12.3, variant: 'Mletá káva' },
+              { weight_g: 220, price: 12, variant: 'Zrnková káva' },
+            ],
+          }),
+        ]),
+        'data/price_history.csv': [
+          'date,roaster,url,weight_g,price,name,variant,roast_type',
+          ...known.map((k) => `2026-03-01,goriffee,${k},250,10,Known,,`),
+          ...(before ? [`2026-03-01,goriffee,${url},220,12.8,X,Mletá káva,`, `2026-03-01,goriffee,${url},220,12.5,X,Zrnková káva,`] : []),
+          `2026-03-05,goriffee,${url},220,12.3,X,Mletá káva,`,
+          `2026-03-05,goriffee,${url},220,12,X,Zrnková káva,`,
+        ].join('\n'),
+      },
+      () => buildDigest(NOW),
+    );
+  expect(week('cheaper', true).drops.map((c) => [c.prevPrice, c.row.price])).toEqual([[12.5, 12]]);
+  expect(week('new', false).newCoffees.map((c) => c.row.price)).toEqual([12]);
+});
+
 // The scraper marks the first price of a coffee that was hidden until now as a correction.
 test('a coffee now shown without its roast is no news, but its next price change is', () => {
   const week = (rows: string[], roast_types: (string | null)[]) =>

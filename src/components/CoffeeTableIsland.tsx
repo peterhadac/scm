@@ -19,6 +19,7 @@ import { CoffeeTableRow } from './CoffeeTableRow';
 import { CoffeeTableToolbar, markedSize } from './CoffeeTableToolbar';
 import { CompareTray, COMPARE_MAX } from './CompareTray';
 import { PriceRuler } from './PriceRuler';
+import { TextLink } from './TextLink';
 import {
   NO_FILTERS,
   asksForAll,
@@ -39,7 +40,7 @@ import {
   type SortKey,
   type UrlView,
 } from '@/lib/coffeeTable';
-import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
+import { UI, formatDate, formatDaysAgo, formatEur, isTasteSearch, type Lang } from '@/lib/i18n';
 import { noResultEvent, track } from '@/lib/track';
 
 interface Props {
@@ -469,6 +470,15 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
           </span>
         )}
       </p>
+
+      {isTasteSearch(trimmedQuery) && (
+        <p id="taste-search-hint" aria-live="polite" className="m-0 text-xs text-muted-foreground lg:text-[0.8125rem]/4">
+          {t.tasteHint}{' '}
+          <TextLink variant="muted" href={lang === 'sk' ? '/sk/ai-coffee/' : '/ai-coffee/'}>
+            {t.tasteHintLink}
+          </TextLink>
+        </p>
+      )}
 
       {dataStale && (
         <Alert className="border-destructive py-2 [&>svg]:text-destructive">

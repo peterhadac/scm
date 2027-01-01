@@ -190,6 +190,10 @@ the hydrated half: state, title, price ruler, column headers. It draws `CoffeeTa
 rules without UI (filtering, sorting, one row per coffee, stale prices) are in `lib/coffeeTable.ts`,
 tested by `pnpm test:unit`.
 
+`TASTE_SEARCH_WORDS` and `isTasteSearch()` in `lib/i18n.ts` keep the taste-search hint in one list.
+It appears beside the result summary for taste words in both languages, with or without diacritics;
+it does not change the filter or guess a coffee's taste.
+
 **Rows**
 - The list opens with the cheapest coffee per 100 g of each roaster, after the filters and price limits, by the
   owner's decision (#609). A set (`isSet()`), several packs sold as one (`isMultipack()`) or an unclear price

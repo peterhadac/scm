@@ -21,7 +21,7 @@ import {
   type TableRowData,
 } from '@/lib/coffeeTable';
 import { ROAST_NOT_STATED } from '@/lib/coffees';
-import type { Lang } from '@/lib/i18n';
+import { isTasteSearch, type Lang } from '@/lib/i18n';
 
 const sent = (url: string, over: Partial<PackData> = {}): PackData => ({
   name: url,
@@ -286,6 +286,15 @@ test('text sorts by the label on screen, in the order of the language', () => {
   // Č is a letter of its own after C in Slovak, and just a C in English.
   expect(urls(rows, { sort: { key: 'name', dir: 'asc' } }, 'sk')).toEqual(['kenya', 'ivory']);
   expect(urls(rows, { sort: { key: 'name', dir: 'asc' } }, 'en')).toEqual(['ivory', 'kenya']);
+});
+
+test('taste searches match both languages and accents are optional', () => {
+  for (const query of ['ovocná', 'ovocna', 'ovocné pour', 'čokoládová', 'cokoladova', 'chocolate', 'nutty']) {
+    expect(isTasteSearch(query)).toBe(true);
+  }
+  for (const query of ['', 'Kenya', 'Brazil', 'coffee']) {
+    expect(isTasteSearch(query)).toBe(false);
+  }
 });
 
 test('filter options are listed once, by label, without empty ones', () => {

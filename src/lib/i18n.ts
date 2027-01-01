@@ -37,6 +37,35 @@ export function formatDate(iso: string, lang: Lang): string {
   return new Intl.DateTimeFormat(lang === 'sk' ? 'sk-SK' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(d);
 }
 
+// Taste words that the coffee table can explain, not filter. Match the beginning
+// of a word so the usual Slovak endings and accent-less spelling still work.
+export const TASTE_SEARCH_WORDS = [
+  'fruity',
+  'chocolate',
+  'nutty',
+  'caramel',
+  'floral',
+  'sweet',
+  'acidic',
+  'ovocn',
+  'cokolad',
+  'orech',
+  'karamel',
+  'kvetin',
+  'sladk',
+  'kysl',
+] as const;
+
+export function isTasteSearch(query: string): boolean {
+  const normalized = query
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return normalized
+    .split(/[^a-z0-9]+/)
+    .some((word) => TASTE_SEARCH_WORDS.some((taste) => word.startsWith(taste)));
+}
+
 export const UI = {
   en: {
     findInList: 'Find in this list',
@@ -111,6 +140,8 @@ export const UI = {
     emptySearch: (q: string) => `No coffees match “${q}”.`,
     emptySearchAndFilters: 'No coffees match your search and filters.',
     emptyHint: 'Try a shorter search or fewer filters.',
+    tasteHint: 'Looking for a taste?',
+    tasteHintLink: 'ChatGPT can pick from our lists.',
     activeFilters: 'Active filters',
     filtersDescription: 'Narrow the table by text, pack, roaster, origin, process, roast and price.',
     showResults: (n: number) => `Show ${n} coffee${n !== 1 ? 's' : ''}`,
@@ -216,6 +247,8 @@ export const UI = {
     emptySearch: (q: string) => `Hľadaniu „${q}“ nezodpovedá žiadna káva.`,
     emptySearchAndFilters: 'Hľadaniu a filtrom nezodpovedá žiadna káva.',
     emptyHint: 'Skúste kratšie hľadanie alebo menej filtrov.',
+    tasteHint: 'Hľadáte podľa chuti?',
+    tasteHintLink: 'ChatGPT vám vyberie z našich zoznamov.',
     activeFilters: 'Aktívne filtre',
     filtersDescription: 'Zúžte tabuľku podľa textu, balenia, pražiarne, pôvodu, spracovania, praženia a ceny.',
     showResults: (n: number) => `Zobraziť výsledky (${n})`,

@@ -348,6 +348,48 @@ test('a search with no matches says what was searched and offers a way back', as
   await expect(visibleRows(page).first()).toBeVisible();
 });
 
+test('taste searches link to the AI picker in both languages and widths', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [path, query, hint, link] of [
+      ['/coffees/', 'chocolate', 'Looking for a taste?', '/ai-coffee/'],
+      ['/sk/coffees/', 'ovocná', 'Hľadáte podľa chuti?', '/sk/ai-coffee/'],
+      ['/sk/coffees/', 'ovocna', 'Hľadáte podľa chuti?', '/sk/ai-coffee/'],
+    ] as const) {
+      await gotoTable(page, path);
+      if (width < 1024) {
+        await openFilters(page);
+      }
+      await page.locator('#filter-search').fill(query);
+      if (width < 1024) {
+        await page.keyboard.press('Escape');
+      }
+      const line = page.locator('#taste-search-hint');
+      await expect(line).toBeVisible();
+      await expect(line).toContainText(hint);
+      await expect(line.getByRole('link')).toHaveAttribute('href', link);
+    }
+
+    await gotoTable(page, '/coffees/');
+    if (width < 1024) {
+      await openFilters(page);
+    }
+    await page.locator('#filter-search').fill('Kenya');
+    if (width < 1024) {
+      await page.keyboard.press('Escape');
+    }
+    await expect(page.locator('#taste-search-hint')).toHaveCount(0);
+    if (width < 1024) {
+      await openFilters(page);
+    }
+    await page.locator('#filter-search').fill('');
+    if (width < 1024) {
+      await page.keyboard.press('Escape');
+    }
+    await expect(page.locator('#taste-search-hint')).toHaveCount(0);
+  }
+});
+
 // The names of the events the page sends from now on, kept away from the real account if the build has GoatCounter on.
 async function sentEvents(page: Page) {
   const events: string[] = [];

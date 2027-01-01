@@ -272,6 +272,14 @@ export const SEARCH_WORDS: Record<string, string> = {
   decaf: 'decaf bez kofeínu bezkofeínová bezkofeínové',
 };
 
+// The same for a roast: the ways to brew it that our guide names (choosing.mdx).
+// The header search knows them too. Both match them only as whole words.
+export const BREWING_WORDS: Record<string, string> = {
+  filter: 'V60 Aeropress French press filter machine prekvapkávač',
+  espresso: 'moka pot moka kanvička espresso machine kávovar',
+  nespresso: 'capsules kapsuly kapsule',
+};
+
 export const ROAST_TYPE_LABELS: Record<string, Record<Lang, string>> = {
   filter: { en: 'Filter', sk: 'Filter' },
   espresso: { en: 'Espresso', sk: 'Espresso' },

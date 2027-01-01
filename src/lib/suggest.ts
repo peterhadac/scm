@@ -17,7 +17,10 @@ function mixRoasters(coffees: SearchEntry[]) {
 export function suggest(entries: Partial<Record<SuggestionKind, SearchEntry[]>>, query: string) {
   if (!query.trim()) return [];
   return (Object.keys(LIMITS) as SuggestionKind[]).flatMap((kind) => {
-    const found = (entries[kind] ?? []).filter((e) => matchWords('', query, [e.label, e.hint]));
+    const all = entries[kind] ?? [];
+    const named = all.filter((e) => matchWords('', query, [e.label, e.hint]));
+    // Names first: "moka" means every espresso coffee, but one called Moka even more.
+    const found = [...named, ...all.filter((e) => e.brewing && !named.includes(e) && matchWords('', query, [e.label, e.hint], e.brewing))];
     const ordered = kind === 'coffees' ? mixRoasters(found) : found;
     return found.length ? [{ kind, entries: ordered.slice(0, LIMITS[kind]) }] : [];
   });

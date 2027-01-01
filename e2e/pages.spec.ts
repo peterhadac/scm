@@ -215,8 +215,34 @@ test('Enter in the header search shows results and never opens a shop', async ({
   await type('v60');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/sk\/(filter-recipe|brew-methods\/v60)\/$/);
+  // The button does the same.
+  await type('v60');
+  await page.getByRole('search').getByRole('button').click();
+  await expect(page).toHaveURL(/\/sk\/(filter-recipe|brew-methods\/v60)\/$/);
   expect(context.pages()).toHaveLength(1);
 });
+
+for (const lang of ['', '/sk']) {
+  for (const typed of ['V60', 'moka']) {
+    test(`the button and Enter open the same coffees for "${typed}" on ${lang || '/en'}`, async ({ page }) => {
+      const search = page.getByRole('search').getByRole('combobox');
+      for (const loaded of [true, false]) {
+        if (!loaded) await page.route('**/search.json', () => {});
+        for (const how of ['button', 'Enter']) {
+          await page.goto(`${lang}/map/`);
+          await expect(page.locator('astro-island[client="load"]').first()).not.toHaveAttribute('ssr', '');
+          await search.fill(typed);
+          const coffees = page.getByRole('search').getByRole('group', { name: lang ? 'Kávy' : 'Coffees' });
+          if (loaded) await expect(coffees).toBeVisible();
+          if (how === 'Enter') await search.press('Enter');
+          else await page.getByRole('search').getByRole('button').click();
+          await expect(page).toHaveURL(new RegExp(`${lang}/coffees/\\?q=${typed}$`));
+          await expect(page.locator('#result-count')).toHaveText(/[1-9]/);
+        }
+      }
+    });
+  }
+}
 
 test('Enter shows results while the coffees are still loading', async ({ page }) => {
   await page.route('**/search.json', () => {});

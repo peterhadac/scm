@@ -153,9 +153,10 @@ Three rows on every page. The first two are `SiteHeader.tsx`, the third is `Cate
   `--site-header-h` is the height that stays in view.
 - **Search** (`SiteSearch.tsx`): suggestions from `suggest()` in `lib/suggest.ts`. `search.json` loads
   the first time the field gets focus. Coffees come one per roaster first. Nothing is marked until the visitor
-  does it. Enter opens the marked suggestion; with none marked it opens `/coffees/?q=…`, as the button does, or,
-  when no coffee matches, the first suggestion, which is then always our own page. The button also works
-  without JavaScript.
+  does it. Enter opens the marked suggestion. With none marked it does what the button does (the form's submit): open
+  `/coffees/?q=…` or, when no coffee is suggested, the first suggestion, which is then always our own page.
+  Coffees are also found by the `BREWING_WORDS` of their roast ("V60", "moka"), after those with the word in
+  their name. The button also works without JavaScript.
 - **Category tabs:** links to the coffee pages, and in a nav of their own ("Guides") to Drinks, Brew methods
   and the Knowledge base. An origin's page marks "By origin". A category with fewer than 10 coffees has a tab
   only on its own page. This week and Map follow By origin only while the top bar is too narrow (48rem) to
@@ -204,7 +205,8 @@ have no value, and never count as "Lowest price".
 **Search, filters, sorting**
 - Search ignores diacritics and matches every word in the name, the roaster, the country, the process,
   the roast or decaf. The words people type for a process or decaf, in both languages, are `SEARCH_WORDS` in
-  `lib/i18n.ts`. `unpackRows()` builds each pack's search text once. Each filter (pack, roaster, origin, process, roast) takes several choices.
+  `lib/i18n.ts`. `BREWING_WORDS` there are the ways to brew a stated roast, as in the guide on choosing a
+  coffee. They match only whole, or "káva" would find "prekvapkávač". `unpackRows()` builds each pack's search text once. Each filter (pack, roaster, origin, process, roast) takes several choices.
 - The Pack filter (`?size=250`, labels in `PACK_SIZE_LABELS`) offers only sizes the page has. None is chosen for
   the visitor: one coffee in five has no small pack and would silently disappear. With a size chosen, the price
   ruler is made in the browser (`rulerPrices()`), without the grey bars of the whole catalogue.

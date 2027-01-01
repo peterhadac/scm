@@ -2,6 +2,7 @@
 // controlled-vocabulary data fields (origin/process/roast_type), and the
 // formatting of prices and dates in each language. Scraped proper nouns (coffee `name`, `roaster`) are
 // never translated — they link out to the roaster's own untranslated page.
+import { fold } from './fold';
 import type { ScrapeStatus } from './mapData';
 
 export type Lang = 'en' | 'sk';
@@ -56,15 +57,8 @@ export const TASTE_SEARCH_WORDS = [
   'kysl',
 ] as const;
 
-export function isTasteSearch(query: string): boolean {
-  const normalized = query
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-  return normalized
-    .split(/[^a-z0-9]+/)
-    .some((word) => TASTE_SEARCH_WORDS.some((taste) => word.startsWith(taste)));
-}
+export const isTasteSearch = (query: string) =>
+  fold(query).split(/[^a-z]+/).some((word) => TASTE_SEARCH_WORDS.some((taste) => word.startsWith(taste)));
 
 export const UI = {
   en: {

@@ -471,15 +471,6 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         )}
       </p>
 
-      {isTasteSearch(trimmedQuery) && (
-        <p id="taste-search-hint" aria-live="polite" className="m-0 text-xs text-muted-foreground lg:text-[0.8125rem]/4">
-          {t.tasteHint}{' '}
-          <TextLink variant="muted" href={lang === 'sk' ? '/sk/ai-coffee/' : '/ai-coffee/'}>
-            {t.tasteHintLink}
-          </TextLink>
-        </p>
-      )}
-
       {dataStale && (
         <Alert className="border-destructive py-2 [&>svg]:text-destructive">
           <ClockAlertIcon aria-hidden="true" />
@@ -542,6 +533,16 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
           >
             {all ? t.showOnePerRoaster : t.showAll}
           </Button>
+        </p>
+      )}
+
+      {/* Where the line above stands without a text, so that the field doesn't move while one types. */}
+      {isTasteSearch(deferredQuery) && (
+        <p id="taste-search-hint" className="-my-1 text-xs text-muted-foreground lg:text-[0.8125rem]/4">
+          {t.tasteHint}{' '}
+          <TextLink variant="muted" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}/ai-coffee/`}>
+            {t.tasteHintLink}
+          </TextLink>
         </p>
       )}
 

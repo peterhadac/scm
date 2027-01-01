@@ -360,7 +360,13 @@ test('taste searches link to the AI picker in both languages and widths', async 
       if (width < 1024) {
         await openFilters(page);
       }
-      await page.locator('#filter-search').fill(query);
+      const field = page.locator('#filter-search');
+      const before = (await field.boundingBox())!.y;
+      await field.fill(query);
+      if (width >= 1024) {
+        await expect(page.locator('#taste-search-hint')).toBeVisible();
+        expect((await field.boundingBox())!.y, 'the field stays where it is').toBe(before);
+      }
       if (width < 1024) {
         await page.keyboard.press('Escape');
       }

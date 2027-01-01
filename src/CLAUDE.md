@@ -191,7 +191,7 @@ rules without UI (filtering, sorting, one row per coffee, stale prices) are in `
 tested by `pnpm test:unit`.
 
 `TASTE_SEARCH_WORDS` and `isTasteSearch()` in `lib/i18n.ts` keep the taste-search hint in one list.
-It appears beside the result summary for taste words in both languages, with or without diacritics;
+It appears below the search field for taste words in both languages, with or without diacritics;
 it does not change the filter or guess a coffee's taste.
 
 **Rows**

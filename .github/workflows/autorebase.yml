@@ -27,14 +27,15 @@ jobs:
     timeout-minutes: 15
     steps:
       # This job only uses GitHub's API. Never check out or run PR code here.
-      - name: Rebase open PRs targeting main
+      - name: Rebase PRs that wait to be merged
         env:
           GH_TOKEN: ${{ secrets.AUTOREBASE_TOKEN || github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # Every open PR: right after a push GitHub may not know yet which are behind.
-          # An up-to-date one is left as it is.
-          prs=$(gh pr list --base main --limit 1000 --json number --jq '.[].number')
+          # Only PRs with auto-merge on: a rebase restarts all checks and moves the branch under
+          # whoever still works on it. Every one of them, because right after a push GitHub may not
+          # know yet which are behind. An up-to-date one is left as it is.
+          prs=$(gh pr list --base main --limit 1000 --json number,autoMergeRequest --jq '.[] | select(.autoMergeRequest) | .number')
 
           failed=0
           for number in $prs; do

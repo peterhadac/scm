@@ -137,9 +137,10 @@ feature becomes a short record in `docs/adr/`.
 - **Repeat the closing keyword for every issue:** `Fixes #10, Fixes #11`, not `Fixes #10, #11`. GitHub
   closes only the issue right after the keyword, and the others silently stay open.
 - **Open every PR as a draft** (`gh pr create --draft`). GitHub refuses to merge a draft, so nobody
-  merges it by mistake. Only after a separate review found nothing left to fix, run `gh pr ready N` and
-  `gh pr merge N --auto --squash`. GitHub then merges the PR once the checks pass, so don't wait for
-  them.
+  merges it by mistake. Only after a separate review found nothing left to fix, run `gh pr ready N`,
+  `gh pr merge N --auto --squash` and `gh pr update-branch N --rebase`, in this order. From then on
+  `autorebase.yml` keeps the PR up to date, and GitHub merges it once the checks pass, so don't wait
+  for them. If the second command merges it at once, the third one fails, which is fine.
 - **`main` takes only PRs** that are up to date with it and pass `site-build`, `scraper-tests` and
   `e2e`. Lighthouse isn't required, so look at it yourself.
 - **One issue per PR** where practical. When fixing several in parallel worktrees, open one PR for each.

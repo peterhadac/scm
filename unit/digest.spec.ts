@@ -85,6 +85,30 @@ test('the coffees of a roaster added this week are not new, and hide no others',
   expect(read(['a'], ['x'])).toMatchObject({ isBaseline: true, newCoffees: [] });
 });
 
+test('the coffees of a roaster we could read again are not new, a few at a small one are', () => {
+  // Each roaster: how many of its coffees were first read in the week, of how many.
+  const roasters = { reread: [6, 15], small: [4, 10], big: [6, 40] };
+  const coffees = Object.entries(roasters).flatMap(([slug, [fresh, all]]) =>
+    Array.from({ length: all }, (_, i) => ({ slug, url: `${slug}${i}`, first: i < fresh ? '2026-03-05' : '2026-03-01' })),
+  );
+  const d = withFiles(
+    {
+      'roasters.yaml': JSON.stringify({ roasters: Object.keys(roasters).map((slug) => ({ slug, name: slug })) }),
+      'data/products.yaml': JSON.stringify(
+        Object.fromEntries(Object.keys(roasters).map((slug) => [slug, coffees.filter((c) => c.slug === slug).map(({ url }) => product({ url }))])),
+      ),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type',
+        ...coffees.map(({ slug, url, first }) => `${first},${slug},${url},250,10,K,,`),
+      ].join('\n'),
+    },
+    () => buildDigest(NOW),
+  );
+  const listed = (roaster: string) => d.newCoffees.filter((c) => c.row.roaster === roaster).length;
+  expect([listed('reread'), listed('small'), listed('big')]).toEqual([0, 4, 6]);
+  expect(d).toMatchObject({ isBaseline: false, hasNewRoasters: true });
+});
+
 test('a roaster whose earlier prices were all corrected this week is still a known one', () => {
   const d = withFiles(
     {

@@ -65,7 +65,8 @@ jobs:
   # re-created, so a persistent breakage doesn't spam.
   alert-on-failure:
     needs: [build, deploy]
-    if: always() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    # Not always(): a run that a newer one replaced is no failure.
+    if: ${{ !cancelled() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

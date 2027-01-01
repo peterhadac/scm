@@ -157,7 +157,8 @@ jobs:
   # Same dedup pattern as pages.yml's alert-on-failure.
   alert-on-failure:
     needs: e2e
-    if: always() && github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    # Not always(): a run that a newer one replaced is no failure.
+    if: ${{ !cancelled() && github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

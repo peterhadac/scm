@@ -14,16 +14,19 @@ Paths are from the repo root.
 | `instagram.yml` | Mondays (prices) and the month's first Tuesday (origins), a PR that changes the posts, or by hand | Draws the Instagram posts, kept for 90 days as artifacts, and schedules the Slovak ones in BulkPublish for 17:00 UTC. A PR only draws; by hand you choose |
 | `links.yml` | Sundays, or by hand | Opens every roaster's website and keeps the "Roaster links to check" issue |
 | `trial.yml` | By hand, on any branch | Scrapes the roasters named in `only` into a copy of the data and lists what it read in the run summary. Red when one isn't `ok`. It can't change `data/` |
-| `autorebase.yml` | Push to `main`, after a successful scrape | Rebases all open PRs targeting `main` |
+| `autorebase.yml` | Push to `main`, after a successful scrape | Rebases the open PRs with auto-merge on |
 
 - **`main` takes only PRs** whose `site-build`, `scraper-tests` and `e2e` pass and that are up to date
-  with `main` (ruleset "Protect main" in the repo settings). `autorebase.yml` updates open PRs after
-  a merge or a scrape, and checks must pass again after a rebase. Lighthouse isn't required, so look
-  at it yourself. Rename one of those jobs and the ruleset has to change too, or no PR can merge.
+  with `main` (ruleset "Protect main" in the repo settings). `autorebase.yml` updates the PRs with
+  auto-merge on after a merge or a scrape. All others, drafts and Dependabot's too, stay behind until
+  `gh pr update-branch N --rebase`. Checks must pass again after a rebase. Lighthouse isn't required,
+  so look at it yourself. Rename one of those jobs and the ruleset has to change too, or no PR can
+  merge.
 - **When a rebase conflicts,** the "Autorebase open PRs" run fails and names the PR; the other PRs are
   still rebased. That PR can't merge until someone checks out its branch, runs `git fetch origin` and
   `git rebase origin/main`, resolves the conflict and pushes with `git push --force-with-lease`.
-  On a Dependabot PR, comment `@dependabot recreate` instead.
+  On a Dependabot PR, comment `@dependabot recreate` instead. For a PR without auto-merge, a conflict
+  shows only when `gh pr update-branch N --rebase` runs.
 - **PR checks after an automated rebase** start by themselves only because `autorebase.yml` uses
   `AUTOREBASE_TOKEN` (see "Secrets and variables"). After a rebase with `GITHUB_TOKEN` they wait for
   approval.

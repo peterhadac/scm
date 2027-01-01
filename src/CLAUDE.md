@@ -186,8 +186,8 @@ tested by `pnpm test:unit`.
   the price limit all use that pack. "N packs" opens every pack that matches the filters. With a pack size
   chosen, the row, its options and the comparison use only packs of that size.
 - `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering. Packs of a
-  coffee with the same weight, price and roast type are one entry (`mergeSamePacks()`), without
-  their option text unless the same weight and roast type has another price too: then it tells beans from ground.
+  coffee with the same weight, roast type and shown option text are one entry at the lowest price
+  (`mergeSamePacks()`). "This week" and its feed count them as one pack too (`buildDigest()`).
 - The table shows one page of 15 coffees, in the server HTML too. Below it, visitors choose 15, 30, 60,
   100 or all (`PAGE_SIZES`) and turn pages. A new search, filter or sort starts at the first page; they
   always cover every coffee of the view. Every coffee at once kept a slow phone busy for 4 seconds, so never by default.
@@ -195,8 +195,8 @@ tested by `pnpm test:unit`.
   once, so keep a coffee's packs next to each other. `unpackRows()` adds what the browser can work out:
   labels and the price per 100 g. A list of numbers in the island's props goes as JSON text, because
   Astro wraps every item in a list of its own.
-- The packaging variant shows only its value: "Option: value" loses the prefix, and a bare weight
-  like "500g" is dropped.
+- The packaging variant shows only its value, without the grind (`variantLabel()`): "Option: value" loses
+  the prefix, and a bare weight like "500g" is dropped. Price history keeps the shop's own text.
 - The roast type sits under the name, except on the roast-type pages, so capsules and drip bags
   never pass for bags of beans. Without a stated roast type it says "Roast not stated": the data
   keeps `null`, the filter value is `not-stated`. Such coffees are on the pages that promise no roast

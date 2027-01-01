@@ -12,7 +12,7 @@ import Signpost from './Signpost.astro';
 import SignpostPole from './SignpostPole.astro';
 import { TipRibbon } from './TipRibbon';
 import { UI, formatDate, formatEur, type Lang } from '../lib/i18n';
-import { flattenProducts, safeUrl } from '../lib/coffees';
+import { flattenProducts, safeUrl, variantLabel } from '../lib/coffees';
 
 interface Props {
   lang: Lang;
@@ -87,7 +87,7 @@ const headline = !digest.hasHistory ? T.title : unchecked ? T.unchecked(formatDa
 const eur = (n: number) => formatEur(n, lang);
 const percent = (c: PriceChange) =>
   `${changeRatio(c) > 0 ? '+' : '−'}${Math.max(1, Math.round(Math.abs(changeRatio(c)) * 100))} %`;
-const bag = ({ row }: PriceChange) => `${row.weight_g} g${row.variant ? `, ${row.variant}` : ''}`;
+const bag = ({ row }: PriceChange) => `${row.weight_g} g${variantLabel(row.variant) ? `, ${variantLabel(row.variant)}` : ''}`;
 const sides = [
   { id: 'cheaper', heading: T.dropsHeading, coffees: drops, right: true },
   { id: 'dearer', heading: T.risesHeading, coffees: rises, right: false },

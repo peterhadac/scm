@@ -55,19 +55,14 @@ export const pricePer100g = (price: number, weight: number | null) => (weight ? 
 const packSize = (weight: number | null) =>
   !weight ? '' : weight <= 250 ? '250' : weight <= 500 ? '500' : weight <= 1000 ? '1000' : 'over-1000';
 
-// Shops list a pack once per grind or roast level. Those with the same weight, price and
-// roast type become one option; its price history is the first one's. It has that text only beside
-// another price for the same weight, where the text says what the difference buys: beans or ground.
+// Shops may list the same pack once per grind or roast level. Those with the same
+// weight, roast and displayed text become one option at the lowest price.
 export function mergeSamePacks(rows: PackData[]): PackData[] {
-  const sameWeight = (r: PackData) => JSON.stringify([r.url, r.weight, r.roast]);
-  const prices = new Map<string, Set<number>>();
-  for (const row of rows) prices.set(sameWeight(row), (prices.get(sameWeight(row)) ?? new Set()).add(row.price));
   const merged = new Map<string, PackData>();
   for (const row of rows) {
-    const variant = (same: PackData) => (prices.get(sameWeight(row))!.size > 1 ? [same.variant, row.variant].filter(Boolean).join(', ') : '');
-    const key = JSON.stringify([row.url, row.weight, row.price, row.roast]);
+    const key = JSON.stringify([row.url, row.weight, row.roast, row.variant]);
     const same = merged.get(key);
-    merged.set(key, same ? { ...same, variant: variant(same) } : row);
+    merged.set(key, same ? (row.price < same.price ? row : same) : row);
   }
   return [...merged.values()];
 }

@@ -14,6 +14,7 @@ import {
   ROAST_NOT_STATED,
   safeUrl,
   selectCoffees,
+  variantLabel,
   type CoffeeRow,
   type RoastType,
 } from '../lib/coffees';
@@ -59,14 +60,6 @@ const trustedPer100g = coffees
   .map((c) => (c.price / c.weight_g) * 100);
 const lowestPer100g = trustedPer100g.length ? Math.min(...trustedPer100g) : null;
 const bestPer100g = coffeeCount >= MIN_COFFEES_FOR_BEST_VALUE ? lowestPer100g : null;
-
-// Packaging variants are raw shop option strings ("Zomlieť kávu?: Zrnková
-// káva"); the table shows only the chosen value ("Zrnková káva"). A variant
-// that is just a weight ("500g") repeats the Weight column, so it's dropped.
-const variantLabel = (v?: string) => {
-  const label = v ? v.replace(/^[^:]*:\s*/, '').trim() : '';
-  return /^\d+\s*g$/i.test(label) ? '' : label;
-};
 
 const priceHistory = loadPriceHistory();
 const historyOf = (c: CoffeeRow): Pick<PackData, 'since' | 'moved'> => {

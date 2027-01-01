@@ -2,7 +2,10 @@ name: Scrape coffee data
 
 on:
   schedule:
-    - cron: '0 8 * * *'   # daily, 8am UTC
+    # Right after midnight UTC, for fresh prices in the morning: GitHub started this run 5 to 10 hours
+    # late on most days of December 2026. Not before midnight, or the data has yesterday's date, and
+    # not on the full hour, when most runs wait.
+    - cron: '17 0 * * *'
   workflow_dispatch:
 
 permissions:

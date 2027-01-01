@@ -13,7 +13,7 @@ flowchart TD
     W["Roaster websites"] --> D
     W --> L
 
-    subgraph scrape["scrape.yml — daily cron (8:00 UTC)"]
+    subgraph scrape["scrape.yml — daily cron (0:17 UTC)"]
         R[("roasters.yaml<br/>seed list + per-site overrides")] --> D["Discover product URLs<br/>(crawl4ai)"]
         D --> L["Read each page with fixed rules<br/>(rules.py, no AI)"]
         L --> N["Normalize + validate<br/>origin, process, roast_type, packaging"]

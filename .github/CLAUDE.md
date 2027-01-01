@@ -7,7 +7,7 @@ Paths are from the repo root.
 
 | File | Runs | Does |
 |---|---|---|
-| `scrape.yml` | Daily at 8:00 UTC, or by hand | Scrapes, commits `data/` to `main`, updates the health and flagged issues |
+| `scrape.yml` | Daily at 0:17 UTC, in practice hours later, or by hand | Scrapes, commits `data/` to `main`, updates the health and flagged issues |
 | `pages.yml` | Push to `main`, after a successful scrape, or by hand | Builds and deploys the site (Pages source in the repo settings: "GitHub Actions") |
 | `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
 | `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests with the fixed coffees in `e2e/data`, and after a scrape with its data. Lighthouse except after a scrape |

@@ -1,7 +1,7 @@
 name: Instagram posts
 
 on:
-  # Early, from the previous day's scrape: GitHub starts scheduled runs hours late.
+  # Early, from the newest scrape: GitHub starts scheduled runs hours late.
   schedule:
     - cron: '0 5 * * 1'   # weekly posts, on Mondays
     # Monthly posts, on the first Tuesday: a small BulkPublish plan takes one new post a day,

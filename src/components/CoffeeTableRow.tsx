@@ -43,10 +43,10 @@ function PriceUnclearBadge({ label, explanation }: { label: string; explanation:
   );
 }
 
-// "4 options": every pack this coffee is sold in.
+// "4 packs": every pack this coffee is sold in.
 const PackOptions = React.memo(function PackOptions({ coffee, lang }: { coffee: CoffeeGroup; lang: Lang }) {
   const t = UI[lang];
-  const label = t.optionCount(coffee.options.length);
+  const label = t.packCount(coffee.options.length);
   const mixedRoasts = new Set(coffee.options.map((o) => o.roast)).size > 1;
   return (
     <Popover>

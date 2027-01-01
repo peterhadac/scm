@@ -24,9 +24,11 @@ from normalize import (
     _countries_in,
     _name_roast_type,
     _without_weight,
+    buyable_sizes,
     extract_clicked_sizes,
     extract_offer_table_variations,
     extract_printed_sizes,
+    extract_radio_variations,
     extract_shopify_variations,
     extract_shoptet_variations,
     extract_stated_roast_type,
@@ -582,7 +584,7 @@ def find_process(lines, name):
     known = next((v for v in values if normalize_process(_fold(v)) != "other"), None)
     # A stated method we have no word for is "other"; a bare number isn't a method.
     value = known or next((v for v in values if len(v) <= 60 and not re.search(r"\d", v)), None)
-    if value and re.search(r"(?<!pulped )natural|such[ey]|prirodn", _fold(value)) and re.search(r"(?<!semi-)washed|mokr|premy[tv]", _fold(value)):
+    if value and re.search(r"(?<!pulped )natural|such[ey]|prirodn", _fold(value)) and re.search(r"(?<!semi-)washed|mokr|premy[tv]|pran(?:a|im)", _fold(value)):
         return "other" if normalize_process(_fold(value)) == "washed" else _fold(value)
     return _fold(value) if value else None
 
@@ -646,7 +648,7 @@ def find_tiers(soup, product, selectors=None):
         tiers = extract(soup)
         if tiers:
             return tiers
-    return json_ld_tiers(product) or json_ld_offer_tiers(product) or extract_offer_table_variations(soup)
+    return json_ld_tiers(product) or json_ld_offer_tiers(product) or extract_radio_variations(soup) or extract_offer_table_variations(soup)
 
 
 def whole_offers(tiers, text):
@@ -660,8 +662,11 @@ def whole_offers(tiers, text):
         bags = int(option[1]) + 1 if option else 0
         if not option or not re.search(rf"(?<!\d){bags} ?[x×] ?(?:{size}(?![\d.,])|{size / 1000:g} ?kg)", text):
             return []
-        offers.append({"weight_g": size * bags, "price": tier["price"]})
+        offers.append({**{k: v for k, v in tier.items() if k != "variant"}, "weight_g": size * bags})
     return offers
+
+
+PRICE_CSS = ".summary .price, .product .price, .elementor-widget-woocommerce-product-price .price"
 
 
 def _own_nodes(page, css, own_ids, selectors=None):
@@ -675,18 +680,39 @@ def _own_nodes(page, css, own_ids, selectors=None):
             yield node
 
 
+def _amounts(price, css):
+    return {normalize_price(p.get_text(" ", strip=True)) for p in price.select(css)} - {None}
+
+
+def _sale_price(own, own_ids, selectors, stated):
+    """The price a WooCommerce coffee on sale shows in place of the `stated` one, which it crosses out, or None.
+
+    A theme's links to the previous and next product show their sales inside the coffee's own block.
+    """
+    if not any(own.select_one(f".type-product.sale.post-{i}") for i in own_ids):
+        return None
+    shown = [(_amounts(price, "del .amount"), _amounts(price, "ins .amount")) for price in _own_nodes(own, PRICE_CSS, own_ids, selectors)]
+    sale = set().union(*(new for old, new in shown if old == {stated}))
+    return sale.pop() if len(sale) == 1 else None
+
+
 def _visible_price(own, own_ids, selectors=None):
     """The price printed beside the coffee."""
-    css = ".summary .price, .product .price, .elementor-widget-woocommerce-product-price .price"
-    for price in _own_nodes(own, css, own_ids, selectors):
+    for price in _own_nodes(own, PRICE_CSS, own_ids, selectors):
         for old in price.find_all("del"):
             old.extract()
-        prices = {normalize_price(p.get_text(" ", strip=True)) for p in price.select(".amount")} - {None}
+        prices = _amounts(price, ".amount")
         return prices.pop() if len(prices) == 1 else None
     return None
 
 
 def find_price(soup, own, product, selectors=None):
+    """The one price a buyer pays, or None when the page states a range."""
+    stated = _stated_price(soup, own, product, selectors)
+    return _sale_price(own, _woocommerce_ids(soup, _name_node(soup, selectors)), selectors, stated) or stated
+
+
+def _stated_price(soup, own, product, selectors=None):
     """The one price the page states for itself, or None when it states a range."""
     chosen = _selected(soup, selectors, "price")
     if chosen:
@@ -898,6 +924,8 @@ def read_page(html, url, today, listed_under=None, selectors=None):
         "is_decaffeinated": True if DECAF_RE.search(_fold(name)) else None,
         "stock_status": find_stock(soup, product, tiers, selectors),
     }
+    # After find_stock(), which counts every option.
+    tiers = buyable_sizes(tiers)
     own_category = find_category_roast(soup)
     listed_roast = listed_under.roast_type if listed_under else None
     text = _fold(own.get_text(" "))

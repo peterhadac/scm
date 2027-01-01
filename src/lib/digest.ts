@@ -97,7 +97,8 @@ export function buildDigest(now = new Date()): Digest {
   for (const { row, series } of tracked) {
     const first = firstSeen.get(row.url)!;
     if (first >= from) {
-      if (wasOnSale.has(row.url)) continue;
+      // Listed before, and only now with a size without older prices: the other ones are sold out.
+      if (wasOnSale.has(row.url) || readBefore.has(row.url)) continue;
       if (!knownRoasters.has(row.roaster)) {
         hasNewRoasters = true;
         continue;

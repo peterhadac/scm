@@ -242,6 +242,7 @@ def test_origin_can_come_from_the_page_title():
 @pytest.mark.parametrize(
     "value, expected",
     [("Mokré", "washed"), ("naturálne", "natural"), ("plne premytá", "washed"), ("suché a mokré", "other"),
+     ("praná káva", "washed"), ("praním", "washed"), ("praná a suché", "other"),
      ("Raisin honey", "honey"), ("80", None)],
 )
 def test_process_labels(value, expected):
@@ -405,6 +406,124 @@ def test_a_coffee_is_sold_out_only_when_every_option_is(availabilities, all_vers
 def test_reads_stock_from_a_real_page(fixture, expected):
     reading = read((FIXTURES / f"{fixture}.html").read_text())
     assert reading.entries and {e["stock_status"] for e in reading.entries} == {expected}
+
+
+# --- sold-out sizes ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "fixture, packs",
+    [
+        # 9 Grams Coffee: the 1 kg bag can't be ordered.
+        ("stock_shoptet_one_size_left", [(250, 9.0)]),
+        ("stock_shoptet_sold_out", [(1000, 59.0), (250, 16.9)]),
+        # Spojka Roastery: the 200 g bag is sold out.
+        ("stock_shopify_one_size_left", [(500, 46.0), (1000, 90.0)]),
+    ],
+)
+def test_a_sold_out_size_is_left_out_while_another_can_be_bought(fixture, packs):
+    for entry in read((FIXTURES / f"{fixture}.html").read_text()).entries:
+        assert [(t["weight_g"], t["price"]) for t in entry["packaging"]] == packs
+
+
+def test_a_shopify_size_stays_when_another_ones_stock_is_unstated():
+    # Blue Mondays prints only the selected size's stock, and there the other one was sold out too.
+    variants = '[{"id":1,"price":1500,"public_title":"250g"},{"id":2,"price":4400,"public_title":"1kg"}]'
+    soup = shopify(variants)
+    soup.append(BeautifulSoup('<script>[{"id":1,"title":"250g","available":false}]</script>', "html.parser"))
+    assert [t["weight_g"] for t in normalize.buyable_sizes(normalize.extract_shopify_variations(soup))] == [250, 1000]
+
+
+def test_a_shoptet_placeholder_is_not_a_sold_out_size():
+    # Doraz: "Zvoľte variant" carries the code of the first size.
+    html = (FIXTURES / "stock_shoptet_one_size_left.html").read_text()
+    sold_out = re.search(r'<input data-codeid="(\d+)" data-disable-button="1"[^>]*>', html)
+    html = html.replace(sold_out[0], f'<option data-codeid="{sold_out[1]}" data-disable-button="1" value="">Zvoľte variant</option>')
+    assert {t["weight_g"] for t in read(html).entries[0]["packaging"]} == {250, 1000}
+
+
+@pytest.mark.parametrize(
+    "in_stock, sizes, stock",
+    [
+        ((True, True, False, False), [250], "in-stock"),
+        ((False, False, False, False), [250, 1000], "out-of-stock"),
+        # Only the ground kilo is sold out.
+        ((True, True, True, False), [250, 1000], "in-stock"),
+        # Not stated.
+        ((True, True, None, False), [250, 1000], "in-stock"),
+    ],
+)
+def test_a_size_is_sold_out_only_when_every_grind_is(in_stock, sizes, stock):
+    options = [(size, grind) for size in ("250-g", "1000-g") for grind in ("zrnkova", "mleta")]
+    variations = json.dumps([
+        {"attributes": {"attribute_hmotnost": size, "attribute_mletie": grind}, "display_price": int(size[:-2]) / 20, "is_in_stock": stocked}
+        for (size, grind), stocked in zip(options, in_stock, strict=True)
+    ])
+    form = f"<form class='variations_form' data-product_id='1' data-product_variations='{variations}'></form>"
+    html = page(f"<p>Praženie: espresso</p>{form}").replace("<body", '<body class="postid-1"')
+    (entry,) = read(html).entries
+    assert sorted({t["weight_g"] for t in entry["packaging"]}) == sizes
+    assert entry["stock_status"] == stock
+
+
+def test_a_size_back_in_stock_writes_no_price_row():
+    known = {("s", "https://shop.test/p", w, "", ""): p for w, p in ((250, 9.0), (1000, 19.9))}
+    entry = {"url": "https://shop.test/p", "status": "ok", "packaging": [{"weight_g": 250, "price": 9.0}]}
+    assert storage.build_price_history_rows({"s": [entry]}, TODAY, known) == []
+    entry["packaging"].append({"weight_g": 1000, "price": 19.9})
+    assert storage.build_price_history_rows({"s": [entry]}, TODAY, known) == []
+
+
+# --- sale prices -------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "fixture, packs",
+    [
+        # Incuple: 12 € in the JSON-LD, 9.60 € beside the coffee.
+        ("sale_woocommerce", [(200, 9.6)]),
+        # Fabbrica Café: a radio button per size; the page's tag says 9.59 €.
+        ("sale_radio_sizes", [(225, 7.0), (450, 16.99)]),
+    ],
+)
+def test_reads_the_sale_price_from_a_real_page(fixture, packs):
+    (entry,) = read((FIXTURES / f"{fixture}.html").read_text()).entries
+    assert [(t["weight_g"], t["price"]) for t in entry["packaging"]] == packs
+
+
+def _next_product(old, new):
+    return f'<p class="price"><del><span class="amount">{old} €</span></del> <ins><span class="amount">{new} €</span></ins></p>'
+
+
+@pytest.mark.parametrize(
+    "old, new, price",
+    [
+        # A range.
+        ("</ins>", ' – <span class="amount">18,00 €</span></ins>', 12.0),
+        # Zlaté Zrnko: the theme's link to the next product, inside the coffee's own block.
+        ('<p class="price">', _next_product("12,99", "10,99") + '<p class="price">', 9.6),
+        # The same old price and another new one: no telling whose is whose.
+        ('<p class="price">', _next_product("12,00", "10,99") + '<p class="price">', 12.0),
+        # This coffee isn't on sale, only the next one is.
+        (" sale ", " ", 12.0),
+    ],
+)
+def test_only_the_coffees_own_sale_price_counts(old, new, price):
+    html = (FIXTURES / "sale_woocommerce.html").read_text()
+    assert old in html
+    assert read(html.replace(old, new)).entries[0]["packaging"] == [{"weight_g": 200, "price": price}]
+
+
+@pytest.mark.parametrize("label", ["450 g", "450 g - 17.50€ / 19.00€", "225 g - 17.50€", "XL - 17.50€"])
+def test_a_radio_size_without_its_own_price_drops_no_size(label):
+    html = "".join(f'<label><input type="radio" name="option[1]">{text}</label>' for text in ("225 g - 9.59€", label + " €"))
+    with pytest.raises(ValueError):
+        normalize.extract_radio_variations(BeautifulSoup(html, "lxml"))
+
+
+def test_radio_buttons_without_sizes_are_not_packs():
+    html = '<label><input type="radio" name="option[1]">Darčekové balenie + 2.00€</label>'
+    assert normalize.extract_radio_variations(BeautifulSoup(html, "lxml")) == []
 
 
 @pytest.mark.parametrize("with_weights", [True, False])

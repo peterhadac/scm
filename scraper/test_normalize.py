@@ -1544,3 +1544,22 @@ def test_offer_table_keeps_an_option_only_when_it_changes_the_price_or_is_a_roas
     ]
     roasts = _offer_table("Praženie", ("250 g", "Espresso", "5.00"), ("250 g", "Filter", "5.00"))
     assert [t["variant"] for t in normalize.extract_offer_table_variations(roasts)] == ["Praženie: Espresso", "Praženie: Filter"]
+
+
+@pytest.mark.parametrize(
+    "price_html, price",
+    [
+        # Incuple: `display_price` keeps the old price.
+        ('<span class="price"><del><span class="amount">9,50 €</span></del> <ins><span class="amount">7,60 €</span></ins></span>', 7.6),
+        ('<span class="price"><ins><span class="amount">7,60 €</span></ins></span> získate až <ins>9 Kreditov</ins>', 7.6),
+        # Epera Coffee: points, no sale.
+        ('<span class="price"><span class="amount">9,50 €</span></span> získate až 9 Kreditov', 9.5),
+        # With and without VAT: no telling which one is paid.
+        ('<span class="price"><ins><span class="amount">7,60 €</span> <span class="amount">6,18 €</span></ins></span>', 9.5),
+        ("", 9.5),
+    ],
+)
+def test_woocommerce_option_on_sale(price_html, price):
+    variations = json.dumps([{"attributes": {"attribute_pa_hmotnost": "200-g"}, "display_price": 9.5, "price_html": price_html}])
+    html = f"<form data-product_variations='{variations}'></form>"
+    assert normalize.extract_woocommerce_variations(_soup(html).form) == [{"weight_g": 200, "price": price}]

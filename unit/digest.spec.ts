@@ -109,6 +109,26 @@ test('the coffees of a roaster we could read again are not new, a few at a small
   expect(d).toMatchObject({ isBaseline: false, hasNewRoasters: true });
 });
 
+test('a size that comes back does not make its coffee new or change its price', () => {
+  // A roaster with enough other coffees, so that an arrival would be news.
+  const coffees = ['a', 'b', 'c'].map((url) => product({ url }));
+  const size = (url: string, weight_g: number, price: number) => product({ url, packaging: [{ weight_g, price }] });
+  const d = withFiles(
+    {
+      // Each has its 250 g sold out. The kilo of the first was never in stock before.
+      ...catalogue([...coffees, size('first', 1000, 30), size('again', 1000, 30)]),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type',
+        ...['a', 'b', 'c', 'first', 'again'].map((url) => `2026-02-01,goriffee,${url},250,10,K,,`),
+        '2026-02-01,goriffee,again,1000,30,K,,',
+        '2026-03-05,goriffee,first,1000,30,K,,',
+      ].join('\n'),
+    },
+    () => buildDigest(NOW),
+  );
+  expect([d.newCoffees, d.drops, d.rises]).toEqual([[], [], []]);
+});
+
 test('a roaster whose earlier prices were all corrected this week is still a known one', () => {
   const d = withFiles(
     {

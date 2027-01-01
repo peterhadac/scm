@@ -217,7 +217,7 @@ export function CoffeeTableToolbar({
                   e.preventDefault();
                   (e.currentTarget as HTMLElement).focus();
                 }}
-                className="max-h-[85svh] scroll-pb-24 gap-0 overflow-y-auto rounded-t-2xl outline-none"
+                className="max-h-[85svh] scroll-pb-28 gap-0 overflow-y-auto rounded-t-2xl outline-none"
               >
                 <SheetHeader>
                   <SheetTitle>{t.filters}</SheetTitle>

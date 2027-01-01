@@ -575,7 +575,8 @@ test.describe('with touch', () => {
       await page.locator('[data-slot="slider"]').scrollIntoViewIfNeeded();
       await sheet.evaluate((el) => {
         const footer = el.querySelector<HTMLElement>('[data-slot=sheet-footer]')!;
-        footer.style.paddingBottom = '400px';
+        // Above the footer, which sticks to the bottom: padding in it would cover the ruler.
+        footer.style.marginTop = '400px';
         el.scrollTop += el.querySelector('[data-slot=slider]')!.getBoundingClientRect().top - el.getBoundingClientRect().top - 250;
       });
       const cdp = await page.context().newCDPSession(page);

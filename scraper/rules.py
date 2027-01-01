@@ -23,8 +23,10 @@ from normalize import (
     Hints,
     _countries_in,
     _name_roast_type,
+    _without_weight,
     extract_clicked_sizes,
     extract_offer_table_variations,
+    extract_printed_sizes,
     extract_shopify_variations,
     extract_shoptet_variations,
     extract_stated_roast_type,
@@ -35,6 +37,7 @@ from normalize import (
     extract_woocommerce_weight,
     is_coffee,
     is_valid_tier,
+    merge_same_price_options,
     normalize_origin,
     normalize_price,
     normalize_process,
@@ -255,6 +258,27 @@ def json_ld_tiers(product):
             if offer.get("priceCurrency", "EUR") == "EUR" and is_valid_tier(weight_g, price):
                 tiers.append({"weight_g": weight_g, "price": price, **({"variant": roast} if roast else {})})
     return tiers
+
+
+def json_ld_offer_tiers(product):
+    """Tiers from a Product with an offer per size, named "Espresso Blend II — 250 g" or "500g / Zrnková káva".
+
+    Raises when one offer can't be read: storing only some sizes would drop the others.
+    """
+    offers = [o for offer in _offers(product) for o in (_offers(offer) or [offer])]
+    own_name = re.compile(re.escape(str((product or {}).get("name") or "")), re.I)
+    options = [own_name.sub("", str(offer.get("name") or "")).strip(" -–—,/|") for offer in offers]
+    # The size comes first: "India Robusta / 12 mesiacov / 5000g" is a subscription.
+    sizes = [parse_weight(size[0]) if (size := WEIGHT_TOKEN_RE.match(option)) else None for option in options]
+    if len(set(sizes) - {None}) < 2:
+        return []
+    tiers = []
+    for offer, option, weight_g in zip(offers, options, sizes, strict=True):
+        price = normalize_price(offer.get("price"))
+        if offer.get("priceCurrency", "EUR") != "EUR" or not is_valid_tier(weight_g, price):
+            raise ValueError(f"no size or price in euros in the offer {offer.get('name')!r}")
+        tiers.append({"weight_g": weight_g, "price": round(price, 2), "variant": _without_weight(option).strip(" -–—,/|")})
+    return merge_same_price_options(tiers)
 
 
 def _prestashop_product(soup):
@@ -605,6 +629,8 @@ def _woocommerce_form(soup, own_ids):
 def find_tiers(soup, product, selectors=None):
     if (selectors or {}).get("sizes"):
         return extract_clicked_sizes(soup, selectors["sizes"])
+    if {"price", "weight"} <= set(selectors or {}) and (tiers := extract_printed_sizes(soup, selectors)):
+        return tiers
     form = _woocommerce_form(soup, _woocommerce_ids(soup, _name_node(soup, selectors)))
     tiers = extract_woocommerce_variations(form)
     if tiers:
@@ -613,7 +639,7 @@ def find_tiers(soup, product, selectors=None):
         tiers = extract(soup)
         if tiers:
             return tiers
-    return json_ld_tiers(product) or extract_offer_table_variations(soup)
+    return json_ld_tiers(product) or json_ld_offer_tiers(product) or extract_offer_table_variations(soup)
 
 
 def whole_offers(tiers, text):

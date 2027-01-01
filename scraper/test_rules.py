@@ -908,6 +908,58 @@ def test_an_offer_table_gives_every_size_once():
     assert not any("variant" in t for t in reading.entries[0]["packaging"])
 
 
+@pytest.mark.parametrize(
+    "fixture, slug, name, gaps, packs",
+    [
+        # an AggregateOffer with an offer per size
+        ("json_ld_offers_aggregate", "fine-coffee", "Espresso Blend II", [], [(250, 7.4), (500, 14.4)]),
+        # an offer per size and grind, and the grind doesn't change the price
+        ("json_ld_offers_grind", "poetry-coffee", "Colombia Las Petunias", [], [(250, 11.0), (500, 20.0), (1000, 36.0)]),
+        ("json_ld_offers", "barcode", "STRADIVARI ZMES", ["roast_type"], [(250, 9.7), (500, 17.4), (1000, 32.9)]),
+        # the price beside each size, by the shop's selectors
+        ("printed_sizes_labels", "dobra-kava", "Rwanda Shyira", [], [(300, 10.53), (1000, 35.1)]),
+        ("printed_sizes", "rye-island-roastery", "Colombia", ["roast_type"], [(200, 20.0), (500, 48.0), (1000, 90.0)]),
+    ],
+)
+def test_reads_every_size_with_its_own_price(fixture, slug, name, gaps, packs):
+    reading = read((FIXTURES / f"{fixture}.html").read_text(), selectors=SELECTORS.get(slug))
+    assert (reading.outcome, reading.name, reading.gaps) == (rules.COFFEE, name, gaps)
+    for entry in reading.entries:
+        assert entry["packaging"] == [{"weight_g": w, "price": p} for w, p in packs]
+
+
+def _offers_page(*offers):
+    offers = [{"priceCurrency": "EUR", "name": name, "price": price} for name, price in offers]
+    product = json.dumps({"@type": "Product", "name": "Colombia Huila", "offers": offers})
+    return page("<p>Krajina: Kolumbia</p>", head=f'<script type="application/ld+json">{product}</script>')
+
+
+def test_an_offer_keeps_a_roast_and_a_grind_with_its_own_price():
+    reading = read(_offers_page(("250g / Filter", 10), ("250g / Espresso", 10), ("1kg / Espresso", 36)))
+    assert [(r, p) for _, _, r, p in facts(reading)] == [("filter", [(250, 10.0)]), ("espresso", [(250, 10.0), (1000, 36.0)])]
+    [entry] = read(_offers_page(("Colombia Huila 250g / Zrnková", 10), ("Colombia Huila 250g / Mletá", 11), ("Colombia Huila 1kg / Zrnková", 36))).entries
+    assert [(t["price"], t.get("variant")) for t in entry["packaging"]] == [(10.0, "Zrnková"), (11.0, "Mletá"), (36.0, None)]
+
+
+def test_offers_that_do_not_start_with_a_size_are_not_packs():
+    # Živá káva's subscription
+    reading = read(_offers_page(("India Robusta / 12 mesiacov / 5000g", 1260), ("India Robusta / 12 mesiacov / 4000g", 1008)))
+    assert 5000 not in [t["weight_g"] for e in reading.entries for t in e["packaging"]]
+
+
+@pytest.mark.parametrize("third", [("1 kg", ""), ("Vzorka", 2)])
+def test_an_offer_without_a_price_is_an_error(third):
+    # scrape.py then keeps the stored packs and flags the coffee.
+    with pytest.raises(ValueError, match=third[0]):
+        read(_offers_page(("250 g", 10), ("500 g", 19), third))
+
+
+@pytest.mark.parametrize("big", ["<label>1 kg</label>", "<label>1 kg <b>36 €</b> <b>40 €</b></label>", "<label>250 g <b>36 €</b></label><label>1 kg <b>36 €</b></label>"])
+def test_printed_sizes_that_do_not_pair_with_prices_are_an_error(big):
+    with pytest.raises(ValueError, match="don't match"):
+        read(page(f"<p>Krajina: Kolumbia</p><label>250 g <b>10 €</b></label>{big}"), selectors={"price": "label b", "weight": "label"})
+
+
 SIZE_SELECTORS = {"price": "#p", "weight": "#w", "sizes": ".s button"}
 
 

@@ -310,8 +310,8 @@ roasters:
   scrape_url: https://www.dobrakava.eu/kava/prazena
   selectors:
     name: .field--name-title
-    price: .product-variations-wrapper .form-check-label span
-    weight: .product-variations-wrapper .form-check-label
+    price: .product-variations-wrapper label[for*=attribute-package-size] span
+    weight: .product-variations-wrapper label[for*=attribute-package-size]
   slug: dobra-kava
   url: https://www.dobrakava.eu/
 - metadata:

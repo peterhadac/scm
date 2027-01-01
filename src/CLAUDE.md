@@ -49,8 +49,8 @@ the failure says what to do instead.
   - Button: the shape, sizes and disabled state of Shugar's Button (21st.dev).
   - Accordion: closed answers stay in the HTML, hidden by `t-accordion`.
   - `radar.tsx`, `magic-rings.tsx` and `light-rays.tsx` (unedited) are from React Bits; keep their licence notes.
-  - `map.tsx`, `comparison-table.tsx` (both adapted from 21st.dev) and `sparkline.tsx` are not
-    shadcn files.
+  - `map.tsx`, `comparison-table.tsx`, `code-block.tsx` (all adapted from 21st.dev) and
+    `sparkline.tsx` are not shadcn files.
 - **Static by default:** without a `client:*` directive a component renders to plain HTML and ships
   no JS. Nine islands hydrate: `SiteHeader` (every page), `CoffeeTableIsland`, `FilterRecipe`,
   `RoasterMapIsland`, and, only once visible, `HomeFaq`, `BrewTimer` and the carousel's

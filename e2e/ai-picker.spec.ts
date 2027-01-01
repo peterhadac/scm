@@ -36,10 +36,31 @@ for (const { lang, path, openLabel } of pages) {
     await expect(page.locator('#copy-prompt')).toHaveText(lang === 'English' ? 'Copied' : 'Skopírované');
   });
 
+  test(`${lang} prompt code-block copy icon copies only the prompt`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(path);
+
+    await page.locator('details summary').click();
+    await expect(page.locator('[data-slot="code-block"]')).toBeVisible();
+    await expect(page.locator('[data-slot="code-block-group"]')).toContainText(
+      lang === 'English' ? 'Prompt for ChatGPT' : 'Zadanie pre ChatGPT',
+    );
+
+    const promptText = await page.locator('#chatgpt-prompt').textContent();
+    await page.locator('#copy-prompt-icon').click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(promptText);
+    await expect(page.locator('#copy-prompt-icon')).toHaveAttribute(
+      'aria-label',
+      lang === 'English' ? 'Copied' : 'Skopírované',
+    );
+  });
+
   test(`${lang} picker fits 390px and 1440px screens and keeps the skill command`, async ({ page }) => {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
+      await page.locator('details summary').click();
+      await expect(page.locator('[data-slot="code-block"]')).toBeVisible();
       await expect(page.locator('#skill-command')).toHaveText('npx skills add peterhadac/scm');
       await expect(page.getByRole('link', { name: /ChatGPT/ })).toBeVisible();
       const widths = await page.evaluate(() => ({

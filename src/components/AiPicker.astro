@@ -7,7 +7,9 @@ import { flattenProducts } from '../lib/coffees';
 import type { Lang } from '../lib/i18n';
 import { Button, buttonVariants } from './ui/button';
 import { Separator } from './ui/separator';
+import { CodeBlock, CodeBlockGroup } from './ui/code-block';
 import { cn } from 'cn';
+import { CheckIcon, CopyIcon } from 'lucide-react';
 
 interface Props {
   lang: Lang;
@@ -63,6 +65,7 @@ const T = {
     copyPrompt: 'Copy the prompt',
     copied: 'Copied',
     readPrompt: 'Read the prompt',
+    promptHeader: 'Prompt for ChatGPT',
     commandIntro: 'In Claude Code and other agents that support skills, run this once:',
     copy: 'Copy command',
     ask: 'What you can tell it',
@@ -92,6 +95,7 @@ const T = {
     copyPrompt: 'Kopírovať zadanie',
     copied: 'Skopírované',
     readPrompt: 'Prečítať zadanie',
+    promptHeader: 'Zadanie pre ChatGPT',
     commandIntro: 'V Claude Code a iných agentoch, ktoré podporujú skills, spustite raz:',
     copy: 'Kopírovať príkaz',
     ask: 'Čo mu môžete napísať',
@@ -145,15 +149,32 @@ const T = {
             {T.copyPrompt}
           </Button>
         </div>
-        <details class="t-details mt-2 max-w-3xl border-b border-border">
+        <details class="t-details mt-2 max-w-3xl border-b border-border open:border-transparent">
           <summary class="cursor-pointer rounded-md py-4 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring">
             {T.readPrompt}
           </summary>
-          <pre
-            id="chatgpt-prompt"
-            class="m-0 max-w-full wrap-break-word whitespace-pre-wrap pb-4 font-sans text-sm leading-relaxed sm:text-base"
-            >{prompt}</pre
-          >
+          <CodeBlock className="max-w-full">
+            <CodeBlockGroup>
+              <span>{T.promptHeader}</span>
+              <button
+                id="copy-prompt-icon"
+                type="button"
+                aria-label={T.copyPrompt}
+                data-copied={T.copied}
+                class={cn(buttonVariants({ size: 'icon-sm', variant: 'ghost' }), 'rounded-md')}
+              >
+                <span class="t-swap" aria-hidden="true">
+                  <CopyIcon data-copy-icon data-active />
+                  <CheckIcon data-check-icon />
+                </span>
+              </button>
+            </CodeBlockGroup>
+            <pre
+              id="chatgpt-prompt"
+              class="m-0 max-w-full wrap-break-word whitespace-pre-wrap p-4 font-sans text-sm leading-relaxed sm:text-base"
+              >{prompt}</pre
+            >
+          </CodeBlock>
         </details>
       </div>
     </div>
@@ -225,4 +246,19 @@ const T = {
 
   attachCopy('copy-command', 'skill-command');
   attachCopy('copy-prompt', 'chatgpt-prompt');
+
+  const iconButton = document.getElementById('copy-prompt-icon');
+  const prompt = document.getElementById('chatgpt-prompt');
+  if (iconButton instanceof HTMLButtonElement && prompt) {
+    iconButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(prompt.textContent ?? '');
+        iconButton.setAttribute('aria-label', iconButton.dataset.copied ?? '');
+        iconButton.querySelector('[data-copy-icon]')?.removeAttribute('data-active');
+        iconButton.querySelector('[data-check-icon]')?.setAttribute('data-active', '');
+      } catch {
+        getSelection()?.selectAllChildren(prompt);
+      }
+    });
+  }
 </script>

@@ -71,6 +71,10 @@ for (const path of [
   test(`${path} has no serious/critical a11y violations`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('main h1')).toBeVisible();
+    if (path.includes('/ai-coffee/')) {
+      await page.locator('details summary').click();
+      await expect(page.locator('#chatgpt-prompt')).toBeVisible();
+    }
     expect(await seriousViolations(page)).toEqual([]);
   });
 }

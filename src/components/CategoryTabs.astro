@@ -101,8 +101,9 @@ const navs = [
     row.addEventListener('pointerleave', function () {
       delete plate.dataset.active;
     });
-    // The pack size and the view (one coffee per roaster, or all) in the address go along to another coffee page. Read at each press, as they change without
-    // a reload. pointerdown also covers a middle click and a long press, the others the keyboard.
+    // The pack size and the view (one coffee per roaster, or all) in the address go along to another
+    // coffee page. Read at each press, as they change without a reload. pointerdown also covers a
+    // middle click and a long press, the others the keyboard.
     ['pointerdown', 'click', 'contextmenu'].forEach(function (type) {
       row.addEventListener(type, function (e) {
         var tab = e.target.closest('a[href*="/coffees/"]:not([aria-current])');

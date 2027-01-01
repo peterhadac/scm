@@ -101,5 +101,15 @@ const navs = [
     row.addEventListener('pointerleave', function () {
       delete plate.dataset.active;
     });
+    // The pack size in the address goes along to another coffee page. Read at each press, as it changes without
+    // a reload. pointerdown also covers a middle click and a long press, the others the keyboard.
+    ['pointerdown', 'click', 'contextmenu'].forEach(function (type) {
+      row.addEventListener(type, function (e) {
+        var tab = e.target.closest('a[href*="/coffees/"]:not([aria-current])');
+        if (!tab) return;
+        var sizes = new URLSearchParams(window.location.search).getAll('size');
+        tab.search = new URLSearchParams(sizes.map(function (size) { return ['size', size]; }));
+      });
+    });
   })();
 </script>

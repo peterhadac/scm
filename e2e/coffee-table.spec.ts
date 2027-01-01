@@ -740,6 +740,40 @@ test('a link can choose a pack size, together with other filters', async ({ page
   expect(rows.filter((r) => r.origin !== 'Colombia' || Number(r.weight) > 500 || !(Number(r.per100g) <= 9))).toEqual([]);
 });
 
+test('the category tabs keep the pack size, and only that', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoTable(page, '/sk/coffees/?q=a');
+  const tab = (name: string) => page.locator('[data-tabs]').getByRole('link', { name, exact: true });
+  const size = (name: string) => page.getByRole('radio', { name, exact: true });
+
+  // Chosen on the page, without a reload, and opened in a new tab.
+  await size('do 250 g').click();
+  await expect(page).toHaveURL(/size=250/);
+  const opened = context.waitForEvent('page');
+  await tab('Espresso').click({ button: 'middle' });
+  const other = await opened;
+  await expect(other).toHaveURL(/\/sk\/coffees\/espresso\/\?size=250$/);
+  await other.close();
+
+  // Without a size again, the same link has none.
+  await size('Všetky').click();
+  await expect(page).not.toHaveURL(/size=/);
+  await tab('Espresso').dispatchEvent('pointerdown');
+  await expect(tab('Espresso')).toHaveAttribute('href', /\/espresso\/$/);
+
+  await size('do 250 g').click();
+  await expect(page).toHaveURL(/size=250/);
+  for (const name of ['Podľa pôvodu', 'Nápoje', 'Spôsoby prípravy', 'Všetko o káve']) {
+    await tab(name).dispatchEvent('pointerdown');
+    await expect(tab(name)).not.toHaveAttribute('href', /\?/);
+  }
+  await tab('Espresso').click();
+  await expect(page).toHaveURL(/\/sk\/coffees\/espresso\/\?size=250$/);
+  await expect(size('do 250 g')).toBeChecked();
+  await showAll(page);
+  expect(Math.max(...(await shownWeights(page)))).toBeLessThanOrEqual(250);
+});
+
 test('a ticked coffee keeps its pack of the chosen size when a search hides its row', async ({ page }) => {
   await gotoTable(page, '/coffees/');
   // A coffee whose cheapest pack is bigger than 250 g, but that has a small one too.

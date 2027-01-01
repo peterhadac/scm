@@ -644,6 +644,59 @@ test.describe('with touch', () => {
       await expect.poll(value).not.toBe(dragged);
     });
   }
+
+  test('price flags at the same value drag to both ends in the phone Filters sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/sk/coffees/');
+    await expect(page.locator('#result-count')).not.toHaveText('');
+    await page.locator('#filters-toggle').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const max = Number(await page.locator('#price-limit').getAttribute('aria-valuemax'));
+    const shared = Math.round((max / 2) * 10) / 10;
+    await page.goto(`/sk/coffees/?min=${shared}&max=${shared}`);
+    await expect(page.locator('#result-count')).not.toHaveText('');
+    await page.locator('#filters-toggle').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    const slider = page.locator('[data-slot="slider"]');
+    const ruler = page.locator('[data-price-ruler]');
+    await slider.scrollIntoViewIfNeeded();
+    const floor = page.locator('#price-floor');
+    const limit = page.locator('#price-limit');
+    const left = page.locator('#price-floor [data-price-flag="left"]');
+    const right = page.locator('#price-limit [data-price-flag="right"]');
+    const formatted = new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR' }).format(shared);
+    await expect(left).toHaveText(formatted);
+    await expect(right).toHaveText(formatted);
+    const leftBox = (await left.boundingBox())!;
+    const rightBox = (await right.boundingBox())!;
+    expect(leftBox.x + leftBox.width).toBeLessThanOrEqual(rightBox.x + 1);
+
+    const cdp = await page.context().newCDPSession(page);
+    const drag = async (flag: typeof left, ratio: number) => {
+      const box = (await ruler.boundingBox())!;
+      const grip = (await flag.boundingBox())!;
+      const start = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
+      const end = { x: box.x + box.width * ratio, y: start.y };
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+      for (let step = 1; step <= 10; step++) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: start.x + ((end.x - start.x) * step) / 10, y: start.y }],
+        });
+        await page.waitForTimeout(16);
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+
+    await drag(left, 0);
+    await expect.poll(async () => Number(await floor.getAttribute('aria-valuenow'))).toBeLessThan(shared);
+    await drag(right, 1);
+    await expect.poll(async () => Number(await limit.getAttribute('aria-valuenow'))).toBeGreaterThan(shared);
+    await expect(left).toHaveText('0 €');
+    await expect(limit).toHaveAttribute('aria-valuetext', 'Bez limitu');
+    await expect(right).toHaveText(`${max}+ €`);
+  });
 });
 
 test('tabbing back through the table never hides focus behind the sticky bars', async ({ page }) => {

@@ -7,7 +7,7 @@ const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' }).filte
 
 test('every page has a Slovak mirror, and the other way round', () => {
   // One page or file for both languages.
-  const shared = ['404.astro', 'api/stats.json.ts', 'coffees.json.ts', 'digest.xml.ts', 'llms.txt.ts'];
+  const shared = ['404.astro', 'api/stats.json.ts', 'coffees.json.ts', 'digest.xml.ts', 'llms.txt.ts', 'ai/[list].txt.ts'];
   const pages = files.filter((f) => f.startsWith('pages/')).map((f) => f.slice('pages/'.length));
   const slovak = pages.filter((f) => f.startsWith('sk/')).map((f) => f.slice('sk/'.length));
   const english = pages.filter((f) => !f.startsWith('sk/') && !shared.includes(f));

@@ -15,8 +15,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 const { markers, unmapped } = buildMapData({ all: true });
-// West to east, so the list and the tab order read across the map.
+// West to east, so the Tab key moves across the map.
 const towns = markers.sort((a, b) => a.lng - b.lng);
+const townsByName = [...towns].sort((a, b) => a.city.localeCompare(b.city, 'sk'));
 
 const T = {
   en: {
@@ -55,9 +56,8 @@ const T = {
   />
 </div>
 
-{/* West to east, so the list reads across the map. */}
 <ul class="m-0 mt-12 list-none gap-x-8 p-0 sm:columns-2 lg:columns-3">
-  {towns.map((m) => (
+  {townsByName.map((m) => (
     <li
       id={townSlug(m.city)}
       class="-ml-1 break-inside-avoid border-l-4 border-transparent target:border-foreground target:pl-4"

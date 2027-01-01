@@ -217,7 +217,7 @@ export function CoffeeTableToolbar({
                   e.preventDefault();
                   (e.currentTarget as HTMLElement).focus();
                 }}
-                className="max-h-[85svh] gap-0 overflow-y-auto rounded-t-2xl outline-none"
+                className="max-h-[85svh] scroll-pb-28 gap-0 overflow-y-auto rounded-t-2xl outline-none"
               >
                 <SheetHeader>
                   <SheetTitle>{t.filters}</SheetTitle>
@@ -233,7 +233,8 @@ export function CoffeeTableToolbar({
                   {filterControls}
                   {priceRuler}
                 </div>
-                <SheetFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
+                {/* Always in view. The sheet's scroll-pb keeps a focused field above it. */}
+                <SheetFooter className="sticky bottom-0 z-10 mt-4 border-t bg-background pb-[max(1rem,env(safe-area-inset-bottom))]">
                   <Button type="button" size="lg" className="h-12" onClick={() => setFiltersOpen(false)}>
                     {t.showResults(shown)}
                   </Button>

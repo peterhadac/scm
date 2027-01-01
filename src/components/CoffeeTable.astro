@@ -15,7 +15,7 @@ import {
   type CoffeeRow,
   type RoastType,
 } from '../lib/coffees';
-import { packRows, priceBins, rulerEnd, pricePer100g as per100gOf, VIEW_PARAMS, type PackData } from '../lib/coffeeTable';
+import { mergeSamePacks, packRows, priceBins, rulerEnd, pricePer100g as per100gOf, VIEW_PARAMS, type PackData } from '../lib/coffeeTable';
 import { loadPriceHistory, seriesFor, sparklinePoints } from '../lib/priceHistory';
 import { countryOutline } from '../lib/originsMap';
 import { localizedOrigin, localizedRoastType, UI, type Lang } from '../lib/i18n';
@@ -74,7 +74,7 @@ const historyOf = (c: CoffeeRow): Pick<PackData, 'since' | 'moved'> => {
   return { since: series[0].date, moved: moved ? { first: series[0].price, points: sparklinePoints(series) } : null };
 };
 
-// One entry per pack; the island groups them into one row per coffee, and adds
+// One entry per pack (mergeSamePacks joins those alike); the island groups them into one row per coffee, and adds
 // what it can work out itself (unpackRows).
 const rows: PackData[] = coffees.map((c) => {
   const per100g = per100gOf(c.price, c.weight_g);
@@ -165,7 +165,7 @@ const summary = {
     outline={outline}
     ruler={ruler}
     lang={lang}
-    packedRows={packRows(rows)}
+    packedRows={packRows(mergeSamePacks(rows))}
     roastLocked={Boolean(roastType)}
     roastOptions={roastOptions}
     summary={summary}

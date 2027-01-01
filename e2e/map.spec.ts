@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { CITY_COORDS } from '@/lib/mapData';
 
 // The roaster map (issue #59): one numbered dot per town over OpenFreeMap
 // tiles. The dots don't wait for the tiles, so this needs no network.
@@ -30,7 +31,11 @@ for (const [path, width] of [['/map/', 1280], ['/sk/map/', 390]] as const) {
       els.map((el) => [el.querySelector('h2')!.textContent, el.querySelectorAll('li').length]),
     );
     expect(onMap.length).toBeGreaterThan(50);
-    expect(onMap).toEqual(inList);
+    const byName = ([a]: (string | number | null)[], [b]: (string | number | null)[]) => String(a).localeCompare(String(b), 'sk');
+    expect([...onMap].sort(byName)).toEqual([...inList].sort(byName));
+    // The Tab key moves from west to east.
+    const lngs = onMap.map(([town]) => CITY_COORDS[town as string].lng);
+    expect(lngs).toEqual([...lngs].sort((a, b) => a - b));
 
     // No dot hides another.
     const boxes = await dots.evaluateAll((els) =>
@@ -66,6 +71,15 @@ test('the map says why prices aren’t tracked in Slovak too', async ({ page }) 
   const popup = page.getByRole('dialog', { name: 'Bratislava' });
   await expect(popup.getByRole('listitem').filter({ hasText: 'Power Coffee' })).toContainText('Bez sledovania cien');
 });
+
+for (const path of ['/map/', '/sk/map/']) {
+  test(`the towns are listed from A to Z: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const towns = await page.locator('main li[id] h2').allTextContents();
+    expect(towns.length).toBeGreaterThan(1);
+    expect(towns).toEqual([...towns].sort((a, b) => a.localeCompare(b, 'sk')));
+  });
+}
 
 test('the towns are folded, but for the one a link names', async ({ page }) => {
   await page.goto('/map/#nitra');

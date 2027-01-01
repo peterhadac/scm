@@ -126,7 +126,8 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 - **Tip ribbon:** `TipRibbon.tsx` asks for a tip on Ko-fi, below the table and on This week.
 - **Stats:** counts each coffee once, by URL, except by roast, where one sold in both counts in both.
   Fields of `/api/stats.json` keep their meaning: outside readers use them. Add new ones instead.
-- **Map:** the towns in the list start folded (`<details>`), but for the one in the address. Every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
+- **Map:** the towns in the list run from A to Z by Slovak rules, the dots from west to east for the Tab key. The
+  towns start folded (`<details>`), but for the one in the address. Every roaster, from `roasters.yaml` and `other-roasters.yaml`, as a list by town and as
   one numbered dot per town. Tiles come from [OpenFreeMap](https://openfreemap.org/), which needs no
   key. `lib/spread.ts` keeps dots from covering each other. Its `gather()`
   groups near towns while the whole country is phone-sized (`GROUP_BELOW_ZOOM`); pressing a group
@@ -177,7 +178,8 @@ tested by `pnpm test:unit`.
 - One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and
   the price limit all use that pack. "N options" opens every pack that matches the filters. With a pack size
   chosen, the row, its options and the comparison use only packs of that size.
-- `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering.
+- `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering. Packs of a
+  coffee with the same weight, price and roast type are one entry without their option text (`mergeSamePacks()`).
 - The table shows one page of 15 coffees, in the server HTML too. Below it, visitors choose 15, 30, 60,
   100 or all (`PAGE_SIZES`) and turn pages. A new search, filter or sort starts at the first page; they
   always cover every coffee. Every coffee at once kept a slow phone busy for 4 seconds, so never by default.
@@ -250,7 +252,7 @@ when the visual change is intentional.
   €/100 g, price and weight. That cell's header sorts by €/100 g. Below 520px the Origin column is hidden and
   the line under the name has the country too. The row menu is hidden, and so is the breadcrumb on `/coffees/…`.
 - Below `lg` the sticky bar has the usual pack sizes (`RadioGroup`, the same `size` filter) and the Filters
-  button. Its bottom sheet holds everything: the text field first, the price ruler last. Both have ids, so they
+  button. Its bottom sheet holds everything: the text field first, the price ruler last, and "Show … coffees" always in view. Both have ids, so they
   are drawn once: in the sheet, or on desktop in their own place.
 - The server draws the desktop version and `isDesktop` changes it after loading. Hide with CSS too whatever
   phones don't show, and draw what they do show in the server HTML, or the page jumps.

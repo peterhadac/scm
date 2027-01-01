@@ -455,6 +455,24 @@ test('phones choose the pack size above the table, in step with the Filters shee
   await expect(chips).toHaveText(['Pack: over 1 kg']);
 });
 
+for (const [width, height] of [[375, 667], [390, 844]]) {
+  test(`the button that closes the Filters sheet is always in view at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await gotoTable(page, '/coffees/');
+    await openFilters(page);
+    const sheet = page.getByRole('dialog');
+    const show = sheet.getByRole('button', { name: /^Show \d+ coffees$/ });
+    await expect(show).toBeInViewport({ ratio: 1 });
+
+    // At the end of the sheet it covers nothing of the last field.
+    await sheet.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await expect(show).toBeInViewport({ ratio: 1 });
+    const footer = (await sheet.locator('[data-slot="sheet-footer"]').boundingBox())!;
+    const fields = (await sheet.locator('[data-slot="sheet-header"] + div').boundingBox())!;
+    expect(fields.y + fields.height).toBeLessThanOrEqual(footer.y);
+  });
+}
+
 test('phones keep the text field and the price ruler in the Filters sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoTable(page, '/coffees/?q=kenya');

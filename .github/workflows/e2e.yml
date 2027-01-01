@@ -151,13 +151,13 @@ jobs:
         with:
           name: site-dist
           path: dist/
-      - run: npx --yes @lhci/cli@0.15.x autorun
+      - run: pnpm exec lhci autorun
 
   # Nobody watches a run that no push or PR started, so report it as an issue.
   # Same dedup pattern as pages.yml's alert-on-failure.
   alert-on-failure:
     needs: e2e
-    if: failure() && github.event_name == 'workflow_run'
+    if: always() && github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -167,11 +167,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ needs.e2e.result }}
         run: |
           title="E2E tests failing after scrape"
           body="The Playwright tests failed on the site built from the latest scrape. See the failed run: $RUN_URL"
-          existing=$(gh issue list --state open --json number,title \
-            --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          existing=$(gh issue list --state open --limit 1000 --json number,title,author \
+            --jq "[.[] | select(.title == \"$title\" and .author.login == \"app/github-actions\")][0].number // empty")
+          if [ "$RESULT" = success ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "The Playwright tests pass again: $RUN_URL"
+            fi
+            exit 0
+          fi
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else

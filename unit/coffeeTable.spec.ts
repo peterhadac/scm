@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
   NO_FILTERS,
-  countMatchingCoffees,
   daysSince,
   firstPer,
   groupByCoffee,
@@ -257,8 +256,8 @@ test('unclear and weightless coffees are counted once by every place', () => {
   ];
   const view = { query: '', filters: NO_FILTERS, all: true, sort: { key: 'per100g' as const, dir: 'asc' as const } };
 
-  expect(countMatchingCoffees(rows, { ...view, floor: null, limit: null }, 'en')).toBe(3);
-  expect(countMatchingCoffees(rows, { ...view, floor: 5, limit: 8 }, 'en')).toBe(1);
+  expect(visibleCoffees(rows, { ...view, floor: null, limit: null }, 'en').length).toBe(3);
+  expect(visibleCoffees(rows, { ...view, floor: 5, limit: 8 }, 'en').length).toBe(1);
 });
 
 test('rows without a value stay last in both directions', () => {

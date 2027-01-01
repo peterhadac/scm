@@ -22,12 +22,12 @@ import { PriceRuler } from './PriceRuler';
 import {
   NO_FILTERS,
   asksForAll,
-  countMatchingCoffees,
   daysSince,
   groupByCoffee,
   isDataStale,
   isRowStale,
   matchingPacks,
+  priceBins,
   rulerPrices,
   searchFromView,
   sizeOptions,
@@ -143,36 +143,18 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const [prices, setPrices] = React.useState<PriceLimits>(NO_LIMITS);
   const deferredPrices = React.useDeferredValue(prices);
   const priced = prices.floor !== null || prices.limit !== null;
+  // What the price is chosen from: the coffees that match everything else.
+  const narrowed = deferredQuery.trim() !== '' || Object.values(deferredFilters).some((values) => values.length > 0);
   const rulerData = React.useMemo(() => {
-    const matching = matchingPacks(rows, { query: deferredQuery, filters: deferredFilters });
+    const packs = matchingPacks(rows, { query: deferredQuery, filters: deferredFilters });
     return {
-      prices: rulerPrices(matching, roastLocked),
-      others: JSON.parse(ruler.others) as number[],
+      count: groupByCoffee(packs).length,
+      prices: narrowed ? rulerPrices(packs, roastLocked) : (JSON.parse(ruler.prices) as number[]),
+      // No bars of the whole catalogue behind a few coffees: theirs would be too low to see.
+      others: narrowed ? priceBins([], ruler.max) : (JSON.parse(ruler.others) as number[]),
       max: ruler.max,
     };
-  }, [rows, ruler, deferredQuery, deferredFilters, roastLocked]);
-  const rulerCount = React.useMemo(
-    () => countMatchingCoffees(rows, {
-      query: deferredQuery,
-      filters: deferredFilters,
-      floor: null,
-      limit: null,
-      all: true,
-      sort,
-    }, lang),
-    [rows, deferredQuery, deferredFilters, sort, lang],
-  );
-  const rulerWithin = React.useMemo(
-    () => countMatchingCoffees(rows, {
-      query: deferredQuery,
-      filters: deferredFilters,
-      floor: deferredPrices.floor,
-      limit: deferredPrices.limit,
-      all: true,
-      sort,
-    }, lang),
-    [rows, deferredQuery, deferredFilters, deferredPrices, sort, lang],
-  );
+  }, [rows, ruler, narrowed, deferredQuery, deferredFilters, roastLocked]);
   // Like lastFilters: the removed chip keeps its prices while it leaves.
   const [lastPrices, setLastPrices] = React.useState<PriceLimits>({ floor: null, limit: 0 });
   const [hiddenColumns, setHiddenColumns] = React.useState(NONE_HIDDEN);
@@ -279,10 +261,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     () => visibleCoffees(rows, { query: deferredQuery, filters, ...deferredPrices, all: all || fitsOnePage, sort }, lang),
     [rows, deferredQuery, deferredPrices, filters, all, fitsOnePage, sort, lang],
   );
-  const matching = React.useMemo(
-    () => countMatchingCoffees(rows, { query: deferredQuery, filters, ...deferredPrices, all: true, sort }, lang),
-    [rows, deferredQuery, deferredPrices, filters, sort, lang],
-  );
+  const matching = visible.reduce((n, c) => n + 1 + c.more, 0);
 
   // The page starts at this coffee; a new list (sort, filter) starts over.
   const [pageSize, setPageSize] = React.useState(PAGE_SIZES[0]);
@@ -446,8 +425,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
       lang={lang}
       {...rulerData}
       {...prices}
-      count={rulerCount}
-      within={rulerWithin}
+      within={matching}
       onChange={dragPrices}
     />
   );

@@ -18,6 +18,7 @@ export interface RulerData {
 
 interface Props extends RulerData {
   lang: Lang;
+  // The coffees that match all but the price, and those of them within it.
   count: number;
   within: number;
   // null: no limit, the handle rests at its end.

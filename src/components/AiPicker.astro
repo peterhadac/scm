@@ -1,71 +1,113 @@
 ---
-// The AI picker page. People come here to copy one command, so the command
-// is the headline, set as large as the screen allows.
+// The AI picker page starts with a ChatGPT prompt; the agent skill is the
+// second option for Claude Code and other agents that support skills.
 import Layout from '../layouts/Layout.astro';
 import { TextLink } from './TextLink';
 import { flattenProducts } from '../lib/coffees';
-import { UI, type Lang } from '../lib/i18n';
-import { Button } from './ui/button';
+import type { Lang } from '../lib/i18n';
+import { Button, buttonVariants } from './ui/button';
+import { Separator } from './ui/separator';
+import { cn } from 'cn';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = UI[lang];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const root = `${base}${lang === 'sk' ? '/sk' : ''}`;
 
 const COMMAND = 'npx skills add peterhadac/scm';
+const PROMPTS: Record<Lang, string> = {
+  en: `Help me choose coffee beans from Slovak roasters.
+
+First ask me, in one message: how I brew, whether I like fruity and fresh or chocolate and nuts, what pack size I want, and how much I want to spend. Wait for my answer.
+
+Then open the one list that fits. All four are refreshed every day:
+- automatic or espresso machine, or moka pot, fruity: https://slovakcoffeemap.info/ai/espresso-fruity.txt
+- automatic or espresso machine, or moka pot, chocolate and nuts: https://slovakcoffeemap.info/ai/espresso-classic.txt
+- V60, Aeropress, French press or filter machine, fruity: https://slovakcoffeemap.info/ai/filter-fruity.txt
+- V60, Aeropress, French press or filter machine, chocolate and nuts: https://slovakcoffeemap.info/ai/filter-classic.txt
+
+Recommend three coffees from three different roasters, only from that list. Read the whole list and choose the ones that fit my taste best, not the first three and not just the cheapest. Also tell me how many coffees in the list fit. For each, give the roaster, the origin and process, the price of the pack and per 100 g, one sentence on why it fits, and the link to the roaster's shop.
+
+Say on which day the prices were checked. If you can't open the list, tell me so and recommend nothing from memory.`,
+  sk: `Pomôž mi vybrať kávu zo slovenských pražiarní.
+
+Najprv sa ma v jednej správe opýtaj, ako si kávu pripravujem, či mám radšej ovocnú a sviežu alebo čokoládovú a orechovú, aké veľké balenie chcem a koľko chcem minúť. Počkaj na moju odpoveď.
+
+Potom otvor ten zoznam, ktorý sedí. Všetky štyri sa obnovujú každý deň:
+- automatický alebo pákový kávovar, moka kanvička, ovocná: https://slovakcoffeemap.info/ai/espresso-fruity.txt
+- automatický alebo pákový kávovar, moka kanvička, čokoládová a orechová: https://slovakcoffeemap.info/ai/espresso-classic.txt
+- V60, Aeropress, French press alebo prekvapkávač, ovocná: https://slovakcoffeemap.info/ai/filter-fruity.txt
+- V60, Aeropress, French press alebo prekvapkávač, čokoládová a orechová: https://slovakcoffeemap.info/ai/filter-classic.txt
+
+Odporuč mi tri kávy od troch rôznych pražiarní, len z tohto zoznamu. Prejdi celý zoznam a vyber tie, ktoré najlepšie sedia k mojej chuti, nie prvé tri ani len najlacnejšie. Povedz mi aj, koľko káv zo zoznamu sedí. Pri každej uveď pražiareň, pôvod a spracovanie, cenu balenia aj cenu za 100 g, jednou vetou, prečo sa hodí, a odkaz do obchodu pražiarne.
+
+Povedz mi, ktorý deň boli ceny overené. Ak zoznam nevieš otvoriť, povedz mi to a nič neodporúčaj spamäti.`,
+};
+const prompt = PROMPTS[lang];
+const chatgptUrl = `https://chatgpt.com/?hints=search&q=${encodeURIComponent(prompt)}`;
 const rows = flattenProducts();
-const coffees = t.coffeeCount(new Set(rows.map((r) => r.url)).size);
-const roasters = t.roasterCount(new Set(rows.map((r) => r.roaster)).size);
+const coffees = new Set(rows.map((r) => r.url)).size;
+const roasters = new Set(rows.map((r) => r.roaster)).size;
 
 const T = {
   en: {
     title: 'AI Coffee Picker',
     description:
-      'Let your AI assistant pick your next coffee from live Slovak Coffee Map data. It installs as an agent skill with one command.',
-    lead: 'Run this once, and your AI assistant can recommend coffees that Slovak roasters have in stock.',
-    copy: 'Copy command',
+      'Choose a coffee in ChatGPT from short daily lists, or install the AI agent skill to read the full catalogue with one command.',
+    lead: 'Your AI assistant picks your next coffee from what Slovak roasters have in stock.',
+    askChatGPT: 'Ask ChatGPT',
+    promptIntro: 'It opens with a ready prompt. Press send, and it asks how you brew and what you like.',
+    openChatGPT: 'Open in ChatGPT',
+    copyPrompt: 'Copy the prompt',
     copied: 'Copied',
-    works: 'Works in Claude Code and any other agent that supports',
-    ask: 'Then ask it',
+    readPrompt: 'Read the prompt',
+    commandIntro: 'In Claude Code and other agents that support skills, run this once:',
+    copy: 'Copy command',
+    ask: 'What you can tell it',
     questions: [
-      'I need beans for my moka pot, chocolatey, under €10.',
-      'Something fruity for my V60. What’s the best value right now?',
-      'Any Ethiopian filter coffees on sale this week?',
+      'Moka pot, chocolate and nuts, 250 g, up to €10.',
+      'V60, fruity and fresh, 250 g, up to €12.',
+      'Automatic machine, chocolate and nuts, 1 kg, up to €25.',
     ],
     how: 'How it answers',
     howBody:
-      'It matches your brew method to the right roast, compares price per 100 g instead of the price of the bag, and suggests two or three coffees with links to the roaster’s own shop. It also tells you when the data was last refreshed.',
-    neutral: 'It has no ties to any roaster. When several coffees fit equally well, the one with the lower price per 100 g wins.',
+      'ChatGPT opens the daily list for your brew method and taste. Each list has one coffee per roaster, the cheapest per 100 g. The skill reads every coffee in the catalogue. Both look at your pack size and budget, and link to the roaster’s own shop.',
+    neutral: 'Neither has ties to any roaster, and the same rules apply to all of them.',
     knows: 'What it knows',
-    knowsBody: `${coffees} from ${roasters}: origin, process, roast, pack sizes, prices and what’s in each blend. It reads them from`,
-    knowsAfter: 'and never from the model’s memory.',
+    knowsBody: `Origin, process, pack sizes and prices, refreshed every day. The skill reads all ${coffees} coffees from ${roasters} roasters in`,
+    knowsAfter: '. If ChatGPT can’t open its list, it should say so and recommend nothing from memory.',
     table: 'See the same coffees in the table',
     about: 'How the data is collected',
   },
   sk: {
     title: 'AI výber kávy',
     description:
-      'Nechajte AI asistenta vybrať vašu ďalšiu kávu zo živých dát Slovak Coffee Map. Ako agent skill ho nainštalujete jedným príkazom.',
-    lead: 'Spustite to raz a váš AI asistent vám odporučí kávy, ktoré majú slovenské pražiarne skladom.',
-    copy: 'Kopírovať príkaz',
+      'Vyberte si kávu v ChatGPT z krátkych denných zoznamov alebo jedným príkazom nainštalujte AI skill, ktorý číta celý katalóg.',
+    lead: 'AI asistent vám vyberie ďalšiu kávu z toho, čo majú slovenské pražiarne skladom.',
+    askChatGPT: 'Opýtajte sa ChatGPT',
+    promptIntro: 'Otvorí sa s hotovým zadaním. Odošlite ho a ChatGPT sa opýta, ako si kávu pripravujete a čo vám chutí.',
+    openChatGPT: 'Otvoriť v ChatGPT',
+    copyPrompt: 'Kopírovať zadanie',
     copied: 'Skopírované',
-    works: 'Funguje v Claude Code a v každom agentovi, ktorý podporuje',
-    ask: 'Potom sa ho opýtajte',
+    readPrompt: 'Prečítať zadanie',
+    commandIntro: 'V Claude Code a iných agentoch, ktoré podporujú skills, spustite raz:',
+    copy: 'Kopírovať príkaz',
+    ask: 'Čo mu môžete napísať',
     questions: [
-      'Potrebujem zrná do moka kanvičky, čokoládové, do 10 €.',
-      'Niečo ovocné do V60. Čo je teraz najvýhodnejšie?',
-      'Sú tento týždeň v zľave nejaké etiópske kávy na filter?',
+      'Moka kanvička, čokoládová a orechová, 250 g, do 10 €.',
+      'V60, ovocná a svieža, 250 g, do 12 €.',
+      'Automatický kávovar, čokoládová a orechová, 1 kg, do 25 €.',
     ],
     how: 'Ako odpovedá',
     howBody:
-      'K vášmu spôsobu prípravy vyberie správne praženie, porovná cenu za 100 g namiesto ceny balenia a navrhne dve-tri kávy s odkazmi priamo do e-shopu pražiarne. Povie vám aj to, kedy boli dáta naposledy obnovené.',
-    neutral: 'Nemá väzbu na žiadnu pražiareň. Ak sedí viacero káv rovnako, vyhráva nižšia cena za 100 g.',
+      'ChatGPT otvorí denný zoznam podľa vašej prípravy a chuti. V každom zozname je z jednej pražiarne jedna káva, tá s najnižšou cenou za 100 g. Skill číta všetky kávy v katalógu. Oba berú do úvahy veľkosť balenia aj rozpočet a odkážu vás do e-shopu pražiarne.',
+    neutral: 'Ani jeden nemá väzbu na žiadnu pražiareň a pre všetky platia rovnaké pravidlá.',
     knows: 'Čo vie',
-    knowsBody: `V ponuke je ${coffees}, ${roasters}: pôvod, spracovanie, praženie, veľkosti balení, ceny aj zloženie zmesí. Číta ich zo súboru`,
-    knowsAfter: 'a nikdy nie z pamäte modelu.',
+    knowsBody: `Pôvod, spracovanie, veľkosti balení a ceny, obnovované každý deň. Skill číta celý katalóg, ${coffees} káv od ${roasters} pražiarní, zo súboru`,
+    knowsAfter:
+      '. Ak ChatGPT svoj zoznam nevie otvoriť, má to povedať a nič neodporúčať spamäti.',
     table: 'Tie isté kávy v tabuľke',
     about: 'Ako zbierame dáta',
   },
@@ -73,24 +115,64 @@ const T = {
 ---
 
 <Layout title={T.title} description={T.description}>
-  <section class="full-bleed -mt-8 bg-spruce text-white dark:bg-muted">
+  <section class="full-bleed -mt-8 spruce-ground bg-spruce text-foreground">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
       <h1 class="m-0 text-3xl leading-tight">{T.title}</h1>
-      <p class="mt-2 mb-0 max-w-[52ch] text-lg text-white/85">{T.lead}</p>
-      <p class="mt-8 mb-0">
-        <code
-          id="skill-command"
-          class="block wrap-break-word font-display text-[clamp(2.75rem,7.6vw,7.4rem)] leading-[0.95] font-extrabold lg:whitespace-nowrap"
-          >{COMMAND}</code
-        >
-      </p>
-      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-        <Button id="copy-command" type="button" size="lg" className="h-12 min-w-0 max-w-full text-base whitespace-normal" data-copied={T.copied}>{T.copy}</Button>
-        <p class="m-0 text-white/85">
-          {T.works}{' '}
-          <TextLink href="https://github.com/vercel-labs/skills" className="text-white">skills</TextLink>.
-        </p>
+      <p class="mt-2 mb-0 max-w-[52ch] text-lg">{T.lead}</p>
+
+      <div class="mt-8 max-w-4xl">
+        <h2 id="ask-chatgpt" class="m-0 font-display text-[clamp(2.5rem,7.5vw,5.5rem)] leading-[0.95] font-extrabold">
+          {T.askChatGPT}
+        </h2>
+        <p class="mt-3 mb-0 max-w-[52ch] text-lg">{T.promptIntro}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <a
+            href={chatgptUrl}
+            target="_blank"
+            rel="noopener"
+            class={cn(buttonVariants({ size: 'lg' }), 'max-w-full whitespace-normal text-center')}
+          >
+            {T.openChatGPT}
+          </a>
+          <Button
+            id="copy-prompt"
+            type="button"
+            size="lg"
+            variant="secondary"
+            className="h-12 min-w-0 max-w-full text-base whitespace-normal"
+            data-copied={T.copied}
+          >
+            {T.copyPrompt}
+          </Button>
+        </div>
+        <details class="t-details mt-2 max-w-3xl border-b border-border">
+          <summary class="cursor-pointer rounded-md py-4 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring">
+            {T.readPrompt}
+          </summary>
+          <pre
+            id="chatgpt-prompt"
+            class="m-0 max-w-full wrap-break-word whitespace-pre-wrap pb-4 font-sans text-sm leading-relaxed sm:text-base"
+            >{prompt}</pre
+          >
+        </details>
       </div>
+    </div>
+  </section>
+
+  <section class="mt-8" aria-labelledby="skill-command">
+    <Separator className="my-8" />
+    <p class="m-0 max-w-[52ch] text-muted-foreground">{T.commandIntro}</p>
+    <p class="mt-3 mb-0">
+      <code
+        id="skill-command"
+        class="block max-w-full wrap-break-word font-display text-[clamp(1.5rem,4vw,3rem)] leading-[0.95] font-bold"
+        >{COMMAND}</code
+      >
+    </p>
+    <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <Button id="copy-command" type="button" size="sm" variant="secondary" data-copied={T.copied}>
+        {T.copy}
+      </Button>
     </div>
   </section>
 
@@ -114,7 +196,7 @@ const T = {
     <section aria-labelledby="knows">
       <h2 id="knows" class="m-0">{T.knows}</h2>
       <p class="mt-4 mb-4 max-w-[52ch]">
-        {T.knowsBody} <TextLink href={`${base}/coffees.json`}>coffees.json</TextLink> {T.knowsAfter}
+        {T.knowsBody} <TextLink href={`${base}/coffees.json`}>coffees.json</TextLink>{T.knowsAfter}
       </p>
       <p class="m-0 flex flex-wrap gap-x-6 gap-y-2">
         <TextLink href={`${root}/coffees/`}>{T.table}</TextLink>
@@ -125,15 +207,22 @@ const T = {
 </Layout>
 
 <script>
-  const button = document.getElementById('copy-command');
-  const command = document.getElementById('skill-command');
-  button?.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(command!.textContent!.trim());
-      button.textContent = button.dataset.copied!;
-    } catch {
-      // Clipboard blocked: select the command, so Ctrl/Cmd+C still works.
-      getSelection()?.selectAllChildren(command!);
-    }
-  });
+  const attachCopy = (buttonId: string, textId: string) => {
+    const button = document.getElementById(buttonId);
+    const text = document.getElementById(textId);
+    if (!(button instanceof HTMLButtonElement) || !text) return;
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text.textContent ?? '');
+        button.textContent = button.dataset.copied ?? '';
+      } catch {
+        // Clipboard blocked: select the text, so Ctrl/Cmd+C still works.
+        getSelection()?.selectAllChildren(text);
+      }
+    });
+  };
+
+  attachCopy('copy-command', 'skill-command');
+  attachCopy('copy-prompt', 'chatgpt-prompt');
 </script>

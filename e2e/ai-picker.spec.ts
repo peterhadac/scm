@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test';
+
+const pages = [
+  { lang: 'English', path: '/ai-coffee/', openLabel: 'Open in ChatGPT' },
+  { lang: 'Slovak', path: '/sk/ai-coffee/', openLabel: 'Otvoriť v ChatGPT' },
+];
+
+for (const { lang, path, openLabel } of pages) {
+  test(`${lang} ChatGPT link uses the folded prompt`, async ({ page }) => {
+    await page.goto(path);
+
+    const prompt = page.locator('#chatgpt-prompt');
+    const foldedText = await prompt.textContent();
+    const href = await page.getByRole('link', { name: openLabel }).getAttribute('href');
+    expect(foldedText).not.toBeNull();
+    expect(href).not.toBeNull();
+
+    const url = new URL(href!, page.url());
+    expect(url.origin).toBe('https://chatgpt.com');
+    expect(url.pathname).toBe('/');
+    expect(url.searchParams.get('hints')).toBe('search');
+    expect(url.searchParams.get('q')).toBe(foldedText);
+
+    await page.locator('details summary').click();
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toHaveText(foldedText!);
+  });
+
+  test(`${lang} copy button copies the ChatGPT prompt`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(path);
+
+    const promptText = await page.locator('#chatgpt-prompt').textContent();
+    await page.locator('#copy-prompt').click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(promptText);
+    await expect(page.locator('#copy-prompt')).toHaveText(lang === 'English' ? 'Copied' : 'Skopírované');
+  });
+
+  test(`${lang} picker fits 390px and 1440px screens and keeps the skill command`, async ({ page }) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await expect(page.locator('#skill-command')).toHaveText('npx skills add peterhadac/scm');
+      await expect(page.getByRole('link', { name: /ChatGPT/ })).toBeVisible();
+      const widths = await page.evaluate(() => ({
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        viewport: document.documentElement.clientWidth,
+      }));
+      expect(Math.max(widths.document, widths.body), `${width}px viewport`).toBeLessThanOrEqual(widths.viewport);
+    }
+  });
+}
+
+test('ChatGPT link is present in both server-rendered pages without JavaScript', async ({ browser, page }) => {
+  await page.goto('/ai-coffee/');
+  const baseURL = test.info().project.use.baseURL;
+  if (typeof baseURL !== 'string') throw new Error('Playwright baseURL is not configured');
+
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const noScriptPage = await context.newPage();
+  for (const { path, openLabel } of pages) {
+    await noScriptPage.goto(path);
+    const href = await noScriptPage.getByRole('link', { name: openLabel }).getAttribute('href');
+    expect(href).toMatch(/^https:\/\/chatgpt\.com\/\?hints=search&q=/);
+  }
+  await context.close();
+});

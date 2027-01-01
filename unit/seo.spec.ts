@@ -34,7 +34,7 @@ test('structured data lists the 20 cheapest coffees per 100 g and counts all', (
 });
 
 // Build addresses come from `site` and `base` in astro.config.mjs, not page code.
-test('no source file writes out the site’s address', () => {
+test('no source file writes out the site’s address outside the fixed ChatGPT prompt links', () => {
   const files = fs.readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(astro|tsx?|mdx|css)$/.test(f));
   const found = files.flatMap((file) =>
     fs
@@ -47,5 +47,12 @@ test('no source file writes out the site’s address', () => {
       )
       .map((line) => `${file}: ${line.trim()}`),
   );
-  expect(found, 'build addresses from Astro config; do not hard-code the site domain or deployment path').toEqual([]);
+  const promptLinks = found.filter(
+    (line) => line.startsWith('components/AiPicker.astro: ') && /https:\/\/slovakcoffeemap\.info\/ai\/(espresso|filter)-(fruity|classic)\.txt/.test(line),
+  );
+  const listPaths = ['espresso-fruity', 'espresso-classic', 'filter-fruity', 'filter-classic'];
+  expect(promptLinks.map((line) => line.match(/https:\/\/slovakcoffeemap\.info(\/ai\/[^ ]+)/)?.[1]).sort()).toEqual(
+    [...listPaths, ...listPaths].map((path) => `/ai/${path}.txt`).sort(),
+  );
+  expect(found.filter((line) => !promptLinks.includes(line)), 'build addresses from Astro config; do not hard-code the site domain or deployment path').toEqual([]);
 });

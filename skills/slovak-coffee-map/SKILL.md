@@ -31,7 +31,8 @@ jq -r '
 Without `jq`, filter it the same way in Python or Node. If you can't run commands, send the user to the
 filtered table instead of guessing, for example
 `https://slovakcoffeemap.info/coffees/?process=natural&origin=Ethiopia&max=6`. It takes `roaster`, `origin`,
-`process`, `roast` and `q`; `min` and `max` are euros per 100 g.
+`process`, `roast` and `q`; `min` and `max` are euros per 100 g. It opens with the
+cheapest match of each roaster; add `show=all` for every match.
 
 Shape: `{ generated, source, license, count, coffees: [...] }`. Each row in
 `coffees` is one (product, package size):

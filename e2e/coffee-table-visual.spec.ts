@@ -6,7 +6,7 @@ import { packRows, type PackData } from '../src/lib/coffeeTable';
 const today = new Date().toISOString().slice(0, 10);
 const pack = (name: string, price: number, weight: number, over: Partial<PackData> = {}): PackData => ({
   name, price, weight, url: `https://example.com/${encodeURIComponent(name)}`, roaster: 'Goriffee', origin: 'Blend', blendComposition: '',
-  process: '', decaf: false, stock: null, roast: 'espresso', variant: '', lastSeen: today, since: null, moved: null, priceUnclear: false, best: false,
+  process: '', decaf: false, stock: null, roast: 'espresso', variant: '', lastSeen: today, since: null, moved: null, priceUnclear: false, best: false, set: false,
   ...over,
 });
 const PACKS = [

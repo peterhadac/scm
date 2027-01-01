@@ -17,7 +17,7 @@ async function allRows(page: Page) {
 const rowOrigins = async (page: Page) => (await allRows(page)).map((r) => r.origin);
 
 test('blends page shows only Blend rows', async ({ page }) => {
-  await page.goto('/coffees/blends/');
+  await page.goto('/coffees/blends/?show=all');
   await expect(page.locator('#coffee-table')).toBeVisible();
   const origins = await rowOrigins(page);
   expect(origins.length).toBeGreaterThan(0);
@@ -28,7 +28,7 @@ for (const roast of ['filter', 'espresso']) {
   test(`the ${roast} pages show every ${roast} coffee, blends too, and no other roast`, async ({ page, request }) => {
     const { coffees } = (await (await request.get('/coffees.json')).json()) as { coffees: { url: string; roast_type: string | null }[] };
     const urls = new Set(coffees.filter((c) => c.roast_type === roast).map((c) => c.url));
-    for (const path of [`/coffees/${roast}/`, `/sk/coffees/${roast}/`]) {
+    for (const path of [`/coffees/${roast}/?show=all`, `/sk/coffees/${roast}/?show=all`]) {
       await page.goto(path);
       const rows = await allRows(page);
       expect(rows).toHaveLength(urls.size);
@@ -39,11 +39,11 @@ for (const roast of ['filter', 'espresso']) {
 }
 
 test('All page still includes blends and Slovak blends mirror renders', async ({ page }) => {
-  await page.goto('/coffees/');
+  await page.goto('/coffees/?show=all');
   await expect(page.locator('#coffee-table')).toBeVisible();
   expect((await rowOrigins(page)).includes('Blend')).toBe(true);
 
-  await page.goto('/sk/coffees/blends/');
+  await page.goto('/sk/coffees/blends/?show=all');
   await expect(page.locator('#coffee-table')).toBeVisible();
   const skOrigins = await rowOrigins(page);
   expect(skOrigins.length).toBeGreaterThan(0);

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import {
   NO_FILTERS,
   daysSince,
+  firstPer,
   groupByCoffee,
   isDataStale,
   isRowStale,
@@ -40,6 +41,7 @@ const sent = (url: string, over: Partial<PackData> = {}): PackData => ({
   moved: null,
   priceUnclear: false,
   best: false,
+  set: false,
   ...over,
 });
 const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
@@ -51,7 +53,7 @@ const pack = (url: string, over: Partial<TableRowData> = {}): TableRowData => ({
 
 type View = Parameters<typeof visibleCoffees>[1];
 const show = (rows: TableRowData[], view: Partial<View> = {}, lang: Lang = 'en') =>
-  visibleCoffees(rows, { query: '', filters: NO_FILTERS, floor: null, limit: null, sort: { key: 'per100g', dir: 'asc' }, ...view }, lang);
+  visibleCoffees(rows, { query: '', filters: NO_FILTERS, floor: null, limit: null, all: true, sort: { key: 'per100g', dir: 'asc' }, ...view }, lang);
 const urls = (rows: TableRowData[], view?: Partial<View>, lang?: Lang) => show(rows, view, lang).map((c) => c.url);
 
 test('packs arrive in the browser unchanged, with what it can work out itself', () => {
@@ -80,12 +82,29 @@ test('packs that differ only in grind or roast level are one option', () => {
   const apart = [
     sent('a', { variant: 'zrnková' }),
     sent('a', { variant: 'zrnková', roast: 'espresso' }),
-    sent('a', { variant: 'mletá', price: 11 }),
     sent('b', { variant: 'zrnková' }),
   ];
   expect(mergeSamePacks(apart)).toEqual(apart);
   // Also when the packs alike don't follow each other.
   expect(mergeSamePacks([...apart, sent('a', { variant: 'mletá' })])).toEqual([sent('a'), ...apart.slice(1)]);
+});
+
+test('packs of one weight and roast type at two prices keep the text that tells them apart', () => {
+  // Be:Café, Kenya Baragwi Guama.
+  expect(
+    mergeSamePacks([
+      sent('kenya', { weight: 220, price: 12.8, variant: 'mletie espresso' }),
+      sent('kenya', { weight: 220, price: 12.8, variant: 'mletie filter' }),
+      sent('kenya', { weight: 220, price: 12.5, variant: 'zrnková' }),
+      // One price for this weight: nothing to tell apart.
+      sent('kenya', { weight: 500, price: 25, variant: 'mletie espresso' }),
+      sent('kenya', { weight: 500, price: 25, variant: 'zrnková' }),
+    ]).map((p) => [p.weight, p.price, p.variant]),
+  ).toEqual([
+    [220, 12.8, 'mletie espresso, mletie filter'],
+    [220, 12.5, 'zrnková'],
+    [500, 25, ''],
+  ]);
 });
 
 test('the ruler counts prices per half euro, with the dearest in the last bin', () => {
@@ -281,15 +300,15 @@ test('a price is stale after three weeks, or when it missed the last update of a
 
 test('a filtered table survives the trip through its address', () => {
   const rows = [pack('a', { roaster: 'Pražiareň Rýdze' }), pack('b', { origin: 'Peru', weight: 2000 })];
-  const view = { query: 'geša & co', filters: { ...NO_FILTERS, size: ['250', 'over-1000'], roaster: ['Pražiareň Rýdze'], origin: ['Kenya', 'Peru'] }, floor: 2, limit: 6.5 };
+  const view = { query: 'geša & co', filters: { ...NO_FILTERS, size: ['250', 'over-1000'], roaster: ['Pražiareň Rýdze'], origin: ['Kenya', 'Peru'] }, floor: 2, limit: 6.5, all: true };
   expect(viewFromSearch(searchFromView(view), rows)).toEqual(view);
-  expect(searchFromView({ query: ' ', filters: NO_FILTERS, floor: null, limit: null })).toBe('');
+  expect(searchFromView({ query: ' ', filters: NO_FILTERS, floor: null, limit: null, all: false })).toBe('');
   // Someone else's parameters stay, old filters don't.
-  expect(searchFromView({ query: '', filters: NO_FILTERS, floor: null, limit: null }, '?utm_source=x&roaster=Old')).toBe('?utm_source=x');
+  expect(searchFromView({ query: '', filters: NO_FILTERS, floor: null, limit: null, all: false }, '?utm_source=x&roaster=Old&show=all')).toBe('?utm_source=x');
 });
 
 test('an address with unknown or broken values filters by nothing', () => {
-  expect(viewFromSearch('?roaster=Closed&process=&max=abc', [pack('a')])).toEqual({ query: '', filters: NO_FILTERS, floor: null, limit: null });
+  expect(viewFromSearch('?roaster=Closed&process=&max=abc&show=some', [pack('a')])).toEqual({ query: '', filters: NO_FILTERS, floor: null, limit: null, all: false });
   expect(viewFromSearch('?min=8&max=5', [pack('a')])).toMatchObject({ floor: 5, limit: 8 });
   expect(viewFromSearch('?max=-1&min=x', [pack('a')])).toMatchObject({ floor: null, limit: null });
 });
@@ -338,4 +357,47 @@ test('the search knows which stated roast a way of brewing needs, in both langua
     // Part of "prekvapkávač" and "kávovar", but not what they mean.
     for (const query of ['káva', 'kávova', 'kvapka']) expect(urls(unpackRows(packs, lang), { query }, lang), query).toEqual([]);
   }
+});
+
+test('firstPer keeps the first item of each kind, in order', () => {
+  expect(firstPer(['a1', 'a2', 'b1', 'a3', 'c1'], (s) => s[0])).toEqual(['a1', 'b1', 'c1']);
+});
+
+const perRoaster = (rows: TableRowData[], view: Partial<View> = {}) => show(rows, { all: false, ...view }).map((c) => [c.url, c.more]);
+
+test('the list opens with the cheapest coffee of each roaster, after the filters and price limits', () => {
+  const rows = [
+    pack('a dear', { roaster: 'A', per100g: 6, origin: 'Peru' }),
+    pack('a cheap', { roaster: 'A', per100g: 3 }),
+    pack('a middle', { roaster: 'A', per100g: 4 }),
+    pack('a middle', { roaster: 'A', per100g: 5 }),
+    pack('b', { roaster: 'B', per100g: 2 }),
+  ];
+  expect(perRoaster(rows)).toEqual([['b', 0], ['a cheap', 2]]);
+  expect(perRoaster(rows, { filters: { ...NO_FILTERS, origin: ['Peru'] } })).toEqual([['a dear', 0]]);
+  expect(perRoaster(rows, { floor: 4 })).toEqual([['a middle', 1]]);
+  // Another order sorts the same coffees.
+  expect(perRoaster(rows, { sort: { key: 'name', dir: 'asc' } })).toEqual([['a cheap', 2], ['b', 0]]);
+  expect(perRoaster(rows, { all: true })).toHaveLength(4);
+});
+
+test('a set or an unclear price stands for its roaster only when nothing else of it matches', () => {
+  const rows = [
+    pack('a set', { roaster: 'A', per100g: 1, set: true }),
+    pack('a unclear', { roaster: 'A', per100g: 1, priceUnclear: true }),
+    pack('a coffee', { roaster: 'A', per100g: 9, origin: 'Peru' }),
+    pack('b unclear', { roaster: 'B', per100g: 1, priceUnclear: true }),
+    pack('b no weight', { roaster: 'B', weight: null, per100g: null }),
+    pack('c', { roaster: 'C', per100g: 10 }),
+  ];
+  // Without a clear price a roaster comes last.
+  expect(perRoaster(rows)).toEqual([['a coffee', 2], ['c', 0], ['b unclear', 1]]);
+  expect(perRoaster(rows, { filters: { ...NO_FILTERS, origin: ['Kenya'] } })).toEqual([['a set', 1], ['c', 0], ['b unclear', 1]]);
+});
+
+test('a chosen roaster or a typed text shows all that matches', () => {
+  const rows = [pack('a1', { roaster: 'A' }), pack('a2', { roaster: 'A' }), pack('b', { roaster: 'B' })];
+  expect(perRoaster(rows, { filters: { ...NO_FILTERS, roaster: ['A'] } })).toEqual([['a1', 0], ['a2', 0]]);
+  expect(perRoaster(rows, { query: 'kenya' })).toHaveLength(3);
+  expect(perRoaster(rows, { query: ' ' })).toHaveLength(2);
 });

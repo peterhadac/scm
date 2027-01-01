@@ -89,6 +89,11 @@ export const UI = {
     packCount: (n: number) => `${n} pack${n !== 1 ? 's' : ''}`,
     optionCount: (n: number) => `${n} option${n !== 1 ? 's' : ''}`,
     roasterCount: (n: number) => `${n} roaster${n !== 1 ? 's' : ''}`,
+    onePerRoaster: 'The cheapest coffee of each roaster',
+    showAll: 'Show all',
+    allCoffees: 'All coffees',
+    showOnePerRoaster: 'Show one per roaster',
+    moreFrom: (n: number, roaster: string) => `${n} more coffee${n !== 1 ? 's' : ''} from ${roaster}`,
     packSizeCount: (n: number) => `${n} pack size${n !== 1 ? 's' : ''}`,
     suggestionCount: (n: number) => `${n} suggestion${n !== 1 ? 's' : ''}`,
     roasterScrapeStatus: (status: ScrapeStatus) =>
@@ -190,6 +195,11 @@ export const UI = {
     packCount: (n: number) => `${n} ${skCount(n, 'balenie', 'balenia', 'balení')}`,
     optionCount: (n: number) => `${n} ${skCount(n, 'variant', 'varianty', 'variantov')}`,
     roasterCount: (n: number) => `${n} ${skCount(n, 'pražiareň', 'pražiarne', 'pražiarní')}`,
+    onePerRoaster: 'Najlacnejšia káva z každej pražiarne',
+    showAll: 'Zobraziť všetky',
+    allCoffees: 'Všetky kávy',
+    showOnePerRoaster: 'Zobraziť jednu z každej pražiarne',
+    moreFrom: (n: number, roaster: string) => `${roaster}: ešte ${n} ${skCount(n, 'káva', 'kávy', 'káv')}`,
     packSizeCount: (n: number) => `${n} ${skCount(n, 'veľkosť', 'veľkosti', 'veľkostí')} balenia`,
     suggestionCount: (n: number) => `${n} ${skCount(n, 'návrh', 'návrhy', 'návrhov')}`,
     roasterScrapeStatus: (status: ScrapeStatus) =>

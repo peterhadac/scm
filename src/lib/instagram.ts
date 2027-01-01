@@ -2,7 +2,8 @@
 // catalogue knows, prices and counts. We have no ratings, so no post claims a "best".
 import fs from 'node:fs';
 import { load } from 'js-yaml';
-import { coffeesByPrice, firstPer, flattenProducts, isBag, isSet, per100g, type CoffeeRow } from './coffees';
+import { firstPer } from './coffeeTable';
+import { coffeesByPrice, flattenProducts, isBag, isSet, per100g, type CoffeeRow } from './coffees';
 import { daysSince } from './coffeeTable';
 import { formatDate, formatEur, localizedOrigin, type Lang } from './i18n';
 import { loadPriceHistory, seriesFor } from './priceHistory';

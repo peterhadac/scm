@@ -28,6 +28,8 @@ export interface PackData {
   // row still shows, flagged, and sorts with the rows lacking a value.
   priceUnclear: boolean;
   best: boolean;
+  // Several coffees or packs sold together, by isSet() and isMultipack().
+  set: boolean;
 }
 
 // What the browser adds to it.
@@ -54,13 +56,18 @@ const packSize = (weight: number | null) =>
   !weight ? '' : weight <= 250 ? '250' : weight <= 500 ? '500' : weight <= 1000 ? '1000' : 'over-1000';
 
 // Shops list a pack once per grind or roast level. Those with the same weight, price and
-// roast type become one option without that text; its price history is the first one's.
+// roast type become one option; its price history is the first one's. It has that text only beside
+// another price for the same weight, where the text says what the difference buys: beans or ground.
 export function mergeSamePacks(rows: PackData[]): PackData[] {
+  const sameWeight = (r: PackData) => JSON.stringify([r.url, r.weight, r.roast]);
+  const prices = new Map<string, Set<number>>();
+  for (const row of rows) prices.set(sameWeight(row), (prices.get(sameWeight(row)) ?? new Set()).add(row.price));
   const merged = new Map<string, PackData>();
   for (const row of rows) {
+    const variant = (same: PackData) => (prices.get(sameWeight(row))!.size > 1 ? [same.variant, row.variant].filter(Boolean).join(', ') : '');
     const key = JSON.stringify([row.url, row.weight, row.price, row.roast]);
     const same = merged.get(key);
-    merged.set(key, same ? { ...same, variant: '' } : row);
+    merged.set(key, same ? { ...same, variant: variant(same) } : row);
   }
   return [...merged.values()];
 }
@@ -122,6 +129,8 @@ export function unpackRows(packed: string, lang: Lang): TableRowData[] {
 // One table row: a coffee, shown at its cheapest pack per 100 g.
 export interface CoffeeGroup extends TableRowData {
   options: TableRowData[];
+  // In the list with one coffee per roaster: how many more of this roaster's coffees match.
+  more: number;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -168,16 +177,18 @@ export type Filters = Record<FilterKey, string[]>;
 
 export const NO_FILTERS: Filters = { size: [], roaster: [], origin: [], process: [], roast: [] };
 
-// What the address can hold: ?roaster=Goriffee&origin=Kenya&origin=Peru&q=geisha&min=3&max=6
+// What the address can hold: ?roaster=Goriffee&origin=Kenya&origin=Peru&q=geisha&min=3&max=6&show=all
 export interface UrlView {
   query: string;
   filters: Filters;
   // The least and the most to pay per 100 g; null = no limit.
   floor: number | null;
   limit: number | null;
+  // Every coffee, not only the cheapest of each roaster.
+  all: boolean;
 }
 const FILTER_KEYS = Object.keys(NO_FILTERS) as FilterKey[];
-export const VIEW_PARAMS = ['q', 'min', 'max', ...FILTER_KEYS];
+export const VIEW_PARAMS = ['q', 'min', 'max', 'show', ...FILTER_KEYS];
 
 // A value no coffee on this page has is dropped: an old link shows too much
 // rather than an empty table.
@@ -200,17 +211,19 @@ export function viewFromSearch(search: string, rows: TableRowData[]): UrlView {
     ) as Filters,
     floor: swap ? limit : floor,
     limit: swap ? floor : limit,
+    all: params.get('show') === 'all',
   };
 }
 
 // `search` with this view in it. Other parameters stay as they are.
-export function searchFromView({ query, filters, floor, limit }: UrlView, search = ''): string {
+export function searchFromView({ query, filters, floor, limit, all }: UrlView, search = ''): string {
   const params = new URLSearchParams(search);
   for (const key of VIEW_PARAMS) params.delete(key);
   if (query.trim()) params.set('q', query.trim());
   for (const key of FILTER_KEYS) for (const value of filters[key]) params.append(key, value);
   if (floor !== null) params.set('min', String(floor));
   if (limit !== null) params.set('max', String(limit));
+  if (all) params.set('show', 'all');
   return params.size ? `?${params}` : '';
 }
 
@@ -252,6 +265,7 @@ export function groupByCoffee(packs: TableRowData[]): CoffeeGroup[] {
     id: url,
     roastLabel: [...new Set(group.map((p) => p.roastLabel).filter(Boolean))].join(' / '),
     options: group.sort((a, b) => (a.weight ?? 0) - (b.weight ?? 0) || a.price - b.price),
+    more: 0,
   }));
 }
 
@@ -285,10 +299,29 @@ export function uniqueOptions(rows: TableRowData[], key: 'roaster' | 'origin' | 
   return [...seen].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, lang));
 }
 
-// The table's rows: the coffees with a pack that matches, in order.
+// The first item of each kind: of coffees sorted by price, the cheapest of each roaster.
+export const firstPer = <T>(items: T[], key: (item: T) => string) => {
+  const seen = new Set<string>();
+  return items.filter((item) => !seen.has(key(item)) && seen.add(key(item)));
+};
+
+// The cheapest coffee of each roaster. A set or an unclear price stands for its roaster only when it has nothing else here.
+function onePerRoaster(coffees: CoffeeGroup[]): CoffeeGroup[] {
+  const count = new Map<string, number>();
+  for (const c of coffees) count.set(c.roaster, (count.get(c.roaster) ?? 0) + 1);
+  const lastResort = (c: CoffeeGroup) => Number(c.set || trustedPer100g(c) === Infinity);
+  // Two unclear prices differ by NaN: they keep their order.
+  const cheapestFirst = [...coffees].sort((a, b) => lastResort(a) - lastResort(b) || trustedPer100g(a) - trustedPer100g(b) || 0);
+  return firstPer(cheapestFirst, (c) => c.roaster).map((c) => ({ ...c, more: count.get(c.roaster)! - 1 }));
+}
+
+// Who asks for a roaster or types a text wants all that matches, not one coffee per roaster.
+export const asksForAll = ({ query, filters }: Pick<UrlView, 'query' | 'filters'>) => filters.roaster.length > 0 || query.trim() !== '';
+
+// The table's rows: the coffees with a pack that matches, or the cheapest of each roaster, in order.
 export function visibleCoffees(
   rows: TableRowData[],
-  { query, filters, floor, limit, sort }: UrlView & {
+  { query, filters, floor, limit, all, sort }: UrlView & {
     sort: { key: SortKey; dir: 'asc' | 'desc' };
   },
   lang: Lang,
@@ -306,7 +339,8 @@ export function visibleCoffees(
   // The limits apply to the coffee's cheapest pack, so its options stay
   // complete. An unclear price (Infinity) can't be shown to be within them.
   const within = (price: number) => price >= (floor ?? 0) && price <= (limit ?? Number.MAX_VALUE);
-  const coffees = groupByCoffee(matched).filter((c) => (floor === null && limit === null) || within(trustedPer100g(c)));
+  const matching = groupByCoffee(matched).filter((c) => (floor === null && limit === null) || within(trustedPer100g(c)));
+  const coffees = all || asksForAll({ query, filters }) ? matching : onePerRoaster(matching);
   const factor = sort.dir === 'asc' ? 1 : -1;
   return coffees.sort((a, b) => {
     const va = sortValue(a, sort.key);

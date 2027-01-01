@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import {
   coffeesByPrice,
-  firstPer,
   flattenProducts,
   isBag,
+  isMultipack,
   isSet,
   per100g,
   priceSuspects,
@@ -143,6 +143,7 @@ for (const name of [
   'Káva Zlaté Zrnko – Bezkofeínové DUO 400g (Fit káva + Decaf Kolumbia)',
   'Káva Zlaté Zrnko – Spoznaj najpredávanejšie 1000g (Emília, Brazília, Rómeo, India, Otello)',
   'Bundle Filter',
+  'Trio Bestseller',
 ]) {
   test(`isSet knows ${name}`, () => expect(isSet(row({ name }))).toBe(true));
 }
@@ -168,8 +169,9 @@ for (const name of [
   test(`isSet leaves ${name} alone`, () => expect(isSet(row({ name }))).toBe(false));
 }
 
-test('firstPer keeps the first item of each kind, in order', () => {
-  expect(firstPer(['a1', 'a2', 'b1', 'a3', 'c1'], (s) => s[0])).toEqual(['a1', 'b1', 'c1']);
+test('isMultipack knows several packs of one coffee, and leaves blends in parts alone', () => {
+  for (const name of ['Brazil Santos 5+1', 'Výhodné balenie Habesh Offiska 10x1kg', 'Set espresso Nômad - 4×500 g']) expect(isMultipack(row({ name })), name).toBe(true);
+  for (const name of ['Exclusive Blend 50% Arabica + 50% Robusta', 'City Blend 80/20', 'Uganda 1005 Robusta', 'Kenya AA 250 g']) expect(isMultipack(row({ name })), name).toBe(false);
 });
 
 test('priceSuspects flags one price for several weights of the same coffee', () => {

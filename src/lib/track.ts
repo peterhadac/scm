@@ -21,9 +21,13 @@ export function cleanHit<T extends Hit>(hit: T, origin: string): T {
   };
 }
 
-// Counts an event in GoatCounter. Does nothing where its script is missing, as in local builds.
+// Sent to the window by Layout.astro once GoatCounter's script is there and cleans its hits.
+export const COUNTER_READY = 'scm:counter-ready';
+
+// Counts an event in GoatCounter, once its script has loaded. Does nothing where it never does, as in local builds.
 export function track(path: string) {
-  window.goatcounter?.count?.({ path, event: true });
+  if (window.goatcounter?.count) window.goatcounter.count({ path, event: true });
+  else window.addEventListener(COUNTER_READY, () => track(path), { once: true });
 }
 
 // The event for a search that found nothing. Null for a text that may be personal: an email or a phone number, however it is spaced.

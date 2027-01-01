@@ -288,10 +288,19 @@ and set your own `window.goatcounter = { count: console.log }`.
 - **`no-result: <text>`**: a table search that no coffee on the page matches, even without the filters. Sent two
   seconds after the last key press, once per text and page view. `noResultEvent()` in `lib/track.ts` skips texts
   that may be personal: with an `@`, or six digits with at most spaces or phone punctuation between them.
+- **`list: …`**: what visitors do with the coffee list, each name once per page view. Only what they do
+  themselves counts, never a choice from the address, nor one taken away. `list: seen` is the list opening, the
+  number the others are a share of.
+  - With a value, because it is from a short fixed list: `list: size 250` (`500`, `1000`, `over-1000`),
+    `list: sort price` (any column, by its `SortKey`), `list: per page 30` (`15`, `60`, `100`, `all`).
+  - Without one: `list: roaster`, `list: origin`, `list: process`, `list: roast`, `list: price`, `list: text`
+    (typed into the list's own field), `list: columns` (one hidden), `list: compare` (the comparison opened).
+    Never add which roaster, country, price or text it was.
 - **No hit holds a typed text or a filter from the address:** `Layout.astro` passes everything GoatCounter's script
   sends through `cleanHit()` in `lib/track.ts`, which keeps only `utm_…` and `ref` of our own addresses' queries, and
   counts the page view itself only after that.
-- Count a new event with `track()` from `lib/track.ts`.
+- Count a new event with `track()` from `lib/track.ts`. It waits for GoatCounter's script, which can load after the
+  table; in the table use `count()`, which sends a name once.
 
 ## Languages
 

@@ -17,11 +17,13 @@ interface Props {
   coffees: TableRowData[];
   onRemove: (id: string) => void;
   onClear: () => void;
+  // The visitor opened the comparison, which takes two coffees or more.
+  onOpen: () => void;
 }
 
 // The coffees ticked in the table: a bar that stays in reach while scrolling,
 // and a sheet that sets them side by side.
-export function CompareTray({ lang, coffees, onRemove, onClear }: Props) {
+export function CompareTray({ lang, coffees, onRemove, onClear, onOpen }: Props) {
   const t = UI[lang];
   const eur = (n: number) => formatEur(n, lang);
   const [open, setOpen] = React.useState(false);
@@ -80,7 +82,10 @@ export function CompareTray({ lang, coffees, onRemove, onClear }: Props) {
       <p role="status" className="m-0 text-sm">
         {coffees.length === 1 ? t.compareOneMore : t.compareChosen(coffees.length, COMPARE_MAX)}
       </p>
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet open={open} onOpenChange={(next) => {
+        setOpen(next);
+        if (next) onOpen();
+      }}>
         <SheetTrigger asChild>
           <Button type="button" className="h-10" disabled={coffees.length < 2}>
             {t.compare}

@@ -275,20 +275,97 @@ test('a search with no matches says what was searched and offers a way back', as
   await expect(visibleRows(page).first()).toBeVisible();
 });
 
-test('a search with no matches is counted once', async ({ page }) => {
+// The names of the events the page sends from now on, kept away from the real account if the build has GoatCounter on.
+async function sentEvents(page: Page) {
   const events: string[] = [];
   await page.exposeFunction('counted', (e: { path: string }) => events.push(e.path));
   await page.addInitScript(() => Object.assign(window, { goatcounter: { count: (e: unknown) => (window as any).counted(e) } }));
-  // Keeps the event away from the real account if the build has GoatCounter on.
-  await page.route('**/gc.zgo.at/**', (route) => route.abort());
+  await page.route(/gc\.zgo\.at|\.goatcounter\.com/, (route) => route.abort());
+  return events;
+}
+
+test('each choice in the list is counted once, without what was chosen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const events = await sentEvents(page);
+  await gotoTable(page, '/coffees/');
+  const expected = ['list: seen'];
+  const sends = async (...names: string[]) => {
+    expected.push(...names);
+    await expect.poll(() => events).toEqual(expected);
+  };
+  await sends();
+
+  await page.locator('[data-sort="price"]').click();
+  await page.locator('[data-sort="price"]').click();
+  await sends('list: sort price');
+  await page.locator('#page-size').selectOption('30');
+  await sends('list: per page 30');
+  await page.locator('#page-size').selectOption({ index: 4 });
+  await sends('list: per page all');
+
+  await page.getByRole('button', { name: 'Columns' }).click();
+  const column = page.getByRole('menuitemcheckbox').first();
+  await column.click();
+  await column.click();
+  await page.keyboard.press('Escape');
+  await sends('list: columns');
+
+  const ticks = visibleRows(page).getByRole('checkbox');
+  await ticks.nth(0).click();
+  await ticks.nth(1).click();
+  const compare = page.getByRole('button', { name: 'Compare', exact: true });
+  for (let i = 0; i < 2; i++) {
+    await compare.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+  await sends('list: compare');
+
+  await page.locator('#price-limit').press('ArrowLeft');
+  await page.locator('#price-limit').press('ArrowLeft');
+  await sends('list: price');
+  await choose(page, 'size', '250', '500');
+  await sends('list: size 250', 'list: size 500');
+  for (const filter of ['roaster', 'origin', 'process', 'roast']) {
+    await choose(page, filter);
+    await sends(`list: ${filter}`);
+    await page.locator('#clear-filters').click();
+  }
+  await page.locator('#filter-search').pressSequentially('ken');
+  await sends('list: text');
+});
+
+test('a choice from the address is not counted, nor taking it away', async ({ page }) => {
+  const events = await sentEvents(page);
+  await gotoTable(page, '/coffees/?size=250&q=a&max=50&process=washed');
+  await expect(page.locator('#clear-filters')).toBeVisible();
+  await choose(page, 'size', '250');
+  await page.locator('#clear-filters').click();
+  await expect(page.locator('#filter-search')).toHaveValue('');
+  // Long enough for a late event.
+  await page.waitForTimeout(500);
+  expect(events).toEqual(['list: seen']);
+});
+
+test('a pack size pressed on a phone is counted', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const events = await sentEvents(page);
+  await gotoTable(page, '/coffees/');
+  await page.getByRole('radio', { name: 'up to 250 g' }).click();
+  await expect.poll(() => events).toEqual(['list: seen', 'list: size 250']);
+});
+
+test('a search with no matches is counted once', async ({ page }) => {
+  const events = await sentEvents(page);
   await gotoTable(page, '/coffees/');
   const search = page.locator('#filter-search');
   await search.fill('Zzzz-No-Such-Coffee');
-  await expect.poll(() => events).toEqual(['no-result: zzzz-no-such-coffee']);
+  await expect.poll(() => events).toEqual(['list: seen', 'list: text', 'no-result: zzzz-no-such-coffee']);
   await search.fill('');
   await search.fill('zzzz-no-such-coffee');
   await page.waitForTimeout(2500);
-  expect(events).toHaveLength(1);
+  expect(events).toHaveLength(3);
 });
 
 test('decaf page lists decaffeinated coffees of any roast type', async ({ page }) => {

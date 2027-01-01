@@ -3,7 +3,7 @@
 // data/price_history.csv (issue #41) + the current products.yaml rows.
 // The scrape runs daily, so the window is a rolling one ending at the build
 // date rather than "the latest run". "New" means the coffee's first ever
-// observation falls inside the window, at a roaster read before it; a price change compares today's
+// observation falls inside the window, at a roaster read before it and not just read again; a price change compares today's
 // price with the one that applied when the window opened.
 import { flattenProducts, type CoffeeRow } from './coffees';
 import { loadPriceHistory, seriesFor } from './priceHistory';
@@ -32,7 +32,7 @@ export interface Digest {
   // True when so much is new at once (the first ever run, or a catalogue
   // refilled after an outage) that listing it all would not be news.
   isBaseline: boolean;
-  // True when coffees were left out because we first read their roaster this week.
+  // True when coffees were left out because we first read their roaster this week, or could read it again.
   hasNewRoasters: boolean;
   newCoffees: NewCoffee[];
   drops: PriceChange[];
@@ -42,6 +42,9 @@ export interface Digest {
 // Above this share of the known roasters' coffees being new in one window, the data
 // is a (re)fill, not a week's arrivals.
 const BASELINE_NEW_FRACTION = 0.3;
+// The same share at one roaster means we could read its shop again. Fewer coffees than
+// this are news even so: a small roaster passes the share with one or two.
+const REREAD_MIN_NEW = 5;
 
 export const changeRatio = ({ row, prevPrice }: PriceChange) => (row.price - prevPrice) / prevPrice;
 
@@ -81,7 +84,6 @@ export function buildDigest(now = new Date()): Digest {
   // Read from the whole history: seriesFor() drops the prices before a correction.
   const readBefore = new Set([...history].filter(([, points]) => points[0].date < from).map(([key]) => key.split('|')[0]));
   const knownRoasters = new Set(rows.filter((row) => readBefore.has(row.url)).map((row) => row.roaster));
-  const knownRoastersCoffees = new Set(tracked.filter(({ row }) => knownRoasters.has(row.roaster)).map(({ row }) => row.url));
   let hasNewRoasters = false;
 
   const newByUrl = new Map<string, NewCoffee>();
@@ -115,6 +117,17 @@ export function buildDigest(now = new Date()): Digest {
     else if (last.price > before.price) rises.push(change);
   }
 
+  // A roaster we could read again is treated like one we just added.
+  for (const roaster of [...knownRoasters]) {
+    const arrivals = [...newByUrl.values()].filter(({ row }) => row.roaster === roaster);
+    const coffees = new Set(tracked.filter(({ row }) => row.roaster === roaster).map(({ row }) => row.url));
+    if (arrivals.length < REREAD_MIN_NEW || arrivals.length / coffees.size <= BASELINE_NEW_FRACTION) continue;
+    hasNewRoasters = true;
+    knownRoasters.delete(roaster);
+    for (const { row } of arrivals) newByUrl.delete(row.url);
+  }
+
+  const knownRoastersCoffees = new Set(tracked.filter(({ row }) => knownRoasters.has(row.roaster)).map(({ row }) => row.url));
   const newCoffees = [...newByUrl.values()];
   const isBaseline =
     firstSeen.size > 0 &&

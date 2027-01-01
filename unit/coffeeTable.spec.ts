@@ -5,6 +5,7 @@ import {
   groupByCoffee,
   isDataStale,
   isRowStale,
+  mergeSamePacks,
   packRows,
   priceBins,
   rulerEnd,
@@ -67,6 +68,24 @@ test('packs arrive in the browser unchanged, with what it can work out itself', 
   expect(unpacked[1]).toMatchObject({ id: '1', stockLabel: 'Predobjednávka', per100g: null });
   expect(unpacked[2]).toMatchObject({ originLabel: null, processLabel: 'Anaeróbne', processVariant: 'process', roastLabel: 'Praženie neuvedené' });
   expect(unpackRows(packRows([]), 'en')).toEqual([]);
+});
+
+test('packs that differ only in grind or roast level are one option', () => {
+  const moved = { first: 9, points: '1,2 3,4' };
+  const santos = [250, 500, 1000].flatMap((weight) =>
+    ['zrno, bledé', 'zrno, tmavé', 'jemné mletie, bledé'].map((variant) => sent('santos', { weight, price: weight / 25, variant, since: '2026-01-01', moved })));
+  expect(mergeSamePacks(santos)).toEqual([250, 500, 1000].map((weight) => sent('santos', { weight, price: weight / 25, since: '2026-01-01', moved })));
+
+  // Another roast type, price or coffee stays apart, and a pack left alone keeps its text.
+  const apart = [
+    sent('a', { variant: 'zrnková' }),
+    sent('a', { variant: 'zrnková', roast: 'espresso' }),
+    sent('a', { variant: 'mletá', price: 11 }),
+    sent('b', { variant: 'zrnková' }),
+  ];
+  expect(mergeSamePacks(apart)).toEqual(apart);
+  // Also when the packs alike don't follow each other.
+  expect(mergeSamePacks([...apart, sent('a', { variant: 'mletá' })])).toEqual([sent('a'), ...apart.slice(1)]);
 });
 
 test('the ruler counts prices per half euro, with the dearest in the last bin', () => {

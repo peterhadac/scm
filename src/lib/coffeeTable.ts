@@ -53,6 +53,18 @@ export const pricePer100g = (price: number, weight: number | null) => (weight ? 
 const packSize = (weight: number | null) =>
   !weight ? '' : weight <= 250 ? '250' : weight <= 500 ? '500' : weight <= 1000 ? '1000' : 'over-1000';
 
+// Shops list a pack once per grind or roast level. Those with the same weight, price and
+// roast type become one option without that text; its price history is the first one's.
+export function mergeSamePacks(rows: PackData[]): PackData[] {
+  const merged = new Map<string, PackData>();
+  for (const row of rows) {
+    const key = JSON.stringify([row.url, row.weight, row.price, row.roast]);
+    const same = merged.get(key);
+    merged.set(key, same ? { ...same, variant: '' } : row);
+  }
+  return [...merged.values()];
+}
+
 // The packs as sent to the browser, one list per field: value, how many packs
 // in a row have it, next value, and so on. A coffee's packs follow each other
 // and share most fields, so this is a fifth of the size of a list per pack.

@@ -19,7 +19,8 @@ the failure says what to do instead.
    `Design.md`. Never accept shadcn CLI edits that add its default neutral palette.
 4. **Every page has a mirror at the same path under `pages/sk/`**, with hand-written Slovak. The
    language redirect relies on it. The only exceptions are `404.astro` (one page holds both
-   languages) and the data files (`coffees.json`, `digest.xml`, `api/stats.json`, `llms.txt`).
+   languages) and the data files (`coffees.json`, `digest.xml`, `api/stats.json`, `llms.txt`,
+   `ai/*.txt`).
 5. **`data-origin`, `data-process`, `data-roast` and filter values stay the English keys** from
    `data/products.yaml`. Only the visible text is translated, so switching language never changes
    which rows match a filter. Coffee and roaster names are never translated;

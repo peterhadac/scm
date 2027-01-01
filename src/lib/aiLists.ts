@@ -4,13 +4,13 @@ import { formatEur } from './i18n';
 export type AiListKind = 'espresso-fruity' | 'espresso-classic' | 'filter-fruity' | 'filter-classic';
 
 const FRUIT_COUNTRIES = new Set(['Ethiopia', 'Kenya', 'Rwanda']);
-const FRUIT_PROCESSES = new Set(['natural', 'anaerobic', 'carbonic maceration', 'carbonic-maceration']);
+const FRUIT_PROCESSES = new Set(['natural', 'anaerobic', 'carbonic maceration']);
 
 export function isFruityCoffee(row: CoffeeRow): boolean {
   const process = row.process?.toLowerCase().replace(/-/g, ' ');
   return (
     FRUIT_COUNTRIES.has(row.origin) ||
-    (process !== undefined && FRUIT_PROCESSES.has(process.replace(/-/g, ' ')) && row.origin !== 'Brazil')
+    (process !== undefined && FRUIT_PROCESSES.has(process) && row.origin !== 'Brazil')
   );
 }
 
@@ -20,7 +20,8 @@ export function aiListCheckedDate(rows: CoffeeRow[]): string {
 
 const headline = (kind: AiListKind) => {
   const [roast, taste] = kind.split('-');
-  return `${roast === 'espresso' ? 'Espresso' : 'Filter'}, ${taste === 'fruity' ? 'fruity' : 'classic'} coffees`;
+  const classification = 'Fruity/classic is our rule of thumb, not a roaster-stated fact: fruity means Ethiopia, Kenya or Rwanda, or natural, anaerobic or carbonic maceration outside Brazil; classic means every other coffee';
+  return `${roast === 'espresso' ? 'Espresso' : 'Filter'}, ${taste === 'fruity' ? 'fruity' : 'classic'} coffees — ${classification}`;
 };
 
 // Build one short, plain-text AI list. All filtering and choice rules live
@@ -65,11 +66,11 @@ export function buildAiList(rows: CoffeeRow[], kind: AiListKind, now = Date.now(
   const lines = [headline(kind), checkedLine];
   for (const { cheapest, group } of coffees) {
     const packs = [...new Map(group.map((row) => [
-      `${row.weight_g}|${row.price}|${row.variant ?? ''}`,
+      `${row.weight_g}|${row.price}`,
       row,
     ])).values()]
       .sort((a, b) => a.weight_g - b.weight_g || a.price - b.price)
-      .map((row) => `${row.weight_g} g ${formatEur(row.price, 'en')}${row.variant ? ` (${row.variant})` : ''}`)
+      .map((row) => `${row.weight_g} g ${formatEur(row.price, 'en')}`)
       .join(', ');
 
     lines.push(

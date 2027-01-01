@@ -65,3 +65,49 @@ test('classic includes chocolate and nuts, blends and all other coffees', () => 
   expect(text).toContain('Brazil');
   expect(text).toContain('not stated');
 });
+
+test('every AI list identifies fruity/classic as a rule of thumb, not roaster claims', () => {
+  for (const kind of ['espresso-fruity', 'espresso-classic', 'filter-fruity', 'filter-classic'] as const) {
+    const firstLine = buildAiList([], kind).split('\n')[0];
+    expect(firstLine).toContain('rule of thumb');
+    expect(firstLine).toContain('not a roaster-stated fact');
+    expect(firstLine).toContain('Ethiopia, Kenya or Rwanda');
+    expect(firstLine).toContain('classic means every other coffee');
+  }
+});
+
+test('AI lists exclude uncertain one-price packs and named multipacks', () => {
+  const rows = [
+    row({ url: 'unclear', name: 'Unclear Coffee', roaster: 'A', weight_g: 250, price: 10 }),
+    row({ url: 'unclear', name: 'Unclear Coffee', roaster: 'A', weight_g: 500, price: 10 }),
+    row({ url: 'multipack', name: 'Brazil 5+1', roaster: 'B' }),
+  ];
+  const text = buildAiList(rows, 'filter-fruity', Date.parse('2027-01-01T00:00:00Z'));
+  expect(text).not.toContain('Unclear Coffee');
+  expect(text).not.toContain('Brazil 5+1');
+});
+
+test('AI lists sort coffees cheapest first by weight and print repeated grinds once', () => {
+  const rows = [
+    row({ roaster: 'B', url: 'dear', name: 'Dear coffee', price: 20, weight_g: 250 }),
+    row({ roaster: 'A', url: 'cheap', name: 'Cheap coffee', price: 8, weight_g: 250 }),
+  ];
+  const text = buildAiList(rows, 'filter-fruity', Date.parse('2027-01-01T00:00:00Z'));
+  expect(text.indexOf('Cheap coffee')).toBeLessThan(text.indexOf('Dear coffee'));
+
+  const repeated = Array.from({ length: 18 }, (_, index) =>
+    row({ roaster: 'C', url: 'grinds', name: 'Grind coffee', price: 10, weight_g: 250, variant: `grind-${index}` }),
+  );
+  const repeatedText = buildAiList(repeated, 'filter-fruity', Date.parse('2027-01-01T00:00:00Z'));
+  expect(repeatedText.match(/250 g €10\.00/g)).toHaveLength(1);
+});
+
+test('AI lists include rows seen 21 days ago but exclude rows seen 22 days ago', () => {
+  const rows = [
+    row({ url: '21-days', name: 'Twenty One Days', roaster: 'A', last_seen: '2026-12-11' }),
+    row({ url: '22-days', name: 'Twenty Two Days', roaster: 'B', last_seen: '2026-12-10' }),
+  ];
+  const text = buildAiList(rows, 'filter-fruity', Date.parse('2027-01-01T00:00:00Z'));
+  expect(text).toContain('Twenty One Days');
+  expect(text).not.toContain('Twenty Two Days');
+});

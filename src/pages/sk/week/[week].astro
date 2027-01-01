@@ -1,0 +1,22 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import WeeklyDigest from '../../../components/WeeklyDigest.astro';
+import { digestBuildDate, finishedWeeks } from '../../../lib/digest';
+import { formatDate } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  const weeks = finishedWeeks(digestBuildDate());
+  return weeks.map((week, index) => ({
+    params: { week: week.key },
+    props: { week, previous: weeks[index - 1], next: weeks[index + 1] },
+  }));
+}
+
+const { week, previous, next } = Astro.props;
+const title = `Týždeň ${week.week}/${week.year}`;
+const description = `Zmeny cien od ${formatDate(week.from, 'sk')} do ${formatDate(week.to, 'sk')}.`;
+---
+
+<Layout {title} {description}>
+  <WeeklyDigest lang="sk" week={week} previous={previous} next={next} />
+</Layout>

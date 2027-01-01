@@ -186,6 +186,10 @@ export function flattenProducts(): CoffeeRow[] {
   return rows;
 }
 
+export function roasterNames(): Map<string, string> {
+  return new Map(loadYaml<{ roasters: Roaster[] }>('roasters.yaml').roasters.map(({ slug, name }) => [slug, name]));
+}
+
 // What every page says about the catalogue: how much is in it and the day a
 // shop was last read.
 export function catalogueSummary() {

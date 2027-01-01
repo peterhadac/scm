@@ -23,8 +23,8 @@ test('a series is in date order, whatever the order of the file', () => {
     '2026-03-01,goriffee,https://shop.sk/kenya,250,10,"Kenya, AA",,',
   );
   expect(seriesFor(history, kenya)).toEqual([
-    { date: '2026-03-01', price: 10 },
-    { date: '2026-03-05', price: 9.5 },
+    { date: '2026-03-01', price: 10, roaster: 'goriffee', name: 'Kenya, AA' },
+    { date: '2026-03-05', price: 9.5, roaster: 'goriffee', name: 'Kenya, AA' },
   ]);
 });
 
@@ -36,7 +36,9 @@ test('rows from before the variant and roast columns still count, and broken row
     '2026-03-03,goriffee,https://shop.sk/kenya,big,10,Kenya AA,,',
     '2026-03-04,goriffee',
   );
-  expect(seriesFor(history, kenya)).toEqual([{ date: '2026-03-01', price: 10 }]);
+  expect(seriesFor(history, kenya)).toEqual([
+    { date: '2026-03-01', price: 10, roaster: 'goriffee', name: 'Kenya AA' },
+  ]);
 });
 
 test('weights, variants and roasts keep their own prices', () => {

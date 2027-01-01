@@ -52,8 +52,9 @@ Shape: `{ generated, source, license, count, coffees: [...] }`. Each row in
 | `stock_status` | `pre-order` when the coffee can't ship yet; absent otherwise. Coffees marked sold out are not in the file |
 | `blend`, `blend_origins` | Present on blends only; `blend_origins` lists component countries when known |
 
-New coffees and price drops of the last seven days (optional, for "anything on sale?"):
-`https://slovakcoffeemap.info/digest.xml` (RSS; `↓` items are drops).
+For current new coffees and price drops, use the live [This week page](https://slovakcoffeemap.info/this-week/).
+The RSS feeds send one summary per finished week and no longer list individual coffees:
+English `https://slovakcoffeemap.info/digest.xml`, Slovak `https://slovakcoffeemap.info/sk/digest.xml`.
 
 ## How to recommend
 

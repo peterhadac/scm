@@ -17,4 +17,6 @@ const move = (day: string) => new Date(Date.parse(day) + shift).toISOString().sl
 for (const { name, text } of files) fs.writeFileSync(`${dir}/data/${name}`, text.replace(DAY, move));
 
 process.chdir(dir);
+// Build two known finished weeks so archive-page browser tests stay date-independent.
+process.env.SCM_E2E_BUILD_DATE = '2027-01-11T00:00:00.000Z';
 await build({ root });

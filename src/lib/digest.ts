@@ -5,20 +5,67 @@
 // date rather than "the latest run". "New" means the coffee's first ever
 // observation falls inside the window, at a roaster read before it and not just read again; a price change compares today's
 // price with the one that applied when the window opened.
-import { flattenProducts, variantLabel, type CoffeeRow } from './coffees';
-import { loadPriceHistory, seriesFor } from './priceHistory';
+import { flattenProducts, roasterNames, variantLabel, type CoffeeRow } from './coffees';
+import { isRoastType, loadPriceHistory, seriesFor, type PricePoint } from './priceHistory';
+import { tidyName } from './tidyName';
 
 const WINDOW_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FIRST_ARCHIVE_MONDAY = '2026-12-28';
+
+export interface FinishedWeek {
+  key: string;
+  year: number;
+  week: number;
+  from: string;
+  to: string;
+}
+
+function isoDay(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function mondayOfIsoWeek(date: Date): Date {
+  const monday = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  return monday;
+}
+
+function isoWeek(date: Date): { year: number; week: number } {
+  const thursday = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  thursday.setUTCDate(thursday.getUTCDate() + 3 - ((thursday.getUTCDay() + 6) % 7));
+  const year = thursday.getUTCFullYear();
+  const firstThursday = new Date(Date.UTC(year, 0, 4));
+  firstThursday.setUTCDate(firstThursday.getUTCDate() + 3 - ((firstThursday.getUTCDay() + 6) % 7));
+  return { year, week: 1 + Math.round((thursday.getTime() - firstThursday.getTime()) / (7 * DAY_MS)) };
+}
+
+export function finishedWeeks(now = new Date()): FinishedWeek[] {
+  const lastSunday = new Date(mondayOfIsoWeek(now).getTime() - DAY_MS);
+  const firstMonday = new Date(`${FIRST_ARCHIVE_MONDAY}T00:00:00Z`);
+  const weeks: FinishedWeek[] = [];
+  for (let monday = firstMonday; monday <= lastSunday; monday = new Date(monday.getTime() + 7 * DAY_MS)) {
+    const { year, week } = isoWeek(monday);
+    const from = isoDay(monday);
+    const to = isoDay(new Date(monday.getTime() + 6 * DAY_MS));
+    weeks.push({ key: `${year}-${week}`, year, week, from, to });
+  }
+  return weeks;
+}
+
+export function digestBuildDate(): Date {
+  return process.env.SCM_E2E_BUILD_DATE ? new Date(process.env.SCM_E2E_BUILD_DATE) : new Date();
+}
 
 export interface PriceChange {
-  row: CoffeeRow;
+  row: DigestRow;
   prevPrice: number;
   // Day the current price was first observed.
   date: string;
 }
 
 export interface NewCoffee {
-  row: CoffeeRow;
+  row: DigestRow;
   // Day the coffee was first observed.
   date: string;
 }
@@ -37,6 +84,45 @@ export interface Digest {
   newCoffees: NewCoffee[];
   drops: PriceChange[];
   rises: PriceChange[];
+}
+
+export interface DigestRow {
+  name: string;
+  roaster: string;
+  price: number;
+  weight_g: number;
+  variant?: string;
+  url: string;
+  roast_type: CoffeeRow['roast_type'];
+}
+
+function historicalRows(history: Map<string, PricePoint[]>): DigestRow[] {
+  const roasters = roasterNames();
+  const rows: DigestRow[] = [];
+  for (const [key, points] of history) {
+    const [url, weight, variant, roastType] = key.split('|');
+    const latest = points.at(-1);
+    if (!url || !latest?.name || !latest.roaster) continue;
+    const row: DigestRow = {
+      name: tidyName(latest.name),
+      roaster: roasters.get(latest.roaster) ?? latest.roaster,
+      url,
+      weight_g: Number(weight),
+      variant: variant || undefined,
+      roast_type: roastType && isRoastType(roastType) ? roastType : null,
+      price: latest.price,
+    };
+    rows.push(row);
+  }
+  return rows;
+}
+
+function historyThrough(history: Map<string, PricePoint[]>, to: string): Map<string, PricePoint[]> {
+  return new Map(
+    [...history]
+      .map(([key, points]) => [key, points.filter((point) => point.date <= to)] as const)
+      .filter(([, points]) => points.length > 0),
+  );
 }
 
 // Above this share of the known roasters' coffees being new in one window, the data
@@ -61,16 +147,17 @@ export function changesByCoffee(changes: PriceChange[]): PriceChange[][] {
   return coffees.sort((a, b) => size(b[0]) - size(a[0]));
 }
 
-export function buildDigest(now = new Date()): Digest {
-  const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+export function buildDigest(now = new Date(), options: { includeDelisted?: boolean } = {}): Digest {
   const to = isoDay(now);
-  const from = isoDay(new Date(now.getTime() - (WINDOW_DAYS - 1) * 24 * 60 * 60 * 1000));
+  const from = isoDay(new Date(now.getTime() - (WINDOW_DAYS - 1) * DAY_MS));
 
-  const rows = flattenProducts();
-  const history = loadPriceHistory();
+  const allHistory = loadPriceHistory();
+  const history = historyThrough(allHistory, to);
+  const rows = options.includeDelisted ? historicalRows(history) : flattenProducts();
   const tracked = rows
     .map((row) => ({ row, series: seriesFor(history, row) }))
     .filter(({ series }) => series.length > 0);
+  for (const item of tracked) item.row = { ...item.row, price: item.series.at(-1)!.price };
 
   // By URL, not tier: a new pack size doesn't make a known coffee new.
   const firstSeen = new Map<string, string>();

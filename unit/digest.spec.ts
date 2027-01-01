@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { buildDigest, changesByCoffee, type PriceChange } from '@/lib/digest';
+import { buildDigest, changesByCoffee, finishedWeeks, type PriceChange } from '@/lib/digest';
 import { catalogue, product, withFiles } from './files';
 
 // The window is the 7 days ending today: 4 to 10 March.
@@ -247,4 +247,50 @@ test('changesByCoffee joins the bag sizes, the biggest move first', () => {
     [['big', 1000], ['big', 250], ['big', 500]],
     [['small', 250]],
   ]);
+});
+
+function historicalDigest(rows: string[]) {
+  return withFiles(
+    {
+      'roasters.yaml': JSON.stringify({ roasters: [{ slug: 'goriffee', name: 'Goriffee' }] }),
+      'data/products.yaml': JSON.stringify({}),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type,correction',
+        ...rows,
+      ].join('\n'),
+    },
+    () => buildDigest(new Date('2027-01-03T00:00:00Z'), { includeDelisted: true }),
+  );
+}
+
+test('finished weeks use ISO Monday-to-Sunday boundaries across the year', () => {
+  expect(finishedWeeks(new Date('2027-01-01T12:00:00Z'))).toEqual([]);
+  expect(finishedWeeks(new Date('2027-01-04T00:00:00Z')).map(({ key, from, to }) => [key, from, to])).toEqual([
+    ['2026-53', '2026-12-28', '2027-01-03'],
+  ]);
+  expect(finishedWeeks(new Date('2027-01-11T00:00:00Z')).map(({ key, from, to }) => [key, from, to])).toEqual([
+    ['2026-53', '2026-12-28', '2027-01-03'],
+    ['2027-1', '2027-01-04', '2027-01-10'],
+  ]);
+});
+
+test('an archived week ends on Sunday, ignores later prices, and retains delisted coffees', () => {
+  const history = [
+    '2026-12-20,goriffee,gone,250,12,Gone Coffee,,filter,',
+    '2027-01-03,goriffee,gone,250,9,Gone Coffee,,filter,',
+  ];
+  const before = historicalDigest(history);
+  const after = historicalDigest([...history, '2027-01-04,goriffee,gone,250,6,Gone Coffee,,filter,']);
+  expect(summary(before.drops)).toEqual([['gone', 12, 9, '2027-01-03']]);
+  expect(summary(after.drops)).toEqual(summary(before.drops));
+  expect(after.drops[0].row.name).toBe('Gone Coffee');
+  expect(after.drops[0].row.roaster).toBe('Goriffee');
+});
+
+test('a corrected price remains no news in an archived week', () => {
+  const d = historicalDigest([
+    '2026-12-20,goriffee,corrected,250,12,Corrected Coffee,,filter,',
+    '2027-01-03,goriffee,corrected,250,9,Corrected Coffee,,filter,1',
+  ]);
+  expect([d.newCoffees, d.drops, d.rises]).toEqual([[], [], []]);
 });

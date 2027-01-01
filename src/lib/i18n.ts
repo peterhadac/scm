@@ -9,7 +9,7 @@ export type Lang = 'en' | 'sk';
 // Slovak nouns decline by count (1 / 2-4 / 0,5+) unlike English's simple
 // singular/plural — a shared helper so every counted phrase in the sk table
 // below applies the same rule instead of re-deriving it per word.
-function skCount(n: number, one: string, few: string, many: string): string {
+export function skCount(n: number, one: string, few: string, many: string): string {
   if (n === 1) return one;
   if (n >= 2 && n <= 4) return few;
   return many;

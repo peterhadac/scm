@@ -1,11 +1,12 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TextLink } from '@/components/TextLink';
-import { safeUrl, variantLabel, type CoffeeRow } from '@/lib/coffees';
+import { safeUrl, variantLabel } from '@/lib/coffees';
+import type { DigestRow } from '@/lib/digest';
 import { roasterCoffeesHref } from '@/lib/roasterHref';
 import { formatEur, type Lang } from '@/lib/i18n';
 
 interface Props {
-  rows: CoffeeRow[];
+  rows: DigestRow[];
   lang: Lang;
   labels: { coffee: string; roaster: string; weight: string; price: string };
 }

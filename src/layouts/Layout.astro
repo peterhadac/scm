@@ -102,6 +102,14 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     {description && <meta name="description" content={description} />}
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <Seo {title} {description} {lang} {path} {crumbs} homeLabel={T.home} {jsonLd} />
+    {path === '/this-week/' && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={lang === 'en' ? 'Slovak Coffee Map weekly digest' : 'Slovak Coffee Map — týždenný prehľad'}
+        href={`${base}${lang === 'sk' ? '/sk' : ''}/digest.xml`}
+      />
+    )}
 
     <style is:inline>
       /* Page transitions (transitions.css). Inline because the browser can

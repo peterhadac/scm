@@ -19,7 +19,8 @@ the failure says what to do instead.
    `Design.md`. Never accept shadcn CLI edits that add its default neutral palette.
 4. **Every page has a mirror at the same path under `pages/sk/`**, with hand-written Slovak. The
    language redirect relies on it. The only exceptions are `404.astro` (one page holds both
-   languages) and the data files (`coffees.json`, `digest.xml`, `api/stats.json`, `llms.txt`).
+   languages) and the shared data files (`coffees.json`, `api/stats.json`, `llms.txt`); RSS has
+   language-specific routes at `/digest.xml` and `/sk/digest.xml`.
 5. **`data-origin`, `data-process`, `data-roast` and filter values stay the English keys** from
    `data/products.yaml`. Only the visible text is translated, so switching language never changes
    which rows match a filter. Coffee and roaster names are never translated;
@@ -122,7 +123,9 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
   both roasts counts once. A coffee is new only at a roaster we read before the week began, and not
   when at least five and over 30% of the roaster's coffees are new at once: then we could read its shop again. The page
   says when others were left out. When no shop was read in the last 7 days, the page says so and shows the
-  last week that was checked.
+  last week that was checked. Finished-week pages use the same rules but stop price history at Sunday
+  and reconstruct removed coffees from that history; they start at ISO week 2026-53 and never include
+  the running week. English and Slovak RSS feeds each contain at most ten finished weeks, one item per week.
 - **Tip ribbon:** `TipRibbon.tsx` asks for a tip on Ko-fi, below the table and on This week.
 - **Stats:** counts each coffee once, by URL, except by roast, where one sold in both counts in both.
   Fields of `/api/stats.json` keep their meaning: outside readers use them. Add new ones instead.

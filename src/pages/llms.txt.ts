@@ -20,7 +20,9 @@ Prices are in euros, for the whole pack, as the roaster publishes them. A shop c
 ## Data
 
 - [coffees.json](${url('/coffees.json')}): every coffee on the site, one entry per pack size, with origin, process, roast type, price, a link to the roaster's shop and the date it was last confirmed
-- [digest.xml](${url('/digest.xml')}): RSS feed of new coffees and price drops in the last seven days
+- [This week](${url('/this-week/')}): current new coffees and price changes; the RSS feed sends one weekly summary and no longer lists individual coffees
+- [digest.xml](${url('/digest.xml')}): English RSS feed, one item per finished week
+- [Slovak digest.xml](${url('/sk/digest.xml')}): Slovak RSS feed, one item per finished week
 - [stats.json](${url('/api/stats.json')}): how many coffees there are by roast type, origin and process
 - [About the data](${url('/about-data/')}): where it comes from, and what every field means
 

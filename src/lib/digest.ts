@@ -173,6 +173,15 @@ export function buildDigest(now = new Date(), options: { includeDelisted?: boole
   const knownRoasters = new Set(rows.filter((row) => readBefore.has(row.url)).map((row) => row.roaster));
   let hasNewRoasters = false;
 
+  // Grinds of one pack can differ in price. The site shows the cheapest one, so only that one is news.
+  const packs = new Map<string, (typeof tracked)[number]>();
+  for (const pack of tracked) {
+    const { row } = pack;
+    const key = `${row.url}|${row.weight_g}|${row.roast_type}|${variantLabel(row.variant)}`;
+    const known = packs.get(key);
+    if (!known || row.price < known.row.price) packs.set(key, pack);
+  }
+
   const newByUrl = new Map<string, NewCoffee>();
   // A coffee sold both as filter and as espresso has a row for each, with one
   // price: that is one change, not two.
@@ -181,7 +190,7 @@ export function buildDigest(now = new Date(), options: { includeDelisted?: boole
   const rises: PriceChange[] = [];
   // First recorded on a corrected reading: on sale before, just not readable.
   const wasOnSale = new Set(tracked.filter(({ series }) => series[0].corrected).map(({ row }) => row.url));
-  for (const { row, series } of tracked) {
+  for (const { row, series } of packs.values()) {
     const first = firstSeen.get(row.url)!;
     if (first >= from) {
       if (wasOnSale.has(row.url)) continue;

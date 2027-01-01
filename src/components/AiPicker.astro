@@ -144,6 +144,7 @@ const T = {
             size="lg"
             variant="secondary"
             className="h-12 min-w-0 max-w-full text-base whitespace-normal"
+            aria-label={T.copyPrompt}
             data-copied={T.copied}
           >
             {T.copyPrompt}
@@ -191,10 +192,11 @@ const T = {
       >
     </p>
     <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <Button id="copy-command" type="button" size="sm" variant="secondary" data-copied={T.copied}>
+      <Button id="copy-command" type="button" size="sm" variant="secondary" aria-label={T.copy} data-copied={T.copied}>
         {T.copy}
       </Button>
     </div>
+    <span id="copy-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
   </section>
 
   <section class="mt-12" aria-labelledby="ask">
@@ -228,15 +230,35 @@ const T = {
 </Layout>
 
 <script>
+  const announcement = document.getElementById('copy-announcement');
+  let announcementVersion = 0;
+  const announceCopied = (message: string) => {
+    if (!announcement) return 0;
+    const version = ++announcementVersion;
+    announcement.textContent = '';
+    requestAnimationFrame(() => {
+      if (version === announcementVersion) announcement.textContent = message;
+    });
+    return version;
+  };
+
   const attachCopy = (buttonId: string, textId: string) => {
     const button = document.getElementById(buttonId);
     const text = document.getElementById(textId);
     if (!(button instanceof HTMLButtonElement) || !text) return;
+    const originalText = button.textContent ?? '';
+    let resetTimer = 0;
 
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(text.textContent ?? '');
         button.textContent = button.dataset.copied ?? '';
+        const version = announceCopied(button.dataset.copied ?? '');
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          button.textContent = originalText;
+          if (version === announcementVersion && announcement) announcement.textContent = '';
+        }, 2000);
       } catch {
         // Clipboard blocked: select the text, so Ctrl/Cmd+C still works.
         getSelection()?.selectAllChildren(text);
@@ -250,12 +272,19 @@ const T = {
   const iconButton = document.getElementById('copy-prompt-icon');
   const prompt = document.getElementById('chatgpt-prompt');
   if (iconButton instanceof HTMLButtonElement && prompt) {
+    let resetTimer = 0;
     iconButton.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(prompt.textContent ?? '');
-        iconButton.setAttribute('aria-label', iconButton.dataset.copied ?? '');
         iconButton.querySelector('[data-copy-icon]')?.removeAttribute('data-active');
         iconButton.querySelector('[data-check-icon]')?.setAttribute('data-active', '');
+        const version = announceCopied(iconButton.dataset.copied ?? '');
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          iconButton.querySelector('[data-copy-icon]')?.setAttribute('data-active', '');
+          iconButton.querySelector('[data-check-icon]')?.removeAttribute('data-active');
+          if (version === announcementVersion && announcement) announcement.textContent = '';
+        }, 2000);
       } catch {
         getSelection()?.selectAllChildren(prompt);
       }

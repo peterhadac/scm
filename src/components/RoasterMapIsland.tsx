@@ -204,7 +204,9 @@ export function RoasterMapIsland({ lang, country, towns }: Props) {
       errorLabel={t.error}
       // The whole country on any screen, phones included.
       bounds={[Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)]}
-      fitBoundsOptions={{ padding: 24 }}
+      // The 34-roaster dot is about 49 px across; keep its radius clear of
+      // the country bounds padding so it cannot clip at a viewport edge.
+      fitBoundsOptions={{ padding: 48 }}
       // One finger or the wheel keeps scrolling the page.
       cooperativeGestures
       dragRotate={false}

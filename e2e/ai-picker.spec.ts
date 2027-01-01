@@ -36,6 +36,53 @@ for (const { lang, path, openLabel } of pages) {
     await expect(page.locator('#copy-prompt')).toHaveText(lang === 'English' ? 'Copied' : 'Skopírované');
   });
 
+  test(`${lang} copy feedback resets after two seconds and announces once`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.clock.install();
+    await page.goto(path);
+
+    const copyPrompt = page.locator('#copy-prompt');
+    const promptText = await page.locator('#chatgpt-prompt').textContent();
+    const copied = lang === 'English' ? 'Copied' : 'Skopírované';
+    const copyLabel = lang === 'English' ? 'Copy the prompt' : 'Kopírovať zadanie';
+    const status = page.locator('#copy-announcement');
+    await expect(status).toHaveCount(1);
+
+    await copyPrompt.click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(promptText);
+    await expect(copyPrompt).toHaveText(copied);
+    await expect(status).toHaveText(copied);
+
+    const commandButton = page.locator('#copy-command');
+    const command = page.locator('#skill-command');
+    const commandText = await command.textContent();
+    await page.clock.fastForward(2000);
+    await commandButton.click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(commandText);
+    await expect(commandButton).toHaveText(lang === 'English' ? 'Copied' : 'Skopírované');
+    await expect(status).toHaveText(copied);
+    await page.clock.fastForward(2000);
+    await expect(commandButton).toHaveText(lang === 'English' ? 'Copy command' : 'Kopírovať príkaz');
+
+    await page.locator('details summary').click();
+    const iconButton = page.locator('#copy-prompt-icon');
+    await iconButton.click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(promptText);
+    await expect(iconButton).toHaveAttribute('aria-label', copyLabel);
+    await expect(iconButton.locator('[data-check-icon]')).toHaveAttribute('data-active', '');
+    await expect(status).toHaveText(copied);
+    await page.clock.fastForward(2000);
+    await expect(copyPrompt).toHaveText(copyLabel);
+    await expect(iconButton.locator('[data-copy-icon]')).toHaveAttribute('data-active', '');
+    await expect(iconButton.locator('[data-check-icon]')).not.toHaveAttribute('data-active');
+    await expect(status).toBeEmpty();
+
+    await copyPrompt.click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(promptText);
+    await expect(copyPrompt).toHaveText(copied);
+    await expect(status).toHaveText(copied);
+  });
+
   test(`${lang} prompt code-block copy icon copies only the prompt`, async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto(path);
@@ -47,12 +94,15 @@ for (const { lang, path, openLabel } of pages) {
     );
 
     const promptText = await page.locator('#chatgpt-prompt').textContent();
-    await page.locator('#copy-prompt-icon').click();
+    const iconButton = page.locator('#copy-prompt-icon');
+    await iconButton.click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(promptText);
-    await expect(page.locator('#copy-prompt-icon')).toHaveAttribute(
+    await expect(iconButton).toHaveAttribute(
       'aria-label',
-      lang === 'English' ? 'Copied' : 'Skopírované',
+      lang === 'English' ? 'Copy the prompt' : 'Kopírovať zadanie',
     );
+    await expect(page.locator('#copy-announcement')).toHaveText(lang === 'English' ? 'Copied' : 'Skopírované');
+    await expect(iconButton.locator('[data-check-icon]')).toHaveAttribute('data-active', '');
   });
 
   test(`${lang} picker fits 390px and 1440px screens and keeps the skill command`, async ({ page }) => {

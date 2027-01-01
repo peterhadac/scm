@@ -1,6 +1,6 @@
 // Catalogue statistics (/api/stats.json and the /stats page), computed at
 // build time from data/products.yaml and roasters.yaml.
-import { isListed, loadYaml } from './coffees';
+import { isListed, readProducts, readRoasters } from './coffees';
 
 export interface CatalogueStats {
   totalOk: number;
@@ -21,16 +21,8 @@ export interface CatalogueStats {
 }
 
 export function buildStats(): CatalogueStats {
-  const products = loadYaml<unknown>('data/products.yaml');
-  if (typeof products !== 'object' || products === null || Array.isArray(products)) {
-    throw new Error('Failed to load data/products.yaml: invalid data structure');
-  }
-  const roasters = loadYaml<unknown>('roasters.yaml');
-  if (typeof roasters !== 'object' || roasters === null || !Array.isArray((roasters as { roasters?: unknown }).roasters)) {
-    throw new Error('Failed to load roasters.yaml: invalid data structure');
-  }
-  const productData = products as Record<string, any[]>;
-  const roasterData = roasters as { roasters: { slug: string }[] };
+  const products = readProducts<any>();
+  const roasters = readRoasters();
 
   let roastTypeCounts: Record<string, number> = {};
   let originCounts: Record<string, number> = {};
@@ -47,8 +39,8 @@ export function buildStats(): CatalogueStats {
 
   // Only roasters still in roasters.yaml (#305): products.yaml can keep
   // entries for roasters no longer tracked.
-  const listed = new Set(roasterData.roasters.map((r) => r.slug));
-  for (const [slug, entries] of Object.entries(productData)) {
+  const listed = new Set(roasters.map((r) => r.slug));
+  for (const [slug, entries] of Object.entries(products)) {
     if (!listed.has(slug)) continue;
     for (const entry of entries) {
       if (isListed(entry)) {
@@ -81,7 +73,7 @@ export function buildStats(): CatalogueStats {
   const statData = {
     totalOk,
     totalIncomplete,
-    totalRoasters: roasterData.roasters.length,
+    totalRoasters: roasters.length,
     roastTypeCounts,
     originCounts: Object.entries(originCounts)
       .sort((a, b) => b[1] - a[1])

@@ -125,25 +125,29 @@ export const isListed = (product: { status: string; stock_status?: string | null
 
 // Parsed once per version of a file: every page of a build asks for it several times.
 const parsed = new Map<string, { mtimeMs: number; data: unknown }>();
-export function loadYaml<T>(relativePath: string): T {
+function loadYaml(relativePath: string): unknown {
   const file = path.join(process.cwd(), relativePath);
-  let mtimeMs: number;
   try {
-    mtimeMs = fs.statSync(file).mtimeMs;
+    const { mtimeMs } = fs.statSync(file);
+    let entry = parsed.get(file);
+    if (entry?.mtimeMs !== mtimeMs) parsed.set(file, (entry = { mtimeMs, data: load(fs.readFileSync(file, 'utf8')) }));
+    return entry.data;
   } catch (error) {
-    throw new Error(`Failed to load ${relativePath}: file is missing or unreadable`, { cause: error });
+    throw new Error(`Can't read ${relativePath}: ${(error as Error).message}`, { cause: error });
   }
-  let entry = parsed.get(file);
-  if (entry?.mtimeMs !== mtimeMs) {
-    try {
-      const data = load(fs.readFileSync(file, 'utf8'));
-      if (data == null) throw new Error('empty YAML document');
-      parsed.set(file, (entry = { mtimeMs, data }));
-    } catch (error) {
-      throw new Error(`Failed to load ${relativePath}: invalid YAML or unreadable file`, { cause: error });
-    }
-  }
-  return entry.data as T;
+}
+
+// A broken file stops the build: an empty catalogue must never go online.
+export function readRoasters<T = Roaster>(file = 'roasters.yaml'): T[] {
+  const roasters = (loadYaml(file) as { roasters?: T[] } | null)?.roasters;
+  if (!Array.isArray(roasters)) throw new Error(`${file} has no list of roasters`);
+  return roasters;
+}
+
+export function readProducts<T = ProductEntry>(): Record<string, T[]> {
+  const products = loadYaml('data/products.yaml');
+  if (!products || typeof products !== 'object' || Array.isArray(products)) throw new Error('data/products.yaml has no coffees by roaster');
+  return products as Record<string, T[]>;
 }
 
 // Decaf is a property of the coffee, not a roast type (issue #239). Entries
@@ -158,21 +162,11 @@ function isDecaf(product: ProductEntry): boolean {
 // scraper/scrape.py's old flatten_to_coffees(), now run at site-build time
 // instead of by the Python scraper.
 export function flattenProducts(): CoffeeRow[] {
-  const roasterData = loadYaml<unknown>('roasters.yaml');
-  if (typeof roasterData !== 'object' || roasterData === null || !Array.isArray((roasterData as { roasters?: unknown }).roasters)) {
-    throw new Error('Failed to load roasters.yaml: invalid data structure');
-  }
-  const roasterList = (roasterData as { roasters: Roaster[] }).roasters;
-  const roasterBySlug = new Map(roasterList.map((r) => [r.slug, r]));
-  const products = loadYaml<unknown>('data/products.yaml');
-  if (typeof products !== 'object' || products === null || Array.isArray(products)) {
-    throw new Error('Failed to load data/products.yaml: invalid data structure');
-  }
-  const productData = products as Record<string, ProductEntry[]>;
+  const roasterBySlug = new Map(readRoasters().map((r) => [r.slug, r]));
 
   const seen = new Set<string>();
   const rows: CoffeeRow[] = [];
-  for (const [slug, entries] of Object.entries(productData)) {
+  for (const [slug, entries] of Object.entries(readProducts())) {
     // products.yaml keeps entries for roasters since dropped from
     // roasters.yaml — nothing scrapes those any more, so never list them.
     const roasterName = roasterBySlug.get(slug)?.name;

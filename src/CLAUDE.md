@@ -162,8 +162,8 @@ Three rows on every page. The first two are `SiteHeader.tsx`, the third is `Cate
 - **Category tabs:** links to the coffee pages, and in a nav of their own ("Guides") to Drinks, Brew methods
   and the Knowledge base. An origin's page marks "By origin". A category with fewer than 10 coffees has a tab
   only on its own page. This week and Map follow By origin only while the top bar is too narrow (48rem) to
-  show them. A press on another coffee page's tab adds the chosen pack size (`size`) from the address to its link, and
-  nothing else: the other filters belong to one question.
+  show them. A press on another coffee page's tab adds the chosen pack size (`size`) and the view (`show`) from the
+  address to its link, and nothing else: the other filters belong to one question.
 
 ## Coffee table
 
@@ -175,14 +175,22 @@ rules without UI (filtering, sorting, one row per coffee, stale prices) are in `
 tested by `pnpm test:unit`.
 
 **Rows**
+- The list opens with the cheapest coffee per 100 g of each roaster, after the filters and price limits, by the
+  owner's decision (#609). A set (`isSet()`), several packs sold as one (`isMultipack()`) or an unclear price
+  stands for its roaster only when nothing else of it matches. The line above the table (`#list-view`) switches to every coffee, `?show=all` in the address, and
+  "Clear" leaves the view as it is. "+17" after a roaster's name filters by it, and says how many more match.
+- Every coffee shows at once, without that line, when a roaster is chosen or a text is typed (`asksForAll()`), and
+  on pages with 15 coffees or fewer. `#result-count` and the price ruler count every match in both views; the
+  page range below the table counts the rows.
 - One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and
   the price limit all use that pack. "N options" opens every pack that matches the filters. With a pack size
   chosen, the row, its options and the comparison use only packs of that size.
 - `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering. Packs of a
-  coffee with the same weight, price and roast type are one entry without their option text (`mergeSamePacks()`).
+  coffee with the same weight, price and roast type are one entry (`mergeSamePacks()`), without
+  their option text unless the same weight and roast type has another price too: then it tells beans from ground.
 - The table shows one page of 15 coffees, in the server HTML too. Below it, visitors choose 15, 30, 60,
   100 or all (`PAGE_SIZES`) and turn pages. A new search, filter or sort starts at the first page; they
-  always cover every coffee. Every coffee at once kept a slow phone busy for 4 seconds, so never by default.
+  always cover every coffee of the view. Every coffee at once kept a slow phone busy for 4 seconds, so never by default.
 - Keep the data small. `packRows()` sends one list per field and a value repeated from pack to pack only
   once, so keep a coffee's packs next to each other. `unpackRows()` adds what the browser can work out:
   labels and the price per 100 g. A list of numbers in the island's props goes as JSON text, because
@@ -216,7 +224,7 @@ have no value, and never count as "Lowest price".
   ruler is made in the browser (`rulerPrices()`), without the grey bars of the whole catalogue.
 - The roast filter is hidden on the roast-type pages. The decaf page keeps it, since decafs come in
   every roast.
-- **The address holds the filters** (`?roaster=Goriffee&origin=Kenya&q=…&min=3&max=6`), on every page with the
+- **The address holds the filters** (`?roaster=Goriffee&origin=Kenya&q=…&min=3&max=6&show=all`), on every page with the
   table: `viewFromSearch()` and `searchFromView()`. Values are the filter keys, and one that no coffee
   has is ignored. A roaster's name links to its coffees this way (`roasterCoffeesHref()`).
 - The default sort is price per 100 g, cheapest first. Rows with no value stay at the bottom in
@@ -300,7 +308,8 @@ and set your own `window.goatcounter = { count: console.log }`.
   - With a value, because it is from a short fixed list: `list: size 250` (`500`, `1000`, `over-1000`),
     `list: sort price` (any column, by its `SortKey`), `list: per page 30` (`15`, `60`, `100`, `all`).
   - Without one: `list: roaster`, `list: origin`, `list: process`, `list: roast`, `list: price`, `list: text`
-    (typed into the list's own field), `list: columns` (one hidden), `list: compare` (the comparison opened).
+    (typed into the list's own field), `list: columns` (one hidden), `list: compare` (the comparison opened),
+    `list: show all` (the switch from one coffee per roaster).
     Never add which roaster, country, price or text it was.
 - **No hit holds a typed text or a filter from the address:** `Layout.astro` passes everything GoatCounter's script
   sends through `cleanHit()` in `lib/track.ts`, which keeps only `utm_…` and `ref` of our own addresses' queries, and

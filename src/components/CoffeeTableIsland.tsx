@@ -21,6 +21,7 @@ import { CompareTray, COMPARE_MAX } from './CompareTray';
 import { PriceRuler } from './PriceRuler';
 import {
   NO_FILTERS,
+  asksForAll,
   daysSince,
   groupByCoffee,
   isDataStale,
@@ -143,6 +144,8 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const rowTops = React.useRef<Map<Element, number> | null>(null);
   // Last value of each filter: a removed chip keeps its label while it leaves.
   const [lastFilters, setLastFilters] = React.useState(filters);
+  // Every coffee, or only the cheapest of each roaster.
+  const [all, setAll] = React.useState(false);
   const deferredQuery = React.useDeferredValue(query);
   // The least and the most to pay per 100 g, set on the price ruler; null = no limit.
   const [prices, setPrices] = React.useState<PriceLimits>(NO_LIMITS);
@@ -166,6 +169,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
       setFilters(roastLocked ? { ...view.filters, roast: [] } : view.filters);
       setLastFilters(view.filters);
       changePrices(view.floor, view.limit);
+      setAll(view.all);
     }
     setNow(Date.now());
     setReady(true);
@@ -184,11 +188,11 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     if (!ready) return;
     const timer = setTimeout(() => {
       const { pathname, search, hash } = window.location;
-      const next = searchFromView({ query, filters, ...prices }, search);
+      const next = searchFromView({ query, filters, ...prices, all }, search);
       if (next !== search) window.history.replaceState(window.history.state, '', pathname + next + hash);
     }, 300);
     return () => clearTimeout(timer);
-  }, [ready, query, filters, prices]);
+  }, [ready, query, filters, prices, all]);
 
   // Counts an event once per page view. Only for what the visitor does: never for a choice that came with the address.
   const counted = React.useRef(new Set<string>());
@@ -213,7 +217,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     const event = noResultEvent(query);
     if (!event || !rows.length) return;
     const timer = setTimeout(() => {
-      if (counted.current.has(event) || visibleCoffees(rows, { query, filters: NO_FILTERS, ...NO_LIMITS, sort: { key: 'name', dir: 'asc' } }, lang).length) return;
+      if (counted.current.has(event) || visibleCoffees(rows, { query, filters: NO_FILTERS, ...NO_LIMITS, all: true, sort: { key: 'name', dir: 'asc' } }, lang).length) return;
       count(event);
     }, 2000);
     return () => clearTimeout(timer);
@@ -247,10 +251,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const comparing = compared.length > 0;
   const allCoffees = React.useMemo(() => (comparing ? [...groupByCoffee(sizedPacks), ...groupByCoffee(rows)] : []), [rows, sizedPacks, comparing]);
 
+  // A short page shows everything at once.
+  const fitsOnePage = summary.coffees <= PAGE_SIZES[0];
   const visible = React.useMemo(
-    () => visibleCoffees(rows, { query: deferredQuery, filters, ...deferredPrices, sort }, lang),
-    [rows, deferredQuery, deferredPrices, filters, sort, lang],
+    () => visibleCoffees(rows, { query: deferredQuery, filters, ...deferredPrices, all: all || fitsOnePage, sort }, lang),
+    [rows, deferredQuery, deferredPrices, filters, all, fitsOnePage, sort, lang],
   );
+  const matching = visible.reduce((n, c) => n + 1 + c.more, 0);
 
   // The page starts at this coffee; a new list (sort, filter) starts over.
   const [pageSize, setPageSize] = React.useState(PAGE_SIZES[0]);
@@ -301,6 +308,14 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     setFilters((f) => ({ ...f, [key]: value }));
     if (value.length) setLastFilters((f) => ({ ...f, [key]: value }));
   }, [filters, count]);
+
+  // The pressed "+17" goes away, so focus moves to the top of the roaster's coffees.
+  const showRoaster = React.useCallback((roaster: string) => {
+    setFilter('roaster', [roaster]);
+    tableRef.current?.focus({ preventScroll: true });
+    // Not to the table, as in turnTo: on phones the toolbar is about to grow by a chip, over the first coffee.
+    if (topOf(wrapRef.current!) < 0) wrapRef.current!.scrollIntoView();
+  }, [setFilter]);
 
   function changeQuery(text: string) {
     setQuery(text);
@@ -404,7 +419,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const priceRuler = <PriceRuler lang={lang} {...rulerData} {...prices} onChange={dragPrices} />;
 
   return (
-    <div ref={wrapRef} className="flex flex-col gap-3">
+    <div ref={wrapRef} className="flex scroll-mt-[calc(var(--site-header-h,5rem)+0.5rem)] flex-col gap-3">
       {/* One short band: the table below is what people came for. */}
       <div className="mb-1 grid items-end gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <div className="flex items-end justify-between gap-4">
@@ -475,7 +490,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
           if (!hiddenColumns.includes(key as SortKey)) count('list: columns');
           setHiddenColumns((h) => (h.includes(key as SortKey) ? h.filter((k) => k !== key) : [...h, key as SortKey]));
         }}
-        shown={visible.length}
+        shown={matching}
       />
 
       {/* Shown by CoffeeTable.astro while it hides the table. Takes no room: no height,
@@ -487,6 +502,25 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
             {t.loadingCoffees}
           </p>
         </div>
+      )}
+
+      {!fitsOnePage && visible.length > 0 && !asksForAll({ query: deferredQuery, filters }) && (
+        <p id="list-view" className="-my-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground lg:text-[0.8125rem]/4">
+          <span aria-live="polite">{all ? t.allCoffees : t.onePerRoaster}</span>
+          <span aria-hidden="true">·</span>
+          <Button
+            type="button"
+            variant="link"
+            // Pressed larger than its line, which keeps its height.
+            className="relative h-auto rounded-sm p-0 text-[length:inherit] after:absolute after:-inset-3.5"
+            onClick={() => {
+              if (!all) count('list: show all');
+              setAll(!all);
+            }}
+          >
+            {all ? t.showOnePerRoaster : t.showAll}
+          </Button>
+        </p>
       )}
 
       {visible.length === 0 ? (
@@ -592,6 +626,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
                 onToggle={toggleCompared}
                 hidden={hidden}
                 onFilter={setFilter}
+                onMore={showRoaster}
               />
             ))}
           </TableBody>

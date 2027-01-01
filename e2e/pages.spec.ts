@@ -622,7 +622,7 @@ test.describe('with touch', () => {
 
 test('tabbing back through the table never hides focus behind the sticky bars', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 700 });
-  await page.goto('/coffees/');
+  await page.goto('/coffees/?show=all');
   await expect(page.locator('#result-count')).not.toHaveText('');
   await page.locator('#page-size').selectOption('60');
   await page.locator('#coffee-table tbody tr').nth(30).getByRole('checkbox').focus();

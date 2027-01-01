@@ -181,14 +181,12 @@ const SET_NAMES = [
   /(^|\s)(ochutnávkový mix|mix (.* )?(kávy?|blendy)\s.*\d ?[x+] ?\d)/i,
   /é duo(\s|$)/i, // "Bezkofeínové DUO"
   /spoznaj najpredávanejšie \d/i,
+  /^trio bestseller$/i,
 ];
 export const isSet = (c: CoffeeRow) => SET_NAMES.some((words) => words.test(c.name));
 
-// The first item of each kind: of coffees sorted by price, the cheapest of each roaster.
-export const firstPer = <T>(items: T[], key: (item: T) => string) => {
-  const seen = new Set<string>();
-  return items.filter((item) => !seen.has(key(item)) && seen.add(key(item)));
-};
+// Several packs of one coffee at one price: "Brazil Santos 5+1", "Offiska 10x1kg".
+export const isMultipack = (c: CoffeeRow) => /\d ?[x×+] ?\d/i.test(c.name);
 
 // Which coffees a page shows; every field left out means "any".
 export interface CoffeeSelection {

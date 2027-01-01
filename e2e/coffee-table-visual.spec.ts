@@ -6,18 +6,20 @@ import { packRows, type PackData } from '../src/lib/coffeeTable';
 const today = new Date().toISOString().slice(0, 10);
 const pack = (name: string, price: number, weight: number, over: Partial<PackData> = {}): PackData => ({
   name, price, weight, url: `https://example.com/${encodeURIComponent(name)}`, roaster: 'Goriffee', origin: 'Blend', blendComposition: '',
-  process: '', decaf: false, stock: null, roast: 'espresso', variant: '', lastSeen: today, since: null, moved: null, priceUnclear: false, best: false,
+  process: '', decaf: false, stock: null, roast: 'espresso', variant: '', lastSeen: today, since: null, moved: null, priceUnclear: false, best: false, set: false,
   ...over,
 });
+// A roaster each, so that the list shows them all, and one more of the first roaster's.
 const PACKS = [
   pack('Pracovná šichta 50/50', 18, 1000, { blendComposition: 'Brazil + Vietnam', best: true }),
   pack('Pracovná šichta 50/50', 6, 250, { blendComposition: 'Brazil + Vietnam' }),
   pack('Office Blend with a Name on Two Lines', 27, 1500, { roaster: 'Zlaté Zrnko', best: true }),
-  pack('Brazil Santos', 19, 1000, { origin: 'Brazil', process: 'natural' }),
-  pack('Colombia Huila Decaf', 10, 250, { origin: 'Colombia', process: 'washed', decaf: true, roast: 'filter' }),
-  pack('Costa Rica Tarrazú', 12, 250, { origin: 'Costa Rica', process: 'honey', stock: 'pre-order', roast: 'filter' }),
-  pack('House Blend', 13, 250, { roast: 'not-stated' }),
-  pack('Kenya Nyeri', 15, 250, { origin: 'Kenya', process: 'washed', roast: 'filter' }),
+  pack('Brazil Santos', 19, 1000, { roaster: 'Incuple', origin: 'Brazil', process: 'natural' }),
+  pack('Colombia Huila Decaf', 10, 250, { roaster: 'Spojka Roastery', origin: 'Colombia', process: 'washed', decaf: true, roast: 'filter' }),
+  pack('Costa Rica Tarrazú', 12, 250, { roaster: 'Jungle Roastery', origin: 'Costa Rica', process: 'honey', stock: 'pre-order', roast: 'filter' }),
+  pack('House Blend', 13, 250, { roaster: 'Urban Coffee', roast: 'not-stated' }),
+  pack('Kenya Nyeri', 15, 250, { roaster: 'Lot Roastery', origin: 'Kenya', process: 'washed', roast: 'filter' }),
+  pack('Kenya Nyeri Peaberry', 16, 250, { origin: 'Kenya', process: 'washed', roast: 'filter' }),
 ];
 const summary = { coffees: 1900, roasters: 110, lastUpdated: today };
 const ruler = { prices: '[1.8,1.8,1.9,4,4.8,5.2,6,9,12.4,14.9]', others: '[]', max: 15 };

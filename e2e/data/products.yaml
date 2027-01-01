@@ -3592,3 +3592,102 @@ urban-coffee:
 - last_seen: '2026-12-31'
   status: not_a_product
   url: https://www.urbancoffee.sk/kontakty/
+kaffa-roastery:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kenya Gichathaini AA Washed
+  origin: Kenya
+  packaging:
+  - price: 15.23
+    weight_g: 200
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://kaffaroastery.sk/produkt/kenya-gichathaini-aa-washed/
+coffeein:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Cuba Sierra Maestra (200 g, zrnková káva)
+  origin: Cuba
+  packaging:
+  - price: 10.49
+    weight_g: 200
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.coffeein.sk/detail/151/cuba-sierra-maestra-200-g-zrnkova-kava/
+praziaren-rydze:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Mexiko Puebla – výberová - filter
+  origin: Mexico
+  packaging:
+  - price: 6.2
+    weight_g: 100
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://praziarenrydze.sk/domu/494-112-mexiko-puebla-vyberova-filter.html
+kaan-roastery:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Peel Good
+  origin: Rwanda
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 61.9
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://kaan.sk/produkt/peel-good/
+two-hands:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Pink Honey
+  origin: Colombia
+  packaging:
+  - price: 14.5
+    weight_g: 200
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.twohands.sk/pink-honey/
+zlate-zrnko:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Káva Zlaté Zrnko – Dominikánska Republika “HORKASTÁ”
+  origin: Dominican Republic
+  packaging:
+  - price: 9.99
+    weight_g: 200
+  - price: 19.99
+    weight_g: 500
+  - price: 35.99
+    weight_g: 1000
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://zlatezrnko.sk/obchod/kava-zlate-zrnko-dominikanska/
+grand-roastery:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Papua New Guinea Simbu
+  origin: Papua New Guinea
+  packaging:
+  - price: 9.9
+    weight_g: 200
+  - price: 34.6
+    weight_g: 1000
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.grandroastery.sk/p/papua-new-guinea-simbu

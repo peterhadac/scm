@@ -198,15 +198,35 @@ interface Props {
   // Columns the visitor has hidden.
   hidden: SortKey[];
   onFilter: (key: FilterKey, value: string[]) => void;
+  // Shows all the matching coffees of a roaster.
+  onMore: (roaster: string) => void;
 }
 
 // One coffee: all seven columns on desktop, folded into two or three below lg.
 // Memoized, so showing more rows doesn't redraw the ones already there.
-export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, rowIndex, lang, roastLocked, stale, ticked, tickDisabled, onToggle, hidden, onFilter }: Props) {
+export const CoffeeTableRow = React.memo(function CoffeeTableRow({ coffee: r, rowIndex, lang, roastLocked, stale, ticked, tickDisabled, onToggle, hidden, onFilter, onMore }: Props) {
   const t = UI[lang];
   const shows = (key: SortKey) => !hidden.includes(key);
   const eur = (n: number) => formatEur(n, lang);
-  const roaster = <TextLink variant="quiet" className="inline-block py-1" href={roasterCoffeesHref(r.roaster, lang)}>{r.roaster}</TextLink>;
+  const roaster = (
+    <>
+      <TextLink variant="quiet" className="inline-block py-1" href={roasterCoffeesHref(r.roaster, lang)}>{r.roaster}</TextLink>
+      {r.more > 0 && ' '}
+      {r.more > 0 && (
+        <Button
+          type="button"
+          variant="link"
+          size="xs"
+          data-more
+          className="-mx-1 min-w-6 px-1 align-baseline text-[0.8125rem]/4"
+          aria-label={t.moreFrom(r.more, r.roaster)}
+          onClick={() => onMore(r.roaster)}
+        >
+          +{r.more}
+        </Button>
+      )}
+    </>
+  );
   const staleMarker = stale ? (
     <StaleMarker title={t.staleTitle(formatDate(r.lastSeen, lang))} label={t.staleAriaLabel(formatDate(r.lastSeen, lang))} />
   ) : null;

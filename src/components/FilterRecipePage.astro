@@ -5,7 +5,8 @@ import Layout from '../layouts/Layout.astro';
 import FilterRecipe, { type MatchingCoffees } from './FilterRecipe';
 import Signpost from './Signpost.astro';
 import { TextLink } from './TextLink';
-import { coffeesByPrice, firstPer, isSet, per100g, safeUrl } from '../lib/coffees';
+import { coffeesByPrice, isSet, per100g, safeUrl } from '../lib/coffees';
+import { firstPer } from '../lib/coffeeTable';
 import { PROCESSES, SOURCES, type Choice } from '../lib/filterRecipe';
 import type { Lang } from '../lib/i18n';
 

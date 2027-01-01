@@ -7,6 +7,8 @@ import {
   coffeesByPrice,
   flattenProducts,
   isBag,
+  isMultipack,
+  isSet,
   per100g as pricePer100g,
   priceSuspects,
   ROAST_NOT_STATED,
@@ -97,6 +99,7 @@ const rows: PackData[] = coffees.map((c) => {
     ...historyOf(c),
     priceUnclear: isSuspect(c),
     best: per100g !== null && bestPer100g !== null && !isSuspect(c) && per100g <= bestPer100g + 0.001,
+    set: isSet(c) || isMultipack(c),
   };
 });
 
@@ -145,7 +148,7 @@ const summary = {
 <style is:global>
   /* Paper can't wait: it gets the table as it is. */
   @media screen {
-    [data-filtering] :is(#table-wrap, #table-wrap ~ *, #empty-state, [data-place='ribbon'], [data-place='footer']) {
+    [data-filtering] :is(#list-view, #table-wrap, #table-wrap ~ *, #empty-state, [data-place='ribbon'], [data-place='footer']) {
       visibility: hidden;
     }
     [data-filtering] #table-loading {

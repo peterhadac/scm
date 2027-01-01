@@ -77,12 +77,18 @@ export function seriesFor(
   return series.slice(Math.max(0, series.findLastIndex((p) => p.corrected)));
 }
 
+// Read once per version of the file, like the YAML in coffees.ts.
+let loaded: { file: string; mtimeMs: number; series: Map<string, PricePoint[]> } | undefined;
+
 export function loadPriceHistory(
   relativePath = 'data/price_history.csv',
 ): Map<string, PricePoint[]> {
   const series = new Map<string, PricePoint[]>();
   const file = path.join(process.cwd(), relativePath);
   if (!fs.existsSync(file)) return series;
+  const { mtimeMs } = fs.statSync(file);
+  if (loaded?.file === file && loaded.mtimeMs === mtimeMs) return loaded.series;
+  loaded = { file, mtimeMs, series };
 
   // Python's csv writer ends rows with \r\n; a plain '\n' split would leave
   // the '\r' in the last column and give those rows a key nothing looks up.

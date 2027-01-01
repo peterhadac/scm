@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import {
   coffeesByPrice,
@@ -202,4 +203,13 @@ test('coffeesByPrice lists each coffee once per roast, at its cheapest pack, wit
     ['both', 'espresso', 2.5],
     ['kenya', 'filter', 3],
   ]);
+});
+
+test('a changed products.yaml is read again', () => {
+  withFiles(catalogue([product()]), () => {
+    expect(flattenProducts()[0].name).toBe('Kenya AA');
+    fs.writeFileSync('data/products.yaml', catalogue([product({ name: 'Peru' })])['data/products.yaml']);
+    fs.utimesSync('data/products.yaml', 1, 1);
+    expect(flattenProducts()[0].name).toBe('Peru');
+  });
 });

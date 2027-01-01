@@ -93,9 +93,14 @@ export interface CoffeeRow {
 export const isListed = (product: { status: string; stock_status?: string | null }) =>
   product.status === 'ok' && product.stock_status !== 'out-of-stock';
 
+// Parsed once per version of a file: every page of a build asks for it several times.
+const parsed = new Map<string, { mtimeMs: number; data: unknown }>();
 function loadYaml<T>(relativePath: string): T {
   const file = path.join(process.cwd(), relativePath);
-  return load(fs.readFileSync(file, 'utf8')) as T;
+  const { mtimeMs } = fs.statSync(file);
+  let entry = parsed.get(file);
+  if (entry?.mtimeMs !== mtimeMs) parsed.set(file, (entry = { mtimeMs, data: load(fs.readFileSync(file, 'utf8')) }));
+  return entry.data as T;
 }
 
 // Decaf is a property of the coffee, not a roast type (issue #239). Entries

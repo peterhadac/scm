@@ -65,7 +65,8 @@ jobs:
   # re-created, so a persistent breakage doesn't spam.
   alert-on-failure:
     needs: [build, deploy]
-    if: failure() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    # Not always(): a run that a newer one replaced is no failure.
+    if: ${{ !cancelled() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -75,11 +76,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ needs.build.result == 'success' && needs.deploy.result || needs.build.result }}
         run: |
           title="Site deploy failing"
           body="Pages build/deploy failed — the published site is now stale (it keeps serving the last successful build). See the failed run: $RUN_URL"
-          existing=$(gh issue list --state open --json number,title \
-            --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          existing=$(gh issue list --state open --limit 1000 --json number,title,author \
+            --jq "[.[] | select(.title == \"$title\" and .author.login == \"app/github-actions\")][0].number // empty")
+          if [ "$RESULT" = success ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "The site deploy works again: $RUN_URL"
+            fi
+            exit 0
+          fi
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else

@@ -75,7 +75,7 @@ jobs:
   alert-on-failure:
     needs: draw
     # Not failure(): a job that hits its time limit ends as "cancelled".
-    if: always() && needs.draw.result != 'success' && github.event_name == 'schedule'
+    if: always() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -85,12 +85,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ needs.draw.result }}
         run: |
           title="Instagram posts failing"
           body="The scheduled Instagram posts could not be drawn or handed to BulkPublish. See the failed run: $RUN_URL"
           body+=" - start the workflow by hand instead of rerunning it: a rerun on a later day can skip the monthly post."
-          existing=$(gh issue list --state open --json number,title \
-            --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          existing=$(gh issue list --state open --limit 1000 --json number,title,author \
+            --jq "[.[] | select(.title == \"$title\" and .author.login == \"app/github-actions\")][0].number // empty")
+          if [ "$RESULT" = success ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "The scheduled Instagram posts work again: $RUN_URL"
+            fi
+            exit 0
+          fi
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else

@@ -97,7 +97,7 @@ pnpm check
   to `e2e/data/products.yaml` by hand.
 - **Tests come with the change:** a changed rule in `src/lib` gets a unit test on small inline data.
   After changing how the table filters, sorts or translates, also run `pnpm test:e2e`.
-- **Lighthouse:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and `npx @lhci/cli@0.15.x assert`.
+- **Lighthouse:** `pnpm build`, then `pnpm exec lhci collect` and `pnpm exec lhci assert`.
   `autorun`, which CI uses, also uploads the report to public storage for a few days. The minimum
   scores and the largest sizes, in bytes, are in [`.lighthouserc.json`](./.lighthouserc.json): `error`
   fails the job, `warn` doesn't. A PR that makes the page heavier on purpose raises the limit and says

@@ -5,7 +5,7 @@
 // date rather than "the latest run". "New" means the coffee's first ever
 // observation falls inside the window, at a roaster read before it and not just read again; a price change compares today's
 // price with the one that applied when the window opened.
-import { flattenProducts, type CoffeeRow } from './coffees';
+import { flattenProducts, variantLabel, type CoffeeRow } from './coffees';
 import { loadPriceHistory, seriesFor } from './priceHistory';
 
 const WINDOW_DAYS = 7;
@@ -109,7 +109,7 @@ export function buildDigest(now = new Date()): Digest {
     const before = series.filter((p) => p.date < from).at(-1);
     const last = series[series.length - 1];
     if (!before || last.date < from) continue;
-    const key = `${row.url}|${row.weight_g}|${row.variant ?? ''}|${before.price}|${last.price}`;
+    const key = `${row.url}|${row.weight_g}|${variantLabel(row.variant)}|${before.price}|${last.price}`;
     if (counted.has(key)) continue;
     counted.add(key);
     const change = { row, prevPrice: before.price, date: last.date };

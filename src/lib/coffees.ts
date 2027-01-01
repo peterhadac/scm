@@ -4,6 +4,7 @@
 // can reuse it, and so it's unit-testable without rendering.
 import { isBagRoast } from './coffeeTable';
 import { tidyName } from './tidyName';
+import { fold } from './fold';
 import fs from 'node:fs';
 import path from 'node:path';
 import { load } from 'js-yaml';
@@ -31,6 +32,35 @@ export type RoastType = 'filter' | 'espresso' | 'nespresso' | 'drip-bag';
 
 // What the roast filter and data-roast call a coffee without a roast type. The data keeps null.
 export const ROAST_NOT_STATED = 'not-stated';
+
+const variantParts = (text: string) => {
+  const parts: string[] = [];
+  let start = 0;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if ('([{'.includes(char)) depth++;
+    else if (')]}'.includes(char)) depth = Math.max(0, depth - 1);
+    else if (char === ',' && depth === 0) {
+      parts.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start).trim());
+  return parts;
+};
+
+// Packaging variants are raw shop option strings. Grind choices say nothing
+// about the pack, while the remaining text can describe its roast or blend.
+export const variantLabel = (variant?: string) => {
+  const label = variant ? variant.replace(/^[^:]*:\s*/, '').trim() : '';
+  if (!label || label === '.' || /^\d+\s*g$/i.test(label)) return '';
+  const kept = variantParts(label).filter((part) => {
+    const folded = fold(part);
+    return folded && !/(zrn|mlet|mlie)/.test(folded);
+  });
+  return kept.join(', ');
+};
 
 interface ProductTier {
   weight_g: number;

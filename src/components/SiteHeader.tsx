@@ -17,8 +17,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { daysSince } from '@/lib/coffeeTable';
 import { UI, formatDaysAgo, type Lang } from '@/lib/i18n';
+import { localePath } from '@/lib/lang';
+import { breadcrumbs } from '@/lib/nav';
 import { SupportLink } from './SupportLink';
 import { SiteSearch } from './SiteSearch';
 import { Wordmark } from './Wordmark';
@@ -192,6 +200,10 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
       ? entry.items.map((item) => ({ ...item, hint: entry.label }))
       : [{ label: entry.label, href: entry.href, hint: '' }],
   );
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const currentRoute = currentPath.startsWith(base) ? currentPath.slice(base.length) || '/' : currentPath;
+  const currentCrumb = breadcrumbs(localePath(currentRoute, 'en'), lang, '')[0];
+  const currentGroup = currentCrumb.href ? currentCrumb.label : undefined;
 
   const langSwitch = (
     <Button asChild variant="secondary" size="sm">
@@ -252,9 +264,9 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
               </SheetTrigger>
               {/* The gate: two bands lead the panel in, then the links rise one
                   after another. The panel paints inside, so the bands sit behind it. */}
-              <SheetContent data-place="menu" side="right" showCloseButton={false} className="menu-gate w-full border-l-0 bg-transparent shadow-none sm:max-w-2xl">
-                <div className="h-full overflow-y-auto bg-background px-4 pb-8 sm:px-8">
-                  <div className="flex h-16 items-center justify-between">
+              <SheetContent data-place="menu" side="right" showCloseButton={false} className="menu-gate w-full border-l-0 bg-transparent shadow-none sm:max-w-[26rem]">
+                <div className="h-full overflow-y-auto bg-background px-4 sm:px-8">
+                  <div className="flex h-14 items-center justify-between">
                     <SheetTitle className="sr-only">{labels.menu}</SheetTitle>
                     <SheetDescription className="sr-only">{labels.menuDescription}</SheetDescription>
                     {langSwitch}
@@ -265,47 +277,54 @@ export default function SiteHeader({ entries, homeHref, currentPath, otherLangHr
                       </Button>
                     </SheetClose>
                   </div>
-                  <nav aria-label={labels.menu} className="grid items-start gap-x-8 gap-y-6 pt-2 sm:grid-cols-2">
-                    <ul className="m-0 flex list-none flex-col p-0 sm:col-span-2">
+                  <nav aria-label={labels.menu}>
+                    <ul className="m-0 flex list-none flex-col p-0">
                       {entries.filter((entry) => entry.kind === 'link').map((entry, i) => (
                         <li key={entry.href} className="t-reveal" style={{ '--i': i + 4 } as React.CSSProperties}>
                           <a
                             href={entry.href}
                             aria-current={isCurrent(entry.href, currentPath) ? 'page' : undefined}
                             onClick={() => setOpen(false)}
-                            className="t-hover -mx-2 block rounded-md px-2 py-1 font-display text-5xl leading-none font-extrabold hover:bg-accent aria-[current=page]:bg-accent"
+                            className="t-hover -mx-2 block rounded-md px-2 font-display text-3xl font-extrabold hover:bg-accent aria-[current=page]:bg-accent"
                           >
                             {entry.label}
                           </a>
                         </li>
                       ))}
                     </ul>
-                    {entries.filter((entry) => entry.kind === 'group').map((entry, i) => (
-                      <div
-                        key={entry.label}
-                        // The long coffee list takes the left column, the short ones stack beside it.
-                        className={cn('t-reveal border-t pt-4', i === 0 && 'sm:row-span-2')}
-                        style={{ '--i': i + 8 } as React.CSSProperties}
-                      >
-                        <p className="m-0 font-display text-3xl leading-none font-bold">{entry.label}</p>
-                        <ul className="mt-2 mb-0 list-none p-0">
-                          {entry.items.map((item) => (
-                            <li key={item.href}>
-                              <a
-                                href={item.href}
-                                aria-current={isCurrent(item.href, currentPath) ? 'page' : undefined}
-                                onClick={() => setOpen(false)}
-                                className="t-hover -mx-2 flex min-h-10 items-center rounded-md px-2 hover:bg-accent aria-[current=page]:bg-accent sm:min-h-8"
-                              >
-                                {item.label}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
+                    <Accordion type="single" collapsible defaultValue={currentGroup} className="mt-3 border-y">
+                      {entries.filter((entry) => entry.kind === 'group').map((entry, i) => (
+                        <AccordionItem
+                          key={entry.label}
+                          value={entry.label}
+                          className="t-reveal"
+                          style={{ '--i': i + 8 } as React.CSSProperties}
+                        >
+                          <AccordionTrigger className="h-11 py-0 font-display text-2xl leading-none font-bold hover:no-underline">
+                            {entry.label}
+                          </AccordionTrigger>
+                          {/* Folding clips what sticks out: this is room for the links' plates and focus rings. */}
+                          <AccordionContent className="px-3" style={{ marginInline: '-0.75rem' }}>
+                            <ul className="mt-2 mb-0 list-none p-0">
+                              {entry.items.map((item) => (
+                                <li key={item.href}>
+                                  <a
+                                    href={item.href}
+                                    aria-current={isCurrent(item.href, currentPath) ? 'page' : undefined}
+                                    onClick={() => setOpen(false)}
+                                    className="t-hover -mx-2 flex min-h-10 items-center rounded-md px-2 hover:bg-accent aria-[current=page]:bg-accent sm:min-h-8 lg:min-h-7"
+                                  >
+                                    {item.label}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
                   </nav>
-                  <div className="mt-8 flex flex-wrap gap-2">
+                  <div className="mt-4 mb-4 flex flex-wrap gap-2">
                     <Button asChild variant="secondary">
                       <a href={bugHref} target="_blank" rel="noopener">
                         <BugIcon aria-hidden="true" />

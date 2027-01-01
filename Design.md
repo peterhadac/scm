@@ -49,7 +49,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | Page | Shape |
 |---|---|
 | Homepage | A carousel: first what the site is and how much it covers, then the map of Slovakia, the recipe finder, this week and the AI picker. Below it the roasters with their logos, a hiking signpost in 3D with the lowest price each way, four photos from the plant to the cup, then questions with short answers |
-| Coffee tables, single origins | One short band with a price ruler from €0 to where all but the dearest 1% end (the last bar holds those), drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose two handles filter the table by the least and the most you'd pay per 100 g. On phones the ruler and the text field are in the Filters sheet, and the bar above the table holds the usual pack sizes (yellow with a Spruce edge when chosen) and an icon for the sheet; three coffees fit on the first screen. One quiet line between the bar and the table says that it shows the cheapest coffee of each roaster, and switches to all; "+17" after a roaster's name leads to the rest of its coffees. The first coffee stays on the first screen (tested) |
+| Coffee tables, single origins | One short band with a price ruler from €0 to where all but the dearest 1% end (the last bar holds those), drawn as a histogram (this page's coffees in Spruce, the rest of the catalogue behind them), whose two handles filter the table by the least and the most you'd pay per 100 g. Each handle is a price flag: a 2 px text-colour pole as high as the bars, with a 24 px Signpost Yellow flag below it in bold Spruce text showing its price; the flag stays inside the scale at either end and replaces the €0 and €15+ end labels. On phones the ruler and the text field are in the Filters sheet, and the bar above the table holds the usual pack sizes (yellow with a Spruce edge when chosen) and an icon for the sheet; three coffees fit on the first screen. One quiet line between the bar and the table says that it shows the cheapest coffee of each roaster, and switches to all; "+17" after a roaster's name leads to the rest of its coffees. The first coffee stays on the first screen (tested) |
 | Origins | The coffee belt, with a number only where it fits on the country, cropped just past the tropics; on phones it folds into three strips |
 | Drinks | One glass stays in view and fills as you scroll: each step pours its ingredient, and the finished drink points to the beans |
 | Brew methods | Coffee and water drawn to true scale; the method as a brewer that works through its steps as you scroll; a timer that counts up along the recipe's own steps while the poured water rises through it |
@@ -103,7 +103,7 @@ All motion comes from the [transitions.dev library](https://transitions.dev/libr
 | Rows, badges, menu links, other hover colour | Hover: 120 ms in, 200 ms out | `t-hover` |
 | Category under the cursor | Tabs sliding | `t-tab-plate` |
 | The line under the current category | Page side-by-side | slides between pages (`category-line`) |
-| Questions on the homepage, towns below the map | Accordion | `t-accordion`, `t-details` |
+| Questions on the homepage, towns below the map, menu groups | Accordion | `t-accordion`, `t-details` |
 | Theme icon, sort arrow | Icon swap, Text states swap | `t-swap` + `data-active` |
 | Empty state | Texts reveal | `t-reveal`, `--i` for the stagger |
 | Result count, Clear button | Text swap soft | `t-soft`, re-key to replay |

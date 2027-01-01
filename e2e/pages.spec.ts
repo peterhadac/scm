@@ -1,6 +1,8 @@
+import { mkdirSync, readdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+
+mkdirSync('/tmp/scm-667', { recursive: true });
 
 function builtPageRoutes() {
   const routes: string[] = [];
@@ -46,16 +48,32 @@ test('all pages in the menu load and fit a phone screen', async ({ page }) => {
   }
 });
 
-test('the roaster map opens with every town in view on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto('/map/');
-  const map = (await page.locator('#roaster-map').boundingBox())!;
-  const markers = page.locator('#roaster-map [data-town]');
-  await expect(markers.first()).toBeVisible();
-  for (const marker of await markers.all()) {
-    const box = (await marker.boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(map.x);
-    expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
+test('the roaster map keeps every whole town dot in view at phone and desktop widths', async ({ page }) => {
+  const markers = page.locator('#roaster-map [data-town], #roaster-map [data-group]');
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/map/');
+    await expect(markers.first()).toBeVisible();
+    if (width === 390) {
+      await page.waitForTimeout(1000);
+      await page.locator('#roaster-map').screenshot({ path: '/tmp/scm-667/map-390-after.png' });
+    }
+    const map = (await page.locator('#roaster-map').boundingBox())!;
+    for (const marker of await markers.all()) {
+      const box = (await marker.boundingBox())!;
+      // Keep a full 34-roaster dot radius clear of the map edge.
+      expect(box.x, `${width}px dot left edge`).toBeGreaterThanOrEqual(map.x + 25);
+      expect(box.x + box.width, `${width}px dot right edge`).toBeLessThanOrEqual(map.x + map.width - 25);
+      expect(box.y, `${width}px dot top edge`).toBeGreaterThanOrEqual(map.y + 25);
+      expect(box.y + box.height, `${width}px dot bottom edge`).toBeLessThanOrEqual(map.y + map.height - 25);
+    }
+    if (width === 390) {
+      await page.getByRole('button', { name: /Theme:/ }).click();
+      await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await page.waitForTimeout(1000);
+      await page.locator('#roaster-map').screenshot({ path: '/tmp/scm-667/map-390-after-dark.png' });
+    }
   }
 });
 
@@ -123,6 +141,12 @@ test('this week counts each coffee once, and its headline matches the signpost',
       }
     }
   }
+});
+
+test('the Slovak This week headline capitalizes Dearer when prices rise', async ({ page }) => {
+  await page.goto('/sk/this-week/');
+  const headline = page.locator('main h1');
+  await expect(headline).toContainText('Zdražené:');
 });
 
 test('the table of new coffees on This week fits a phone', async ({ page }) => {

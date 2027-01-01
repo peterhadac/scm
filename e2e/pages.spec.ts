@@ -1,8 +1,6 @@
-import { mkdirSync, readdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-
-mkdirSync('/tmp/scm-667', { recursive: true });
 
 function builtPageRoutes() {
   const routes: string[] = [];
@@ -54,10 +52,6 @@ test('the roaster map keeps every whole town dot in view at phone and desktop wi
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/map/');
     await expect(markers.first()).toBeVisible();
-    if (width === 390) {
-      await page.waitForTimeout(1000);
-      await page.locator('#roaster-map').screenshot({ path: '/tmp/scm-667/map-390-after.png' });
-    }
     const map = (await page.locator('#roaster-map').boundingBox())!;
     for (const marker of await markers.all()) {
       const box = (await marker.boundingBox())!;
@@ -66,13 +60,6 @@ test('the roaster map keeps every whole town dot in view at phone and desktop wi
       expect(box.x + box.width, `${width}px dot right edge`).toBeLessThanOrEqual(map.x + map.width - 25);
       expect(box.y, `${width}px dot top edge`).toBeGreaterThanOrEqual(map.y + 25);
       expect(box.y + box.height, `${width}px dot bottom edge`).toBeLessThanOrEqual(map.y + map.height - 25);
-    }
-    if (width === 390) {
-      await page.getByRole('button', { name: /Theme:/ }).click();
-      await page.getByRole('menuitemradio', { name: 'Dark' }).click();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await page.waitForTimeout(1000);
-      await page.locator('#roaster-map').screenshot({ path: '/tmp/scm-667/map-390-after-dark.png' });
     }
   }
 });
@@ -143,10 +130,9 @@ test('this week counts each coffee once, and its headline matches the signpost',
   }
 });
 
-test('the Slovak This week headline capitalizes Dearer when prices rise', async ({ page }) => {
+test('the Slovak headline of This week starts with a capital, and only there', async ({ page }) => {
   await page.goto('/sk/this-week/');
-  const headline = page.locator('main h1');
-  await expect(headline).toContainText('Zdražené:');
+  await expect(page.locator('main h1')).toHaveText(/^(Zlacnené|Zdražené|Nové): \d+(, (zdražené|nové): \d+)*$/);
 });
 
 test('the table of new coffees on This week fits a phone', async ({ page }) => {

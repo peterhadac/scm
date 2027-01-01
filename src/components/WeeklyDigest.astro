@@ -87,7 +87,7 @@ const T = {
     uncheckedBody: 'Nevieme teda, či sa ceny tento týždeň pohli. Nižšie je posledný týždeň, ktorý sme overili.',
     still: 'Nič sa nepohlo',
     moved: (down: number, up: number, fresh: number) =>
-      [down && `Zlacnené: ${down}`, up && `Zdražené: ${up}`, fresh && `nové: ${fresh}`].filter(Boolean).join(', '),
+      [down && `zlacnené: ${down}`, up && `zdražené: ${up}`, fresh && `nové: ${fresh}`].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase()),
     noChanges: 'Bez zmien',
     noHistory: 'Za tento týždeň sa nezaznamenala história cien.',
     table: 'Všetky kávy',

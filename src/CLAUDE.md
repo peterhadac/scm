@@ -198,6 +198,8 @@ tested by `pnpm test:unit`.
 - Every coffee shows at once, without that line, when a roaster is chosen or a text is typed (`asksForAll()`), and
   on pages with 15 coffees or fewer. `#result-count` and the price ruler count every match in both views; the
   page range below the table counts the rows.
+  The ruler stands for the coffees that match all but the price (`matchingPacks()`); its line says how many of
+  them are within it, the same number as `#result-count` and the sheet's button. Its scale never changes.
 - One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and
   the price limit all use that pack. "N packs" opens every pack that matches the filters. With a pack size
   chosen, the row, its options and the comparison use only packs of that size.
@@ -236,8 +238,8 @@ have no value, and never count as "Lowest price".
   `lib/i18n.ts`. `BREWING_WORDS` there are the ways to brew a stated roast, as in the guide on choosing a
   coffee. They match only whole, or "káva" would find "prekvapkávač". `unpackRows()` builds each pack's search text once. Each filter (pack, roaster, origin, process, roast) takes several choices.
 - The Pack filter (`?size=250`, labels in `PACK_SIZE_LABELS`) offers only sizes the page has. None is chosen for
-  the visitor: one coffee in five has no small pack and would silently disappear. With a size chosen, the price
-  ruler is made in the browser (`rulerPrices()`), without the grey bars of the whole catalogue.
+  the visitor: one coffee in five has no small pack and would silently disappear. With any filter or text,
+  the price ruler is made in the browser (`rulerPrices()`), without the grey bars of the whole catalogue.
 - The roast filter is hidden on the roast-type pages. The decaf page keeps it, since decafs come in
   every roast.
 - **The address holds the filters** (`?roaster=Goriffee&origin=Kenya&q=…&min=3&max=6&show=all`), on every page with the

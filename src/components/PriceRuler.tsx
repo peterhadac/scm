@@ -18,6 +18,9 @@ export interface RulerData {
 
 interface Props extends RulerData {
   lang: Lang;
+  // The coffees that match all but the price, and those of them within it.
+  count: number;
+  within: number;
   // null: no limit, the handle rests at its end.
   floor: number | null;
   limit: number | null;
@@ -87,10 +90,11 @@ function PriceFlag({
   );
 }
 
-export function PriceRuler({ lang, prices, others, max, floor, limit, onChange }: Props) {
+export function PriceRuler({ lang, prices, others, max, count, within, floor, limit, onChange }: Props) {
   const t = UI[lang];
   const eur = (n: number) => formatEur(n, lang);
-  const n = prices.length;
+  const n = count;
+  const priced = floor !== null || limit !== null;
   const rulerRef = React.useRef<HTMLDivElement>(null);
   const [rulerWidth, setRulerWidth] = React.useState(0);
 
@@ -104,10 +108,8 @@ export function PriceRuler({ lang, prices, others, max, floor, limit, onChange }
     return () => observer.disconnect();
   }, []);
 
-  if (n === 0) return null;
-  const hasHandle = n >= MIN_FOR_HANDLE;
+  const hasHandle = n >= MIN_FOR_HANDLE || priced;
   const range = floor === null && limit === null ? null : t.priceRange(floor === null ? null : eur(floor), limit === null ? null : eur(limit));
-  const within = prices.filter((p) => p >= (floor ?? 0) && p <= (limit ?? Infinity)).length;
   // A link can hold a price beyond the ruler's end. Such a handle stands one
   // step short of it, so that moving to the end still lifts the limit.
   const shown = [Math.min(floor ?? 0, max - 0.1), limit === null ? max : Math.min(limit, max - 0.1)];
@@ -127,9 +129,11 @@ export function PriceRuler({ lang, prices, others, max, floor, limit, onChange }
       <p className="m-0 font-display text-xl leading-tight font-bold sm:text-2xl">
         {range !== null
           ? t.rulerWithin(range, within, n)
-          : n === 1
+          : prices.length === 1
             ? t.rulerOne(eur(prices[0]))
-            : t.rulerRange(eur(prices[0]), eur(prices[n - 1]))}
+            : prices.length > 1
+              ? t.rulerRange(eur(prices[0]), eur(prices[prices.length - 1]))
+              : t.coffeeCount(n)}
         {range === null && hasHandle && (
           <span className="ml-2 font-sans text-sm font-normal text-muted-foreground max-sm:ml-0 max-sm:block">{t.rulerHint}</span>
         )}

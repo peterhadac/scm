@@ -313,16 +313,10 @@ function onePerRoaster(coffees: CoffeeGroup[]): CoffeeGroup[] {
 // Who asks for a roaster or types a text wants all that matches, not one coffee per roaster.
 export const asksForAll = ({ query, filters }: Pick<UrlView, 'query' | 'filters'>) => filters.roaster.length > 0 || query.trim() !== '';
 
-// The table's rows: the coffees with a pack that matches, or the cheapest of each roaster, in order.
-export function visibleCoffees(
-  rows: TableRowData[],
-  { query, filters, floor, limit, all, sort }: UrlView & {
-    sort: { key: SortKey; dir: 'asc' | 'desc' };
-  },
-  lang: Lang,
-): CoffeeGroup[] {
+// The packs that match the text and every filter but the price.
+export function matchingPacks(rows: TableRowData[], { query, filters }: Pick<UrlView, 'query' | 'filters'>): TableRowData[] {
   const words = fold(query.trim()).split(/\s+/);
-  const matched = rows.filter(
+  return rows.filter(
     (r) =>
       hasWords(words, r.searchText, r.brewing) &&
       allows(filters.size, r.size) &&
@@ -331,10 +325,20 @@ export function visibleCoffees(
       allows(filters.process, r.process) &&
       allows(filters.roast, r.roast),
   );
+}
+
+// The table's rows: the coffees with a pack that matches, or the cheapest of each roaster, in order.
+export function visibleCoffees(
+  rows: TableRowData[],
+  { query, filters, floor, limit, all, sort }: UrlView & {
+    sort: { key: SortKey; dir: 'asc' | 'desc' };
+  },
+  lang: Lang,
+): CoffeeGroup[] {
   // The limits apply to the coffee's cheapest pack, so its options stay
   // complete. An unclear price (Infinity) can't be shown to be within them.
   const within = (price: number) => price >= (floor ?? 0) && price <= (limit ?? Number.MAX_VALUE);
-  const matching = groupByCoffee(matched).filter((c) => (floor === null && limit === null) || within(trustedPer100g(c)));
+  const matching = groupByCoffee(matchingPacks(rows, { query, filters })).filter((c) => (floor === null && limit === null) || within(trustedPer100g(c)));
   const coffees = all || asksForAll({ query, filters }) ? matching : onePerRoaster(matching);
   const factor = sort.dir === 'asc' ? 1 : -1;
   return coffees.sort((a, b) => {

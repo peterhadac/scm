@@ -26,8 +26,8 @@ import {
   groupByCoffee,
   isDataStale,
   isRowStale,
+  matchingPacks,
   priceBins,
-  rulerEnd,
   rulerPrices,
   searchFromView,
   sizeOptions,
@@ -117,15 +117,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const [filters, setFilters] = React.useState(NO_FILTERS);
   // This page's packs of the chosen sizes; none while no size is chosen.
   const sizedPacks = React.useMemo(() => rows.filter((r) => filters.size.includes(r.size)), [rows, filters.size]);
-  const rulerData = React.useMemo(() => {
-    if (sizedPacks.length === 0) {
-      return { prices: JSON.parse(ruler.prices) as number[], others: JSON.parse(ruler.others) as number[], max: ruler.max };
-    }
-    const prices = rulerPrices(sizedPacks, roastLocked);
-    const max = Math.max(ruler.max, rulerEnd(prices));
-    // No bars of the whole catalogue: those are for packs of any size.
-    return { prices, others: priceBins([], max), max };
-  }, [ruler, sizedPacks, roastLocked]);
+  const deferredFilters = React.useDeferredValue(filters);
   // Coffees ticked for comparison, in the order they were ticked.
   const [compared, setCompared] = React.useState<string[]>([]);
   const toggleCompared = React.useCallback(
@@ -151,6 +143,18 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const [prices, setPrices] = React.useState<PriceLimits>(NO_LIMITS);
   const deferredPrices = React.useDeferredValue(prices);
   const priced = prices.floor !== null || prices.limit !== null;
+  // What the price is chosen from: the coffees that match everything else.
+  const narrowed = deferredQuery.trim() !== '' || Object.values(deferredFilters).some((values) => values.length > 0);
+  const rulerData = React.useMemo(() => {
+    const packs = matchingPacks(rows, { query: deferredQuery, filters: deferredFilters });
+    return {
+      count: groupByCoffee(packs).length,
+      prices: narrowed ? rulerPrices(packs, roastLocked) : (JSON.parse(ruler.prices) as number[]),
+      // No bars of the whole catalogue behind a few coffees: theirs would be too low to see.
+      others: narrowed ? priceBins([], ruler.max) : (JSON.parse(ruler.others) as number[]),
+      max: ruler.max,
+    };
+  }, [rows, ruler, narrowed, deferredQuery, deferredFilters, roastLocked]);
   // Like lastFilters: the removed chip keeps its prices while it leaves.
   const [lastPrices, setLastPrices] = React.useState<PriceLimits>({ floor: null, limit: 0 });
   const [hiddenColumns, setHiddenColumns] = React.useState(NONE_HIDDEN);
@@ -416,7 +420,15 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const sortColumnLabel = columns.find((c) => c.key === sort.key)?.label ?? '';
 
   // Drawn once, for its ids: on desktop beside the title, on phones in the Filters sheet.
-  const priceRuler = <PriceRuler lang={lang} {...rulerData} {...prices} onChange={dragPrices} />;
+  const priceRuler = (
+    <PriceRuler
+      lang={lang}
+      {...rulerData}
+      {...prices}
+      within={matching}
+      onChange={dragPrices}
+    />
+  );
 
   return (
     <div ref={wrapRef} className="flex scroll-mt-[calc(var(--site-header-h,5rem)+0.5rem)] flex-col gap-3">

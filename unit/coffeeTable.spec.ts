@@ -248,6 +248,18 @@ test('the price limit judges the cheapest pack, keeps its options, and leaves ou
   expect(urls(rows)).toHaveLength(4);
 });
 
+test('unclear and weightless coffees are counted once by every place', () => {
+  const rows = [
+    pack('clear', { per100g: 6 }),
+    pack('unclear', { per100g: 1, priceUnclear: true }),
+    pack('no weight', { weight: null, per100g: null }),
+  ];
+  const view = { query: '', filters: NO_FILTERS, all: true, sort: { key: 'per100g' as const, dir: 'asc' as const } };
+
+  expect(visibleCoffees(rows, { ...view, floor: null, limit: null }, 'en').length).toBe(3);
+  expect(visibleCoffees(rows, { ...view, floor: 5, limit: 8 }, 'en').length).toBe(1);
+});
+
 test('rows without a value stay last in both directions', () => {
   const rows = [
     pack('dear', { per100g: 6 }),

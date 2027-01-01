@@ -17,8 +17,9 @@ export function TipRibbon({ text, link, newTab, className }: Props) {
     <span
       aria-hidden="true"
       className={cn(
-        'absolute top-1/2 -left-[2%] flex h-12 w-[104%] -translate-y-1/2 items-center overflow-hidden border-y-2 border-spruce bg-signpost text-spruce',
-        back ? 'rotate-3' : '-rotate-3',
+        'absolute top-1/2 -left-[2%] flex h-12 w-[104%] -translate-y-1/2 items-center overflow-hidden bg-signpost text-spruce',
+        // The shadow parts the front band from the rear one.
+        back ? 'rotate-3' : '-rotate-3 shadow-[0_0_12px_rgb(16_41_31/0.35)]',
       )}
     >
       <span className={cn('t-ribbon flex w-max shrink-0', back && 't-ribbon-back')}>

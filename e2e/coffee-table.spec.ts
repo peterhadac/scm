@@ -722,7 +722,7 @@ test('sorting glides the rows, but not under reduced motion', async ({ page, req
   expect(await runningAfterSort()).toBe(0);
 });
 
-test('each coffee is one row, at its cheapest pack, with the rest under options', async ({ page }) => {
+test('each coffee is one row, at its cheapest pack, with the rest under "N packs"', async ({ page }) => {
   await gotoTable(page, '/coffees/?show=all');
   await showAll(page);
   const urls = await visibleRows(page)
@@ -733,7 +733,7 @@ test('each coffee is one row, at its cheapest pack, with the rest under options'
 
   const row = visibleRows(page).filter({ hasText: /from\s*€/ }).first();
   const shown = Number(await row.getAttribute('data-per100g'));
-  const button = row.getByRole('button', { name: /^\d+ options/ });
+  const button = row.getByRole('button', { name: /^\d+ packs/ });
   const count = parseInt((await button.textContent())!, 10);
   await button.click();
   const options = page.getByRole('dialog').locator('tbody tr');
@@ -895,7 +895,7 @@ test('a coffee sold in both roasts stays ticked for comparison when a filter cha
   }
 });
 
-test('the options button sits under the name, also where no roast line separates them', async ({ page }) => {
+test('the packs button sits under the name, also where no roast line separates them', async ({ page }) => {
   await gotoTable(page, '/coffees/espresso/?show=all');
   await showAll(page);
   const beside = await visibleRows(page).evaluateAll((trs) =>
@@ -905,7 +905,7 @@ test('the options button sits under the name, also where no roast line separates
       return button && button.getBoundingClientRect().top < link.getBoundingClientRect().bottom;
     }).length,
   );
-  expect(await visibleRows(page).getByRole('button', { name: /^\d+ options/ }).count()).toBeGreaterThan(0);
+  expect(await visibleRows(page).getByRole('button', { name: /^\d+ packs/ }).count()).toBeGreaterThan(0);
   expect(beside).toBe(0);
 });
 

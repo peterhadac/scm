@@ -183,7 +183,7 @@ tested by `pnpm test:unit`.
   on pages with 15 coffees or fewer. `#result-count` and the price ruler count every match in both views; the
   page range below the table counts the rows.
 - One row per coffee (product URL), shown at its cheapest pack per 100 g. Weight, price, sorting and
-  the price limit all use that pack. "N options" opens every pack that matches the filters. With a pack size
+  the price limit all use that pack. "N packs" opens every pack that matches the filters. With a pack size
   chosen, the row, its options and the comparison use only packs of that size.
 - `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering. Packs of a
   coffee with the same weight, price and roast type are one entry (`mergeSamePacks()`), without

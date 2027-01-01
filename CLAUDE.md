@@ -127,6 +127,28 @@ both `roasters.yaml` and `other-roasters.yaml`.
    refused there (`failed`) stays in `other-roasters.yaml`, or it would be on the map with no coffees.
    Refusals come and go, so try again on another day before giving up.
 
+## Data-driven decisions
+
+The owner decides from numbers. What you propose to build, change or drop comes with them. A direct request
+from the owner is already decided. A bug, a wrong fact or a failed check needs no numbers: fix it.
+
+1. **Measure the problem first:** how many coffees, roasters, pages or visits it touches, on which day, and
+   how you counted. Call a guess a guess.
+2. **No number about visitors yet? Count first.** Add an event ([`src/CLAUDE.md`](./src/CLAUDE.md) says how),
+   wait about a month, then decide.
+3. **Write the rule into the issue before you see the result,** such as "if more than 1 in 4 visits press
+   Show all, the default is wrong".
+4. **After it ships, measure the same way again** and write the result into the issue.
+
+| Question | Numbers |
+|---|---|
+| What do we list, and what is missing? | `data/products.yaml`, totals in `/api/stats.json` |
+| How did prices and the quality of our data change? | `data/price_history.csv`, `data/quality_history.csv` |
+| What do visitors do? | GoatCounter. It is private: ask the owner for the numbers, and again before you write them into an issue, PR, commit or file, because this repo is public |
+
+Numbers choose between options that keep the promises in [`PRODUCT.md`](./PRODUCT.md), such as the same rules
+for every roaster. They never excuse breaking one.
+
 ## Planning larger features
 
 A change that touches several files or behaviours together (a schema migration, a new workflow, a new

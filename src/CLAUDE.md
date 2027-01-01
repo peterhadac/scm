@@ -19,8 +19,8 @@ the failure says what to do instead.
    `Design.md`. Never accept shadcn CLI edits that add its default neutral palette.
 4. **Every page has a mirror at the same path under `pages/sk/`**, with hand-written Slovak. The
    language redirect relies on it. The only exceptions are `404.astro` (one page holds both
-   languages) and the data files (`coffees.json`, `digest.xml`, `api/stats.json`, `llms.txt`,
-   `ai/*.txt`).
+   languages) and the shared data files (`coffees.json`, `api/stats.json`, `llms.txt`, `ai/*.txt`).
+   RSS has a route per language: `/digest.xml` and `/sk/digest.xml`.
 5. **`data-origin`, `data-process`, `data-roast` and filter values stay the English keys** from
    `data/products.yaml`. Only the visible text is translated, so switching language never changes
    which rows match a filter. Coffee and roaster names are never translated;
@@ -91,6 +91,7 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 | `brew-methods/index`, `brew-methods/[method]` | `BrewIndex.astro`, `BrewPage.astro` | `lib/recipes.ts` |
 | `filter-recipe` | `FilterRecipePage.astro` | `lib/filterRecipe.ts` (every number and its source) |
 | `this-week` | `WeeklyDigest.astro` | `lib/digest.ts` |
+| `week/[week]`, `sk/week/[week]` | `WeeklyDigest.astro` | `data/weeks/*.json` |
 | `map` | `RoasterMap.astro` | `lib/mapData.ts` |
 | `stats` | `StatsView.astro` | `lib/stats.ts` |
 | `ai-coffee` | `AiPicker.astro` | ChatGPT's daily `/ai/*.txt` lists and the skill's full `coffees.json` catalogue |
@@ -127,8 +128,10 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 - **This week:** one plate per coffee; `changesByCoffee()` joins its bag sizes, and a coffee sold in
   both roasts counts once. A coffee is new only at a roaster we read before the week began, and not
   when at least five and over 30% of the roaster's coffees are new at once: then we could read its shop again. The page
-  says when others were left out. When no shop was read in the last 7 days, the page says so and shows the
-  last week that was checked.
+  says when others were left out. When no shop has been read in the last 7 days, the page says so and shows the
+  last week that was checked. Finished-week pages and both RSS feeds read only saved
+  `data/weeks/*.json` snapshots; missing or empty folders add no routes or items. They start at ISO week
+  2026-53 and never include the running week. Each feed contains at most ten saved weeks, one item per week.
 - **Tip ribbon:** `TipRibbon.tsx` asks for a tip on Ko-fi, below the table and on This week.
 - **Stats:** counts each coffee once, by URL, except by roast, where one sold in both counts in both.
   Fields of `/api/stats.json` keep their meaning: outside readers use them. Add new ones instead.
@@ -197,7 +200,7 @@ tested by `pnpm test:unit`.
   chosen, the row, its options and the comparison use only packs of that size.
 - `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering. Packs of a
   coffee with the same weight, roast type and shown option text are one entry at the lowest price
-  (`mergeSamePacks()`). "This week" and its feed count them as one pack too (`buildDigest()`).
+  (`mergeSamePacks()`). "This week" and the saved weeks count them as one pack too (`buildDigest()`).
 - The table shows one page of 15 coffees, in the server HTML too. Below it, visitors choose 15, 30, 60,
   100 or all (`PAGE_SIZES`) and turn pages. A new search, filter or sort starts at the first page; they
   always cover every coffee of the view. Every coffee at once kept a slow phone busy for 4 seconds, so never by default.

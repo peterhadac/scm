@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { buildDigest, changesByCoffee, type PriceChange } from '@/lib/digest';
+import fs from 'node:fs';
+import { buildDigest, changesByCoffee, finishedWeeks, loadSavedWeek, type PriceChange } from '@/lib/digest';
+import { saveWeeks } from '../scripts/save-weeks';
 import { catalogue, product, withFiles } from './files';
 
 // The window is the 7 days ending today: 4 to 10 March.
@@ -296,4 +298,51 @@ test('changesByCoffee joins the bag sizes, the biggest move first', () => {
     [['big', 1000], ['big', 250], ['big', 500]],
     [['small', 250]],
   ]);
+});
+
+test('finished weeks use ISO Monday-to-Sunday boundaries across the year', () => {
+  expect(finishedWeeks(new Date('2027-01-01T12:00:00Z'))).toEqual([]);
+  expect(finishedWeeks(new Date('2027-01-04T00:00:00Z')).map(({ key, from, to }) => [key, from, to])).toEqual([
+    ['2026-53', '2026-12-28', '2027-01-03'],
+  ]);
+  expect(finishedWeeks(new Date('2027-01-11T00:00:00Z')).map(({ key, from, to }) => [key, from, to])).toEqual([
+    ['2026-53', '2026-12-28', '2027-01-03'],
+    ['2027-1', '2027-01-04', '2027-01-10'],
+  ]);
+});
+
+test('a saved week stays unchanged when later prices are added', () => {
+  withFiles(
+    {
+      ...catalogue([product({ url: 'https://shop.sk/gone', name: 'Gone Coffee' })]),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type,correction',
+        '2026-12-20,goriffee,https://shop.sk/gone,250,12,Gone Coffee,,filter,',
+        '2027-01-03,goriffee,https://shop.sk/gone,250,9,Gone Coffee,,filter,',
+      ].join('\n'),
+    },
+    () => {
+      saveWeeks(new Date('2027-01-05T00:00:00Z'));
+      const before = loadSavedWeek('2026-53');
+      fs.appendFileSync('data/price_history.csv', '\n2027-01-04,goriffee,https://shop.sk/gone,250,6,Gone Coffee,,filter,\n');
+      const after = loadSavedWeek('2026-53');
+      expect(after).toEqual(before);
+    },
+  );
+});
+
+test('the week saver leaves an existing file alone', () => {
+  withFiles(
+    {
+      ...catalogue([]),
+      'data/price_history.csv': 'date,roaster,url,weight_g,price,name,variant,roast_type,correction\n',
+    },
+    () => {
+      saveWeeks(new Date('2027-01-05T00:00:00Z'));
+      fs.writeFileSync('data/weeks/2026-53.json', '{"keep":"this"}\n');
+      const before = fs.readFileSync('data/weeks/2026-53.json', 'utf8');
+      saveWeeks(new Date('2027-01-05T00:00:00Z'));
+      expect(fs.readFileSync('data/weeks/2026-53.json', 'utf8')).toBe(before);
+    },
+  );
 });

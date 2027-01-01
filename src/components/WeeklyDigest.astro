@@ -2,7 +2,7 @@
 // "This week" digest view (issue #55): price changes as one signpost, cheaper
 // coffees pointing right and dearer ones left, then the new arrivals. Strings are kept local rather than
 // in lib/i18n.ts — this component owns them and nothing else shares them.
-import { buildDigest, changeRatio, changesByCoffee, type PriceChange } from '../lib/digest';
+import { buildDigest, changeRatio, changesByCoffee, loadSavedWeek, loadSavedWeeks, type FinishedWeek, type PriceChange } from '../lib/digest';
 import Comments from './Comments.astro';
 import { RssIcon } from 'lucide-react';
 import { cn } from 'cn';
@@ -11,20 +11,36 @@ import DigestTable from './DigestTable';
 import Signpost from './Signpost.astro';
 import SignpostPole from './SignpostPole.astro';
 import { TipRibbon } from './TipRibbon';
+import { TextLink } from './TextLink';
 import { UI, formatDate, formatEur, type Lang } from '../lib/i18n';
 import { flattenProducts, safeUrl, variantLabel } from '../lib/coffees';
 
 interface Props {
   lang: Lang;
+  week?: FinishedWeek;
+  previous?: FinishedWeek;
+  next?: FinishedWeek;
 }
-const { lang } = Astro.props;
+const { lang, week, previous, next } = Astro.props;
 const ui = UI[lang];
 // No shop read inside the window means nobody knows whether prices moved.
 // Saying "no changes" would be a claim the data can't back, so the page says
 // that instead and shows the last week that was actually checked.
+const buildDate = new Date();
 const lastChecked = flattenProducts().reduce((max, r) => (r.last_seen > max ? r.last_seen : max), '');
-const current = buildDigest();
-const unchecked = Boolean(lastChecked) && lastChecked < current.from;
+const asOf = week ? new Date(`${week.to}T00:00:00Z`) : buildDate;
+const saved = week ? loadSavedWeek(week.key) : undefined;
+const current = week ? (saved ?? {
+  from: week.from,
+  to: week.to,
+  hasHistory: false,
+  isBaseline: false,
+  hasNewRoasters: false,
+  newCoffees: [],
+  drops: [],
+  rises: [],
+}) : buildDigest(asOf);
+const unchecked = !week && Boolean(lastChecked) && lastChecked < current.from;
 const digest = unchecked ? buildDigest(new Date(`${lastChecked}T00:00:00Z`)) : current;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -42,13 +58,20 @@ const T = {
     still: 'Nothing moved',
     moved: (down: number, up: number, fresh: number) =>
       [down && `${down} cheaper`, up && `${up} dearer`, fresh && `${fresh} new`].filter(Boolean).join(', '),
+    noChanges: 'No changes',
+    noHistory: 'No price history was recorded this week.',
     table: 'All coffees',
     newHeading: 'New coffees',
     dropsHeading: 'Cheaper',
     risesHeading: 'Dearer',
     was: (price: string) => `was ${price}`,
     now: (price: string) => `now ${price}`,
-    rss: 'Subscribe via RSS',
+    rss: 'Subscribe via RSS · one message a week',
+    weekNavigation: 'Week navigation',
+    weekBefore: (title: string) => `Previous week: ${title}`,
+    weekAfter: (title: string) => `Next week: ${title}`,
+    thisWeek: 'This week',
+    lastWeek: (title: string) => `Last finished week: ${title}`,
     tip: 'Did a price drop save you money this week? Consider tipping the difference to keep the map running →',
     tipLink: 'Buy us a coffee on Ko-fi',
   },
@@ -65,13 +88,20 @@ const T = {
     still: 'Nič sa nepohlo',
     moved: (down: number, up: number, fresh: number) =>
       [down && `Zlacnené: ${down}`, up && `zdražené: ${up}`, fresh && `nové: ${fresh}`].filter(Boolean).join(', '),
+    noChanges: 'Bez zmien',
+    noHistory: 'Za tento týždeň sa nezaznamenala história cien.',
     table: 'Všetky kávy',
     newHeading: 'Nové kávy',
     dropsHeading: 'Zlacnené',
     risesHeading: 'Zdražené',
     was: (price: string) => `predtým ${price}`,
     now: (price: string) => `teraz ${price}`,
-    rss: 'Odoberať cez RSS',
+    rss: 'Odoberať cez RSS · jedna správa týždenne',
+    weekNavigation: 'Navigácia týždňov',
+    weekBefore: (title: string) => `Predchádzajúci týždeň: ${title}`,
+    weekAfter: (title: string) => `Nasledujúci týždeň: ${title}`,
+    thisWeek: 'Tento týždeň',
+    lastWeek: (title: string) => `Posledný dokončený týždeň: ${title}`,
     tip: 'Ušetrili ste tento týždeň vďaka zľave? Zvážte, či rozdiel nepošlete ako tip na chod mapy →',
     tipLink: 'Kúpte nám kávu na Ko-fi',
   },
@@ -81,8 +111,14 @@ const labels = { coffee: ui.coffee, roaster: ui.roaster, weight: ui.weight, pric
 const drops = changesByCoffee(digest.drops);
 const rises = changesByCoffee(digest.rises);
 const moved = T.moved(drops.length, rises.length, digest.newCoffees.length);
-const root = `${base}${lang === 'sk' ? '/sk' : ''}`;
+const locale = lang === 'sk' ? '/sk' : '';
+const root = `${base}${locale}`;
 const headline = !digest.hasHistory ? T.title : unchecked ? T.unchecked(formatDate(lastChecked, lang)) : moved || T.still;
+const weekTitle = week ? (lang === 'en' ? `Week ${week.week}/${week.year}` : `Týždeň ${week.week}/${week.year}`) : '';
+const archiveSummary = moved || (digest.hasHistory ? T.noChanges : T.noHistory);
+const weekTitleOf = (target: FinishedWeek) =>
+  lang === 'en' ? `Week ${target.week}/${target.year}` : `Týždeň ${target.week}/${target.year}`;
+const latestFinishedWeek = loadSavedWeeks().at(-1);
 
 const eur = (n: number) => formatEur(n, lang);
 const percent = (c: PriceChange) =>
@@ -94,11 +130,21 @@ const sides = [
 ].filter((side) => side.coffees.length > 0);
 ---
 
-<p class="m-0 text-lg font-medium text-muted-foreground">{T.title}</p>
-<h1 class="mt-2 max-w-[16ch] text-[clamp(3.5rem,11vw,9rem)] leading-[0.86]">{headline}</h1>
-<p class="max-w-[52ch] text-lg">
-  {!digest.hasHistory ? T.noData : unchecked ? T.uncheckedBody : T.period(formatDate(digest.from, lang), formatDate(digest.to, lang))}
-</p>
+{week ? (
+  <>
+    <h1 class="m-0 max-w-[16ch] text-[clamp(3.5rem,11vw,9rem)] leading-[0.86]">{weekTitle}</h1>
+    <p class="mt-4 max-w-[52ch] text-lg">{T.period(formatDate(week.from, lang), formatDate(week.to, lang))}</p>
+    <p class="max-w-[52ch] text-lg">{digest.hasHistory ? archiveSummary : T.noHistory}</p>
+  </>
+) : (
+  <>
+    <p class="m-0 text-lg font-medium text-muted-foreground">{T.title}</p>
+    <h1 class="mt-2 max-w-[16ch] text-[clamp(3.5rem,11vw,9rem)] leading-[0.86]">{headline}</h1>
+    <p class="max-w-[52ch] text-lg">
+      {!digest.hasHistory ? T.noData : unchecked ? T.uncheckedBody : T.period(formatDate(digest.from, lang), formatDate(digest.to, lang))}
+    </p>
+  </>
+)}
 {digest.hasNewRoasters && <p class="max-w-[60ch]">{T.newRoasters}</p>}
 {digest.isBaseline && <p class="max-w-[60ch]">{T.baseline}</p>}
 
@@ -176,11 +222,25 @@ const sides = [
 
 <p class="mt-8 mb-0 flex flex-wrap items-center gap-4">
   <Signpost href={`${root}/coffees/`}>{T.table}</Signpost>
-  <a href={`${base}/digest.xml`} class={cn(buttonVariants({ variant: 'secondary' }), 'h-14 max-w-full px-6 text-base whitespace-normal')}>
+  {!week && latestFinishedWeek && (
+    <TextLink variant="quiet" href={`${root}/week/${latestFinishedWeek.key}/`}>
+      {T.lastWeek(weekTitleOf(latestFinishedWeek))}
+    </TextLink>
+  )}
+  <a href={`${root}/digest.xml`} class={cn(buttonVariants({ variant: 'secondary' }), 'h-14 max-w-full px-6 text-base whitespace-normal')}>
     <RssIcon aria-hidden="true" />
     {T.rss}
   </a>
 </p>
+{
+  week && (
+    <nav class="mt-8 flex flex-wrap gap-x-6 gap-y-2" aria-label={T.weekNavigation}>
+      {previous && <TextLink variant="quiet" href={`${root}/week/${previous.key}/`}>{T.weekBefore(weekTitleOf(previous))}</TextLink>}
+      {next && <TextLink variant="quiet" href={`${root}/week/${next.key}/`}>{T.weekAfter(weekTitleOf(next))}</TextLink>}
+      <TextLink variant="quiet" href={`${root}/this-week/`}>{T.thisWeek}</TextLink>
+    </nav>
+  )
+}
 
 {/* giscus comments (issue #86): digest page only, and only once the
     GISCUS_* repository variables are set (see Comments.astro). */}

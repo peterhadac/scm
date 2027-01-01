@@ -7,6 +7,9 @@ const root = process.cwd();
 const dir = 'tmp/e2e';
 fs.mkdirSync(`${dir}/data`, { recursive: true });
 for (const name of ['roasters.yaml', 'other-roasters.yaml']) fs.copyFileSync(name, `${dir}/${name}`);
+if (fs.existsSync('e2e/data/weeks')) {
+  fs.cpSync('e2e/data/weeks', `${dir}/data/weeks`, { recursive: true });
+}
 
 // All dates move on so that the last scrape was today: the site warns about old data.
 const files = ['products.yaml', 'price_history.csv'].map((name) => ({ name, text: fs.readFileSync(`e2e/data/${name}`, 'utf8') }));

@@ -78,17 +78,18 @@ export function seriesFor(
 }
 
 // Read once per version of the file, like the YAML in coffees.ts.
-let loaded: { file: string; mtimeMs: number; series: Map<string, PricePoint[]> } | undefined;
+let loaded: { file: string; mtimeMs: number; through?: string; series: Map<string, PricePoint[]> } | undefined;
 
 export function loadPriceHistory(
   relativePath = 'data/price_history.csv',
+  through?: string,
 ): Map<string, PricePoint[]> {
   const series = new Map<string, PricePoint[]>();
   const file = path.join(process.cwd(), relativePath);
   if (!fs.existsSync(file)) return series;
   const { mtimeMs } = fs.statSync(file);
-  if (loaded?.file === file && loaded.mtimeMs === mtimeMs) return loaded.series;
-  loaded = { file, mtimeMs, series };
+  if (loaded?.file === file && loaded.mtimeMs === mtimeMs && loaded.through === through) return loaded.series;
+  loaded = { file, mtimeMs, through, series };
 
   // Python's csv writer ends rows with \r\n; a plain '\n' split would leave
   // the '\r' in the last column and give those rows a key nothing looks up.
@@ -101,6 +102,7 @@ export function loadPriceHistory(
   for (const line of lines.slice(1)) {
     if (!line.trim()) continue;
     const [date, , url, weightRaw, priceRaw, , variantRaw, roastTypeRaw, correctionRaw] = splitCsvLine(line);
+    if (through && date > through) continue;
     const weightG = Number.parseInt(weightRaw, 10);
     const price = Number.parseFloat(priceRaw);
     if (!date || !url || Number.isNaN(weightG) || Number.isNaN(price)) continue;

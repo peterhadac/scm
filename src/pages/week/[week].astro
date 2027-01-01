@@ -1,0 +1,22 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import WeeklyDigest from '../../components/WeeklyDigest.astro';
+import { loadSavedWeeks } from '../../lib/digest';
+import { formatDate } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  const weeks = loadSavedWeeks();
+  return weeks.map((week, index) => ({
+    params: { week: week.key },
+    props: { week, previous: weeks[index - 1], next: weeks[index + 1] },
+  }));
+}
+
+const { week, previous, next } = Astro.props;
+const title = `Week ${week.week}/${week.year}`;
+const description = `Price changes from ${formatDate(week.from, 'en')} to ${formatDate(week.to, 'en')}.`;
+---
+
+<Layout {title} {description}>
+  <WeeklyDigest lang="en" week={week} previous={previous} next={next} />
+</Layout>

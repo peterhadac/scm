@@ -62,6 +62,22 @@ test('two prices for one day drop the series, a repeated row does not', () => {
   expect(seriesFor(load(`${day},10,Kenya AA,,`, `${day},10,Kenya AA,,`), kenya)).toHaveLength(1);
 });
 
+test('Sunday cutoff happens before the different-prices check', () => {
+  withFiles(
+    {
+      'data/price_history.csv': [
+        HEADER,
+        '2027-01-03,goriffee,https://shop.sk/kenya,250,10,Kenya AA,,',
+        '2027-01-04,goriffee,https://shop.sk/kenya,250,12,Kenya AA,,',
+      ].join('\n'),
+    },
+    () => {
+      const history = loadPriceHistory('data/price_history.csv', '2027-01-03');
+      expect(seriesFor(history, kenya)).toEqual([{ date: '2027-01-03', price: 10 }]);
+    },
+  );
+});
+
 test('the sparkline is higher where the price is higher, and flat when it never moved', () => {
   const points = (...prices: number[]) => sparklinePoints(prices.map((price) => ({ date: '', price })), 50, 10, 0);
   expect(points(10, 12, 11)).toBe('0.0,10.0 25.0,0.0 50.0,5.0');

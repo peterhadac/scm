@@ -52,8 +52,8 @@ clicks; a newcomer leaves knowing what to buy; agents can rely on the public dat
   Every surface is static and rebuilt from `data/products.yaml` and `roasters.yaml`.
 - Surfaces: the coffee table and its roast-type variants (filter, espresso, Nespresso
   capsules, drip bags, blends, decaf), the roaster map, origin pages, "this week" digest
-  plus RSS, drinks and brew-method guides, the knowledge base, the AI Coffee Picker page, about-data, and
-  stats.
+  plus finished-week pages and one-item-per-week RSS feeds, drinks and brew-method
+  guides, the knowledge base, the AI Coffee Picker page, about-data, and stats.
 - Every page exists in EN at `/` and SK at `/sk/` as a 1:1 mirror; the chosen language
   persists across visits.
 

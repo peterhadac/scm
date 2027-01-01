@@ -1,8 +1,8 @@
 // The coffee table's rules, without its UI: what one row is, which rows match
 // the filters, their order, and when a price is too old to trust. Used by
 // CoffeeTableIsland.tsx in the browser; tested in unit/coffeeTable.spec.ts.
-import { fold } from './fold';
-import { localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, PACK_SIZE_LABELS, SEARCH_WORDS, type Lang } from './i18n';
+import { fold, hasWords } from './fold';
+import { BREWING_WORDS, localizedOrigin, localizedProcess, localizedRoastType, localizedStockStatus, PACK_SIZE_LABELS, SEARCH_WORDS, type Lang } from './i18n';
 
 // One pack of one coffee, as the page sends it.
 export interface PackData {
@@ -44,6 +44,8 @@ export interface TableRowData extends PackData {
   size: string;
   // Everything the search looks in, folded once: it runs over every pack on each key press.
   searchText: string;
+  // The BREWING_WORDS of its roast, folded; the search takes them only whole.
+  brewing: string;
 }
 
 export const pricePer100g = (price: number, weight: number | null) => (weight ? (price / weight) * 100 : null);
@@ -100,6 +102,7 @@ export function unpackRows(packed: string, lang: Lang): TableRowData[] {
           r.decaf && SEARCH_WORDS.decaf,
         ].filter(Boolean).join(' '),
       ),
+      brewing: fold(BREWING_WORDS[r.roast] ?? ''),
     };
   });
 }
@@ -281,7 +284,7 @@ export function visibleCoffees(
   const words = fold(query.trim()).split(/\s+/);
   const matched = rows.filter(
     (r) =>
-      words.every((word) => r.searchText.includes(word)) &&
+      hasWords(words, r.searchText, r.brewing) &&
       allows(filters.size, r.size) &&
       allows(filters.roaster, r.roaster) &&
       allows(filters.origin, r.origin) &&

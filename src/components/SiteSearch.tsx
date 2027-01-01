@@ -129,19 +129,23 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
     } else if (e.key === 'Escape' && expanded) {
       e.preventDefault();
       close();
-    } else if (e.key === 'Enter' && expanded) {
-      // With nothing marked, the form submits as the button does, unless only
-      // our own pages match: coffees alone link to other sites.
-      const coffees = (!index && !failed) || groups.some((g) => g.kind === 'coffees');
-      const entry = options[active] ?? (coffees ? undefined : options[0]);
-      if (!entry) return;
+    } else if (e.key === 'Enter' && expanded && options[active]) {
       e.preventDefault();
-      pick(entry);
+      pick(options[active]);
     }
   }
 
+  // The button, and Enter with nothing marked: the coffee table, unless only our
+  // own pages match. Then the first of them; coffees alone link to other sites.
+  function onSubmit(e: React.SubmitEvent) {
+    const coffees = (!index && !failed) || groups.some((g) => g.kind === 'coffees');
+    if (coffees || !options.length) return;
+    e.preventDefault();
+    pick(options[0]);
+  }
+
   return (
-    <form role="search" action={coffeesHref} className={cn('relative flex', className)}>
+    <form role="search" action={coffeesHref} onSubmit={onSubmit} className={cn('relative flex', className)}>
       <Input
         ref={input}
         type="text"

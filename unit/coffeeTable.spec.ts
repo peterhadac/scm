@@ -298,3 +298,25 @@ test('the search matches every word in the name, the roaster, the country, the p
   }
   expect(urls(unpackRows(packs, 'sk'), { query: 'etiopia premyta' }, 'sk')).toEqual(['washed']);
 });
+
+test('the search knows which stated roast a way of brewing needs, in both languages', () => {
+  const packs = packRows([
+    sent('filter', { roast: 'filter' }),
+    sent('espresso', { roast: 'espresso' }),
+    sent('nespresso', { roast: 'nespresso' }),
+    sent('drip-bag', { roast: 'drip-bag' }),
+    sent('not-stated', { roast: ROAST_NOT_STATED }),
+  ]);
+  const words = {
+    filter: ['filter', 'V60', 'Aeropress', 'French press', 'filter machine', 'prekvapkávač', 'prekvapkavac'],
+    espresso: ['moka', 'moka pot', 'moka kanvička', 'moka kanvicka', 'espresso machine', 'kávovar', 'kavovar'],
+    nespresso: ['capsules', 'kapsuly', 'kapsule'],
+  };
+  for (const lang of ['en', 'sk'] as const) {
+    for (const [roast, typed] of Object.entries(words)) {
+      for (const query of typed) expect(urls(unpackRows(packs, lang), { query }, lang), query).toEqual([roast]);
+    }
+    // Part of "prekvapkávač" and "kávovar", but not what they mean.
+    for (const query of ['káva', 'kávova', 'kvapka']) expect(urls(unpackRows(packs, lang), { query }, lang), query).toEqual([]);
+  }
+});

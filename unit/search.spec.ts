@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { matchWords } from '@/lib/fold';
+import { BREWING_WORDS } from '@/lib/i18n';
 import { suggest } from '@/lib/suggest';
 import type { SearchEntry, SearchIndex } from '@/lib/search';
 import { catalogue, product, withFiles } from './files';
@@ -45,9 +46,9 @@ test('finds a coffee, roaster or country with and without diacritics', () => {
 
 test('lists each coffee on sale once, in order, and never links to a script', () => {
   expect(index('en').coffees).toEqual([
-    { label: 'Bad link', hint: 'Goriffee', href: '#' },
-    { label: 'Keňa AA', hint: 'Goriffee', href: 'https://shop.sk/kena' },
-    { label: 'Žltý Bourbon', hint: 'Goriffee', href: 'https://shop.sk/zlty' },
+    { label: 'Bad link', hint: 'Goriffee', href: '#', brewing: BREWING_WORDS.filter },
+    { label: 'Keňa AA', hint: 'Goriffee', href: 'https://shop.sk/kena', brewing: `${BREWING_WORDS.filter} ${BREWING_WORDS.espresso}` },
+    { label: 'Žltý Bourbon', hint: 'Goriffee', href: 'https://shop.sk/zlty', brewing: BREWING_WORDS.filter },
   ]);
 });
 
@@ -83,4 +84,25 @@ test('suggests one coffee per roaster before a second one from any of them', () 
   const coffees = Array.from({ length: 20 }, (_, i) => ({ label: `Kenya ${i}`, hint: i < 12 ? 'A' : i < 16 ? 'B' : 'C', href: '#' }));
   const [group] = suggest({ coffees }, 'kenya');
   expect(group.entries.map((e) => e.label)).toEqual([0, 12, 16, 1, 2, 3, 4, 5].map((i) => `Kenya ${i}`));
+});
+
+test('suggests coffees by how they are brewed, those with the word in their name first', () => {
+  const coffee = (label: string, hint: string, brewing?: string) => ({ label, hint, href: '#', brewing });
+  const entries = {
+    pages: [{ label: 'V60', hint: '', href: '/brew-methods/v60/' }],
+    roasters: [{ label: 'Moka Coffeeshop', hint: 'Nitra', href: '/map/#nitra' }],
+    coffees: [
+      coffee('Brazil', 'A', BREWING_WORDS.espresso),
+      coffee('Kenya', 'A', BREWING_WORDS.filter),
+      coffee('Mystery', 'A'),
+      coffee('Peru', 'B', BREWING_WORDS.espresso),
+      coffee('Moka Blend', 'B'),
+    ],
+  };
+  const found = (query: string) => suggest(entries, query).map((g) => [g.kind, ...g.entries.map((e) => e.label)]);
+  expect(found('v60')).toEqual([['pages', 'V60'], ['coffees', 'Kenya']]);
+  expect(found('moka')).toEqual([['roasters', 'Moka Coffeeshop'], ['coffees', 'Moka Blend', 'Brazil', 'Peru']]);
+  expect(found('kavovar peru')).toEqual([['coffees', 'Peru']]);
+  // Part of "prekvapkávač" and "kávovar", but not what they mean.
+  for (const query of ['káva', 'kávova']) expect(found(query), query).toEqual([]);
 });

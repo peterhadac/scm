@@ -75,8 +75,9 @@ test('packs arrive in the browser unchanged, with what it can work out itself', 
 test('packs that differ only in grind or roast level are one option', () => {
   const moved = { first: 9, points: '1,2 3,4' };
   const santos = [250, 500, 1000].flatMap((weight) =>
-    ['zrno, bledé', 'zrno, tmavé', 'jemné mletie, bledé'].map((variant) => sent('santos', { weight, price: weight / 25, variant, since: '2026-01-01', moved })));
-  expect(mergeSamePacks(santos)).toEqual([250, 500, 1000].map((weight) => sent('santos', { weight, price: weight / 25, since: '2026-01-01', moved })));
+    ['bledé', 'tmavé', 'bledé'].map((variant) => sent('santos', { weight, price: weight / 25, variant, since: '2026-01-01', moved })));
+  expect(mergeSamePacks(santos)).toEqual([250, 500, 1000].flatMap((weight) =>
+    ['bledé', 'tmavé'].map((variant) => sent('santos', { weight, price: weight / 25, variant, since: '2026-01-01', moved }))));
 
   // Another roast type, price or coffee stays apart, and a pack left alone keeps its text.
   const apart = [
@@ -86,24 +87,37 @@ test('packs that differ only in grind or roast level are one option', () => {
   ];
   expect(mergeSamePacks(apart)).toEqual(apart);
   // Also when the packs alike don't follow each other.
-  expect(mergeSamePacks([...apart, sent('a', { variant: 'mletá' })])).toEqual([sent('a'), ...apart.slice(1)]);
+  const mleta = sent('a', { variant: 'mletá' });
+  expect(mergeSamePacks([...apart, mleta])).toEqual([...apart, mleta]);
 });
 
-test('packs of one weight and roast type at two prices keep the text that tells them apart', () => {
-  // Be:Café, Kenya Baragwi Guama.
+test('same weight, roast and text keep the lowest price', () => {
   expect(
     mergeSamePacks([
-      sent('kenya', { weight: 220, price: 12.8, variant: 'mletie espresso' }),
-      sent('kenya', { weight: 220, price: 12.8, variant: 'mletie filter' }),
-      sent('kenya', { weight: 220, price: 12.5, variant: 'zrnková' }),
-      // One price for this weight: nothing to tell apart.
-      sent('kenya', { weight: 500, price: 25, variant: 'mletie espresso' }),
-      sent('kenya', { weight: 500, price: 25, variant: 'zrnková' }),
+      sent('blend', { weight: 220, price: 8.3, variant: 'bledé' }),
+      sent('blend', { weight: 220, price: 8.0, variant: 'bledé' }),
+      sent('blend', { weight: 220, price: 8.5, variant: 'tmavé' }),
     ]).map((p) => [p.weight, p.price, p.variant]),
   ).toEqual([
-    [220, 12.8, 'mletie espresso, mletie filter'],
-    [220, 12.5, 'zrnková'],
-    [500, 25, ''],
+    [220, 8, 'bledé'],
+    [220, 8.5, 'tmavé'],
+  ]);
+});
+
+test('packs with another displayed text stay apart even at the same weight', () => {
+  expect(
+    mergeSamePacks([
+      sent('kenya', { weight: 220, price: 12.8, variant: 'bledé' }),
+      sent('kenya', { weight: 220, price: 12.8, variant: 'tmavé' }),
+      sent('kenya', { weight: 220, price: 12.5, variant: 'bledé' }),
+      sent('kenya', { weight: 500, price: 25, variant: 'bledé' }),
+      sent('kenya', { weight: 500, price: 25, variant: 'tmavé' }),
+    ]).map((p) => [p.weight, p.price, p.variant]),
+  ).toEqual([
+    [220, 12.5, 'bledé'],
+    [220, 12.8, 'tmavé'],
+    [500, 25, 'bledé'],
+    [500, 25, 'tmavé'],
   ]);
 });
 

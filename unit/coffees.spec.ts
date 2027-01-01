@@ -11,6 +11,7 @@ import {
   safeUrl,
   selectCoffees,
   type CoffeeRow,
+  variantLabel,
 } from '@/lib/coffees';
 import { catalogue, product, withFiles } from './files';
 
@@ -48,6 +49,30 @@ for (const url of [
 ]) {
   test(`safeUrl refuses ${JSON.stringify(url)}`, () => expect(safeUrl(url)).toBe('#'));
 }
+
+test('variantLabel leaves only the meaningful roast or blend text', () => {
+  expect([
+    ['Zomlieť kávu?: Zrnková káva', ''],
+    ['Mletá káva na filter (V60, Chemex)', ''],
+    ['jemné mletie, tmavé', 'tmavé'],
+    ['bledé, zrno', 'bledé'],
+    ['Tmavé (Full City)', 'Tmavé (Full City)'],
+    ['omni', 'omni'],
+    ['automaticky kavovar', 'automaticky kavovar'],
+    ['zmes 50/50', 'zmes 50/50'],
+    ['.', ''],
+  ].map(([variant]) => variantLabel(variant))).toEqual([
+    '',
+    '',
+    'tmavé',
+    'bledé',
+    'Tmavé (Full City)',
+    'omni',
+    'automaticky kavovar',
+    'zmes 50/50',
+    '',
+  ]);
+});
 
 test('per100g compares packs of any size', () => {
   expect(per100g(row({ price: 10, weight_g: 250 }))).toBe(4);

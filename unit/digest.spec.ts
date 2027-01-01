@@ -153,6 +153,32 @@ test('a coffee sold in both roasts is one change', () => {
   expect(d.drops).toHaveLength(1);
 });
 
+test('grind variants count as one pack in a price change', () => {
+  const d = withFiles(
+    {
+      ...catalogue([
+        product({
+          url: 'uganda',
+          packaging: [
+            { weight_g: 250, price: 9, variant: 'Zomlieť kávu?: Zrnková káva' },
+            { weight_g: 250, price: 9, variant: 'Mletá káva na filter (V60, Chemex)' },
+          ],
+        }),
+      ]),
+      'data/price_history.csv': [
+        'date,roaster,url,weight_g,price,name,variant,roast_type',
+        '2026-03-01,goriffee,uganda,250,10,Uganda,Zomlieť kávu?: Zrnková káva,',
+        '2026-03-05,goriffee,uganda,250,9,Uganda,Zomlieť kávu?: Zrnková káva,',
+        '2026-03-01,goriffee,uganda,250,10,Uganda,Mletá káva na filter (V60, Chemex),',
+        '2026-03-05,goriffee,uganda,250,9,Uganda,Mletá káva na filter (V60, Chemex),',
+      ].join('\n'),
+    },
+    () => buildDigest(NOW),
+  );
+  expect(d.drops).toHaveLength(1);
+  expect(d.drops[0].row.variant).toBe('Zomlieť kávu?: Zrnková káva');
+});
+
 // The scraper marks the first price of a coffee that was hidden until now as a correction.
 test('a coffee now shown without its roast is no news, but its next price change is', () => {
   const week = (rows: string[], roast_types: (string | null)[]) =>

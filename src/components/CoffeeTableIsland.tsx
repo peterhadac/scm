@@ -19,6 +19,7 @@ import { CoffeeTableRow } from './CoffeeTableRow';
 import { CoffeeTableToolbar, markedSize } from './CoffeeTableToolbar';
 import { CompareTray, COMPARE_MAX } from './CompareTray';
 import { PriceRuler } from './PriceRuler';
+import { TextLink } from './TextLink';
 import {
   NO_FILTERS,
   asksForAll,
@@ -39,7 +40,7 @@ import {
   type SortKey,
   type UrlView,
 } from '@/lib/coffeeTable';
-import { UI, formatDate, formatDaysAgo, formatEur, type Lang } from '@/lib/i18n';
+import { UI, formatDate, formatDaysAgo, formatEur, isTasteSearch, type Lang } from '@/lib/i18n';
 import { noResultEvent, track } from '@/lib/track';
 
 interface Props {
@@ -532,6 +533,16 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
           >
             {all ? t.showOnePerRoaster : t.showAll}
           </Button>
+        </p>
+      )}
+
+      {/* Where the line above stands without a text, so that the field doesn't move while one types. */}
+      {isTasteSearch(deferredQuery) && (
+        <p id="taste-search-hint" className="-my-1 text-xs text-muted-foreground lg:text-[0.8125rem]/4">
+          {t.tasteHint}{' '}
+          <TextLink variant="muted" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'sk' ? '/sk' : ''}/ai-coffee/`}>
+            {t.tasteHintLink}
+          </TextLink>
         </p>
       )}
 

@@ -103,7 +103,7 @@ export function CoffeeTableToolbar({
         onChange={(e) => setQuery(e.target.value)}
         placeholder={isDesktop ? t.findInList : undefined}
         autoComplete="off"
-        aria-describedby="result-count"
+        aria-describedby="result-count taste-search-hint"
         className="h-11 bg-card pl-9 text-base lg:h-10 lg:text-sm [&::-webkit-search-cancel-button]:appearance-none"
       />
     </div>

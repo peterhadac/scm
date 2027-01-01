@@ -56,7 +56,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | Filter recipe finder | A trail of three forks (taste, roast, process); the way taken is thick, the ways still open are thin, and each number in the recipe names the choices that moved it |
 | This week | The answer as one sentence, then a signpost: cheaper coffees point right, dearer ones left, the biggest move on top; never claim "nothing changed" when no shop was read |
 | Catalogue stats | Full-width bands cut in proportion |
-| AI picker | The command is the headline |
+| AI picker | ChatGPT is the headline: a large “Ask ChatGPT”, a ready prompt with a yellow open link, a copy button and folded prompt text. Below a rule, the smaller skill command is the other path, for Claude Code and other agents that support skills. Keep clear that ChatGPT reads the daily short lists (one cheapest fitting coffee per roaster), while the skill reads the full catalogue |
 | Roaster map | The whole country with one dot per town, its number of roasters inside. Dots never cover each other: from afar they are nudged apart. On phones, where they don't all fit, near towns share a double-ringed dot until you tap it or zoom in |
 | Knowledge base | A list in the order coffee travels, from the plant to the cup; each guide opens with a photo, has its headings on the left and ends in a signpost to the next |
 | About the data | One real record, field by field |

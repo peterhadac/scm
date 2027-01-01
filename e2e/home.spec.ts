@@ -14,7 +14,7 @@ test('the carousel turns with its arrows and dots, and stops turning by itself',
   await expect(heading).toHaveText([/priced per 100 g/]);
   // Around the end.
   await carousel.getByRole('button', { name: 'Previous slide' }).click();
-  await expect(heading).toHaveText(['Let your AI pick a coffee']);
+  await expect(heading).toHaveText(['Let ChatGPT pick a coffee']);
   // At rest first: Playwright scrolls to what it clicks, which turns a moving carousel back.
   await expect.poll(() => carousel.locator('[data-track]').evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThan(1);
   await carousel.locator('[role="group"]:not([inert])').getByRole('link').click();

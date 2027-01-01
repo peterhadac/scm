@@ -56,6 +56,7 @@ for (const path of [
   '/this-week/',
   '/stats/',
   '/ai-coffee/',
+  '/sk/ai-coffee/',
   '/about-data/',
   '/knowledge/',
   '/knowledge/brewing/',

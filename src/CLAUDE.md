@@ -93,12 +93,17 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 | `this-week` | `WeeklyDigest.astro` | `lib/digest.ts` |
 | `map` | `RoasterMap.astro` | `lib/mapData.ts` |
 | `stats` | `StatsView.astro` | `lib/stats.ts` |
-| `ai-coffee` | `AiPicker.astro` | `flattenProducts()` in `lib/coffees.ts` |
+| `ai-coffee` | `AiPicker.astro` | ChatGPT's daily `/ai/*.txt` lists and the skill's full `coffees.json` catalogue |
 | `knowledge/index`, `knowledge/[slug]` | `KnowledgeIndex.astro`, `KnowledgePage.astro` | `GUIDES` in `lib/nav.ts`, `lib/photos.ts`, `content/docs/**/knowledge/*.mdx` |
 | `about-data` | `content/docs/**/about-data.mdx` | `FieldSpecimen.astro` shows one real record |
 
 - **Data is read at build time**, straight from `data/products.yaml` and `roasters.yaml`. There is
   no generated JSON in between, and a new scrape shows only after a rebuild.
+- **AI picker:** keep each language's ChatGPT prompt in one string and derive its encoded URL and
+  copied text from that string. The ChatGPT link is static and must work without JavaScript; the
+  existing `Layout.astro` handler counts its outbound click by host and path, without the query.
+  ChatGPT uses the four short daily lists (one cheapest fitting coffee per roaster); the skill
+  command reads the full catalogue. Tests inspect the ChatGPT URL but never open ChatGPT.
 - **Home:** `HomeCarousel.astro` (a scroller that snaps, plus a small script; five slides, and the week's
   only when a price moved; the pictures in `public/carousel/` are drawn by `pnpm carousel` from the three.js
   scenes in `scripts/carousel.html`), `RoasterWall.astro`, the price signs, `HomeGuides.astro`, `HomeFaq.tsx`.

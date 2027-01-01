@@ -145,6 +145,35 @@ test('the roasteries are ones we track, and lead to their coffees', async ({ pag
   await expect(page).toHaveURL(/\/coffees\/\?roaster=Goriffee$/);
 });
 
+test('the roaster wall is one white band in both themes', async ({ page }) => {
+  await page.goto('/');
+  const list = page.getByRole('region', { name: 'Roasters' });
+  const track = list.locator('[data-drift]');
+  const goriffee = list.getByRole('link', { name: 'Goriffee' });
+
+  await expect(track).toHaveCSS('height', '162px');
+  await expect(track).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(track).toHaveCSS('border-top-width', '1px');
+  await expect(track).toHaveCSS('border-bottom-width', '1px');
+  await expect(track.locator('li').first()).toHaveCSS('width', '224px');
+  await expect(track.locator('li').first()).toHaveCSS('height', '160px');
+  expect(await track.evaluate((ul) => ul.scrollHeight - ul.clientHeight)).toBe(0); // the band only scrolls sideways
+  await expect(goriffee.locator('img')).toHaveCSS('width', '152px');
+  await expect(goriffee.locator('img')).toHaveCSS('height', '84px');
+  await expect(goriffee.locator('span').last()).toHaveCSS('color', 'rgb(16, 41, 31)');
+  await expect(goriffee.locator('span').last()).toHaveCSS('font-size', '15px');
+
+  await goriffee.hover();
+  await expect(goriffee.locator('span').last()).toHaveCSS('text-decoration-line', 'underline');
+  await goriffee.focus();
+  await expect(goriffee).toHaveCSS('box-shadow', /rgb\(31, 95, 174\)/);
+
+  await page.getByRole('button', { name: 'Theme: Auto' }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await expect(track).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(goriffee.locator('span').last()).toHaveCSS('color', 'rgb(16, 41, 31)');
+});
+
 test('a question opens its answer and closes the one before', async ({ page }) => {
   await page.goto('/sk/');
   const faq = page.getByRole('region', { name: 'Čo ešte tu nájdete' });

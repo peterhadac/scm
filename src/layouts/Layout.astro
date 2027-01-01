@@ -136,7 +136,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
     )}
     {goatcounterCode && (
       <script>
-        import { cleanHit } from '../lib/track';
+        import { cleanHit, COUNTER_READY } from '../lib/track';
 
         // Loads GoatCounter from here, so that nothing can be counted before its data is cleaned.
         const script = document.querySelector<HTMLScriptElement>('script[data-goatcounter]')!;
@@ -153,6 +153,7 @@ const goatcounterCode = process.env.GOATCOUNTER_CODE;
           };
           document.addEventListener('visibilitychange', countPage);
           countPage();
+          window.dispatchEvent(new Event(COUNTER_READY));
         };
         script.src = 'https://gc.zgo.at/count.js';
       </script>

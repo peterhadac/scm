@@ -190,18 +190,34 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     return () => clearTimeout(timer);
   }, [ready, query, filters, prices]);
 
-  // Counts a text that no coffee here matches, whatever the filters, once the visitor stops typing.
+  // Counts an event once per page view. Only for what the visitor does: never for a choice that came with the address.
   const counted = React.useRef(new Set<string>());
+  const count = React.useCallback((event: string) => {
+    if (counted.current.has(event)) return;
+    counted.current.add(event);
+    track(event);
+  }, []);
+
+  // Like the page view in Layout.astro: not before the page is seen, nor on one that is being replaced.
+  React.useEffect(() => {
+    const seen = () => {
+      if (!window.scmLeaving && document.visibilityState === 'visible') count('list: seen');
+    };
+    document.addEventListener('visibilitychange', seen);
+    seen();
+    return () => document.removeEventListener('visibilitychange', seen);
+  }, [count]);
+
+  // Counts a text that no coffee here matches, whatever the filters, once the visitor stops typing.
   React.useEffect(() => {
     const event = noResultEvent(query);
     if (!event || !rows.length) return;
     const timer = setTimeout(() => {
       if (counted.current.has(event) || visibleCoffees(rows, { query, filters: NO_FILTERS, ...NO_LIMITS, sort: { key: 'name', dir: 'asc' } }, lang).length) return;
-      counted.current.add(event);
-      track(event);
+      count(event);
     }, 2000);
     return () => clearTimeout(timer);
-  }, [query, rows, lang]);
+  }, [query, rows, lang, count]);
 
   // Publishes the toolbar's real height as --ct-toolbar-h, so the sticky
   // column headers can tuck exactly under it (its height varies as it wraps).
@@ -278,11 +294,13 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const activeFilterCount = Object.values(filters).filter((f) => f.length > 0).length;
   const anyActive = activeFilterCount > 0 || priced || query.trim() !== '';
 
-  // Stable, because every row gets it.
+  // Changes only with the filters, because every row gets it.
   const setFilter = React.useCallback((key: FilterKey, value: string[]) => {
+    // A choice taken away is not a use of the filter. Only a size is named: the others could say too much.
+    for (const added of value.filter((v) => !filters[key].includes(v))) count(key === 'size' ? `list: size ${added}` : `list: ${key}`);
     setFilters((f) => ({ ...f, [key]: value }));
     if (value.length) setLastFilters((f) => ({ ...f, [key]: value }));
-  }, []);
+  }, [filters, count]);
 
   function changeQuery(text: string) {
     setQuery(text);
@@ -294,6 +312,17 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
     if (floor !== null || limit !== null) setLastPrices({ floor, limit });
   }
 
+  function typeQuery(text: string) {
+    if (text.trim()) count('list: text');
+    changeQuery(text);
+  }
+
+  function dragPrices(floor: number | null, limit: number | null) {
+    // As in setFilter: a limit taken away doesn't count.
+    if ((floor !== null && floor !== prices.floor) || (limit !== null && limit !== prices.limit)) count('list: price');
+    changePrices(floor, limit);
+  }
+
   function clearAll() {
     setQuery('');
     setPrices(NO_LIMITS);
@@ -303,6 +332,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   }
 
   function toggleSort(key: SortKey) {
+    count(`list: sort ${key}`);
     rowTops.current = new Map([...(bodyRef.current?.children ?? [])].map((row) => [row, topOf(row)]));
     setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' }));
   }
@@ -371,7 +401,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
   const sortColumnLabel = columns.find((c) => c.key === sort.key)?.label ?? '';
 
   // Drawn once, for its ids: on desktop beside the title, on phones in the Filters sheet.
-  const priceRuler = <PriceRuler lang={lang} {...rulerData} {...prices} onChange={changePrices} />;
+  const priceRuler = <PriceRuler lang={lang} {...rulerData} {...prices} onChange={dragPrices} />;
 
   return (
     <div ref={wrapRef} className="flex flex-col gap-3">
@@ -429,7 +459,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         filtersRef={filtersRef}
         priceRuler={priceRuler}
         query={query}
-        setQuery={changeQuery}
+        setQuery={typeQuery}
         filterFields={filterFields}
         filters={filters}
         setFilter={setFilter}
@@ -441,9 +471,10 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         ready={ready}
         columns={columns.filter((c) => c.key !== 'name')}
         hidden={hiddenColumns}
-        toggleColumn={(key) =>
-          setHiddenColumns((h) => (h.includes(key as SortKey) ? h.filter((k) => k !== key) : [...h, key as SortKey]))
-        }
+        toggleColumn={(key) => {
+          if (!hiddenColumns.includes(key as SortKey)) count('list: columns');
+          setHiddenColumns((h) => (h.includes(key as SortKey) ? h.filter((k) => k !== key) : [...h, key as SortKey]));
+        }}
         shown={visible.length}
       />
 
@@ -578,6 +609,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
               value={pageSize}
               onChange={(e) => {
                 const size = Number(e.target.value);
+                count(`list: per page ${size === ALL ? 'all' : size}`);
                 setPageSize(size);
                 // The coffee at the top stays on the page.
                 setPage({ of: visible, start: Math.floor(start / size) * size });
@@ -637,6 +669,7 @@ export default function CoffeeTableIsland({ lang, title, outline, ruler, packedR
         coffees={compared.map((id) => (visible.find((c) => c.id === id) ?? allCoffees.find((c) => c.id === id))!)}
         onRemove={(id) => toggleCompared(id, false)}
         onClear={() => setCompared([])}
+        onOpen={() => count('list: compare')}
       />
     </div>
   );

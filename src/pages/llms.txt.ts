@@ -26,6 +26,13 @@ Prices are in euros, for the whole pack, as the roaster publishes them. A shop c
 - [stats.json](${url('/api/stats.json')}): how many coffees there are by roast type, origin and process
 - [About the data](${url('/about-data/')}): where it comes from, and what every field means
 
+## Short coffee lists
+
+- [Espresso, fruity](${url('/ai/espresso-fruity.txt')})
+- [Espresso, classic](${url('/ai/espresso-classic.txt')})
+- [Filter, fruity](${url('/ai/filter-fruity.txt')})
+- [Filter, classic](${url('/ai/filter-classic.txt')})
+
 ## Pages
 
 Every page is also in Slovak, at the same path below ${url('/sk/')}

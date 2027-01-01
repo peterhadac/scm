@@ -19,8 +19,8 @@ the failure says what to do instead.
    `Design.md`. Never accept shadcn CLI edits that add its default neutral palette.
 4. **Every page has a mirror at the same path under `pages/sk/`**, with hand-written Slovak. The
    language redirect relies on it. The only exceptions are `404.astro` (one page holds both
-   languages) and the shared data files (`coffees.json`, `api/stats.json`, `llms.txt`); RSS has
-   language-specific routes at `/digest.xml` and `/sk/digest.xml`.
+   languages) and the shared data files (`coffees.json`, `api/stats.json`, `llms.txt`, `ai/*.txt`).
+   RSS has a route per language: `/digest.xml` and `/sk/digest.xml`.
 5. **`data-origin`, `data-process`, `data-roast` and filter values stay the English keys** from
    `data/products.yaml`. Only the visible text is translated, so switching language never changes
    which rows match a filter. Coffee and roaster names are never translated;
@@ -49,8 +49,8 @@ the failure says what to do instead.
   - Button: the shape, sizes and disabled state of Shugar's Button (21st.dev).
   - Accordion: closed answers stay in the HTML, hidden by `t-accordion`.
   - `radar.tsx`, `magic-rings.tsx` and `light-rays.tsx` (unedited) are from React Bits; keep their licence notes.
-  - `map.tsx`, `comparison-table.tsx` (both adapted from 21st.dev) and `sparkline.tsx` are not
-    shadcn files.
+  - `map.tsx`, `comparison-table.tsx`, `code-block.tsx` (all adapted from 21st.dev) and
+    `sparkline.tsx` are not shadcn files.
 - **Static by default:** without a `client:*` directive a component renders to plain HTML and ships
   no JS. Nine islands hydrate: `SiteHeader` (every page), `CoffeeTableIsland`, `FilterRecipe`,
   `RoasterMapIsland`, and, only once visible, `HomeFaq`, `BrewTimer` and the carousel's
@@ -94,12 +94,17 @@ menu, breadcrumbs and footer come from `NAV` in `lib/nav.ts`. Pass `crumb` to La
 | `week/[week]`, `sk/week/[week]` | `WeeklyDigest.astro` | `data/weeks/*.json` |
 | `map` | `RoasterMap.astro` | `lib/mapData.ts` |
 | `stats` | `StatsView.astro` | `lib/stats.ts` |
-| `ai-coffee` | `AiPicker.astro` | `flattenProducts()` in `lib/coffees.ts` |
+| `ai-coffee` | `AiPicker.astro` | ChatGPT's daily `/ai/*.txt` lists and the skill's full `coffees.json` catalogue |
 | `knowledge/index`, `knowledge/[slug]` | `KnowledgeIndex.astro`, `KnowledgePage.astro` | `GUIDES` in `lib/nav.ts`, `lib/photos.ts`, `content/docs/**/knowledge/*.mdx` |
 | `about-data` | `content/docs/**/about-data.mdx` | `FieldSpecimen.astro` shows one real record |
 
 - **Data is read at build time**, straight from `data/products.yaml` and `roasters.yaml`. There is
   no generated JSON in between, and a new scrape shows only after a rebuild.
+- **AI picker:** keep each language's ChatGPT prompt in one string and derive its encoded URL and
+  copied text from that string. The ChatGPT link is static and must work without JavaScript; the
+  existing `Layout.astro` handler counts its outbound click by host and path, without the query.
+  ChatGPT uses the four short daily lists (one cheapest fitting coffee per roaster); the skill
+  command reads the full catalogue. Tests inspect the ChatGPT URL but never open ChatGPT.
 - **Home:** `HomeCarousel.astro` (a scroller that snaps, plus a small script; five slides, and the week's
   only when a price moved; the pictures in `public/carousel/` are drawn by `pnpm carousel` from the three.js
   scenes in `scripts/carousel.html`), `RoasterWall.astro`, the price signs, `HomeGuides.astro`, `HomeFaq.tsx`.
@@ -191,7 +196,7 @@ tested by `pnpm test:unit`.
   chosen, the row, its options and the comparison use only packs of that size.
 - `CoffeeTable.astro` still ships one entry per pack; `groupByCoffee()` groups them after filtering. Packs of a
   coffee with the same weight, roast type and shown option text are one entry at the lowest price
-  (`mergeSamePacks()`). "This week" and its feed count them as one pack too (`buildDigest()`).
+  (`mergeSamePacks()`). "This week" and the saved weeks count them as one pack too (`buildDigest()`).
 - The table shows one page of 15 coffees, in the server HTML too. Below it, visitors choose 15, 30, 60,
   100 or all (`PAGE_SIZES`) and turn pages. A new search, filter or sort starts at the first page; they
   always cover every coffee of the view. Every coffee at once kept a slow phone busy for 4 seconds, so never by default.

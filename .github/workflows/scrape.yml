@@ -33,9 +33,12 @@ jobs:
         with:
           # This job runs third-party packages and opens the shops' pages, so it gets no key.
           persist-credentials: false
+      # Issue #652: before the scrape, so that on Monday the data is still Sunday's. Neither
+      # step may stop the scrape or the job `save` below. A week that failed is tried again
+      # the next day, and GitHub shows the error on the run.
       - uses: ./.github/actions/setup-site
+        continue-on-error: true
       - name: Save finished weeks
-        id: save-weeks
         continue-on-error: true
         run: node --import tsx scripts/save-weeks.ts
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -87,9 +90,6 @@ jobs:
           path: ${{ runner.temp }}/scraped/
           if-no-files-found: error
           retention-days: 7
-      - name: Report finished-week saving failure
-        if: steps.save-weeks.outcome == 'failure'
-        run: exit 1
 
   # The only job with the key that may push to main. It runs no code but git and gh.
   save:
@@ -116,10 +116,12 @@ jobs:
           for file in products.yaml scrape_status.yaml price_history.csv quality_history.csv; do
             if [ -f "$RUNNER_TEMP/scraped/$file" ]; then cp "$RUNNER_TEMP/scraped/$file" data/; fi
           done
-          if [ -d "$RUNNER_TEMP/scraped/weeks" ]; then
-            mkdir -p data/weeks
-            cp -R "$RUNNER_TEMP/scraped/weeks/." data/weeks/
-          fi
+          # Only new weeks: a saved one never changes.
+          mkdir -p data/weeks
+          for file in "$RUNNER_TEMP"/scraped/weeks/*.json; do
+            name=$(basename "$file")
+            if [[ -f $file && ! -L $file && $name =~ ^[0-9]{4}-[0-9]{1,2}\.json$ && ! -e data/weeks/$name ]]; then cp "$file" data/weeks/; fi
+          done
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -133,7 +135,7 @@ jobs:
           [ -f data/price_history.csv ] && git add data/price_history.csv
           # created by the "Record data quality" step, which may have failed
           [ -f data/quality_history.csv ] && git add data/quality_history.csv
-          if [ -d data/weeks ]; then git add data/weeks/*.json; fi
+          if compgen -G 'data/weeks/*.json' > /dev/null; then git add data/weeks; fi
           if git diff --quiet --staged -- data/products.yaml data/scrape_status.yaml data/price_history.csv data/quality_history.csv data/weeks; then
             echo "No changes to commit"
             exit 0

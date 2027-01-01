@@ -4,10 +4,35 @@
   "week": 53,
   "from": "2026-12-28",
   "to": "2027-01-03",
-  "hasHistory": false,
+  "hasHistory": true,
   "isBaseline": false,
   "hasNewRoasters": false,
-  "newCoffees": [],
-  "drops": [],
+  "newCoffees": [
+    {
+      "row": {
+        "name": "New Kenya",
+        "roaster": "Goriffee",
+        "price": 9.6,
+        "weight_g": 250,
+        "url": "https://example.com/new-kenya",
+        "roast_type": null
+      },
+      "date": "2026-12-31"
+    }
+  ],
+  "drops": [
+    {
+      "row": {
+        "name": "Saved Blend",
+        "roaster": "Goriffee",
+        "price": 9.6,
+        "weight_g": 250,
+        "url": "https://example.com/saved-blend",
+        "roast_type": null
+      },
+      "prevPrice": 12,
+      "date": "2026-12-30"
+    }
+  ],
   "rises": []
 }

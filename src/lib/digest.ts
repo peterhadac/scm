@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { flattenProducts, variantLabel, type CoffeeRow } from './coffees';
-import { loadPriceHistory, seriesFor, type PricePoint } from './priceHistory';
+import { loadPriceHistory, seriesFor } from './priceHistory';
 
 const WINDOW_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -111,14 +111,6 @@ export interface DigestRow {
   roast_type: CoffeeRow['roast_type'];
 }
 
-function historyThrough(history: Map<string, PricePoint[]>, to: string): Map<string, PricePoint[]> {
-  return new Map(
-    [...history]
-      .map(([key, points]) => [key, points.filter((point) => point.date <= to)] as const)
-      .filter(([, points]) => points.length > 0),
-  );
-}
-
 // Above this share of the known roasters' coffees being new in one window, the data
 // is a (re)fill, not a week's arrivals.
 const BASELINE_NEW_FRACTION = 0.3;
@@ -141,12 +133,11 @@ export function changesByCoffee(changes: PriceChange[]): PriceChange[][] {
   return coffees.sort((a, b) => size(b[0]) - size(a[0]));
 }
 
-export function buildDigest(now = new Date(), throughOverride?: string): Digest {
+export function buildDigest(now = new Date()): Digest {
   const to = isoDay(now);
   const from = isoDay(new Date(now.getTime() - (WINDOW_DAYS - 1) * DAY_MS));
 
-  const allHistory = loadPriceHistory('data/price_history.csv', throughOverride);
-  const history = historyThrough(allHistory, to);
+  const history = loadPriceHistory('data/price_history.csv', to);
   const rows = flattenProducts();
   const tracked = rows
     .map((row) => ({ row, series: seriesFor(history, row) }))

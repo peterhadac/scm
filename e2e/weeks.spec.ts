@@ -17,6 +17,9 @@ test('finished-week pages work in both languages on phone and desktop', async ({
       if (archive.title === 'Week 1/2027' || archive.title === 'Týždeň 1/2027') {
         await expect(page.locator('main')).toContainText(archive.language === 'en' ? 'No changes' : 'Bez zmien');
       }
+      if (archive.path.endsWith('/2026-53/')) {
+        for (const name of ['Saved Blend', 'New Kenya']) await expect(page.locator('main')).toContainText(name);
+      }
       const navigation = page.getByRole('navigation', { name: archive.language === 'en' ? 'Week navigation' : 'Navigácia týždňov' });
       await expect(navigation.getByRole('link', { name: archive.language === 'en' ? 'This week' : 'Tento týždeň' }))
         .toHaveAttribute('href', archive.language === 'en' ? '/this-week/' : '/sk/this-week/');

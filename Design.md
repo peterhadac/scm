@@ -56,7 +56,7 @@ Every page takes its shape from the question it answers. Don't fall back to a ti
 | Filter recipe finder | A trail of three forks (taste, roast, process); the way taken is thick, the ways still open are thin, and each number in the recipe names the choices that moved it |
 | This week | The answer as one sentence, then a signpost: cheaper coffees point right, dearer ones left, the biggest move on top; never claim "nothing changed" when no shop was read |
 | Catalogue stats | Full-width bands cut in proportion |
-| AI picker | The command is the headline |
+| AI picker | ChatGPT is the headline: a large “Ask ChatGPT”, a ready prompt with a yellow open link, a copy button and folded prompt text. Below a rule, the smaller skill command is the other path, for Claude Code and other agents that support skills. Keep clear that ChatGPT reads the daily short lists (one cheapest fitting coffee per roaster), while the skill reads the full catalogue |
 | Roaster map | The whole country with one dot per town, its number of roasters inside. Dots never cover each other: from afar they are nudged apart. On phones, where they don't all fit, near towns share a double-ringed dot until you tap it or zoom in |
 | Knowledge base | A list in the order coffee travels, from the plant to the cup; each guide opens with a photo, has its headings on the left and ends in a signpost to the next |
 | About the data | One real record, field by field |
@@ -82,8 +82,12 @@ Sentence case everywhere; no letter-spaced capitals. Numbers in columns use `tab
   homepage's row of guides. Never in or above a coffee table, and never one with a roaster's name or bag, because we favour
   nobody. No text over them, no tint; corners 8 px. The author is credited under the guide's photo.
 - Roasters' logos are the originals, never recoloured, and always stand on white, in both themes. When a roaster's usual logo is white, use the dark one from its own site. One exception, by the owner's choice: Grand Roastery publishes only a white logo, so it is shown in black. Only on the homepage, and only roasters we track.
+- The homepage roaster wall is one white strip, 162 px high, with a thin line above and below. Its cards are 224 px wide with no gap and a `#cdd9cb` divider between them in both themes. Each logo is up to 152 × 84 px and centred above a 15 px medium Spruce name. Hover underlines the name; focus draws the ring inside the card on the white ground.
 - Price history is drawn only where coffees are compared (`Sparkline`), never in the main table: it was removed there as noise.
-- Prefer rules between rows to boxes around them. The coffee table is the exception.
+- Prefer rules between rows to boxes around them. The coffee table and the named
+  code block on the AI picker are exceptions. The code block uses a thin border,
+  `rounded-xl` corners and `bg-background`, with a muted header and a copy icon
+  above the wrapped prompt text.
 
 ## Motion
 

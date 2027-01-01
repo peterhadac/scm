@@ -13,7 +13,7 @@ export function saveWeeks(now = new Date(), root = process.cwd(), weeksDir = 'da
     for (const week of finishedWeeks(now)) {
       const file = path.join(dir, `${week.key}.json`);
       if (fs.existsSync(file)) continue;
-      const digest = buildDigest(new Date(`${week.to}T00:00:00Z`), week.to);
+      const digest = buildDigest(new Date(`${week.to}T00:00:00Z`));
       const saved: SavedWeek = { ...week, ...digest };
       fs.writeFileSync(file, `${JSON.stringify(saved, null, 2)}\n`);
       created.push(file);

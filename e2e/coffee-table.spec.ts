@@ -652,6 +652,71 @@ test('the two price handles leave the coffees between them, also from a link', a
   await expect(page).toHaveURL(/\/coffees\/\?show=all$/);
 });
 
+test('price flags replace the scale ends and match both selected prices', async ({ page }) => {
+  for (const [path, locale, start, end] of [
+    ['/coffees/', 'en-IE', '€0', (max: number) => `€${max}+`],
+    ['/sk/coffees/', 'sk-SK', '0 €', (max: number) => `${max}+ €`],
+  ] as const) {
+    await gotoTable(page, path);
+    const max = Number(await page.locator('#price-limit').getAttribute('aria-valuemax'));
+    const left = page.locator('#price-floor [data-price-flag="left"]');
+    const right = page.locator('#price-limit [data-price-flag="right"]');
+    await expect(left).toHaveText(start);
+    await expect(right).toHaveText(end(max));
+
+    const ruler = (await page.locator('[data-price-ruler]').boundingBox())!;
+    for (const flag of [left, right]) {
+      const box = (await flag.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(ruler.x - 1);
+      expect(box.x + box.width).toBeLessThanOrEqual(ruler.x + ruler.width + 1);
+    }
+
+    const shared = Math.round((max / 2) * 10) / 10;
+    await gotoTable(page, `${path}?min=${shared}&max=${shared}`);
+    const formatted = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(shared);
+    const sharedLeft = page.locator('#price-floor [data-price-flag="left"]');
+    const sharedRight = page.locator('#price-limit [data-price-flag="right"]');
+    await expect(sharedLeft).toHaveText(formatted);
+    await expect(sharedRight).toHaveText(formatted);
+    const leftBox = (await sharedLeft.boundingBox())!;
+    const rightBox = (await sharedRight.boundingBox())!;
+    expect(leftBox.x + leftBox.width).toBeLessThanOrEqual(rightBox.x + 1);
+    await expect(page.locator('[data-slot="slider"]').locator('xpath=../..').locator('p').first()).toContainText(formatted);
+  }
+});
+
+test('mouse dragging and arrow keys move both price flags to the scale ends', async ({ page }) => {
+  await gotoTable(page, '/coffees/');
+  const floor = page.locator('#price-floor');
+  const limit = page.locator('#price-limit');
+  const ruler = page.locator('[data-price-ruler]');
+  const max = Number(await limit.getAttribute('aria-valuemax'));
+  const shared = Math.round((max / 2) * 10) / 10;
+  await gotoTable(page, `/coffees/?min=${shared}&max=${shared}`);
+
+  const drag = async (flag: string, ratio: number) => {
+    const box = (await ruler.boundingBox())!;
+    const grip = (await page.locator(flag).boundingBox())!;
+    const y = grip.y + grip.height / 2;
+    await page.mouse.move(grip.x + grip.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * ratio, y, { steps: 8 });
+    await page.mouse.up();
+  };
+
+  await drag('#price-floor [data-price-flag="left"]', 0.01);
+  await expect.poll(async () => Number(await floor.getAttribute('aria-valuenow'))).toBeLessThan(shared);
+  await drag('#price-limit [data-price-flag="right"]', 0.99);
+  await expect.poll(async () => Number(await limit.getAttribute('aria-valuenow'))).toBeGreaterThan(shared);
+
+  await floor.press('Home');
+  await expect(floor).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.locator('#price-floor [data-price-flag="left"]')).toHaveText('€0');
+  await limit.press('End');
+  await expect(limit).toHaveAttribute('aria-valuetext', 'No limit');
+  await expect(page.locator('#price-limit [data-price-flag="right"]')).toHaveText(`€${max}+`);
+});
+
 test('columns can be hidden, and a row\'s menu filters by its roaster', async ({ page }) => {
   await gotoTable(page, '/coffees/');
   const headers = page.locator('#coffee-table').getByRole('columnheader');

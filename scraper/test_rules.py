@@ -947,6 +947,20 @@ def test_offers_that_do_not_start_with_a_size_are_not_packs():
     assert 5000 not in [t["weight_g"] for e in reading.entries for t in e["packaging"]]
 
 
+@pytest.mark.parametrize(
+    "option",
+    ["5000g / 12 mesiacov", "1 kg, mesačne", "1 kg / 6 months", "1 kg - predplatné", "1 kg subscription", "250 g x 4", "250g x12", "4 x 250 g", "4× 250 g", "250 g / 4 ks"],
+)
+def test_a_subscription_or_several_bags_is_not_a_pack(option):
+    [entry] = read(_offers_page(("250 g", 10), (option, 40), ("500 g", 19))).entries
+    assert entry["packaging"] == [{"weight_g": 250, "price": 10.0}, {"weight_g": 500, "price": 19.0}]
+
+
+def test_only_subscriptions_leave_no_offer_to_read():
+    offers = [{"name": f"{g}g / 12 mesiacov", "price": price} for g, price in ((5000, 1260), (4000, 1008))]
+    assert rules.json_ld_offer_tiers({"name": "Permanentka", "offers": offers}) == []
+
+
 @pytest.mark.parametrize("third", [("1 kg", ""), ("Vzorka", 2)])
 def test_an_offer_without_a_price_is_an_error(third):
     # scrape.py then keeps the stored packs and flags the coffee.

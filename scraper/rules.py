@@ -189,6 +189,11 @@ FREE_BAG_OPTION_RE = re.compile(r"(\d) ?\+ ?1 ?(?:\( ?\))?$")
 VARIANT_SUFFIX_RE = re.compile(r"\s+-\s+[^:-]{3,40}:\s.*$")
 # Smaller amounts on a page are brewing doses, not bags.
 MIN_BAG_G = 40
+# An offer that isn't one bag: "5000g / 12 mesiacov", "predplatné", "250 g x 4", "4 x 250 g", "250 g, 4 ks".
+NOT_ONE_BAG_RE = re.compile(
+    r"predplat|subscription|(?<![a-z])(?:mesiac|mesacn|month)|\d ?mes(?![a-z])"
+    r"|(?<![\d.,])(?:[2-9]|\d\d+) ?(?:[x×](?![a-z])|ks(?![a-z]))|(?<![a-z])[x×] ?(?:[2-9]|\d\d)"
+)
 # Euros per 100 g. Real coffees run from about 1.90 to 33; outside this range the
 # weight or the price was misread.
 PLAUSIBLE_PER_100G = (1, 60)
@@ -267,13 +272,15 @@ def json_ld_offer_tiers(product):
     """
     offers = [o for offer in _offers(product) for o in (_offers(offer) or [offer])]
     own_name = re.compile(re.escape(str((product or {}).get("name") or "")), re.I)
-    options = [own_name.sub("", str(offer.get("name") or "")).strip(" -–—,/|") for offer in offers]
-    # The size comes first: "India Robusta / 12 mesiacov / 5000g" is a subscription.
+    named = [(offer, own_name.sub("", str(offer.get("name") or "")).strip(" -–—,/|")) for offer in offers]
+    named = [(offer, option) for offer, option in named if not NOT_ONE_BAG_RE.search(_fold(option))]
+    options = [option for _, option in named]
+    # The size comes first, after the coffee's name.
     sizes = [parse_weight(size[0]) if (size := WEIGHT_TOKEN_RE.match(option)) else None for option in options]
     if len(set(sizes) - {None}) < 2:
         return []
     tiers = []
-    for offer, option, weight_g in zip(offers, options, sizes, strict=True):
+    for (offer, option), weight_g in zip(named, sizes, strict=True):
         price = normalize_price(offer.get("price"))
         if offer.get("priceCurrency", "EUR") != "EUR" or not is_valid_tier(weight_g, price):
             raise ValueError(f"no size or price in euros in the offer {offer.get('name')!r}")

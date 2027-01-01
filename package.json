@@ -4,6 +4,7 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "astro dev",
     "build": "astro build",
+    "build:e2e": "node scripts/build-e2e.ts",
     "preview": "astro preview",
     "scrape": "uv run --directory scraper python scrape.py",
     "scrape:setup": "uv run --directory scraper crawl4ai-setup",
@@ -18,7 +19,7 @@
     "instagram:monthly": "playwright test -c scripts/share-images.config.ts instagram.ts -g monthly",
     "test": "uv run --directory scraper pytest",
     "test:unit": "playwright test -c playwright.unit.config.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm build:e2e && playwright test",
     "check": "astro sync && pnpm run \"/^(typecheck|test:unit|lint:yaml|lint:py|lint:workflows|test|build)$/\""
   },
   "dependencies": {

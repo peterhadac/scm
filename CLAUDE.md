@@ -77,7 +77,7 @@ uv run --directory scraper python scrape.py --only NAME --data-dir /tmp/trial --
 pnpm install
 pnpm dev                       # local server with live reload
 pnpm test:unit                 # the logic in src/lib, in seconds
-pnpm build && pnpm test:e2e    # the built site in a browser
+pnpm test:e2e                  # the site in a browser, built from the fixed coffees in e2e/data
 pnpm drawings                  # pictures on the Drinks and Brew methods pages, from a running preview
 pnpm carousel                  # pictures in the homepage carousel; needs no preview
 
@@ -91,6 +91,9 @@ pnpm instagram:monthly         # origins and their prices, with the change in a 
 pnpm check
 ```
 
+- **`pnpm test:e2e` leaves the site with the fixed coffees in `dist/`.** To test the last scrape, run
+  `pnpm build && pnpm exec playwright test`. When the tests need a case the fixed coffees lack, add it
+  to `e2e/data/products.yaml` by hand.
 - **Tests come with the change:** a changed rule in `src/lib` gets a unit test on small inline data.
   After changing how the table filters, sorts or translates, also run `pnpm test:e2e`.
 - **Lighthouse:** `pnpm build`, then `npx @lhci/cli@0.15.x collect` and `npx @lhci/cli@0.15.x assert`.

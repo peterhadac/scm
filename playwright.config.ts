@@ -4,8 +4,8 @@ import { defineConfig } from '@playwright/test';
 // E2E_PORT: the port of a server you started yourself on 127.0.0.1.
 const port = process.env.E2E_PORT ?? String(20000 + [...process.cwd()].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 10000, 0));
 
-// Smoke tests for the built site (issue #43). `pnpm build` must have run
-// first — preview serves dist/ as-is, which is exactly what Pages deploys.
+// Smoke tests for the site in dist/ (issue #43): `pnpm test:e2e` builds it from
+// the fixed coffees in e2e/data, `pnpm build` from the last scrape.
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,

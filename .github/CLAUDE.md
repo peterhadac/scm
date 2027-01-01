@@ -10,7 +10,7 @@ Paths are from the repo root.
 | `scrape.yml` | Daily at 8:00 UTC, or by hand | Scrapes, commits `data/` to `main`, updates the health and flagged issues |
 | `pages.yml` | Push to `main`, after a successful scrape, or by hand | Builds and deploys the site (Pages source in the repo settings: "GitHub Actions") |
 | `ci.yml` | PR, push to `main` | The checks in `pnpm check` |
-| `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests, and Lighthouse except after a scrape |
+| `e2e.yml` | PR, push to `main`, after a successful scrape | Browser tests with the fixed coffees in `e2e/data`, and after a scrape with its data. Lighthouse except after a scrape |
 | `instagram.yml` | Mondays (prices) and the month's first Tuesday (origins), a PR that changes the posts, or by hand | Draws the Instagram posts, kept for 90 days as artifacts, and schedules the Slovak ones in BulkPublish for 17:00 UTC. A PR only draws; by hand you choose |
 | `links.yml` | Sundays, or by hand | Opens every roaster's website and keeps the "Roaster links to check" issue |
 | `trial.yml` | By hand, on any branch | Scrapes the roasters named in `only` into a copy of the data and lists what it read in the run summary. Red when one isn't `ok`. It can't change `data/` |

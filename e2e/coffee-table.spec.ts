@@ -2,9 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 
 // Smoke tests for the coffee table's client-side logic (issue #43):
 // filtering, sorting and i18n in CoffeeTableIsland.tsx (the hydrated shadcn
-// island behind CoffeeTable.astro). Runs against the real built site
-// (real data/products.yaml), so assertions avoid exact counts/values and
-// check invariants instead.
+// island behind CoffeeTable.astro). Runs on the fixed coffees in e2e/data and,
+// after each scrape, on that day's, so assertions avoid exact counts/values
+// and check invariants instead.
 
 const visibleRows = (page: Page) =>
   page.locator('#coffee-table tbody tr:not([hidden])');

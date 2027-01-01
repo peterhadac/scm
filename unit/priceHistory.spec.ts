@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { loadPriceHistory, seriesFor, sparklinePoints, splitCsvLine } from '@/lib/priceHistory';
 import { withFiles } from './files';
@@ -66,4 +67,13 @@ test('the sparkline is higher where the price is higher, and flat when it never 
   expect(points(10, 12, 11)).toBe('0.0,10.0 25.0,0.0 50.0,5.0');
   expect(points(10, 10)).toBe('0.0,10.0 50.0,10.0');
   expect(points(10)).toBe('0.0,10.0');
+});
+
+test('a changed history file is read again', () => {
+  withFiles({ 'data/price_history.csv': HEADER }, () => {
+    expect(loadPriceHistory().size).toBe(0);
+    fs.writeFileSync('data/price_history.csv', `${HEADER}\n2026-03-01,goriffee,https://shop.sk/kenya,250,10,Kenya AA,,`);
+    fs.utimesSync('data/price_history.csv', 1, 1);
+    expect(loadPriceHistory().size).toBe(1);
+  });
 });

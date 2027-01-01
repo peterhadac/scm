@@ -297,7 +297,7 @@ and set your own `window.goatcounter = { count: console.log }`.
   names, or the numbers can't be compared with older ones.
 - Its referrer says where the click was: `scm <section> <place>`, such as `scm coffees table`. The section is
   the first part of the path without `/sk`, or `home`. The place is the nearest `data-place`: `header`, `menu`,
-  `search` (a suggestion), `table`, `compare`, `ribbon` or `footer`; elsewhere it is left out. A menu or sheet is
+  `search` (a suggestion), `table`, `compare`, `ribbon`, `footer` or `corner` (the Ko-fi link on wide screens); elsewhere it is left out. A menu or sheet is
   drawn outside its parent, so it needs its own `data-place`.
 - **`no-result: <text>`**: a table search that no coffee on the page matches, even without the filters. Sent two
   seconds after the last key press, once per text and page view. `noResultEvent()` in `lib/track.ts` skips texts

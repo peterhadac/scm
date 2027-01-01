@@ -15,9 +15,6 @@ async function seriousViolations(page: import('@playwright/test').Page, except?:
   const axe = new AxeBuilder({ page });
   if (except) axe.exclude(except);
   const results = await axe
-    // Ko-fi's injected donate widget (iframe without title, img without
-    // alt, sub-4.5:1 button text) is third-party DOM we can't fix here.
-    .exclude('[id^="kofi-wo-container"]')
     // Off in axe by default. Not on the map: its crowded dots can miss 24px,
     // but the list under it has every link (WCAG 2.5.8's "equivalent" exception).
     .options({ rules: { 'target-size': { enabled: !page.url().includes('/map/') } } })

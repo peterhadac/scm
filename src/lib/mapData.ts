@@ -5,10 +5,7 @@
 // on the map when roasters.yaml gives it metadata.city AND that city is in
 // CITY_COORDS; everything else lands in `unmapped` so the page can say so
 // instead of silently omitting them.
-import fs from 'node:fs';
-import path from 'node:path';
-import { load } from 'js-yaml';
-import { flattenProducts } from './coffees';
+import { flattenProducts, readRoasters } from './coffees';
 
 export type ScrapeStatus = 'not-allowed' | 'planned' | 'unrecorded';
 
@@ -120,10 +117,6 @@ function otherScrapeStatus(status?: string): ScrapeStatus {
 // Anchor of a town's entry in the list on the map page.
 export const townSlug = (city: string) =>
   city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-function readRoasters<T>(file: string): T[] {
-  return (load(fs.readFileSync(path.join(process.cwd(), file), 'utf8')) as { roasters: T[] }).roasters;
-}
 
 /** `all` adds the roasteries we don't scrape (other-roasters.yaml). */
 export function buildMapData({ all = false } = {}): MapData {

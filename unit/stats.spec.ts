@@ -50,3 +50,27 @@ test('a coffee sold in both roasts is two entries and one coffee', () => {
 test('a catalogue with no coffees has no prices, not endless ones', () => {
   expect(withFiles(catalogue([]), buildStats)).toMatchObject({ totalOk: 0, totalIncomplete: 0, priceRange: { min: 0, max: 0 } });
 });
+
+test('broken and missing products.yaml stop stats builds', () => {
+  expect(() => withFiles(
+    { ...catalogue([]), 'data/products.yaml': '[unterminated' },
+    buildStats,
+  )).toThrow('data/products.yaml');
+
+  expect(() => withFiles(
+    { 'roasters.yaml': JSON.stringify({ roasters: [] }) },
+    buildStats,
+  )).toThrow('data/products.yaml');
+});
+
+test('broken and missing roasters.yaml stop stats builds', () => {
+  expect(() => withFiles(
+    { ...catalogue([]), 'roasters.yaml': '[unterminated' },
+    buildStats,
+  )).toThrow('roasters.yaml');
+
+  expect(() => withFiles(
+    { 'data/products.yaml': JSON.stringify({}) },
+    buildStats,
+  )).toThrow('roasters.yaml');
+});

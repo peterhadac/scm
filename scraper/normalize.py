@@ -572,6 +572,17 @@ def extract_webnode_variations(soup):
     return tiers
 
 
+def merge_same_price_options(tiers):
+    """Tiers without an option that doesn't change a size's price, such as the grind. A roast always stays."""
+    prices = {}
+    for tier in tiers:
+        prices.setdefault(tier["weight_g"], set()).add(tier["price"])
+    for tier in tiers:
+        if len(prices[tier["weight_g"]]) == 1 and not split_roast_variant(tier["variant"]):
+            tier["variant"] = ""
+    return _deduplicate_packaging(tiers)
+
+
 def extract_offer_table_variations(soup):
     """Tiers of a microdata table with an offer per option: "250 g | Celé zrno | 4,75 €" under "Hmotnosť | Mletie | Cena".
 
@@ -582,7 +593,7 @@ def extract_offer_table_variations(soup):
     if not table:
         return []
     heads = [th.get_text(" ", strip=True) for th in table.select("th")]
-    tiers, prices = [], {}
+    tiers = []
     for row in table.select("tr[itemprop=offers]"):
         cells = row.find_all("td", recursive=False)
         stated, currency = row.select_one("[itemprop=price]"), row.select_one("[itemprop=priceCurrency]")
@@ -596,11 +607,22 @@ def extract_offer_table_variations(soup):
         if is_valid_tier(weight_g, price):
             label = ", ".join(f"{head}: {option}" for head, option in options if parse_weight(option) is None)
             tiers.append({"weight_g": weight_g, "price": price, "variant": label})
-            prices.setdefault(weight_g, set()).add(price)
-    for tier in tiers:
-        if len(prices[tier["weight_g"]]) == 1 and not split_roast_variant(tier["variant"]):
-            tier["variant"] = ""
-    return _deduplicate_packaging(tiers)
+    return merge_same_price_options(tiers)
+
+
+def extract_printed_sizes(soup, selectors):
+    """Tiers of a shop that prints every size with its price: the nodes of `price` and `weight`, paired in page order.
+
+    Raises unless each size has one price: storing only some sizes would drop the others.
+    """
+    weights, prices = ([n.get_text(" ", strip=True) for n in soup.select(selectors[key])] for key in ("weight", "price"))
+    if len({parse_weight(w) for w in weights} - {None}) < 2:
+        return []
+    tiers = [{"weight_g": parse_weight(w), "price": normalize_price(p)} for w, p in zip(weights, prices, strict=False)]
+    whole = len(weights) == len(prices) and all(is_valid_tier(tier["weight_g"], tier["price"]) for tier in tiers)
+    if not whole or len({tier["weight_g"] for tier in tiers}) != len(weights):
+        raise ValueError(f"sizes {weights} don't match prices {prices}")
+    return tiers
 
 
 CLICKED_SIZES_ID = "scm-clicked-sizes"

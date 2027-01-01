@@ -125,12 +125,29 @@ export const isListed = (product: { status: string; stock_status?: string | null
 
 // Parsed once per version of a file: every page of a build asks for it several times.
 const parsed = new Map<string, { mtimeMs: number; data: unknown }>();
-function loadYaml<T>(relativePath: string): T {
+function loadYaml(relativePath: string): unknown {
   const file = path.join(process.cwd(), relativePath);
-  const { mtimeMs } = fs.statSync(file);
-  let entry = parsed.get(file);
-  if (entry?.mtimeMs !== mtimeMs) parsed.set(file, (entry = { mtimeMs, data: load(fs.readFileSync(file, 'utf8')) }));
-  return entry.data as T;
+  try {
+    const { mtimeMs } = fs.statSync(file);
+    let entry = parsed.get(file);
+    if (entry?.mtimeMs !== mtimeMs) parsed.set(file, (entry = { mtimeMs, data: load(fs.readFileSync(file, 'utf8')) }));
+    return entry.data;
+  } catch (error) {
+    throw new Error(`Can't read ${relativePath}: ${(error as Error).message}`, { cause: error });
+  }
+}
+
+// A broken file stops the build: an empty catalogue must never go online.
+export function readRoasters<T = Roaster>(file = 'roasters.yaml'): T[] {
+  const roasters = (loadYaml(file) as { roasters?: T[] } | null)?.roasters;
+  if (!Array.isArray(roasters)) throw new Error(`${file} has no list of roasters`);
+  return roasters;
+}
+
+export function readProducts<T = ProductEntry>(): Record<string, T[]> {
+  const products = loadYaml('data/products.yaml');
+  if (!products || typeof products !== 'object' || Array.isArray(products)) throw new Error('data/products.yaml has no coffees by roaster');
+  return products as Record<string, T[]>;
 }
 
 // Decaf is a property of the coffee, not a roast type (issue #239). Entries
@@ -145,13 +162,11 @@ function isDecaf(product: ProductEntry): boolean {
 // scraper/scrape.py's old flatten_to_coffees(), now run at site-build time
 // instead of by the Python scraper.
 export function flattenProducts(): CoffeeRow[] {
-  const roasterList = loadYaml<{ roasters: Roaster[] }>('roasters.yaml').roasters;
-  const roasterBySlug = new Map(roasterList.map((r) => [r.slug, r]));
-  const products = loadYaml<Record<string, ProductEntry[]>>('data/products.yaml');
+  const roasterBySlug = new Map(readRoasters().map((r) => [r.slug, r]));
 
   const seen = new Set<string>();
   const rows: CoffeeRow[] = [];
-  for (const [slug, entries] of Object.entries(products)) {
+  for (const [slug, entries] of Object.entries(readProducts())) {
     // products.yaml keeps entries for roasters since dropped from
     // roasters.yaml — nothing scrapes those any more, so never list them.
     const roasterName = roasterBySlug.get(slug)?.name;

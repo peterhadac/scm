@@ -1,9 +1,6 @@
 // Catalogue statistics (/api/stats.json and the /stats page), computed at
 // build time from data/products.yaml and roasters.yaml.
-import { load } from 'js-yaml';
-import { readFileSync, existsSync } from 'fs';
-import { join } from 'path';
-import { isListed } from './coffees';
+import { isListed, loadYaml } from './coffees';
 
 export interface CatalogueStats {
   totalOk: number;
@@ -24,27 +21,16 @@ export interface CatalogueStats {
 }
 
 export function buildStats(): CatalogueStats {
-  const cwd = process.cwd();
-  
-  let products: Record<string, any[]> = {};
-  try {
-    const productsPath = join(cwd, 'data', 'products.yaml');
-    if (existsSync(productsPath)) {
-      products = (load(readFileSync(productsPath, 'utf8')) as Record<string, any[]> | null) ?? {};
-    }
-  } catch {
-    products = {};
+  const products = loadYaml<unknown>('data/products.yaml');
+  if (typeof products !== 'object' || products === null || Array.isArray(products)) {
+    throw new Error('Failed to load data/products.yaml: invalid data structure');
   }
-
-  let roasters: Record<string, unknown> = {};
-  try {
-    const roastersPath = join(cwd, 'roasters.yaml');
-    if (existsSync(roastersPath)) {
-      roasters = (load(readFileSync(roastersPath, 'utf8')) || {}) as Record<string, unknown>;
-    }
-  } catch {
-    roasters = {};
+  const roasters = loadYaml<unknown>('roasters.yaml');
+  if (typeof roasters !== 'object' || roasters === null || !Array.isArray((roasters as { roasters?: unknown }).roasters)) {
+    throw new Error('Failed to load roasters.yaml: invalid data structure');
   }
+  const productData = products as Record<string, any[]>;
+  const roasterData = roasters as { roasters: { slug: string }[] };
 
   let roastTypeCounts: Record<string, number> = {};
   let originCounts: Record<string, number> = {};
@@ -61,8 +47,8 @@ export function buildStats(): CatalogueStats {
 
   // Only roasters still in roasters.yaml (#305): products.yaml can keep
   // entries for roasters no longer tracked.
-  const listed = new Set(((roasters.roasters || []) as { slug: string }[]).map((r) => r.slug));
-  for (const [slug, entries] of Object.entries(products)) {
+  const listed = new Set(roasterData.roasters.map((r) => r.slug));
+  for (const [slug, entries] of Object.entries(productData)) {
     if (!listed.has(slug)) continue;
     for (const entry of entries) {
       if (isListed(entry)) {
@@ -95,7 +81,7 @@ export function buildStats(): CatalogueStats {
   const statData = {
     totalOk,
     totalIncomplete,
-    totalRoasters: Array.isArray(roasters.roasters) ? roasters.roasters.length : 0,
+    totalRoasters: roasterData.roasters.length,
     roastTypeCounts,
     originCounts: Object.entries(originCounts)
       .sort((a, b) => b[1] - a[1])

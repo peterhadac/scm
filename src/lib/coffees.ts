@@ -125,11 +125,24 @@ export const isListed = (product: { status: string; stock_status?: string | null
 
 // Parsed once per version of a file: every page of a build asks for it several times.
 const parsed = new Map<string, { mtimeMs: number; data: unknown }>();
-function loadYaml<T>(relativePath: string): T {
+export function loadYaml<T>(relativePath: string): T {
   const file = path.join(process.cwd(), relativePath);
-  const { mtimeMs } = fs.statSync(file);
+  let mtimeMs: number;
+  try {
+    mtimeMs = fs.statSync(file).mtimeMs;
+  } catch (error) {
+    throw new Error(`Failed to load ${relativePath}: file is missing or unreadable`, { cause: error });
+  }
   let entry = parsed.get(file);
-  if (entry?.mtimeMs !== mtimeMs) parsed.set(file, (entry = { mtimeMs, data: load(fs.readFileSync(file, 'utf8')) }));
+  if (entry?.mtimeMs !== mtimeMs) {
+    try {
+      const data = load(fs.readFileSync(file, 'utf8'));
+      if (data == null) throw new Error('empty YAML document');
+      parsed.set(file, (entry = { mtimeMs, data }));
+    } catch (error) {
+      throw new Error(`Failed to load ${relativePath}: invalid YAML or unreadable file`, { cause: error });
+    }
+  }
   return entry.data as T;
 }
 
@@ -145,13 +158,21 @@ function isDecaf(product: ProductEntry): boolean {
 // scraper/scrape.py's old flatten_to_coffees(), now run at site-build time
 // instead of by the Python scraper.
 export function flattenProducts(): CoffeeRow[] {
-  const roasterList = loadYaml<{ roasters: Roaster[] }>('roasters.yaml').roasters;
+  const roasterData = loadYaml<unknown>('roasters.yaml');
+  if (typeof roasterData !== 'object' || roasterData === null || !Array.isArray((roasterData as { roasters?: unknown }).roasters)) {
+    throw new Error('Failed to load roasters.yaml: invalid data structure');
+  }
+  const roasterList = (roasterData as { roasters: Roaster[] }).roasters;
   const roasterBySlug = new Map(roasterList.map((r) => [r.slug, r]));
-  const products = loadYaml<Record<string, ProductEntry[]>>('data/products.yaml');
+  const products = loadYaml<unknown>('data/products.yaml');
+  if (typeof products !== 'object' || products === null || Array.isArray(products)) {
+    throw new Error('Failed to load data/products.yaml: invalid data structure');
+  }
+  const productData = products as Record<string, ProductEntry[]>;
 
   const seen = new Set<string>();
   const rows: CoffeeRow[] = [];
-  for (const [slug, entries] of Object.entries(products)) {
+  for (const [slug, entries] of Object.entries(productData)) {
     // products.yaml keeps entries for roasters since dropped from
     // roasters.yaml — nothing scrapes those any more, so never list them.
     const roasterName = roasterBySlug.get(slug)?.name;

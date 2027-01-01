@@ -237,7 +237,7 @@ with `claude mcp add playwright -- npx @playwright/mcp@latest`.
 Keep the browser regression coverage in `e2e/coffee-table-visual.spec.ts` current: it snapshots the
 default desktop table, active filters, empty search results, and the mobile table, always with the
 spec's own coffees (`PACKS`), so new data never changes them. Run
-`pnpm build && pnpm test:e2e` after changing table behavior or presentation; update snapshots only
+`pnpm test:e2e` after changing table behavior or presentation; update snapshots only
 when the visual change is intentional.
 
 **Layout**

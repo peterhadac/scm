@@ -1,0 +1,3594 @@
+goriffee:
+- last_seen: '2026-12-31'
+  missing_fields:
+  - price
+  name: Milkyway – kávové kapsule
+  status: unclear
+  url: https://www.goriffee.com/shop/kava/kavove-kapsule/milkyway-kavove-kapsule/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kenya Kariru AA Washed
+  origin: Kenya
+  packaging:
+  - price: 16.0
+    variant: light roast
+    weight_g: 250
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/kenya-kariru-aa-washed/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - price
+  name: Brazil Caramelo – kávové kapsule
+  status: unclear
+  url: https://www.goriffee.com/shop/kava/kavove-kapsule/brazil-caramelo-kavove-kapsule/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  - weight_g
+  name: 'Výhodný balík: Brazil Caramelo na 3 spôsoby'
+  origin: Brazil
+  packaging:
+  - price: 35.1
+    weight_g: null
+  process: null
+  roast_type: null
+  status: incomplete
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyhodne-baliky/vyhodny-balik-brazil-caramelo-na-3-sposoby/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - origin
+  - weight_g
+  name: 'Výhodný balík: 3x Ovocné hviezdy'
+  origin: null
+  packaging:
+  - price: 51.3
+    weight_g: null
+  process: null
+  roast_type: filter
+  status: incomplete
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyhodne-baliky/vyhodny-balik-3x-ovocne-hviezdy/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.goriffee.com/shop/kurzy/baristicky-kurz-basic-make-it-better/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Costa Rica Hellen Mora Anaerobic
+  origin: Costa Rica
+  packaging:
+  - price: 16.0
+    variant: light roast
+    weight_g: 250
+  - price: 62.0
+    variant: light roast
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/costa-rica-hellen-mora-natural/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - price
+  name: Colombia Tumbaga Decaf – kávové kapsule
+  status: unclear
+  url: https://www.goriffee.com/shop/kava/bezkofeinova-kava/colombia-tumbaga-decaf-kavove-kapsule/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kenya Kirimahiga AB Washed
+  origin: Kenya
+  packaging:
+  - price: 14.0
+    variant: medium roast
+    weight_g: 250
+  - price: 54.0
+    variant: medium roast
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/kenya-kirimahiga-ab-washed/
+- blend: true
+  blend_origins:
+  - Brazil
+  - Colombia
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Milkyway espresso blend
+  origin: Blend
+  packaging:
+  - price: 11.0
+    variant: medium roast
+    weight_g: 250
+  - price: 42.0
+    variant: medium roast
+    weight_g: 1000
+  process: other
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/milkyway-espresso-blend/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  missing_fields:
+  - origin
+  - roast_type
+  - weight_g
+  name: 'Výhodný balík: 3x Bezkofeínová káva'
+  origin: null
+  packaging:
+  - price: 40.5
+    weight_g: null
+  process: null
+  roast_type: null
+  status: incomplete
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/bezkofeinova-kava/vyhodny-balik-3x-bezkofeinova-kava/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - origin
+  - weight_g
+  name: 'Výhodný balík: 3x Klasické Espresso'
+  origin: null
+  packaging:
+  - price: 29.7
+    weight_g: null
+  process: null
+  roast_type: espresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyhodne-baliky/vyhodny-balik-3x-klasicke-espresso/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.goriffee.com/2026/12/vianoce-v-goriffee-odosielanie-balickov-otvaracie-hodiny/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Costa Rica Don Senell Gesha Carbonic
+  origin: Costa Rica
+  packaging:
+  - price: 15.0
+    variant: light roast
+    weight_g: 150
+  process: carbonic-maceration
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/costa-rica-don-senell-gesha-carbonic/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Colombia Tumbaga decaf na filter
+  origin: Colombia
+  packaging:
+  - price: 13.0
+    variant: light roast
+    weight_g: 250
+  - price: 50.0
+    variant: light roast
+    weight_g: 1000
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/bezkofeinova-kava/colombia-tumbaga-decaf-na-filter/
+- blend: true
+  blend_origins:
+  - Brazil
+  - Colombia
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Highlander espresso blend
+  origin: Blend
+  packaging:
+  - price: 11.0
+    variant: full city roast
+    weight_g: 250
+  - price: 42.0
+    variant: full city roast
+    weight_g: 1000
+  process: other
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/highlander-espresso-blend/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Brazil Caramelo Decaf Espresso
+  origin: Brazil
+  packaging:
+  - price: 13.0
+    variant: medium roast
+    weight_g: 250
+  - price: 50.0
+    variant: medium roast
+    weight_g: 1000
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/bezkofeinova-kava/brazil-caramelo-decaf-espresso/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Colombia Tumbaga decaf na espresso
+  origin: Colombia
+  packaging:
+  - price: 13.0
+    variant: medium roast
+    weight_g: 250
+  - price: 50.0
+    variant: medium roast
+    weight_g: 1000
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/bezkofeinova-kava/colombia-tumbaga-decaf-na-espresso/
+- blend: true
+  blend_origins:
+  - Colombia
+  - Kenya
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Peach Please filter blend
+  origin: Blend
+  packaging:
+  - price: 19.0
+    variant: light roast
+    weight_g: 250
+  - price: 74.0
+    variant: light roast
+    weight_g: 1000
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/peach-please-filter-blend/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.goriffee.com/kavovy-catering-goriffee/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Jednoducho káva espresso blend
+  origin: Honduras
+  packaging:
+  - price: 7.8
+    variant: full city roast
+    weight_g: 200
+  - price: 29.6
+    variant: full city roast
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/jednoducho-kava-espresso-blend/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Peru San Ignacio Washed
+  origin: Peru
+  packaging:
+  - price: 11.0
+    variant: medium roast
+    weight_g: 250
+  - price: 42.0
+    variant: medium roast
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/peru-san-ignacio-washed/
+- blend: true
+  blend_origins:
+  - Colombia
+  - Kenya
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - weight_g
+  name: Peach Please Brew Bags
+  origin: Blend
+  packaging:
+  - price: 16.0
+    weight_g: null
+  process: honey
+  roast_type: drip-bag
+  status: incomplete
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/peach-please-brew-bags/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.goriffee.com/zasady-spracuvania-cookies/
+- blend: true
+  blend_origins:
+  - Colombia
+  - Kenya
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Marshmallow brewing blend
+  origin: Blend
+  packaging:
+  - price: 19.0
+    variant: light roast
+    weight_g: 250
+  - price: 74.0
+    variant: light roast
+    weight_g: 1000
+  process: other
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/marshmallow-brewing-blend/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.goriffee.com/vseobecne-obchodne-podmienky/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.goriffee.com/kontaktujte-nas/
+- blend: true
+  blend_origins:
+  - Colombia
+  - Kenya
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Go bananas filter blend
+  origin: Blend
+  packaging:
+  - price: 19.0
+    variant: light roast
+    weight_g: 250
+  - price: 74.0
+    variant: light roast
+    weight_g: 1000
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/go-bananas-filter-blend/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Colombia Popeye Washed
+  origin: Colombia
+  packaging:
+  - price: 11.0
+    variant: medium roast
+    weight_g: 250
+  - price: 42.0
+    variant: medium roast
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-espresso/colombia-popeye-washed/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Indonesia Strawberry Fields Forever
+  origin: Indonesia
+  packaging:
+  - price: 20.0
+    variant: light roast
+    weight_g: 250
+  - price: 98.0
+    variant: light roast
+    weight_g: 1000
+  process: other
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/vyberova-kava-na-filter/indonesia-strawberry-fields-forever/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.goriffee.com/velkoobchod-kava-do-firiem/
+- blend: true
+  blend_origins:
+  - Brazil
+  - Colombia
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - weight_g
+  name: 'Výhodný balík: 3x Kávové kapsule pre Nespresso'
+  origin: Blend
+  packaging:
+  - price: 40.5
+    weight_g: null
+  process: null
+  roast_type: nespresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/kavove-kapsule/vyhodny-balik-3x-kavove-kapsule-pre-nespresso/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Ethiopia Chelchele Wine Yeast Natural
+  origin: Ethiopia
+  packaging:
+  - price: 16.0
+    variant: light roast
+    weight_g: 250
+  - price: 62.0
+    variant: light roast
+    weight_g: 1000
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.goriffee.com/shop/kava/ethiopia-chelchele-wine-yeast-natural/
+incuple:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Costa Rica
+  origin: Costa Rica
+  packaging:
+  - price: 35.0
+    weight_g: 1000
+  - price: 9.9
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/costa-rica/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - is_coffee
+  name: Cesta okolo sveta 6x125 g
+  status: unclear
+  url: https://incuple.sk/produkt/cesta-okolo-sveta-6-x-125-g/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/napisali-sme/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Colombia Sugarcane Decaf
+  origin: Colombia
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/colombia-sugarcane-decaf/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/denna-davka-nitra/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - weight_g
+  name: Honduras El Paraiso Washed
+  origin: Honduras
+  packaging:
+  - price: 13.5
+    weight_g: null
+  process: washed
+  roast_type: espresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/honduras-el-paraiso-washed/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Ethiopia
+  origin: Ethiopia
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/ethiopia-bensa/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/coffee-shop-academy-topolcany/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Colombia Excelso
+  origin: Colombia
+  packaging:
+  - price: 8.5
+    weight_g: 250
+  - price: 30.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/colombia-excelso-magdalena/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - is_coffee
+  name: Testovacie kilečko 4x250 g
+  status: unclear
+  url: https://incuple.sk/produkt/testovacie-kilecko-4-x-250-g/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: India - Vianočná edícia
+  origin: India
+  packaging:
+  - price: 9.5
+    weight_g: 200
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/india-vianocna-edicia/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/napisali-o-nas/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/coffee-shop-banovce/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Brazil Cerrado Mineiro
+  origin: Brazil
+  packaging:
+  - price: 9.5
+    weight_g: 250
+  - price: 33.0
+    weight_g: 1000
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/brazil-cerrado-mineiro/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - is_coffee
+  name: Veselé Vianoce - 4 vianočné kávy
+  status: unclear
+  url: https://incuple.sk/produkt/vesele-vianoce-4x200g/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - weight_g
+  name: Vietnam Anaerobic Natural
+  origin: Vietnam
+  packaging:
+  - price: 14.5
+    weight_g: null
+  process: anaerobic
+  roast_type: filter
+  status: incomplete
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/vietnam-anaerobic-natural/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Dominikánska republika AA
+  origin: Dominican Republic
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/dominikanska-republika-aa/
+- blend: true
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: Street Blend
+  origin: Blend
+  packaging:
+  - price: 15.9
+    weight_g: 500
+  - price: 31.0
+    weight_g: 1000
+  process: null
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/street-blend-80-arabica-20-robusta/
+- blend: true
+  blend_origins:
+  - Ethiopia
+  - Brazil
+  - Peru
+  - Mexico
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: House Blend - 100% Arabica
+  origin: Blend
+  packaging:
+  - price: 16.9
+    weight_g: 500
+  - price: 32.0
+    weight_g: 1000
+  process: other
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/house-blend/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/coffeeshop/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - is_coffee
+  name: Vianočný set Classic
+  status: unclear
+  url: https://incuple.sk/produkt/vianocny-set-classic/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/produkt/vesele-vianoce-cajovy-set/
+- blend: true
+  blend_origins:
+  - Ethiopia
+  - Brazil
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Winter Blend
+  origin: Blend
+  packaging:
+  - price: 12.0
+    weight_g: 200
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/winter-blend-krabicka/
+- blend: true
+  blend_origins:
+  - Brazil
+  - Tanzania
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - weight_g
+  name: HELP
+  origin: Blend
+  packaging:
+  - price: 6.5
+    weight_g: null
+  process: other
+  roast_type: espresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/help/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/coffee-bar-topolcany/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Infused Colombia Orange
+  origin: Colombia
+  packaging:
+  - price: 16.0
+    variant: mleta na zalievanu
+    weight_g: 200
+  - price: 16.0
+    variant: mleta na espresso
+    weight_g: 200
+  - price: 16.0
+    variant: mleta na filter
+    weight_g: 200
+  - price: 16.0
+    variant: mleta na frenchpress
+    weight_g: 200
+  - price: 16.0
+    variant: mleta na mokka konvicku
+    weight_g: 200
+  - price: 16.0
+    variant: zrnkova kava
+    weight_g: 200
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/infused-coffee-colombia-orange-v-darcekovej-krabicke-200-g/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Honduras Flor Azul
+  origin: Honduras
+  packaging:
+  - price: 33.0
+    weight_g: 1000
+  - price: 9.5
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/honduras/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - weight_g
+  name: Honduras El Paraiso Anaerobic
+  origin: Honduras
+  packaging:
+  - price: 13.5
+    weight_g: null
+  process: anaerobic
+  roast_type: espresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/honduras-el-paraiso-anaerobic/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/produkt/predplatne-kavy/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/zasady-cookies/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/office/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: India
+  origin: India
+  packaging:
+  - price: 9.5
+    weight_g: 250
+  - price: 33.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/india-plantation-bababudangiri/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/my-sme-incuple/
+- blend: true
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  - weight_g
+  name: Veselé Vianoce - zimný set a 2 barelové kávy
+  origin: Blend
+  packaging:
+  - price: 45.0
+    weight_g: null
+  process: null
+  roast_type: null
+  status: incomplete
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/vesele-vianoce-kavovy-set/
+- blend: true
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: GO! Blend
+  origin: Blend
+  packaging:
+  - price: 16.9
+    weight_g: 500
+  - price: 32.0
+    weight_g: 1000
+  process: null
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/go-blend/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - is_coffee
+  name: Vianočné trio podľa vás
+  status: unclear
+  url: https://incuple.sk/produkt/vianocne-trio-podla-vas/
+- blend: true
+  blend_origins:
+  - Honduras
+  - Vietnam
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Power Blend
+  origin: Blend
+  packaging:
+  - price: 16.9
+    weight_g: 500
+  process: honey
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/power-blend/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Brazil Cerrado Mineiro
+  origin: Brazil
+  packaging:
+  - price: 9.5
+    weight_g: 200
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/brazil-vianocna-edicia/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/pribeh/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/nase-prevadzky/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Honduras Los Geranios
+  origin: Honduras
+  packaging:
+  - price: 9.5
+    weight_g: 200
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/honduras-vianocna-edicia/
+- blend: true
+  blend_origins:
+  - Ethiopia
+  - Brazil
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Winter Blend
+  origin: Blend
+  packaging:
+  - price: 12.0
+    weight_g: 200
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/winter-blend-plechovka/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://incuple.sk/tim/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - is_coffee
+  name: Vianočný set Premium
+  status: unclear
+  url: https://incuple.sk/produkt/vianocny-set-premium/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Peru San Martin
+  origin: Peru
+  packaging:
+  - price: 9.5
+    weight_g: 250
+  - price: 33.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/peru-san-martin/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Barrel Aged
+  origin: Guatemala
+  packaging:
+  - price: 12.0
+    weight_g: 200
+  process: anaerobic
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/barrel-aged-guatemala-finca-la-senda/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Brazil Decaf
+  origin: Brazil
+  packaging:
+  - price: 9.9
+    weight_g: 250
+  - price: 35.0
+    weight_g: 1000
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/brazil-decaf/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Colombia - Vianočná edícia
+  origin: Colombia
+  packaging:
+  - price: 9.5
+    weight_g: 200
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://incuple.sk/produkt/colombia-vianocna-edicia/
+jungle-roastery:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: VENEZUELA Rivero
+  origin: Venezuela
+  packaging:
+  - price: 48.0
+    weight_g: 1000
+  - price: 13.5
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/venezuela/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: ETHIOPIA Sadi
+  origin: Ethiopia
+  packaging:
+  - price: 45.0
+    variant: Light Roast
+    weight_g: 1000
+  - price: 12.7
+    variant: Light Roast
+    weight_g: 250
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/ethiopia/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: ETHIOPIA Sadi
+  origin: Ethiopia
+  packaging:
+  - price: 45.0
+    weight_g: 1000
+  - price: 12.7
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/ethiopia/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.jungleroastery.sk/kontakty/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.jungleroastery.sk/filter/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Wild Milkshake
+  origin: Colombia
+  packaging:
+  - price: 63.0
+    variant: Light Roast
+    weight_g: 1000
+  - price: 18.0
+    variant: Light Roast
+    weight_g: 250
+  process: other
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/wild-milkshake/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: DECAF Brazil
+  origin: Brazil
+  packaging:
+  - price: 41.0
+    weight_g: 1000
+  - price: 12.4
+    weight_g: 250
+  process: other
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/decaf-brazil/
+- blend: true
+  blend_origins:
+  - Honduras
+  - Venezuela
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - weight_g
+  name: NESPRESSO kapsule
+  origin: Blend
+  packaging:
+  - price: 11.5
+    weight_g: null
+  process: washed
+  roast_type: nespresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/kapsule/
+- blend: true
+  blend_origins:
+  - Colombia
+  - Kenya
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Wild Lemonade
+  origin: Blend
+  packaging:
+  - price: 63.0
+    variant: Light Roast
+    weight_g: 1000
+  - price: 18.0
+    variant: Light Roast
+    weight_g: 250
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/wild-lemonade/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.jungleroastery.sk/podmienky-ochrany-osobnych-udajov/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: RWANDA Kigali
+  origin: Rwanda
+  packaging:
+  - price: 44.0
+    weight_g: 1000
+  - price: 12.5
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/rwanda/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: HONDURAS - Café Organico
+  origin: Honduras
+  packaging:
+  - price: 46.0
+    weight_g: 1000
+  - price: 13.0
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/honduras/
+- blend: true
+  blend_origins:
+  - Brazil
+  - Vietnam
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: ITALO DISCO blend 50:50 (1 kg)
+  origin: Blend
+  packaging:
+  - price: 32.0
+    weight_g: 1000
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/italo/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: BRAZIL Fazenda Pereira
+  origin: Brazil
+  packaging:
+  - price: 38.0
+    weight_g: 1000
+  - price: 11.0
+    weight_g: 250
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/brazil-pereira/
+- blend: true
+  blend_origins: &id001
+  - Ethiopia
+  - Costa Rica
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Winter Punch
+  origin: Blend
+  packaging:
+  - price: 53.0
+    variant: Light Roast
+    weight_g: 1000
+  - price: 15.0
+    variant: Light Roast
+    weight_g: 250
+  process: other
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/winter-punch/
+- blend: true
+  blend_origins: *id001
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Winter Punch
+  origin: Blend
+  packaging:
+  - price: 53.0
+    weight_g: 1000
+  - price: 15.0
+    weight_g: 250
+  process: other
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/winter-punch/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: KENYA Kiangoi AA
+  origin: Kenya
+  packaging:
+  - price: 51.0
+    variant: Light Roast
+    weight_g: 1000
+  - price: 14.5
+    variant: Light Roast
+    weight_g: 250
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/kenya/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.jungleroastery.sk/espresso/
+- blend: true
+  blend_origins:
+  - Colombia
+  - Venezuela
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Wild Apricot
+  origin: Blend
+  packaging:
+  - price: 63.0
+    variant: Light Roast
+    weight_g: 1000
+  - price: 18.0
+    variant: Light Roast
+    weight_g: 250
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/wild-apricot/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: KENYA Endebess natural
+  origin: Kenya
+  packaging:
+  - price: 51.0
+    variant: Light Roast
+    weight_g: 1000
+  - price: 14.5
+    variant: Light Roast
+    weight_g: 250
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/kenya-endebess-natural/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: KENYA Endebess natural
+  origin: Kenya
+  packaging:
+  - price: 51.0
+    weight_g: 1000
+  - price: 14.5
+    weight_g: 250
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/kenya-endebess-natural/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: COLOMBIA Supremo
+  origin: Colombia
+  packaging:
+  - price: 38.0
+    weight_g: 1000
+  - price: 11.0
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/colombia-supremo/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: DECAF Colombia
+  origin: Colombia
+  packaging:
+  - price: 66.0
+    variant: Light Roast
+    weight_g: 1000
+  - price: 19.9
+    variant: Light Roast
+    weight_g: 250
+  process: other
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.jungleroastery.sk/decaf/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.jungleroastery.sk/novinky/
+kava-vitazov:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Brazília
+  origin: Brazil
+  packaging:
+  - price: 29.9
+    weight_g: 1000
+  - price: 16.9
+    weight_g: 500
+  process: null
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./kava-brazilia/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Brazília
+  origin: Brazil
+  packaging:
+  - price: 29.9
+    weight_g: 1000
+  - price: 16.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./kava-brazilia/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Dominikánska Republika
+  origin: Dominican Republic
+  packaging:
+  - price: 42.9
+    weight_g: 1000
+  - price: 23.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./dominika-barahona/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://kavavitazov.sk/kava/
+- blend: true
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Zimný Blend
+  origin: Blend
+  packaging:
+  - price: 27.9
+    weight_g: 1000
+  - price: 16.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./kava-prazena-na-slovensku/
+- blend: true
+  blend_origins:
+  - Brazil
+  - Colombia
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Londýnsky Blend
+  origin: Blend
+  packaging:
+  - price: 30.9
+    weight_g: 1000
+  - price: 17.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./espresso-arabica/
+- blend: true
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Office Blend
+  origin: Blend
+  packaging:
+  - price: 25.9
+    weight_g: 1000
+  - price: 15.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./espresso-blend/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://kavavitazov.sk/vsetky-clanky/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Nikaragua
+  origin: Nicaragua
+  packaging:
+  - price: 32.9
+    weight_g: 1000
+  - price: 17.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./prazena-kava-nikaragua/
+- blend: true
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Cowboy Blend
+  origin: Blend
+  packaging:
+  - price: 30.9
+    weight_g: 1000
+  - price: 16.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./cowboy-blend/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://kavavitazov.sk/pokladna/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Bezkofeínová
+  origin: Brazil
+  packaging:
+  - price: 34.9
+    weight_g: 1000
+  - price: 17.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./bezkofeinova-decaf/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Etiópia
+  origin: Ethiopia
+  packaging:
+  - price: 34.9
+    weight_g: 1000
+  - price: 19.9
+    weight_g: 500
+  process: null
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./prazena-kava-etiopia/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Etiópia
+  origin: Ethiopia
+  packaging:
+  - price: 34.9
+    weight_g: 1000
+  - price: 19.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./prazena-kava-etiopia/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Vietnam
+  origin: Vietnam
+  packaging:
+  - price: 24.9
+    weight_g: 1000
+  - price: 15.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./robusta-vietnam/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://kavavitazov.sk/./darcekova-poukazka/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Papua Nová Guinea
+  origin: Papua New Guinea
+  packaging:
+  - price: 34.9
+    weight_g: 1000
+  - price: 19.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./papua-nova-guinea/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kolumbia
+  origin: Colombia
+  packaging:
+  - price: 32.9
+    weight_g: 1000
+  - price: 17.9
+    weight_g: 500
+  process: null
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./kava-kolumbia/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kolumbia
+  origin: Colombia
+  packaging:
+  - price: 32.9
+    weight_g: 1000
+  - price: 17.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./kava-kolumbia/
+- blend: true
+  blend_origins:
+  - Brazil
+  - Nicaragua
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Darčekové balenie
+  origin: Blend
+  packaging:
+  - price: 24.9
+    weight_g: 400
+  - price: 24.9
+    weight_g: 500
+  - price: 49.9
+    weight_g: 1000
+  - price: 54.9
+    weight_g: 1200
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./kava-darcekove-balenie/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://kavavitazov.sk/praziaren/
+- blend: true
+  blend_origins:
+  - Brazil
+  - Colombia
+  - Nicaragua
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Victory Blend
+  origin: Blend
+  packaging:
+  - price: 30.9
+    weight_g: 1000
+  - price: 17.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./blend-arabica/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: India Cherry
+  origin: India
+  packaging:
+  - price: 30.9
+    weight_g: 1000
+  - price: 17.9
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./india-cherry/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Tanzánia Honey
+  origin: Tanzania
+  packaging:
+  - price: 38.9
+    weight_g: 1000
+  - price: 20.9
+    weight_g: 500
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./tanzania-specialty-coffee/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Tanzánia Honey
+  origin: Tanzania
+  packaging:
+  - price: 38.9
+    weight_g: 1000
+  - price: 20.9
+    weight_g: 500
+  process: honey
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://kavavitazov.sk/./tanzania-specialty-coffee/
+lot-roastery:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: CHERRY COKE
+  origin: Colombia
+  packaging:
+  - price: 102.0
+    weight_g: 1000
+  - price: 17.0
+    weight_g: 150
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/cherry-coke-2/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: VILLAMARIA
+  origin: Colombia
+  packaging:
+  - price: 59.0
+    weight_g: 1000
+  - price: 16.0
+    weight_g: 250
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/villamaria/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: BESHASHA
+  origin: Ethiopia
+  packaging:
+  - price: 51.0
+    weight_g: 1000
+  - price: 14.0
+    weight_g: 250
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/vyberova-kava-ethiopia-beshasha/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: LA ESTRELLA
+  origin: Nicaragua
+  packaging:
+  - price: 51.0
+    weight_g: 1000
+  - price: 14.0
+    weight_g: 250
+  process: anaerobic
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/la-estrella/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: LOS PAPALES
+  origin: Nicaragua
+  packaging:
+  - price: 43.0
+    weight_g: 1000
+  - price: 12.0
+    weight_g: 250
+  process: anaerobic
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/los-papales/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: PILOT
+  origin: Brazil
+  packaging:
+  - price: 38.0
+    weight_g: 1000
+  - price: 10.0
+    weight_g: 250
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/brazilska-kava-na-espresso/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: BISOKE
+  origin: Rwanda
+  packaging:
+  - price: 39.0
+    weight_g: 1000
+  - price: 11.0
+    weight_g: 250
+  process: natural
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/bisoke/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: DEYBY GUERRERO
+  origin: Peru
+  packaging:
+  - price: 71.0
+    weight_g: 1000
+  - price: 19.0
+    weight_g: 250
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/geisha-z-peru/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: BLUEBERRY
+  origin: Colombia
+  packaging:
+  - price: 102.0
+    weight_g: 1000
+  - price: 17.0
+    weight_g: 150
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/blueberry/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: ATUNKAA DECAF
+  origin: Colombia
+  packaging:
+  - price: 55.0
+    weight_g: 1000
+  - price: 15.0
+    weight_g: 250
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/antunkaa-decaf/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: CHRISTMAS
+  origin: Ethiopia
+  packaging:
+  - price: 66.0
+    weight_g: 1000
+  - price: 17.0
+    weight_g: 250
+  process: natural
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/vianocna-etiopia/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: TYPICA DECAF
+  origin: Colombia
+  packaging:
+  - price: 81.6
+    weight_g: 1000
+  - price: 17.0
+    weight_g: 150
+  process: other
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/typica-decaf/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: FOREST FRUITS
+  origin: Colombia
+  packaging:
+  - price: 102.0
+    weight_g: 1000
+  - price: 17.0
+    weight_g: 150
+  process: anaerobic
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/forest-fruits-2/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: OMBLIGON DECAF
+  origin: Colombia
+  packaging:
+  - price: 102.0
+    weight_g: 1000
+  - price: 17.0
+    weight_g: 150
+  process: natural
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/ombligon-decaf/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: MIRAMAR
+  origin: El Salvador
+  packaging:
+  - price: 63.0
+    weight_g: 1000
+  - price: 17.0
+    weight_g: 250
+  process: anaerobic
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/miramar/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.lotroastery.com/vseobecne-obchodne-podmienky/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: YUNNAN
+  origin: China
+  packaging:
+  - price: 59.0
+    weight_g: 1000
+  - price: 16.0
+    weight_g: 250
+  process: anaerobic
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.lotroastery.com/produkt/yunnan/
+melody-fine-roastery:
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/rucna-keramika/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/podujatia/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Etiópia Gera
+  origin: Ethiopia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.melodyroastery.sk/kava/etiopia-gera/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/podmienky-ochrany-osobnych-udajov/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Peru - Wilder Garcia
+  origin: Peru
+  packaging:
+  - price: 24.9
+    weight_g: 250
+  - price: 13.5
+    weight_g: 100
+  - price: 28.0
+    weight_g: 300
+  - price: 45.0
+    weight_g: 500
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.melodyroastery.sk/kava/peru-wilder-garcia/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/prevadzka-kosice/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/baristicke-pomocky/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kolumbia El Indio
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.melodyroastery.sk/kava/kolumbia-el-indio/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kolumbia El Indio
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.melodyroastery.sk/kava/kolumbia-el-indio/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Etiópia Guji Coba
+  origin: Ethiopia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: out-of-stock
+  url: https://www.melodyroastery.sk/kava/etiopia-guji-coba/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Etiópia Guji Coba
+  origin: Ethiopia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: out-of-stock
+  url: https://www.melodyroastery.sk/kava/etiopia-guji-coba/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/fineblog/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Keňa Inoi Ndimi
+  origin: Kenya
+  packaging:
+  - price: 24.9
+    weight_g: 250
+  - price: 13.5
+    weight_g: 100
+  - price: 28.0
+    weight_g: 300
+  - price: 45.0
+    weight_g: 500
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: out-of-stock
+  url: https://www.melodyroastery.sk/kava/kena-inoi-ndimi/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/dozy-nadoby/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kolumbia La Esmeralda - Cesar Buesaquillo
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://www.melodyroastery.sk/kava/kolumbia-la-esmeralda/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kolumbia La Esmeralda - Cesar Buesaquillo
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.melodyroastery.sk/kava/kolumbia-la-esmeralda/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/darcekove-predmety/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/reklamacne-podmienky/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/balicky/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.melodyroastery.sk/salky/
+- blend: true
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  - weight_g
+  name: Farebný mix - úzke drippre
+  origin: Blend
+  packaging:
+  - price: 39.0
+    weight_g: null
+  process: null
+  roast_type: null
+  status: incomplete
+  stock_status: in-stock
+  url: https://www.melodyroastery.sk/rucna-keramika/uzky-dripper/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Kolumbia Popayán Decaf
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: out-of-stock
+  url: https://www.melodyroastery.sk/kava/kolumbia-popayan-decaf/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Kolumbia Popayán Decaf
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: 250
+  - price: 10.0
+    weight_g: 100
+  - price: 20.0
+    weight_g: 300
+  - price: 34.0
+    weight_g: 500
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: out-of-stock
+  url: https://www.melodyroastery.sk/kava/kolumbia-popayan-decaf/
+- last_seen: '2026-12-31'
+  missing_fields:
+  - is_coffee
+  name: Melody for you
+  status: unclear
+  url: https://www.melodyroastery.sk/darcekove-predmety/melody-for-you/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Brazília Choco - Enivaldo Marinho Pereira
+  origin: Brazil
+  packaging:
+  - price: 12.9
+    weight_g: 250
+  - price: 7.5
+    weight_g: 100
+  - price: 15.0
+    weight_g: 300
+  - price: 22.5
+    weight_g: 500
+  - price: 185.0
+    weight_g: 5000
+  - price: 360.0
+    weight_g: 10000
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.melodyroastery.sk/kava/brazilia-choco/
+sedmitchka-coffee-roasters:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: NORBIL
+  origin: Peru
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 28.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/uganda-lava-shu-copy
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: NORBIL
+  origin: Peru
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 28.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/uganda-lava-shu-copy
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: SIDAMO
+  origin: Colombia
+  packaging:
+  - price: 21.0
+    weight_g: 200
+  - price: 42.0
+    weight_g: 500
+  - price: 80.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/colombia-sidamo
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: OTTO
+  origin: Papua New Guinea
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 28.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: out-of-stock
+  url: https://sedmitchka.coffee/en/products/papua-otto
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: OTTO
+  origin: Papua New Guinea
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 28.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: espresso
+  status: ok
+  stock_status: out-of-stock
+  url: https://sedmitchka.coffee/en/products/papua-otto
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: WUBIT
+  origin: Ethiopia
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 56.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/ethiopia-wubit
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: WUBIT
+  origin: Ethiopia
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 56.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/ethiopia-wubit
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: MOMOKA
+  origin: Ethiopia
+  packaging:
+  - price: 10.0
+    weight_g: 200
+  - price: 20.0
+    weight_g: 500
+  - price: 34.0
+    weight_g: 1000
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: out-of-stock
+  url: https://sedmitchka.coffee/en/products/ethiopia-momoka
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: CALMA DECAF
+  origin: Colombia
+  packaging:
+  - price: 12.5
+    weight_g: 200
+  - price: 25.0
+    weight_g: 500
+  - price: 46.0
+    weight_g: 1000
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/calmadecaf
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: CAJPE LAK
+  origin: Mexico
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 28.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/ethiopia-tinshe-copy
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: CAJPE LAK
+  origin: Mexico
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 28.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/ethiopia-tinshe-copy
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: ABA SHOLI
+  origin: Rwanda
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 28.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/rwanda-valentin-copy
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: ABA SHOLI
+  origin: Rwanda
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  - price: 28.0
+    weight_g: 500
+  - price: 52.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/rwanda-valentin-copy
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: SL28
+  origin: Colombia
+  packaging:
+  - price: 21.0
+    weight_g: 200
+  - price: 42.0
+    weight_g: 500
+  - price: 80.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/colombia-sl28
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: MBILIMA
+  origin: Rwanda
+  packaging:
+  - price: 14.5
+    weight_g: 200
+  - price: 29.0
+    weight_g: 500
+  - price: 54.0
+    weight_g: 1000
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/rwanda-mbilima
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: MBILIMA
+  origin: Rwanda
+  packaging:
+  - price: 14.5
+    weight_g: 200
+  - price: 29.0
+    weight_g: 500
+  - price: 54.0
+    weight_g: 1000
+  process: honey
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/rwanda-mbilima
+- blend: true
+  blend_origins:
+  - Ethiopia
+  - Colombia
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: JOLLY JUICE ESPRESSO
+  origin: Blend
+  packaging:
+  - price: 16.0
+    weight_g: 200
+  - price: 32.0
+    weight_g: 500
+  - price: 60.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/jolly-juice-espresso
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: HAMBELLA
+  origin: Ethiopia
+  packaging:
+  - price: 16.0
+    weight_g: 200
+  - price: 32.0
+    weight_g: 500
+  - price: 60.0
+    weight_g: 1000
+  process: carbonic-maceration
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/ethiopia-hambella
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: INTENSO
+  origin: India
+  packaging:
+  - price: 15.5
+    weight_g: 200
+  - price: 31.0
+    weight_g: 500
+  - price: 58.0
+    weight_g: 1000
+  process: carbonic-maceration
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/india-intenso
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: EDILBERTO GESHA
+  origin: Peru
+  packaging:
+  - price: 18.0
+    weight_g: 200
+  - price: 36.0
+    weight_g: 500
+  - price: 68.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/peru-edilberto-gesha
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: LUO
+  origin: China
+  packaging:
+  - price: 12.0
+    weight_g: 300
+  - price: 40.0
+    weight_g: 1000
+  process: washed
+  roast_type: nespresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/china-luo
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: AZAHAR
+  origin: Colombia
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 56.0
+    weight_g: 1000
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/colombia-wilder-lazo-copy
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: AZAHAR
+  origin: Colombia
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 56.0
+    weight_g: 1000
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/colombia-wilder-lazo-copy
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: CACAU
+  origin: Brazil
+  packaging:
+  - price: 11.0
+    weight_g: 200
+  - price: 36.0
+    weight_g: 1000
+  process: natural
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/brazil-cacau
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: KAMWANGI
+  origin: Kenya
+  packaging:
+  - price: 14.5
+    weight_g: 200
+  - price: 29.0
+    weight_g: 500
+  - price: 54.0
+    weight_g: 1000
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/kenya-kamwangi
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: KAMWANGI
+  origin: Kenya
+  packaging:
+  - price: 14.5
+    weight_g: 200
+  - price: 29.0
+    weight_g: 500
+  - price: 54.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/kenya-kamwangi
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: MUHLIS
+  origin: Indonesia
+  packaging:
+  - price: 15.5
+    weight_g: 200
+  - price: 31.0
+    weight_g: 500
+  - price: 58.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/indonesia-flowertron
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: MUHLIS
+  origin: Indonesia
+  packaging:
+  - price: 15.5
+    weight_g: 200
+  - price: 31.0
+    weight_g: 500
+  - price: 58.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/indonesia-flowertron
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: NANDI
+  origin: Kenya
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 56.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/kenya-nandi
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: NANDI
+  origin: Kenya
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 56.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/kenya-nandi
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: LALESA
+  origin: Ethiopia
+  packaging:
+  - price: 14.5
+    weight_g: 200
+  - price: 29.0
+    weight_g: 500
+  - price: 54.0
+    weight_g: 1000
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/ethiopia-lalesa
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: LALESA
+  origin: Ethiopia
+  packaging:
+  - price: 14.5
+    weight_g: 200
+  - price: 29.0
+    weight_g: 500
+  - price: 54.0
+    weight_g: 1000
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/ethiopia-lalesa
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: RED
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: 200
+  - price: 72.0
+    weight_g: 1000
+  process: other
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/colombia-orange-copy
+- blend: true
+  blend_origins:
+  - Rwanda
+  - Colombia
+  is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: JOLLY JUICE FILTER
+  origin: Blend
+  packaging:
+  - price: 16.0
+    weight_g: 200
+  - price: 32.0
+    weight_g: 500
+  - price: 60.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/jolly-juice-filter
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: WILDER LAZO
+  origin: Colombia
+  packaging:
+  - price: 25.0
+    weight_g: 200
+  - price: 50.0
+    weight_g: 500
+  - price: 96.0
+    weight_g: 1000
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/colombia
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: BUNDLE FILTER
+  origin: Ethiopia
+  packaging:
+  - price: 42.0
+    weight_g: 600
+  process: null
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://sedmitchka.coffee/en/products/ethiopian-bundle-filter
+spojka-roastery:
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Mankira Forest, Espresso
+  origin: Ethiopia
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/mankira-forest
+- last_seen: '2026-12-28'
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/rio-mate
+- is_decaffeinated: true
+  last_seen: '2026-12-28'
+  name: Condor Decaf, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 12.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 58.0
+    weight_g: 1000
+  process: other
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/condor-decaf
+- is_decaffeinated: true
+  last_seen: '2026-12-28'
+  name: Condor Decaf, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 12.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 58.0
+    weight_g: 1000
+  process: other
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/condor-decaf
+- last_seen: '2026-12-28'
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/moli
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Humming Bird – Costa Rica (Drip Bag)
+  origin: Costa Rica
+  packaging:
+  - price: 2.5
+    weight_g: 12
+  process: washed
+  roast_type: drip-bag
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/humming-bird-costa-rica-drip-bag
+- last_seen: '2026-12-28'
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/peking
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Humming Bird, Omni roast
+  origin: Costa Rica
+  packaging:
+  - price: 19.0
+    weight_g: 200
+  - price: 46.0
+    weight_g: 500
+  - price: 90.0
+    weight_g: 1000
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/humming-bird
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Humming Bird, Omni roast
+  origin: Costa Rica
+  packaging:
+  - price: 19.0
+    weight_g: 200
+  - price: 46.0
+    weight_g: 500
+  - price: 90.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/humming-bird
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - roast_type
+  name: Pina Colada
+  origin: Colombia
+  packaging:
+  - price: 20.0
+    weight_g: 200
+  process: natural
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/pina-colada
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - roast_type
+  name: Cookies
+  origin: Indonesia
+  packaging:
+  - price: 19.0
+    weight_g: 200
+  - price: 46.0
+    weight_g: 500
+  - price: 90.0
+    weight_g: 1000
+  process: anaerobic
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/cookies
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - roast_type
+  name: Bach
+  origin: Costa Rica
+  packaging:
+  - price: 21.0
+    weight_g: 200
+  - price: 52.0
+    weight_g: 500
+  - price: 100.0
+    weight_g: 1000
+  process: honey
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/bach
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - origin
+  - weight_g
+  name: Christmas Box – 5 Drip Bags
+  origin: null
+  packaging:
+  - price: 13.9
+    weight_g: null
+  process: null
+  roast_type: drip-bag
+  status: incomplete
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/vianocny-box-drip-bagy
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Hakuna Matata – Kenya (Drip Bag)
+  origin: Kenya
+  packaging:
+  - price: 3.0
+    weight_g: 12
+  process: washed
+  roast_type: drip-bag
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/hakuna-matata-kenya-drip-bag
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Trouble Maker, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 20.0
+    weight_g: 200
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: out-of-stock
+  url: https://shop.spojkaroastery.com/en/products/trouble-maker-omni-roast
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Trouble Maker, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 20.0
+    weight_g: 200
+  process: honey
+  roast_type: espresso
+  status: ok
+  stock_status: out-of-stock
+  url: https://shop.spojkaroastery.com/en/products/trouble-maker-omni-roast
+- is_decaffeinated: true
+  last_seen: '2026-12-28'
+  missing_fields:
+  - weight_g
+  name: Purple Rain Decaf, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 14.0
+    weight_g: null
+  process: honey
+  roast_type: filter
+  status: incomplete
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/purple-rain-decaf
+- is_decaffeinated: true
+  last_seen: '2026-12-28'
+  missing_fields:
+  - weight_g
+  name: Purple Rain Decaf, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 14.0
+    weight_g: null
+  process: honey
+  roast_type: espresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/purple-rain-decaf
+- last_seen: '2026-12-28'
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/darcekova-poukazka-spojka
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Mankira Forest, Filter
+  origin: Ethiopia
+  packaging:
+  - price: 14.0
+    weight_g: 200
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/mankira-forest-filter
+- last_seen: '2026-12-28'
+  missing_fields:
+  - is_coffee
+  name: Spojka Beanie – embroidered
+  status: unclear
+  url: https://shop.spojkaroastery.com/en/products/spojka-beanie-vysivana
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Bach – Costa Rica (Drip Bag)
+  origin: Costa Rica
+  packaging:
+  - price: 2.5
+    weight_g: 12
+  process: honey
+  roast_type: drip-bag
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/bach-1
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Condor coffee CAPSULES
+  origin: Colombia
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  process: washed
+  roast_type: nespresso
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/kikobero-or-coffee-kapsule
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - roast_type
+  name: Juicy Strawberry
+  origin: Colombia
+  packaging:
+  - price: 20.0
+    weight_g: 200
+  - price: 48.0
+    weight_g: 500
+  - price: 94.0
+    weight_g: 1000
+  process: other
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/juicy-strawberry
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Condor, Espresso
+  origin: Colombia
+  packaging:
+  - price: 12.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 58.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/condor
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Wish you were here, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/wush-you-were-here-2-omni-roast
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Wish you were here, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 15.0
+    weight_g: 200
+  process: anaerobic
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/wush-you-were-here-2-omni-roast
+- last_seen: '2026-12-28'
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/ciapka-hladka
+- last_seen: '2026-12-28'
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/ciapka-vrubkovana
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Condor - Colombia (Drip Bag)
+  origin: Colombia
+  packaging:
+  - price: 3.0
+    weight_g: 12
+  process: washed
+  roast_type: drip-bag
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/condor-drip-bag
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - weight_g
+  name: Naughty List Roast, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: null
+  process: washed
+  roast_type: filter
+  status: incomplete
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/naughty-list-roast-omni-roast
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - weight_g
+  name: Naughty List Roast, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 18.0
+    weight_g: null
+  process: washed
+  roast_type: espresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/naughty-list-roast-omni-roast
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Condor, Filter
+  origin: Colombia
+  packaging:
+  - price: 12.0
+    weight_g: 200
+  - price: 30.0
+    weight_g: 500
+  - price: 58.0
+    weight_g: 1000
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/condor-1
+- last_seen: '2026-12-28'
+  status: not_a_product
+  url: https://shop.spojkaroastery.com/en/products/rumcheck
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - weight_g
+  name: Juicy Grape, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 20.0
+    weight_g: null
+  process: honey
+  roast_type: filter
+  status: incomplete
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/juicy-grape-omni-roast
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  missing_fields:
+  - weight_g
+  name: Juicy Grape, Omni roast
+  origin: Colombia
+  packaging:
+  - price: 20.0
+    weight_g: null
+  process: honey
+  roast_type: espresso
+  status: incomplete
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/juicy-grape-omni-roast
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Flying Pumas, Omni roast
+  origin: Panama
+  packaging:
+  - price: 33.0
+    weight_g: 100
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/flying-pumas-omni-roast
+- is_decaffeinated: null
+  last_seen: '2026-12-28'
+  name: Flying Pumas, Omni roast
+  origin: Panama
+  packaging:
+  - price: 33.0
+    weight_g: 100
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://shop.spojkaroastery.com/en/products/flying-pumas-omni-roast
+triple-five-coffee:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Výhodný set Guatemala (espresso)
+  origin: Guatemala
+  packaging:
+  - price: 35.1
+    weight_g: 500
+  process: null
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/vyhodny-set-guatemala-espresso/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/obchod/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Colombia Tumbaga Sugarcane Decaf (espresso, praženie 6+ týždňov)
+  origin: Colombia
+  packaging:
+  - price: 22.1
+    weight_g: 500
+  - price: 14.45
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/colombia-tumbaga-sugarcane-decaf-espresso-prazenie-6-tyzdnov/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Rwanda Muteteli (espresso)
+  origin: Rwanda
+  packaging:
+  - price: 35.0
+    weight_g: 1000
+  - price: 13.0
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/rwanda-muteteli-espresso/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/en/kava/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/baristicke-kurzy/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Guatemala Villa Sarchi (espresso)
+  origin: Guatemala
+  packaging:
+  - price: 39.0
+    weight_g: 1000
+  - price: 13.0
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/guatemala-villa-sarchi-espresso/
+- is_decaffeinated: true
+  last_seen: '2026-12-31'
+  name: Colombia Tumbaga Sugarcane Decaf (espresso)
+  origin: Colombia
+  packaging:
+  - price: 26.0
+    weight_g: 500
+  - price: 17.0
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/sevilla-sugarcane-decaf/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Costa Rica Enrique Experimental (filter)
+  origin: Costa Rica
+  packaging:
+  - price: 20.0
+    weight_g: 250
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/costa-rica-enrique-experimental-filter/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/product-category/kava/novinka/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Costa Rica finca el Dragón honey (filter)
+  origin: Costa Rica
+  packaging:
+  - price: 24.0
+    weight_g: 500
+  - price: 16.0
+    weight_g: 250
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/costa-rica-honey-filter/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/prenajom-priestorov/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/moj-pribeh/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Brazil Mogiana (espresso)
+  origin: Brazil
+  packaging:
+  - price: 31.0
+    weight_g: 1000
+  - price: 13.0
+    weight_g: 250
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/brazil-mogiana-espresso/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Ethiopia Guji G1 (filter, praženie 6+ týždňov)
+  origin: Ethiopia
+  packaging:
+  - price: 18.0
+    weight_g: 200
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/ethiopia-guji-g1-filter-prazenie-6-tyzdnov/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Guatemala Maragogype (omni)
+  origin: Guatemala
+  packaging:
+  - price: 44.0
+    weight_g: 1000
+  - price: 16.0
+    weight_g: 250
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/guatemala-maragogype-filter/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Guatemala Maragogype (omni)
+  origin: Guatemala
+  packaging:
+  - price: 44.0
+    weight_g: 1000
+  - price: 16.0
+    weight_g: 250
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/guatemala-maragogype-filter/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Guatemala Maragogype (omni, praženie 6+ týždňov)
+  origin: Guatemala
+  packaging:
+  - price: 37.4
+    weight_g: 1000
+  - price: 13.6
+    weight_g: 250
+  process: natural
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/guatemala-maragogype-omni-prazenie-6-tyzdnov/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Guatemala Maragogype (omni, praženie 6+ týždňov)
+  origin: Guatemala
+  packaging:
+  - price: 37.4
+    weight_g: 1000
+  - price: 13.6
+    weight_g: 250
+  process: natural
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/guatemala-maragogype-omni-prazenie-6-tyzdnov/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/merch/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Ethiopia Guji G1 (filter)
+  origin: Ethiopia
+  packaging:
+  - price: 21.0
+    weight_g: 200
+  process: honey
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/etiopia-guji-g1-filter/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Ethiopia Single Estate (filter)
+  origin: Ethiopia
+  packaging:
+  - price: 22.0
+    weight_g: 250
+  process: anaerobic
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/etiopia-single-estate-filter/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/product-category/kava/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Colombia Pink Bourbon (filter, praženie 6+ týždňov)
+  origin: Colombia
+  packaging:
+  - price: 17.85
+    weight_g: 250
+  - price: 33.15
+    weight_g: 500
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/colombia-pink-bourbon-filter-prazenie-6-tyzdnov/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Kenya Mutitu (filter)
+  origin: Kenya
+  packaging:
+  - price: 15.0
+    weight_g: 250
+  - price: 22.0
+    weight_g: 500
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/kenya-mutitu-filter-2/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Colombia Pink Bourbon (filter)
+  origin: Colombia
+  packaging:
+  - price: 21.0
+    weight_g: 250
+  - price: 39.0
+    weight_g: 500
+  process: washed
+  roast_type: filter
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/colombia-pink-bourbon-omni/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/kamerovy-system/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Tanzania Tembo Tembo (espresso)
+  origin: Tanzania
+  packaging:
+  - price: 40.0
+    weight_g: 1000
+  - price: 15.0
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/tanzania-tembo-tembo-espresso/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/napisali-o-nas/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Guatemala Caturra (espresso)
+  origin: Guatemala
+  packaging:
+  - price: 39.0
+    weight_g: 1000
+  - price: 13.0
+    weight_g: 250
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://triplefivecoffee.com/product/guatemala-caturra-espresso-2/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://triplefivecoffee.com/ponuka-prace/
+urban-coffee:
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: India Monsooned Malabar - Pražená káva 100% Arabica
+  origin: India
+  packaging:
+  - price: 12.0
+    weight_g: 250
+  - price: 19.8
+    weight_g: 500
+  - price: 35.5
+    weight_g: 1000
+  process: other
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/india-monsooned-malabar-prazena-kava-100--arabica/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.urbancoffee.sk/podmienky-ochrany-osobnych-udajov/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.urbancoffee.sk/informacie-o-pouzivani
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Peru Negrisa
+  origin: Peru
+  packaging:
+  - price: 11.0
+    weight_g: 250
+  - price: 18.0
+    weight_g: 500
+  - price: 33.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/peru-negrisa/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.urbancoffee.sk/galeria/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: Guatemala Los Volcanes
+  origin: Guatemala
+  packaging:
+  - price: 12.0
+    weight_g: 250
+  - price: 19.5
+    weight_g: 500
+  - price: 34.0
+    weight_g: 1000
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/guatemala-los-volcanes/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Honduras Guara Verde - Pražená káva 100% Arabica
+  origin: Honduras
+  packaging:
+  - price: 11.0
+    weight_g: 250
+  - price: 18.0
+    weight_g: 500
+  - price: 33.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/honduras-guara-verde/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: Colombia Excelso Gigante
+  origin: Colombia
+  packaging:
+  - price: 12.0
+    weight_g: 250
+  - price: 21.0
+    weight_g: 500
+  - price: 37.0
+    weight_g: 1000
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/colombia-excelso-gigante/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Costa Rica Tres Nubes SHB EP - Pražená výberová káva 100% Arabica
+  origin: Costa Rica
+  packaging:
+  - price: 12.5
+    weight_g: 250
+  - price: 20.0
+    weight_g: 500
+  - price: 36.0
+    weight_g: 1000
+  process: washed
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/costa-rica-tres-nubes-prazena-vyberova-kava-100--arabica/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  name: Brasil Santos Mogiana SS FC 17/18 - Pražená výberová káva 100% Arabica
+  origin: Brazil
+  packaging:
+  - price: 10.0
+    weight_g: 250
+  - price: 17.0
+    weight_g: 500
+  - price: 31.5
+    weight_g: 1000
+  process: honey
+  roast_type: espresso
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/brasil-santos-mogiana-ss-fc-17-18-prazena-vyberova-kava-100--arabica/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: Mexiko Esmeralda
+  origin: Mexico
+  packaging:
+  - price: 12.0
+    weight_g: 250
+  - price: 19.5
+    weight_g: 500
+  - price: 34.0
+    weight_g: 1000
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/mexiko-esmeralda/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: Etiopia Goro Bedessa
+  origin: Ethiopia
+  packaging:
+  - price: 13.0
+    weight_g: 250
+  - price: 22.0
+    weight_g: 500
+  - price: 38.0
+    weight_g: 1000
+  process: natural
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/etiopia-goro-bedessa/
+- is_decaffeinated: null
+  last_seen: '2026-12-31'
+  missing_fields:
+  - roast_type
+  name: Kenya Iyego Gatubu
+  origin: Kenya
+  packaging:
+  - price: 13.0
+    weight_g: 250
+  - price: 22.0
+    weight_g: 500
+  - price: 38.0
+    weight_g: 1000
+  process: washed
+  roast_type: null
+  status: ok
+  stock_status: in-stock
+  url: https://www.urbancoffee.sk/kenya-iyego-gatubu/
+- last_seen: '2026-12-31'
+  status: not_a_product
+  url: https://www.urbancoffee.sk/kontakty/

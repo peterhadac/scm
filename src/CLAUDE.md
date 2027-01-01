@@ -160,7 +160,8 @@ Three rows on every page. The first two are `SiteHeader.tsx`, the third is `Cate
 - **Category tabs:** links to the coffee pages, and in a nav of their own ("Guides") to Drinks, Brew methods
   and the Knowledge base. An origin's page marks "By origin". A category with fewer than 10 coffees has a tab
   only on its own page. This week and Map follow By origin only while the top bar is too narrow (48rem) to
-  show them.
+  show them. A press on another coffee page's tab adds the chosen pack size (`size`) from the address to its link, and
+  nothing else: the other filters belong to one question.
 
 ## Coffee table
 

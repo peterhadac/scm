@@ -177,7 +177,7 @@ export function SiteSearch({ lang, pages, indexHref, coffeesHref, className }: P
         // 16px text at every width, or iOS zooms in on focus.
         className="h-full rounded-lg rounded-r-none border-r-0 bg-background px-4 text-base md:text-base focus-visible:z-1"
       />
-      <Button type="submit" aria-label={t.submit} title={`${t.submit} (⌘K / Ctrl+K)`} className="h-full w-12 rounded-l-none">
+      <Button type="submit" aria-label={t.submit} title={`${t.submit} (⌘K / Ctrl+K)`} className="h-full w-12 rounded-l-none border border-l-0 border-input">
         <SearchIcon aria-hidden="true" className="size-5" />
       </Button>
       {expanded && (

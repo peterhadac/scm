@@ -102,6 +102,22 @@ test('this week counts each coffee once, and its headline matches the signpost',
   }
 });
 
+test('the table of new coffees on This week fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/this-week/', '/sk/this-week/']) {
+    await page.goto(path);
+    const table = page.locator('main [data-slot="table-container"]');
+    // A week without new coffees has no table.
+    if (!(await table.count())) continue;
+    // One row gets a long option, whatever came this week.
+    const spill = await table.evaluate((box) => {
+      box.querySelector('tbody td:nth-child(3)')!.textContent = '500 g, Zomlieť kávu?: Zrnková káva';
+      return box.scrollWidth - box.clientWidth;
+    });
+    expect(spill, path).toBe(0);
+  }
+});
+
 test('the header fits phones, tablets, and laptops', async ({ page }) => {
   for (const width of [320, 390, 600, 640, 768, 800, 1280]) {
     await page.setViewportSize({ width, height: 800 });

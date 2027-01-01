@@ -36,7 +36,7 @@ export default function DigestTable({ rows, lang, labels }: Props) {
             <TableCell className="px-4 py-3 whitespace-normal max-sm:hidden">
               <TextLink variant="quiet" href={roasterCoffeesHref(row.roaster, lang)}>{row.roaster}</TextLink>
             </TableCell>
-            <TableCell className="px-4 py-3 text-right tabular-nums">
+            <TableCell className="px-4 py-3 text-right whitespace-normal tabular-nums">
               {row.weight_g} g{row.variant ? `, ${row.variant}` : ''}
             </TableCell>
             <TableCell className="px-4 py-3 text-right text-lg font-bold tabular-nums">{formatEur(row.price, lang)}</TableCell>
